@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, Brain, Check, ChevronRight, Clock3, Lightbulb, LockKeyhole, RotateCcw, Sparkles, Trophy } from 'lucide-react';
 import { chapters, levels } from './data/levels';
 import { scoreRun } from './engine/scoring';
+import { readCampaign, writeCampaign } from './store/database';
 import { fragmentsOfMemory } from './games/fragments-of-memory';
 import { secretCode } from './games/secret-code';
 import { colorLink } from './games/color-link';
@@ -28,6 +29,7 @@ export default function App() {
   const [activeLevel, setActiveLevel] = useState<number | null>(null);
   const [progress, setProgress] = useState<SavedProgress>(loadProgress);
   const [showIntro, setShowIntro] = useState(() => !localStorage.getItem('devils-plan-intro-seen'));
+  useEffect(()=>{let active=true;readCampaign().then(saved=>{if(active&&saved){const restored={completed:saved.completed,stars:saved.stars,bestTimes:saved.bestTimes};setProgress(restored);localStorage.setItem('devils-plan-progress',JSON.stringify(restored));}});return()=>{active=false;};},[]);
   const current = levels.find(level => level.id === activeLevel);
   function finishLevel(id: number, stars: number, elapsed: number) {
     setProgress(previous => {
