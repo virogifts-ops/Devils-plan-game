@@ -4,7 +4,7 @@ A single-player, offline-first strategy and deduction campaign inspired by the g
 
 ## Current build
 
-**The full 50-level campaign map is in place, with 16 playable levels so far.** The React + TypeScript + Vite PWA includes the shared game-module contract, deterministic puzzle generation, reusable timer/scoring engines, and an NPC testimony engine. Chapter 1 is playable from start to finish; the first six Chapter 2 trials are also playable:
+**The full 50-level campaign map is in place, with 18 playable levels so far.** The React + TypeScript + Vite PWA includes the shared game-module contract, deterministic puzzle generation, reusable timer/scoring engines, and an NPC testimony engine. Chapter 1 is playable from start to finish; the first eight Chapter 2 trials are also playable:
 
 - Fragments of Memory
 - Secret Code
@@ -21,8 +21,10 @@ A single-player, offline-first strategy and deduction campaign inspired by the g
 - Zoo
 - Rules Race
 - Number Wall
+- Divine Test
+- Balance Mancala (against minimax AI)
 
-All ten Chapter 1 levels and the first six Chapter 2 levels are playable. Progress is stored in IndexedDB with a localStorage fallback. The campaign uses sequential unlocks, timed trials, three-tier hints, star awards, and local campaign records. GitHub Actions runs unit tests and a production build on every push and pull request. Levels 14–50 are mapped and visible but remain under development.
+All ten Chapter 1 levels and the first eight Chapter 2 levels are playable. Progress is stored in IndexedDB with a localStorage fallback. The campaign uses sequential unlocks, timed trials, three-tier hints, star awards, and local campaign records. GitHub Actions runs unit tests and a production build on every push and pull request. Levels 14–50 are mapped and visible but remain under development.
 
 ## Run locally
 
