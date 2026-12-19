@@ -1,124 +1,80 @@
-import { useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, Brain, Check, ChevronRight, Clock3, Lightbulb, LockKeyhole, RotateCcw, Sparkles, Trophy } from 'lucide-react';
 import { chapters, levels } from './data/levels';
 import { fragmentsOfMemory } from './games/fragments-of-memory';
 import { secretCode } from './games/secret-code';
 import { colorLink } from './games/color-link';
+import { spotTheDifference } from './games/spot-the-difference';
+import { wordTower } from './games/word-tower';
+import { higherOrLower } from './games/higher-or-lower';
+import { symmetricalPuzzle } from './games/symmetrical-puzzle';
+import { piecePuzzle } from './games/piece-puzzle';
+import { loopFence } from './games/loop-fence';
 
-type GameId = 'fragments-of-memory' | 'secret-code' | 'color-link';
+type SavedProgress = { completed: number[]; stars: Record<number, number>; bestTimes: Record<number, number> };
+const loadProgress = (): SavedProgress => {
+  try { return JSON.parse(localStorage.getItem('devils-plan-progress') || '{"completed":[],"stars":{},"bestTimes":{}}'); }
+  catch { return { completed: [], stars: {}, bestTimes: {} }; }
+};
 
 export default function App() {
   const [activeLevel, setActiveLevel] = useState<number | null>(null);
-  const [completed, setCompleted] = useState<number[]>(() => JSON.parse(localStorage.getItem('devils-plan-completed') || '[]'));
-  const [showIntro, setShowIntro] = useState(true);
+  const [progress, setProgress] = useState<SavedProgress>(loadProgress);
+  const [showIntro, setShowIntro] = useState(() => !localStorage.getItem('devils-plan-intro-seen'));
   const current = levels.find(level => level.id === activeLevel);
-  const playableLevels = levels.filter(level => level.status === 'playable');
-
-  function finishLevel(id: number) {
-    const next = [...new Set([...completed, id])];
-    setCompleted(next);
-    localStorage.setItem('devils-plan-completed', JSON.stringify(next));
+  function finishLevel(id: number, stars: number, elapsed: number) {
+    setProgress(previous => {
+      const next = { completed: [...new Set([...previous.completed, id])], stars: { ...previous.stars, [id]: Math.max(previous.stars[id] || 0, stars) }, bestTimes: { ...previous.bestTimes, [id]: Math.min(previous.bestTimes[id] || Number.MAX_SAFE_INTEGER, elapsed) } };
+      localStorage.setItem('devils-plan-progress', JSON.stringify(next));
+      return next;
+    });
   }
-
-  if (activeLevel && current) {
-    return <GameView level={current} onBack={() => setActiveLevel(null)} onComplete={() => finishLevel(current.id)} />;
-  }
-
-  return (
-    <main className="app-shell">
-      <header className="topbar">
-        <div className="brand-mark">DP<span>•</span></div>
-        <div className="topbar-label">THE DEVIL'S PLAN <i>/</i> SOLO</div>
-        <button className="icon-button" aria-label="Statistics"><Trophy size={18} /></button>
-      </header>
-      <section className="hero">
-        <div className="eyebrow"><span className="eyebrow-line" /> THE MIND IS THE ONLY WEAPON <span className="eyebrow-line" /></div>
-        <h1>WELCOME TO<br /><em>THE GAME.</em></h1>
-        <p>Fifty trials. One mind. No one to save you.</p>
-        <div className="hero-rule"><span>SEASON ONE</span><span>50 LEVELS</span><span>5 CHAPTERS</span></div>
-      </section>
-      <section className="campaign">
-        <div className="section-heading">
-          <div><div className="eyebrow left">YOUR CAMPAIGN</div><h2>The Trials</h2></div>
-          <div className="completion"><strong>{completed.length}</strong><span> / 50<br />CLEARED</span></div>
-        </div>
-        {chapters.map(chapter => (
-          <section className="chapter" key={chapter.id}>
-            <div className="chapter-head">
-              <div className="chapter-number">0{chapter.id}</div>
-              <div><h3>{chapter.name}</h3><p>{chapter.subtitle}</p></div>
-              <div className="chapter-progress">{levels.filter(l => l.chapter === chapter.id && completed.includes(l.id)).length}/{levels.filter(l => l.chapter === chapter.id).length}</div>
-            </div>
-            {chapter.id === 1 ? <div className="level-grid">{levels.filter(l => l.chapter === 1).map(level => {
-              const done = completed.includes(level.id);
-              const playable = level.status === 'playable';
-              const playableIndex = playableLevels.findIndex(item => item.id === level.id);
-              const open = playable && (playableIndex === 0 || completed.includes(playableLevels[playableIndex - 1]?.id ?? -1));
-              return <button key={level.id} className={`level-card ${done ? 'done' : ''} ${!open || !playable ? 'muted' : ''}`} disabled={!open || !playable} onClick={() => setActiveLevel(level.id)}>
-                <span className="level-top"><span>LEVEL {String(level.id).padStart(2, '0')}</span>{done ? <Check size={14} /> : !playable ? <LockKeyhole size={13} /> : <ChevronRight size={15} />}</span>
-                <strong>{level.name}</strong><span className="level-meta">{level.skill.toUpperCase()} <i>·</i> {level.difficulty}/10</span>
-                <span className="level-bottom">{done ? 'CLEARED' : playable ? 'ENTER TRIAL' : 'COMING SOON'}</span>
-              </button>;
-            })}</div> : <div className="future-chapter"><LockKeyhole size={16} /><span>Chapter unlocks after the previous trial set is complete.</span></div>}
-          </section>
-        ))}
-      </section>
-      <footer className="footer"><span>THINK CLEARLY. TRUST NO ONE.</span><span>AN UNOFFICIAL FAN PROJECT</span></footer>
-      {showIntro && <div className="intro-overlay"><div className="intro-panel"><div className="intro-symbol">♟</div><div className="eyebrow">A TEST OF INTELLIGENCE</div><h2>THE DEVIL'S<br /><em>PLAN.</em></h2><p>A solo campaign of memory, deduction and strategy. Every puzzle has a solution. Not every solution is obvious.</p><button className="primary-button" onClick={() => setShowIntro(false)}>ENTER THE GAME <ArrowRight size={16} /></button><span className="intro-foot">YOUR PROGRESS IS SAVED ON THIS DEVICE</span></div></div>}
-    </main>
-  );
+  if (current) return <GameView key={current.id} level={current} onBack={() => setActiveLevel(null)} onComplete={(stars, elapsed) => finishLevel(current.id, stars, elapsed)} />;
+  return <main className="app-shell">
+    <header className="topbar"><div className="brand-mark">DP<span>•</span></div><div className="topbar-label">THE DEVIL'S PLAN <i>/</i> SOLO</div><button className="icon-button" aria-label="Statistics" onClick={() => document.getElementById('campaign-stats')?.scrollIntoView({behavior:'smooth'})}><Trophy size={18}/></button></header>
+    <section className="hero"><div className="eyebrow"><span className="eyebrow-line"/> THE MIND IS THE ONLY WEAPON <span className="eyebrow-line"/></div><h1>WELCOME TO<br/><em>THE GAME.</em></h1><p>Fifty trials. One mind. No one to save you.</p><div className="hero-rule"><span>SEASON ONE</span><span>50 LEVELS</span><span>5 CHAPTERS</span></div></section>
+    <section className="campaign" id="campaign-stats"><div className="section-heading"><div><div className="eyebrow left">YOUR CAMPAIGN</div><h2>The Trials</h2></div><div className="completion"><strong>{progress.completed.length}</strong><span> / 50<br/>CLEARED</span></div></div>
+      {chapters.map(chapter => <section className="chapter" key={chapter.id}><div className="chapter-head"><div className="chapter-number">0{chapter.id}</div><div><h3>{chapter.name}</h3><p>{chapter.subtitle}</p></div><div className="chapter-progress">{levels.filter(l=>l.chapter===chapter.id&&progress.completed.includes(l.id)).length}/10</div></div>
+        {chapter.id===1 ? <div className="level-grid">{levels.filter(l=>l.chapter===1).map(level=>{const done=progress.completed.includes(level.id);const open=level.id===1||progress.completed.includes(level.id-1);return <button key={level.id} className={`level-card ${done?'done':''} ${!open?'muted':''}`} disabled={!open} onClick={()=>setActiveLevel(level.id)}><span className="level-top"><span>LEVEL {String(level.id).padStart(2,'0')}</span>{done?<Check size={14}/>:!open?<LockKeyhole size={13}/>:<ChevronRight size={15}/>}</span><strong>{level.name}</strong><span className="level-meta">{level.skill.toUpperCase()} <i>·</i> {level.difficulty}/10</span><span className="level-bottom">{done?`CLEARED · ${'★'.repeat(progress.stars[level.id]||1)}`:'ENTER TRIAL'}</span></button>;})}</div>:<div className="future-chapter"><LockKeyhole size={16}/><span>Complete Chapter {chapter.id-1} to unlock this chapter.</span></div>}
+      </section>)}
+    </section><footer className="footer"><span>THINK CLEARLY. TRUST NO ONE.</span><span>AN UNOFFICIAL FAN PROJECT</span></footer>
+    {showIntro&&<div className="intro-overlay"><div className="intro-panel"><div className="intro-symbol">♟</div><div className="eyebrow">A TEST OF INTELLIGENCE</div><h2>THE DEVIL'S<br/><em>PLAN.</em></h2><p>A solo campaign of memory, deduction and strategy. Every puzzle has a solution. Not every solution is obvious.</p><button className="primary-button" onClick={()=>{localStorage.setItem('devils-plan-intro-seen','1');setShowIntro(false);}}>ENTER THE GAME <ArrowRight size={16}/></button><span className="intro-foot">YOUR PROGRESS IS SAVED ON THIS DEVICE</span></div></div>}
+  </main>;
 }
 
-function GameView({ level, onBack, onComplete }: { level: typeof levels[number]; onBack: () => void; onComplete: () => void }) {
-  const [hints, setHints] = useState(0);
-  const [notice, setNotice] = useState('');
-  const [memorySeed, setMemorySeed] = useState(0);
-  const [memory, setMemory] = useState(() => fragmentsOfMemory.generate(level.seed, { size: level.id === 10 ? 5 : 4, previewMs: 5000 }));
-  const [memoryStarted, setMemoryStarted] = useState(false);
-  const [selectedCell, setSelectedCell] = useState<number | null>(null);
-  const [code, setCode] = useState(() => secretCode.generate(level.seed, { length: 3, maxGuesses: 8 }));
-  const [draft, setDraft] = useState<number[]>([]);
-  const [link, setLink] = useState(() => colorLink.generate(level.seed, { size: 4 }));
-  const [pathDraft, setPathDraft] = useState<number[]>([]);
-  const gameId = level.gameId as GameId;
-  const isMemory = gameId === 'fragments-of-memory';
-  const isCode = gameId === 'secret-code';
-  const isLink = gameId === 'color-link';
-  const won = isMemory ? fragmentsOfMemory.isWon(memory) : isCode ? secretCode.isWon(code) : colorLink.isWon(link);
-
-  function restart() {
-    setMemorySeed(v => v + 1);
-    setMemory(fragmentsOfMemory.generate(level.seed + memorySeed + 1, { size: level.id === 10 ? 5 : 4, previewMs: 5000 }));
-    setMemoryStarted(false);
-    setSelectedCell(null);
-    setCode(secretCode.generate(level.seed, { length: 3, maxGuesses: 8 }));
-    setDraft([]);
-    setLink(colorLink.generate(level.seed, { size: 4 }));
-    setPathDraft([]);
-    setNotice('');
-  }
-  function askHint() {
-    setHints(v => v + 1);
-    const hint = isMemory ? fragmentsOfMemory.hint(memory, 1) : isCode ? secretCode.hint(code, 1) : colorLink.hint(link, 1);
-    setNotice(hint.text || 'Study the board carefully.');
-  }
-  function complete() {
-    if (won) { onComplete(); setNotice('Trial cleared. Your next level is waiting.'); }
-  }
-  return <main className="game-shell">
-    <header className="game-topbar"><button className="back-button" onClick={onBack}><ArrowLeft size={17} /> CAMPAIGN</button><span>THE DEVIL'S PLAN <i>/</i> TRIAL {String(level.id).padStart(2, '0')}</span><button className="icon-button" onClick={restart} aria-label="Restart"><RotateCcw size={17} /></button></header>
-    <div className="game-content">
-      <div className="game-kicker">CHAPTER 01 <span>•</span> {level.skill.toUpperCase()}</div>
-      <h1>{level.name}</h1>
-      <div className="game-subline"><span>DIFFICULTY {level.difficulty}/10</span><span><Clock3 size={13} /> {Math.round((level.timeLimitSec || 180) / 60)} MIN</span></div>
-      <div className="game-panel">
-        {isMemory && <><div className="panel-intro"><Brain size={18} /><span>MEMORISE THE PATTERN. THEN REBUILD IT.</span></div><div className="memory-grid" style={{ gridTemplateColumns: `repeat(${memory.size}, 1fr)` }}>{memory.target.map((tile, i) => { const placed = memory.placements[i]; return <button key={i} className={`memory-tile ${memoryStarted ? (placed === null ? 'empty-tile' : `tone-${placed}`) : `tone-${tile}`} ${selectedCell === i ? 'selected-tile' : ''}`} onClick={() => { if (memoryStarted) setSelectedCell(i); }} aria-label={`Memory position ${i + 1}`}>{memoryStarted && placed === null ? '＋' : ''}</button>; })}</div>{memoryStarted && <div className="fragment-palette">{[0,1,2,3,4,5].map(fragment => <button key={fragment} className={`palette-tile tone-${fragment}`} aria-label={`Choose fragment colour ${fragment + 1}`} onClick={() => { if (selectedCell !== null) { setMemory(fragmentsOfMemory.reduce(memory, { type: 'PLACE', cell: selectedCell, fragment })); setSelectedCell(null); } }} />)}</div>}<p className="instruction">{memoryStarted ? (selectedCell === null ? 'Select a position, then choose the fragment colour to place there.' : 'Now choose the fragment colour for this position.') : 'Study the pattern. When you are ready, the board will be hidden and you must rebuild it.'}</p>{memoryStarted && <div className="memory-progress">{Math.round(fragmentsOfMemory.progress(memory) * 100)}% MATCHED</div>}<button className="primary-button full" onClick={() => { if (!memoryStarted) { setMemory(fragmentsOfMemory.reduce(memory, { type: 'START', now: Date.now() })); setMemoryStarted(true); } else { setMemory(fragmentsOfMemory.reduce(memory, { type: 'CHECK' })); } }}>{memoryStarted ? 'CHECK MY BOARD' : 'I’M READY'}</button></>}
-        {isCode && <><div className="panel-intro"><Brain size={18} /><span>CRACK THE THREE-DIGIT CODE. NO REPEATS.</span></div><div className="code-slots">{[0,1,2].map(i => <button key={i} className="code-slot" onClick={() => setDraft(d => d.length === i ? d.slice(0, -1) : d)}>{draft[i] === undefined ? '—' : draft[i]}</button>)}</div><div className="digit-pad">{[0,1,2,3,4,5].map(d => <button key={d} disabled={draft.includes(d) || draft.length >= 3} onClick={() => setDraft(v => [...v, d])}>{d}</button>)}</div><button className="primary-button full" disabled={draft.length !== 3 || code.phase !== 'play'} onClick={() => { setCode(secretCode.reduce(code, { type: 'GUESS', digits: draft })); setDraft([]); }}>SUBMIT GUESS</button><div className="guess-history">{code.guesses.map((g, i) => <div className="guess-row" key={i}><span>{g.digits.join(' · ')}</span><span>{g.exact} EXACT</span><span>{g.misplaced} MISPLACED</span></div>)}</div><p className="instruction">{code.phase === 'lost' ? 'The code escaped you. Restart to try again.' : 'Exact = right digit, right place. Misplaced = right digit, wrong place.'}</p></>}
-        {isLink && <><div className="panel-intro"><Sparkles size={18} /><span>CONNECT EACH PAIR WITHOUT CROSSING.</span></div><div className="link-board" style={{ gridTemplateColumns: `repeat(${link.size}, 1fr)` }}>{Array.from({ length: link.size * link.size }, (_, cell) => { const pairIndex = link.pairs.findIndex(pair => pair.includes(cell)); const pathIndex = link.paths.findIndex(path => path?.includes(cell)); return <button key={cell} className={`link-cell ${pairIndex >= 0 ? `pair-${pairIndex}` : ''} ${pathIndex >= 0 ? `pair-${pathIndex}` : ''}`} onClick={() => setPathDraft(v => [...v, cell])}>{pairIndex >= 0 ? '●' : pathIndex >= 0 ? '•' : ''}</button>; })}</div><div className="pair-list">{link.pairs.map((pair, i) => <button key={i} className={`pair-choice pair-text-${i}`} onClick={() => { const path = pathDraft.length ? pathDraft : [pair[0], pair[1]]; setLink(colorLink.reduce(link, { type: 'SET_PATH', pair: i, cells: path })); setPathDraft([]); }}>PAIR {i + 1} · {pair[0] + 1} → {pair[1] + 1}</button>)}</div><p className="instruction">Select cells in order to sketch a path, then choose its matching pair. Paths must be orthogonal and cannot overlap.</p></>}
-      </div>
-      {notice && <div className="notice"><Lightbulb size={16} />{notice}</div>}
-      {won && <div className="win-panel"><Trophy size={25} /><div><strong>TRIAL CLEARED</strong><span>Your mind is sharper than the room.</span></div><button className="primary-button" onClick={complete}>CONTINUE <ArrowRight size={15} /></button></div>}
-      <div className="game-actions"><button className="subtle-button" onClick={askHint}><Lightbulb size={15} /> HINT <span>{hints} USED</span></button><button className="subtle-button" onClick={restart}><RotateCcw size={15} /> RESTART</button></div>
-    </div>
-  </main>;
+function GameView({level,onBack,onComplete}:{level:typeof levels[number];onBack:()=>void;onComplete:(stars:number,elapsed:number)=>void}) {
+  const [elapsed,setElapsed]=useState(0);const [hints,setHints]=useState(0);const [hintTier,setHintTier]=useState<1|2|3>(1);const [notice,setNotice]=useState('');const [completed,setCompleted]=useState(false);const [selectedPiece,setSelectedPiece]=useState<number|null>(null);
+  useEffect(()=>{const id=window.setInterval(()=>setElapsed(v=>v+1),1000);return()=>window.clearInterval(id);},[]);
+  const memorySize=level.id===10?5:4;
+  const [memory,setMemory]=useState(()=>fragmentsOfMemory.generate(level.seed,{size:memorySize,previewMs:5000}));const [memoryStarted,setMemoryStarted]=useState(false);const [selectedCell,setSelectedCell]=useState<number|null>(null);
+  const [code,setCode]=useState(()=>secretCode.generate(level.seed,{length:3,maxGuesses:8}));const [draft,setDraft]=useState<number[]>([]);
+  const [link,setLink]=useState(()=>colorLink.generate(level.seed,{size:4}));const [pathDraft,setPathDraft]=useState<number[]>([]);
+  const [difference,setDifference]=useState(()=>spotTheDifference.generate(level.seed,{size:4}));
+  const [word,setWord]=useState(()=>wordTower.generate(level.seed,{word:['MIND','TRIAL','LOGIC','BRAIN','CLUE'][level.id%5]}));const [higher,setHigher]=useState(()=>higherOrLower.generate(level.seed,{rounds:5}));
+  const [symmetry,setSymmetry]=useState(()=>symmetricalPuzzle.generate(level.seed,{size:5}));
+  const [pieces,setPieces]=useState(()=>piecePuzzle.generate(level.seed,{size:3}));
+  const [fence,setFence]=useState(()=>loopFence.generate(level.seed,{size:4}));
+  const id=level.gameId;
+  const won=id==='fragments-of-memory'?fragmentsOfMemory.isWon(memory):id==='secret-code'?secretCode.isWon(code):id==='color-link'?colorLink.isWon(link):id==='spot-the-difference'?spotTheDifference.isWon(difference):id==='word-tower'?wordTower.isWon(word):id==='higher-or-lower'?higherOrLower.isWon(higher):id==='symmetrical-puzzle'?symmetricalPuzzle.isWon(symmetry):id==='piece-puzzle'?piecePuzzle.isWon(pieces):loopFence.isWon(fence);
+  const lost=id==='secret-code'?secretCode.isLost(code):id==='higher-or-lower'?higherOrLower.isLost(higher):false;
+  const limit=level.timeLimitSec||180;
+  function restart(){setElapsed(0);setHints(0);setHintTier(1);setNotice('');setCompleted(false);setSelectedPiece(null);setMemory(fragmentsOfMemory.generate(level.seed,{size:memorySize,previewMs:5000}));setMemoryStarted(false);setSelectedCell(null);setCode(secretCode.generate(level.seed,{length:3,maxGuesses:8}));setDraft([]);setLink(colorLink.generate(level.seed,{size:4}));setPathDraft([]);setDifference(spotTheDifference.generate(level.seed,{size:4}));setWord(wordTower.generate(level.seed,{word:['MIND','TRIAL','LOGIC','BRAIN','CLUE'][level.id%5]}));setHigher(higherOrLower.generate(level.seed,{rounds:5}));setSymmetry(symmetricalPuzzle.generate(level.seed,{size:5}));setPieces(piecePuzzle.generate(level.seed,{size:3}));setFence(loopFence.generate(level.seed,{size:4}));}
+  function askHint(){setHints(v=>v+1);const tier=hintTier;setHintTier(v=>v===3?1:(v+1) as 1|2|3);const hint=id==='fragments-of-memory'?fragmentsOfMemory.hint(memory,tier):id==='secret-code'?secretCode.hint(code,tier):id==='color-link'?colorLink.hint(link,tier):id==='spot-the-difference'?spotTheDifference.hint(difference,tier):id==='word-tower'?wordTower.hint(word,tier):id==='higher-or-lower'?higherOrLower.hint(higher,tier):id==='symmetrical-puzzle'?symmetricalPuzzle.hint(symmetry,tier):id==='piece-puzzle'?piecePuzzle.hint(pieces,tier):loopFence.hint(fence,tier);setNotice(hint.text||'Study the puzzle carefully.');}
+  function finish(){if(won&&!completed){const stars=hints===0&&elapsed<=limit?3:hints<=1?2:1;onComplete(stars,elapsed);setCompleted(true);setNotice(`Trial cleared — ${stars} star${stars===1?'':'s'} earned.`);}}
+  const panelIntro=(icon:ReactNode,text:string)=><div className="panel-intro">{icon}<span>{text}</span></div>;
+  return <main className="game-shell"><header className="game-topbar"><button className="back-button" onClick={onBack}><ArrowLeft size={17}/> CAMPAIGN</button><span>THE DEVIL'S PLAN <i>/</i> TRIAL {String(level.id).padStart(2,'0')}</span><button className="icon-button" onClick={restart} aria-label="Restart"><RotateCcw size={17}/></button></header><div className="game-content"><div className="game-kicker">CHAPTER 01 <span>•</span> {level.skill.toUpperCase()}</div><h1>{level.name}</h1><div className="game-subline"><span>DIFFICULTY {level.difficulty}/10</span><span><Clock3 size={13}/> {Math.max(0,Math.ceil((limit-elapsed)/60))} MIN LEFT</span><span>{String(Math.floor(elapsed/60)).padStart(2,'0')}:{String(elapsed%60).padStart(2,'0')}</span></div><div className="timer-track"><div className="timer-fill" style={{width:`${Math.min(100,elapsed/limit*100)}%`}}/></div>
+  <div className="game-panel">
+  {id==='fragments-of-memory'&&<>{panelIntro(<Brain size={18}/>,'MEMORISE THE PATTERN. THEN REBUILD IT.') }<div className="memory-grid" style={{gridTemplateColumns:`repeat(${memory.size},1fr)`}}>{memory.target.map((tile,i)=>{const placed=memory.placements[i];return <button key={i} className={`memory-tile ${memoryStarted?(placed===null?'empty-tile':`tone-${placed}`):`tone-${tile}`}`} onClick={()=>memoryStarted&&setSelectedCell(i)} aria-label={`Memory position ${i+1}`}>{memoryStarted&&placed===null?'＋':''}</button>;})}</div>{memoryStarted&&<div className="fragment-palette">{[0,1,2,3,4,5].map(v=><button key={v} className={`palette-tile tone-${v}`} onClick={()=>{if(selectedCell!==null){setMemory(fragmentsOfMemory.reduce(memory,{type:'PLACE',cell:selectedCell,fragment:v}));setSelectedCell(null);}}}/>)}</div>}<p className="instruction">{memoryStarted?'Select a position, then choose its fragment colour.':'Study the pattern, then hide it and reconstruct the board.'}</p><button className="primary-button full" onClick={()=>{if(!memoryStarted){setMemory(fragmentsOfMemory.reduce(memory,{type:'START',now:Date.now()}));setMemoryStarted(true);}else setMemory(fragmentsOfMemory.reduce(memory,{type:'CHECK'}));}}>{memoryStarted?'CHECK MY BOARD':"I'M READY"}</button></>}
+  {id==='secret-code'&&<>{panelIntro(<Brain size={18}/>,'CRACK THE THREE-DIGIT CODE. NO REPEATS.') }<div className="code-slots">{[0,1,2].map(i=><button key={i} className="code-slot" onClick={()=>setDraft(d=>d.length===i?d.slice(0,-1):d)}>{draft[i]??'—'}</button>)}</div><div className="digit-pad">{[0,1,2,3,4,5].map(d=><button key={d} disabled={draft.includes(d)||draft.length>=3} onClick={()=>setDraft(v=>[...v,d])}>{d}</button>)}</div><button className="primary-button full" disabled={draft.length!==3||code.phase!=='play'} onClick={()=>{setCode(secretCode.reduce(code,{type:'GUESS',digits:draft}));setDraft([]);}}>SUBMIT GUESS</button><div className="guess-history">{code.guesses.map((g,i)=><div className="guess-row" key={i}><span>{g.digits.join(' · ')}</span><span>{g.exact} EXACT</span><span>{g.misplaced} MISPLACED</span></div>)}</div><p className="instruction">Exact = right digit, right place. Misplaced = right digit, wrong place.</p></>}
+  {id==='color-link'&&<>{panelIntro(<Sparkles size={18}/>,'CONNECT EACH PAIR WITHOUT CROSSING.') }<div className="link-board" style={{gridTemplateColumns:`repeat(${link.size},1fr)`}}>{Array.from({length:link.size*link.size},(_,cell)=>{const p=link.pairs.findIndex(pair=>pair.includes(cell));const path=link.paths.findIndex(route=>route?.includes(cell));return <button key={cell} className={`link-cell ${p>=0?`pair-${p}`:''} ${path>=0?`pair-${path}`:''}`} onClick={()=>setPathDraft(v=>[...v,cell])}>{p>=0?'●':path>=0?'•':''}</button>;})}</div><div className="pair-list">{link.pairs.map((pair,i)=><button key={i} className={`pair-choice pair-text-${i}`} onClick={()=>{setLink(colorLink.reduce(link,{type:'SET_PATH',pair:i,cells:pathDraft.length?pathDraft:[pair[0],pair[1]]}));setPathDraft([]);}}>PAIR {i+1} · {pair[0]+1} → {pair[1]+1}</button>)}</div><p className="instruction">Tap a route in order, then select its pair. Every step must be orthogonal.</p></>}
+  {id==='spot-the-difference'&&<>{panelIntro(<Sparkles size={18}/>,'FIND THE ONE POSITION THAT CHANGED.') }<div className="difference-boards">{[0,1].map(board=><div className="difference-grid" key={board}>{difference.board.map((tile,i)=><button key={i} className={`difference-tile tone-${board===1&&i===difference.changedCell?(tile+1)%6:tile}`} onClick={()=>setDifference(s=>spotTheDifference.reduce(s,{type:'SELECT',cell:i}))}/>)}</div>)}</div><p className="instruction">Compare the two grids and tap the altered square in either panel.</p></>}
+  {id==='word-tower'&&<>{panelIntro(<Brain size={18}/>,'REBUILD THE WORD FROM THE SCRAMBLED LETTERS.') }<div className="word-answer">{word.chosen.map((index,i)=><button key={i} className="code-slot word-slot" onClick={()=>setWord(wordTower.reduce(word,{type:'UNDO'}))}>{word.letters[index]}</button>)}</div><div className="letter-rack">{word.letters.map((letter,i)=><button key={i} disabled={word.chosen.includes(i)} onClick={()=>setWord(wordTower.reduce(word,{type:'PICK',index:i}))}>{letter}</button>)}</div><button className="primary-button full" disabled={word.chosen.length!==word.answer.length} onClick={()=>setWord(wordTower.reduce(word,{type:'SUBMIT'}))}>SUBMIT WORD</button><p className="instruction">Use every letter once to build a word associated with the mind and the game.</p></>}
+  {id==='higher-or-lower'&&<>{panelIntro(<Sparkles size={18}/>,'PREDICT THE NEXT NUMBER. FIVE ROUNDS.') }<div className="number-card"><span>ROUND {higher.round+1} / {higher.values.length-1}</span><strong>{higher.values[higher.round]}</strong><small>{higher.correct} CORRECT SO FAR</small></div><div className="higher-actions"><button className="primary-button" disabled={higher.phase!=='play'} onClick={()=>setHigher(higherOrLower.reduce(higher,{type:'GUESS',direction:'higher'}))}>HIGHER ↑</button><button className="primary-button" disabled={higher.phase!=='play'} onClick={()=>setHigher(higherOrLower.reduce(higher,{type:'GUESS',direction:'lower'}))}>LOWER ↓</button></div><p className="instruction">The next value is hidden. Choose whether it will be higher or lower.</p></>}
+  {id==='symmetrical-puzzle'&&<>{panelIntro(<Brain size={18}/>,'COMPLETE THE MIRROR IMAGE.') }<div className="memory-grid" style={{gridTemplateColumns:`repeat(${symmetry.size},1fr)`}}>{symmetry.filled.map((filled,i)=><button key={i} className={`memory-tile ${filled?'tone-1':'empty-tile'}`} onClick={()=>setSymmetry(s=>symmetricalPuzzle.reduce(s,{type:'TOGGLE',cell:i}))}/>)}</div><p className="instruction">Tap squares to fill them. The final pattern must mirror across the centre line.</p></>}
+  {id==='piece-puzzle'&&<>{panelIntro(<Brain size={18}/>,'PUT THE NUMBERED PIECES IN ORDER.') }<div className="memory-grid" style={{gridTemplateColumns:`repeat(${pieces.size},1fr)`}}>{pieces.tiles.map((tile,i)=><button key={i} className={`piece-tile ${tile===i?'piece-correct':''} ${selectedPiece===i?'selected-tile':''}`} onClick={()=>{if(selectedPiece===null)setSelectedPiece(i);else{setPieces(s=>piecePuzzle.reduce(s,{type:'SWAP',a:selectedPiece,b:i}));setSelectedPiece(null);}}}>{tile+1}</button>)}</div><p className="instruction">Select one tile, then another to swap them. Green tiles are in their correct positions.</p></>}
+  {id==='loop-fence'&&<>{panelIntro(<Sparkles size={18}/>,'BUILD ONE CLOSED LOOP AROUND THE GRID.') }<div className="fence-grid">{fence.target.map((edge,i)=><button key={i} className={`fence-edge ${fence.selected.includes(i)?'fence-selected':''}`} onClick={()=>setFence(s=>loopFence.reduce(s,{type:'TOGGLE',edge:i}))}>EDGE {i+1}</button>)}</div><p className="instruction">Select the perimeter edges to close the fence. {fence.selected.length} / {fence.target.length} selected.</p></>}
+  </div>
+  {notice&&<div className="notice"><Lightbulb size={16}/>{notice}</div>}{lost&&<div className="notice">Trial failed. Restart to try the puzzle again.</div>}
+  {won&&<div className="win-panel"><Trophy size={25}/><div><strong>TRIAL CLEARED</strong><span>{completed?'Your result is saved.':'A new trial awaits.'}</span></div><button className="primary-button" onClick={finish}>{completed?'SAVED':'CLAIM STARS'} <ArrowRight size={15}/></button></div>}
+  <div className="game-actions"><button className="subtle-button" onClick={askHint}><Lightbulb size={15}/> HINT <span>{hints} USED · TIER {hintTier}</span></button><button className="subtle-button" onClick={restart}><RotateCcw size={15}/> RESTART</button></div></div></main>;
 }
