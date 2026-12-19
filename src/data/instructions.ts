@@ -21,14 +21,16 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     win: 'Submit the exact three digits in the correct order before you run out of guesses.',
     mistakes: 'Digits cannot repeat. The order matters.'
   },
-  'spot-the-difference': {
-    objective: 'Find the single square whose colour changes between the two grids.',
-    controls: 'Compare the two boards, then tap the square you believe is different in either board.',
+  'count-the-rectangles': {
+    objective: 'Count every axis-aligned rectangle of adjacent cells whose values add up exactly to the target sum.',
+    controls: 'Study the number grid and target. Enter your total using the number field or the minus and plus buttons, then press SUBMIT COUNT. You have three submissions; the third incorrect answer ends the trial.',
     sections: [
-      { heading: '1 · COMPARE BOTH BOARDS', steps: ['The two grids show the same pattern except for one altered position.', 'Scan row by row, comparing the left and right boards in the same position.', 'The altered tile may be a different shade, so compare carefully rather than relying on the overall pattern.'] },
-      { heading: '2 · SELECT THE DIFFERENCE', steps: ['Tap the suspected square in either grid. You only need to identify the matching position; you do not need to tap both boards.', 'A wrong choice is crossed out. Continue comparing the remaining positions and try again.'] }
+      { heading: '1 · WHAT COUNTS AS A RECTANGLE?', steps: ['A rectangle is any unbroken block of cells spanning one or more adjacent rows and one or more adjacent columns. Its sides follow the grid lines; diagonal shapes do not count.', 'A single cell is a rectangle. A horizontal strip, vertical strip or larger block is also a rectangle.', 'Add every number inside the rectangle. It is a match only when the sum equals the target shown above the grid.'] },
+      { heading: '2 · COUNT EVERY DISTINCT POSITION', steps: ['Every different top-left and bottom-right corner pair is a separate rectangle.', 'Overlapping rectangles count separately. A small matching rectangle still counts even if it sits inside a larger one.', 'Do not count the same rectangle twice. Read its top-left and bottom-right corners in the normal top-to-bottom, left-to-right direction.', 'There are no empty rectangles and no diagonal rectangles. All values in this trial are positive whole numbers.'] },
+      { heading: '3 · SUBMIT YOUR TOTAL', steps: ['Enter the number of matching rectangles, not the sum of their values.', 'You may change the number before submitting. Press SUBMIT COUNT when you are ready.', 'A wrong answer uses one of your three submissions. The feedback tells you how many remain, but does not reveal the correct total.', 'The correct total is revealed only after you clear or fail the trial.'] }
     ],
-    win: 'Select the one position that is different.'
+    win: 'Submit the exact number of distinct rectangles whose cell values sum to the target before time expires or you make three incorrect submissions.',
+    mistakes: 'Remember that 1×1 cells count, overlaps count separately, and every contiguous rectangle is considered.'
   },
   'word-tower': {
     objective: 'Rearrange the scrambled letters to form the target word.',
