@@ -141,3 +141,71 @@
 /* Secret Prison bonus challenge */
 .prison-screen{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 20%,#3b090d 0%,#120809 48%,#050304 100%)}.prison-card{width:min(100%,620px);padding:34px;background:linear-gradient(145deg,#28191a,#120e0f);border:1px solid #9d3731;box-shadow:0 0 0 5px #21090b,0 25px 90px #000;text-align:center}.prison-mark{font-size:38px;color:#d84d42;margin-bottom:15px}.prison-card h1{font:900 clamp(38px,8vw,64px) 'Cinzel';color:#f0e2d6;margin:12px 0}.prison-card h1 em{font-style:normal;color:#e04b40}.prison-lead{font:12px 'DM Mono';letter-spacing:2px;color:#e5a99c}.prison-bars{color:#8d3932;margin:20px}.prison-card>p:not(.prison-lead){color:#d5c8bd;line-height:1.7}.prison-riddle{margin:25px 0;padding:22px;background:#0b0809;border:1px solid #63302d}.prison-riddle span{font:10px 'DM Mono';letter-spacing:2px;color:#e56b5d}.prison-riddle h2{font:600 clamp(19px,4vw,25px)/1.5 'Cinzel';color:#f2e6d9}.prison-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.prison-choices button{padding:15px;background:#211819;border:1px solid #59403d;color:#eaded2;font:14px 'DM Sans'}.prison-choices button.chosen{border-color:#ed6759;background:#451b1d}.prison-choices button:disabled{opacity:.65}.prison-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:22px;padding-top:18px;border-top:1px solid #ffffff20}.prison-footer>span{font:10px 'DM Mono';color:#e9a49a}.prison-card>small{display:block;margin-top:18px;color:#a99b91;font-size:11px;line-height:1.5}@media(max-width:520px){.prison-card{padding:24px 18px}.prison-footer{align-items:stretch;flex-direction:column}.prison-footer .primary-button{width:100%}.prison-choices button{padding:13px}}
 .fence-region{fill:#ff2a1a30}
+
+
+/* Fixed, more readable status banners */
+.topbar{
+  position:sticky;top:0;z-index:30;height:88px;
+  padding:0 18px;margin:0 -18px;
+  background:rgba(12,8,9,.97);
+  backdrop-filter:blur(14px);
+  box-shadow:0 8px 24px #0008;
+}
+.game-topbar{
+  position:sticky;top:0;z-index:30;min-height:82px;height:auto;
+  padding:12px 14px;
+  margin:0 -14px;
+  background:rgba(16,12,13,.98);
+  backdrop-filter:blur(14px);
+  box-shadow:0 8px 24px #0009;
+}
+.game-content .game-subline{
+  position:sticky;top:82px;z-index:25;
+  display:flex;flex-wrap:wrap;gap:10px 18px;
+  margin:0 -14px 20px;padding:13px 14px;
+  background:rgba(25,19,20,.98);
+  border-bottom:1px solid #8e343055;
+  box-shadow:0 8px 18px #0007;
+  font-size:12px;line-height:1.45;
+}
+.game-lives b{font-size:17px}
+.campaign-clock{font-size:11px;letter-spacing:.8px}
+.lives-display{padding:10px 14px;gap:9px;font-size:11px}
+.lives-display .life-symbol{font-size:21px}
+.lives-display strong{font-size:21px}
+.lives-display small{font-size:10px}
+.brand-wordmark{font-size:20px}
+.icon-button{width:44px;height:44px}
+.game-topbar>span{font-size:12px}
+.game-kicker{font-size:12px}
+.game-subline .failure-counter{font-size:11px}
+.panel-intro{font-size:12px}
+.game-actions .subtle-button{font-size:11px}
+@media(max-width:600px){
+  .app-shell{padding-left:14px;padding-right:14px}
+  .topbar{height:82px;gap:8px;padding:0 8px;margin:0 -8px}
+  .brand-wordmark{font-size:14px;letter-spacing:.8px}
+  .lives-display{padding:9px 10px;gap:6px}
+  .lives-display strong{font-size:20px}
+  .lives-display small{font-size:9px}
+  .campaign-clock{font-size:9px;letter-spacing:.2px;gap:4px}
+  .campaign-clock svg{width:13px;height:13px}
+  .icon-button{width:40px;height:40px;flex:none}
+  .game-topbar{top:0;min-height:76px;padding:10px 7px;margin:0 -7px;gap:7px}
+  .game-topbar>span{font-size:10px;letter-spacing:.5px}
+  .game-wordmark i{font-size:8px}
+  .back-button{font-size:9px;padding:0 8px;gap:5px}
+  .game-content .game-subline{top:76px;gap:8px 13px;padding:11px 9px;margin:0 -7px 18px;font-size:11px}
+  .game-lives b{font-size:16px}
+  .game-subline .failure-counter{font-size:10px}
+  .game-content h1{font-size:clamp(32px,8vw,44px)}
+  .game-kicker{font-size:11px;letter-spacing:1.2px}
+  .panel-intro{font-size:11px;line-height:1.5}
+  .game-panel{padding:17px}
+  .hero p,.chapter-head p,.level-meta,.level-bottom,.records-empty{font-size:13px}
+  .chapter-head h3{font-size:18px}
+  .level-card strong{font-size:15px}
+  .level-top,.level-bottom{font-size:11px}
+  .completion strong{font-size:28px}
+  .completion span{font-size:11px}
+}
