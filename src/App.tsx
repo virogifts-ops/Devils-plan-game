@@ -47,21 +47,20 @@ export default function App() {
     });
   }
   function failLevel(id:number) {
-    setProgress(previous => {
-      const failures=(previous.failedAttempts[id]||0)+1;
-      if(failures>=5){
-        const reset:SavedProgress={completed:[],stars:{},bestTimes:{},failedAttempts:{}};
-        localStorage.setItem('devils-plan-progress',JSON.stringify(reset));
-        void writeCampaign(reset);
-        setActiveLevel(null);
-        setShowGameOver(true);
-        return reset;
-      }
-      const next={...previous,failedAttempts:{...previous.failedAttempts,[id]:failures}};
-      localStorage.setItem('devils-plan-progress',JSON.stringify(next));
-      void writeCampaign(next);
-      return next;
-    });
+    const failures=(progress.failedAttempts[id]||0)+1;
+    if(failures>=5){
+      const reset:SavedProgress={completed:[],stars:{},bestTimes:{},failedAttempts:{}};
+      localStorage.setItem('devils-plan-progress',JSON.stringify(reset));
+      void writeCampaign(reset);
+      setProgress(reset);
+      setActiveLevel(null);
+      setShowGameOver(true);
+      return;
+    }
+    const next={...progress,failedAttempts:{...progress.failedAttempts,[id]:failures}};
+    localStorage.setItem('devils-plan-progress',JSON.stringify(next));
+    void writeCampaign(next);
+    setProgress(next);
   }
   if (current) return <GameView key={current.id} level={current} failures={progress.failedAttempts[current.id]||0} onFail={() => failLevel(current.id)} onBack={() => setActiveLevel(null)} onComplete={(stars, elapsed) => finishLevel(current.id, stars, elapsed)} />;
   return <main className="app-shell">
