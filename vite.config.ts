@@ -10,7 +10,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: [],
+      includeAssets: ['icons/icon.svg'],
       manifest: {
         name: "The Devil's Plan — Solo",
         short_name: "Devil's Plan",
