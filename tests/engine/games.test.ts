@@ -177,7 +177,7 @@ describe('regression: gameplay bugs found in play-testing',()=>{
 
 describe('Count the Rectangles',()=>{
  const cfg={rows:4,cols:4,target:8,valueMin:1,valueMax:6,minSolutions:3,maxSolutions:6,mode:'count' as const};
- it('enumerates each distinct axis-aligned rectangle, including single cells and overlaps',()=>{expect(countAllRectangles([[8,1],[1,7]],8)).toEqual([{r1:0,c1:0,r2:0,c2:0},{r1:1,c1:1,r2:1,c2:1}]);});
+ it('enumerates each distinct axis-aligned rectangle, including single cells and overlaps',()=>{expect(countAllRectangles([[8,1],[1,7]],8)).toEqual([{r1:0,c1:0,r2:0,c2:0},{r1:0,c1:1,r2:1,c2:1},{r1:1,c1:0,r2:1,c2:1}]);});
  it('generates deterministic, correctly tuned puzzles',()=>{const a=countTheRectangles.generate(4102,cfg),b=countTheRectangles.generate(4102,cfg);expect(a).toEqual(b);expect(a.totalCount).toBeGreaterThanOrEqual(cfg.minSolutions);expect(a.totalCount).toBeLessThanOrEqual(cfg.maxSolutions);expect(countAllRectangles(a.grid,a.target).length).toBe(a.totalCount);});
  it('wins on the exact count and loses after three wrong submissions',()=>{const s=countTheRectangles.generate(4102,cfg);expect(countTheRectangles.isWon(countTheRectangles.reduce(s,{type:'SUBMIT_COUNT',count:s.totalCount}))).toBe(true);let wrong=s;for(let i=0;i<3;i++)wrong=countTheRectangles.reduce(wrong,{type:'SUBMIT_COUNT',count:s.totalCount+100});expect(countTheRectangles.isLost(wrong)).toBe(true);});
 });
