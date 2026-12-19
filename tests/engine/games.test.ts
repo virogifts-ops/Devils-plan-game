@@ -33,7 +33,7 @@ describe('seeded puzzle generation',()=>{
  it('is deterministic across all Chapter 1 modules',()=>{
   expect(fragmentsOfMemory.generate(4101,{size:4,previewMs:5000})).toEqual(fragmentsOfMemory.generate(4101,{size:4,previewMs:5000}));
   expect(secretCode.generate(4104,{length:3,maxGuesses:8})).toEqual(secretCode.generate(4104,{length:3,maxGuesses:8}));
-  expect(colorLink.generate(4107,{size:4})).toEqual(colorLink.generate(4107,{size:4}));
+  expect(colorLink.generate(4107,{size:5})).toEqual(colorLink.generate(4107,{size:5}));
   expect(spotTheDifference.generate(4102,{size:4})).toEqual(spotTheDifference.generate(4102,{size:4}));
   expect(wordTower.generate(4103,{word:'TRIAL'})).toEqual(wordTower.generate(4103,{word:'TRIAL'}));
   expect(higherOrLower.generate(4106,{rounds:5})).toEqual(higherOrLower.generate(4106,{rounds:5}));
@@ -49,14 +49,14 @@ describe('seeded puzzle generation',()=>{
   expect(balanceMancala.generate(4218,{stonesPerPit:4,aiDepth:4})).toEqual(balanceMancala.generate(4218,{stonesPerPit:4,aiDepth:4}));
   expect(divineTest.generate(4217,{})).toEqual(divineTest.generate(4217,{}));
  });
- it('always creates adjacent, disjoint Color Link pairs',()=>{for(let seed=0;seed<100;seed++){const s=colorLink.generate(seed,{size:4});const cells=s.pairs.flat();expect(new Set(cells).size).toBe(cells.length);for(const [a,b] of s.pairs)expect(Math.abs(Math.floor(a/4)-Math.floor(b/4))+Math.abs(a%4-b%4)).toBe(1);}});
+ it('creates three distant, disjoint Color Link pairs on a 5x5 board',()=>{for(let seed=0;seed<100;seed++){const s=colorLink.generate(seed,{size:5});expect(s.size).toBe(5);expect(s.pairs).toHaveLength(3);const cells=s.pairs.flat();expect(new Set(cells).size).toBe(cells.length);for(const [a,b] of s.pairs)expect(Math.abs(Math.floor(a/5)-Math.floor(b/5))+Math.abs(a%5-b%5)).toBeGreaterThan(1);}});
  it('never creates equal adjacent Higher or Lower values',()=>{for(let seed=0;seed<100;seed++){const s=higherOrLower.generate(seed,{rounds:8});for(let i=1;i<s.values.length;i++)expect(s.values[i]).not.toBe(s.values[i-1]);}});
 });
 
 describe('reducer integrity',()=>{
  it('does not mutate memory state',()=>{const state=fragmentsOfMemory.generate(4101,{size:4,previewMs:5000});const playing=fragmentsOfMemory.reduce(state,{type:'START',now:1000});const next=fragmentsOfMemory.reduce(playing,{type:'PLACE',cell:0,fragment:2});expect(playing.placements[0]).toBeNull();expect(next.placements[0]).toBe(2);});
  it('wins Secret Code only for the exact sequence',()=>{const state=secretCode.generate(4104,{length:3,maxGuesses:8});const won=secretCode.reduce(state,{type:'GUESS',digits:state.secret});expect(secretCode.isWon(won)).toBe(true);expect(secretCode.isLost(won)).toBe(false);});
- it('rejects a non-adjacent Color Link path',()=>{const state=colorLink.generate(4107,{size:4});const [start,end]=state.pairs[0];expect(colorLink.reduce(state,{type:'SET_PATH',pair:0,cells:[start,start,end]}).paths).toHaveLength(0);});
+ it('rejects a non-adjacent Color Link path',()=>{const state=colorLink.generate(4107,{size:5});const [start,end]=state.pairs[0];expect(colorLink.reduce(state,{type:'SET_PATH',pair:0,cells:[start,start,end]}).paths).toHaveLength(0);});
  it('accepts the correct Spot the Difference cell',()=>{const state=spotTheDifference.generate(4102,{size:4});expect(spotTheDifference.isWon(spotTheDifference.reduce(state,{type:'SELECT',cell:state.changedCell}))).toBe(true);});
  it('accepts a correctly ordered word',()=>{const state=wordTower.generate(1,{word:'MIND'});const chosen=state.answer.split('').map(letter=>state.letters.indexOf(letter));const picked=chosen.reduce((s,index)=>wordTower.reduce(s,{type:'PICK',index}),state);expect(wordTower.isWon(wordTower.reduce(picked,{type:'SUBMIT'}))).toBe(true);});
  it('allows a complete higher/lower perfect run',()=>{const state=higherOrLower.generate(5,{rounds:3});const won=state.values.slice(0,-1).reduce((s,value,i)=>higherOrLower.reduce(s,{type:'GUESS',direction:state.values[i+1]>value?'higher':'lower'}),state);expect(higherOrLower.isWon(won)).toBe(true);});
@@ -80,12 +80,14 @@ describe('regression: gameplay bugs found in play-testing',()=>{
   s=fragmentsOfMemory.reduce(s,{type:'CHECK'});expect(fragmentsOfMemory.isWon(s)).toBe(true);
  });
  it('Fragments of Memory ignores a check before the memorise phase ends',()=>{const s=fragmentsOfMemory.generate(4101,{size:4,previewMs:8000});expect(fragmentsOfMemory.reduce(s,{type:'CHECK'})).toBe(s);});
- it('Color Link is not won by connecting only one pair (sparse array bug)',()=>{
-  let s=colorLink.generate(4107,{size:4});
-  s=colorLink.reduce(s,{type:'SET_PATH',pair:2,cells:[s.pairs[2][0],s.pairs[2][1]]});expect(colorLink.isWon(s)).toBe(false);
-  for(const i of [0,1])s=colorLink.reduce(s,{type:'SET_PATH',pair:i,cells:[s.pairs[i][0],s.pairs[i][1]]});
+ it('Color Link requires continuous paths covering the entire board',()=>{
+  const state={size:3,pairs:[[0,2],[3,5],[6,8]] as [number,number][],paths:[],phase:'play' as const};
+  let s=colorLink.reduce(state,{type:'SET_PATH',pair:0,cells:[0,1,2]});
+  s=colorLink.reduce(s,{type:'SET_PATH',pair:1,cells:[3,4,5]});
+  expect(colorLink.isWon(s)).toBe(false);
+  s=colorLink.reduce(s,{type:'SET_PATH',pair:2,cells:[6,7,8]});
   expect(colorLink.isWon(s)).toBe(true);
-  s=colorLink.reduce(colorLink.generate(4107,{size:4}),{type:'CLEAR_PATH',pair:0});expect(s.paths).toHaveLength(0);
+  s=colorLink.reduce(state,{type:'CLEAR_PATH',pair:0});expect(s.paths).toHaveLength(0);
  });
  it('Mancala grants an extra turn for ending in your own store and passes the turn otherwise',()=>{
   const s=balanceMancala.generate(1,{stonesPerPit:4,aiDepth:4});
