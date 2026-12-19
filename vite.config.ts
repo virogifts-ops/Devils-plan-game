@@ -16,7 +16,7 @@ export default defineConfig({
         background_color: '#101311',
         display: 'standalone',
         start_url: '/',
-        icons: []
+        icons: [{ src: '/icons/icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }]
       },
       workbox: { navigateFallback: '/index.html' }
     })
