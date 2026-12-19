@@ -74,3 +74,16 @@
 .pair-choice{min-width:calc(33.333% - 8px);padding:11px 8px}
 
 .failure-counter{color:#d18b70;font:9px 'DM Mono';letter-spacing:.7px;margin-left:auto}
+
+.campaign-clock{display:flex;align-items:center;gap:7px;color:var(--gold);font:9px 'DM Mono';letter-spacing:1px;white-space:nowrap}
+.game-subline .total-clock{color:var(--gold);font-weight:700}
+.records-section{margin:34px 0 10px;padding:22px;background:#171313;border:1px solid #514444}
+.records-section h2{margin:7px 0 18px;font:500 25px 'Cinzel';color:#eee4d7}
+.records-empty{color:#9f958a;font:11px 'DM Mono';line-height:1.6}
+.records-list{list-style:none;padding:0;margin:0;display:grid;gap:0}
+.records-list li{display:flex;align-items:center;gap:13px;padding:12px 0;border-top:1px solid #ffffff16}
+.record-rank{color:var(--gold);font:12px 'DM Mono';width:22px}
+.record-name{display:grid;gap:4px;flex:1;font:13px 'Cinzel';color:#e7ded1}
+.record-name small{font:8px 'DM Mono';letter-spacing:1px;color:#93877d}
+.records-list li>strong{font:14px 'DM Mono';color:var(--gold);font-variant-numeric:tabular-nums}
+@media(max-width:520px){.campaign-clock{font-size:8px;letter-spacing:.4px;gap:4px}.records-section{padding:16px}}
