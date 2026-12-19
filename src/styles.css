@@ -128,3 +128,11 @@
 /* Readable, concise trial briefings */
 .briefing-panel{width:min(100%,720px);padding:27px 36px 24px}.briefing-topline{font-size:10px;letter-spacing:1.4px}.briefing-eyebrow{font-size:11px}.briefing-panel h3{font-size:18px;margin-bottom:18px}.briefing-objective,.briefing-control,.briefing-win{padding:15px 17px;margin:10px 0}.briefing-objective>span,.briefing-control>span,.briefing-win>strong{font-size:11px}.briefing-objective p,.briefing-control p,.briefing-win p{font-size:16px;line-height:1.55}.briefing-sections{margin-top:12px;gap:8px}.briefing-section{padding:16px 18px}.briefing-section h4{font-size:14px;margin-bottom:11px}.briefing-section ol{gap:10px}.briefing-section li{font-size:15px;line-height:1.55;color:#eee2d8}.briefing-section li::marker{font-size:12px}.briefing-win small{font-size:13px;line-height:1.55}.briefing-footer{padding-top:16px;padding-bottom:24px}.briefing-countdown{font-size:11px}.briefing-countdown strong{font-size:17px}
 @media(max-width:520px){.briefing-panel{max-height:96vh;padding:22px 17px 18px}.briefing-topline{font-size:9px}.briefing-eyebrow{font-size:10px}.briefing-panel h3{font-size:17px}.briefing-objective,.briefing-control,.briefing-win{padding:13px 14px}.briefing-objective p,.briefing-control p,.briefing-win p{font-size:15px;line-height:1.55}.briefing-section{padding:14px 15px}.briefing-section h4{font-size:13px}.briefing-section li{font-size:15px;line-height:1.55}.briefing-footer{bottom:-18px;margin:16px -17px -18px;padding:13px 17px 18px}.briefing-countdown{font-size:10px}}
+
+
+/* Fix briefing divider overlapping instruction copy */
+.briefing-panel:after{display:none}
+.briefing-footer{bottom:0;margin-bottom:0;z-index:2;flex-shrink:0}
+.briefing-panel{padding-bottom:0;scroll-padding-bottom:20px}
+.briefing-sections,.briefing-objective,.briefing-control,.briefing-win{position:relative;z-index:1}
+@media(max-width:520px){.briefing-footer{bottom:0;margin:16px -17px 0;padding:13px 17px 18px}.briefing-panel{padding-bottom:0}}
