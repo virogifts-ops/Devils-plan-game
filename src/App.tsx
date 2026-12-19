@@ -26,12 +26,12 @@ const GLYPHS = ['●', '▲', '■', '◆', '★', '✚'];
 const TONE_NAMES = ['red', 'gold', 'green', 'blue', 'violet', 'white'];
 const isAdjacent = (a: number, b: number, size: number) => Math.abs(Math.floor(a / size) - Math.floor(b / size)) + Math.abs((a % size) - (b % size)) === 1;
 
-type SavedProgress = { completed: number[]; stars: Record<number, number>; bestTimes: Record<number, number>; failedAttempts: Record<number, number>; campaignDeadline: number | null; lives: number; chaptersRewarded: number[] };
+type SavedProgress = { completed: number[]; stars: Record<number, number>; bestTimes: Record<number, number>; failedAttempts: Record<number, number>; campaignDeadline: number | null; lives: number; chaptersRewarded: number[]; inPrison: boolean; prisonAttempted: boolean };
 const CAMPAIGN_TIME_SEC = 60 * 60;
 const formatClock = (seconds: number) => `${String(Math.floor(Math.max(0,seconds)/60)).padStart(2,'0')}:${String(Math.max(0,seconds)%60).padStart(2,'0')}`;
 const loadProgress = (): SavedProgress => {
-  try { const saved = JSON.parse(localStorage.getItem('devils-plan-progress') || '{"completed":[],"stars":{},"bestTimes":{}}'); return { ...saved, failedAttempts: saved.failedAttempts || {}, campaignDeadline: saved.campaignDeadline ?? null, lives: typeof saved.lives === 'number' ? saved.lives : 10, chaptersRewarded: saved.chaptersRewarded || [] }; }
-  catch { return { completed: [], stars: {}, bestTimes: {}, failedAttempts: {}, campaignDeadline: null, lives: 10, chaptersRewarded: [] }; }
+  try { const saved = JSON.parse(localStorage.getItem('devils-plan-progress') || '{"completed":[],"stars":{},"bestTimes":{}}'); return { ...saved, failedAttempts: saved.failedAttempts || {}, campaignDeadline: saved.campaignDeadline ?? null, lives: typeof saved.lives === 'number' ? saved.lives : 10, chaptersRewarded: saved.chaptersRewarded || [], inPrison: !!saved.inPrison, prisonAttempted: !!saved.prisonAttempted }; }
+  catch { return { completed: [], stars: {}, bestTimes: {}, failedAttempts: {}, campaignDeadline: null, lives: 10, chaptersRewarded: [], inPrison: false, prisonAttempted: false }; }
 };
 
 export default function App() {
@@ -41,7 +41,7 @@ export default function App() {
   const [showGameOver, setShowGameOver] = useState(false);
   const [campaignSecondsLeft,setCampaignSecondsLeft]=useState(CAMPAIGN_TIME_SEC);
   const campaignExpired=useRef(false);
-  useEffect(()=>{let active=true;readCampaign().then(saved=>{if(active&&saved){const restored={completed:saved.completed,stars:saved.stars,bestTimes:saved.bestTimes,failedAttempts:saved.failedAttempts||{},campaignDeadline:saved.campaignDeadline??null,lives:typeof saved.lives==='number'?saved.lives:10,chaptersRewarded:saved.chaptersRewarded||[]};setProgress(restored);localStorage.setItem('devils-plan-progress',JSON.stringify(restored));}});return()=>{active=false;};},[]);
+  useEffect(()=>{let active=true;readCampaign().then(saved=>{if(active&&saved){const restored={completed:saved.completed,stars:saved.stars,bestTimes:saved.bestTimes,failedAttempts:saved.failedAttempts||{},campaignDeadline:saved.campaignDeadline??null,lives:typeof saved.lives==='number'?saved.lives:10,chaptersRewarded:saved.chaptersRewarded||[],inPrison:!!saved.inPrison,prisonAttempted:!!saved.prisonAttempted};setProgress(restored);localStorage.setItem('devils-plan-progress',JSON.stringify(restored));}});return()=>{active=false;};},[]);
   useEffect(()=>{const deadline=progress.campaignDeadline;if(!deadline){setCampaignSecondsLeft(CAMPAIGN_TIME_SEC);campaignExpired.current=false;return;}const tick=()=>{const remaining=Math.max(0,Math.ceil((deadline-Date.now())/1000));setCampaignSecondsLeft(remaining);if(remaining===0&&!campaignExpired.current){campaignExpired.current=true;const reset:SavedProgress={completed:[],stars:{},bestTimes:{},failedAttempts:{},campaignDeadline:null,lives:10,chaptersRewarded:[]};localStorage.setItem('devils-plan-progress',JSON.stringify(reset));void writeCampaign(reset);setProgress(reset);setActiveLevel(null);setShowGameOver(true);}};tick();const timer=window.setInterval(tick,1000);return()=>window.clearInterval(timer);},[progress.campaignDeadline]);
   function spendLives(amount:number){if(progress.lives<amount)return false;const next={...progress,lives:progress.lives-amount};setProgress(next);localStorage.setItem('devils-plan-progress',JSON.stringify(next));void writeCampaign(next);return true;}
   function enterLevel(id:number){if(!progress.campaignDeadline){const started={...progress,campaignDeadline:Date.now()+CAMPAIGN_TIME_SEC*1000};setProgress(started);localStorage.setItem('devils-plan-progress',JSON.stringify(started));void writeCampaign(started);}setActiveLevel(id);}
@@ -62,12 +62,11 @@ export default function App() {
   function failLevel(id:number) {
     const failures=(progress.failedAttempts[id]||0)+1;
     if(failures>=5){
-      const reset:SavedProgress={completed:[],stars:{},bestTimes:{},failedAttempts:{},campaignDeadline:null,lives:10,chaptersRewarded:[]};
-      localStorage.setItem('devils-plan-progress',JSON.stringify(reset));
-      void writeCampaign(reset);
-      setProgress(reset);
+      const sentToPrison:SavedProgress={...progress,failedAttempts:{...progress.failedAttempts,[id]:failures},inPrison:true,prisonAttempted:false};
+      localStorage.setItem('devils-plan-progress',JSON.stringify(sentToPrison));
+      void writeCampaign(sentToPrison);
+      setProgress(sentToPrison);
       setActiveLevel(null);
-      setShowGameOver(true);
       return;
     }
     const next={...progress,failedAttempts:{...progress.failedAttempts,[id]:failures}};
@@ -75,6 +74,7 @@ export default function App() {
     void writeCampaign(next);
     setProgress(next);
   }
+  if (progress.inPrison) return <PrisonView lives={progress.lives} onEscape={() => { const next={...progress,lives:progress.lives+5,failedAttempts:{},inPrison:false,prisonAttempted:true}; localStorage.setItem('devils-plan-progress',JSON.stringify(next)); void writeCampaign(next); setProgress(next); }} onFail={() => { const reset:SavedProgress={completed:[],stars:{},bestTimes:{},failedAttempts:{},campaignDeadline:null,lives:10,chaptersRewarded:[],inPrison:false,prisonAttempted:true}; localStorage.setItem('devils-plan-progress',JSON.stringify(reset)); void writeCampaign(reset); setProgress(reset); setShowGameOver(true); }} />;
   if (current) return <GameView key={current.id} level={current} failures={progress.failedAttempts[current.id]||0} lives={progress.lives} onSpendLives={spendLives} campaignSecondsLeft={campaignSecondsLeft} onFail={() => failLevel(current.id)} onBack={() => setActiveLevel(null)} onContinue={() => { const nextLevel = levels.find(level => level.id > current.id && level.status === 'playable'); setActiveLevel(nextLevel?.id ?? null); }} onComplete={(stars, elapsed) => finishLevel(current.id, stars, elapsed)} />;
   return <main className="app-shell">
     <header className="topbar"><div className="brand-wordmark" aria-label="The Devil’s Plan">THE DEVIL’S <span>PLAN</span></div><div className="lives-display" aria-label={`${progress.lives} lives remaining`}><span className="life-symbol">♥</span><strong>{progress.lives}</strong><small>LIVES</small></div><div className="campaign-clock"><Clock3 size={14}/><span>CAMPAIGN {formatClock(campaignSecondsLeft)}</span></div><button className="icon-button" aria-label="Statistics" onClick={() => document.getElementById('campaign-stats')?.scrollIntoView({behavior:'smooth'})}><Trophy size={18}/></button></header>
@@ -167,4 +167,12 @@ function GameView({level,failures,lives,onSpendLives,campaignSecondsLeft,onFail,
   <div className="game-actions"><button className="subtle-button" onClick={askHint}><Lightbulb size={15}/> HINT <span>1 LIFE · {hints} USED</span></button><button className="subtle-button" onClick={autoClear} disabled={lives<5||over}> <Sparkles size={15}/> AUTO-CLEAR <span>5 LIVES</span></button><button className="subtle-button" onClick={()=>{setInstructionsSeconds(0);setInstructionsUnlocked(true);setInstructionsOpen(true);}}><BookOpen size={15}/> FULL INSTRUCTIONS</button><button className="subtle-button" onClick={restart}><RotateCcw size={15}/> RESTART</button></div></div>
   {instructionsOpen&&instructions&&<div className="briefing-overlay" role="dialog" aria-modal="true" aria-labelledby="briefing-title"><section className="briefing-panel"><div className="briefing-topline"><span>THE DEVIL’S PLAN</span><span>OFFICIAL TRIAL BRIEFING</span></div><div className="briefing-emblem">♟</div><div className="briefing-eyebrow">LEVEL {String(level.id).padStart(2,'0')} · CHAPTER 0{level.chapter}</div><h2 id="briefing-title">INSTRUCTIONS</h2><h3>{level.name}</h3><div className="briefing-objective"><span>OBJECTIVE</span><p>{instructions.objective}</p></div><div className="briefing-control"><span>WHAT TO PRESS</span><p>{instructions.controls}</p></div><div className="briefing-sections"><article className="briefing-section"><h4>HOW TO PLAY</h4><ol>{instructions.sections.flatMap(section=>section.steps).slice(0,5).map((step,i)=><li key={i}>{step}</li>)}</ol></article></div><div className="briefing-win"><strong>TO CLEAR THIS TRIAL</strong><p>{instructions.win}</p>{instructions.mistakes&&<small>{instructions.mistakes}</small>}</div><div className="briefing-footer"><div className="briefing-countdown">{instructionsUnlocked?'BRIEFING COMPLETE':<>READ CAREFULLY · <strong>{String(instructionsSeconds).padStart(2,'0')}s</strong></>}</div><button className="primary-button" disabled={!instructionsUnlocked} onClick={()=>setInstructionsOpen(false)}>{instructionsUnlocked?'BEGIN TRIAL':'PLEASE READ' } <ArrowRight size={15}/></button></div></section></div>}
   </main>;
+}
+
+
+function PrisonView({lives,onEscape,onFail}:{lives:number;onEscape:()=>void;onFail:()=>void}) {
+ const [choice,setChoice]=useState(''); const [submitted,setSubmitted]=useState(false);
+ const correct=choice==='SEVEN';
+ function submit(){if(!choice||submitted)return;setSubmitted(true);if(choice==='SEVEN')onEscape();else onFail();}
+ return <main className="prison-screen"><div className="prison-card"><div className="prison-mark">♟</div><div className="eyebrow">THE DEVIL’S PLAN · SECRET CHAMBER</div><h1>THE <em>PRISON.</em></h1><p className="prison-lead">Five failures. One final chance.</p><div className="prison-bars">━━━━━━━━━━━━━━━━━━━━</div><p>You have been sent to the Secret Prison. Solve this one bonus challenge correctly to escape and claim <strong>5 extra lives</strong>.</p><div className="prison-riddle"><span>ONE CHANCE ONLY</span><h2>“I am an odd number. Remove one letter and I become even. What number am I?”</h2></div><div className="prison-choices">{[['SEVEN','Seven'],['ELEVEN','Eleven'],['NINE','Nine'],['THIRTEEN','Thirteen']].map(([value,label])=><button key={value} className={choice===value?'chosen':''} disabled={submitted} onClick={()=>setChoice(value)}>{label}</button>)}</div><div className="prison-footer"><span>♥ {lives} LIVES · ONE ATTEMPT</span><button className="primary-button" disabled={!choice||submitted} onClick={submit}>SUBMIT FINAL ANSWER <ArrowRight size={15}/></button></div><small>Correct answer: escape and receive 5 lives. Wrong answer: the campaign ends.</small></div></main>
 }
