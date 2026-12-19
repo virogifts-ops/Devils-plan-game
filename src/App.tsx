@@ -103,7 +103,9 @@ function GameView({level,seedOffset,failures,lives,onSpendLives,campaignSecondsL
   const [memory,setMemory]=useState(()=>fragmentsOfMemory.generate(baseSeed,{size:memorySize,previewMs}));const [memoryStarted,setMemoryStarted]=useState(false);const [selectedCell,setSelectedCell]=useState<number|null>(null);
   const [code,setCode]=useState(()=>secretCode.generate(baseSeed,{length:3,maxGuesses:8}));const [draft,setDraft]=useState<number[]>([]);
   const [link,setLink]=useState(()=>colorLink.generate(baseSeed,{size:5}));const [pathDraft,setPathDraft]=useState<number[]>([]);
-  const rectangleConfig={rows:4,cols:4,target:8,valueMin:1,valueMax:6,minSolutions:3,maxSolutions:6,mode:'count' as const};\n  const [rectangles,setRectangles]=useState<RectangleState>(()=>countTheRectangles.generate(baseSeed,rectangleConfig));\n  const [rectangleDraft,setRectangleDraft]=useState('');
+  const rectangleConfig={rows:6,cols:6,target:11,valueMin:1,valueMax:6,minSolutions:8,maxSolutions:18,mode:'count' as const};
+  const [rectangles,setRectangles]=useState<RectangleState>(()=>countTheRectangles.generate(baseSeed,rectangleConfig));
+  const [rectangleDraft,setRectangleDraft]=useState('');
   const [word,setWord]=useState(()=>wordTower.generate(baseSeed,{word:wordFor(baseSeed)}));const [higher,setHigher]=useState(()=>higherOrLower.generate(baseSeed,{rounds:5}));
   const [symmetry,setSymmetry]=useState(()=>symmetricalPuzzle.generate(baseSeed,{size:5}));
   const [pieces,setPieces]=useState(()=>piecePuzzle.generate(baseSeed,{size:3}));
