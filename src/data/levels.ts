@@ -14,7 +14,7 @@ export interface LevelDef {
 
 export const levels: LevelDef[] = [
   { id: 1, gameId: 'fragments-of-memory', name: 'Fragments of Memory', chapter: 1, difficulty: 1, skill: 'Memory', origin: 'S1', timeLimitSec: 120, seed: 4101, isBoss: false, status: 'playable' },
-  { id: 2, gameId: 'spot-the-difference', name: 'Spot the Difference', chapter: 1, difficulty: 1, skill: 'Perception', origin: 'S3', timeLimitSec: 120, seed: 4102, isBoss: false, status: 'playable' },
+  { id: 2, gameId: 'count-the-rectangles', name: 'Count the Rectangles', chapter: 1, difficulty: 1, skill: 'Perception', origin: 'S3', timeLimitSec: 120, seed: 4102, isBoss: false, status: 'playable' },
   { id: 3, gameId: 'word-tower', name: 'Word Tower', chapter: 1, difficulty: 2, skill: 'Language', origin: 'S1', timeLimitSec: 180, seed: 4103, isBoss: false, status: 'playable' },
   { id: 4, gameId: 'secret-code', name: 'Secret Code', chapter: 1, difficulty: 2, skill: 'Deduction', origin: 'S3', timeLimitSec: 180, seed: 4104, isBoss: false, status: 'playable' },
   { id: 5, gameId: 'symmetrical-puzzle', name: 'Symmetrical Puzzle', chapter: 1, difficulty: 2, skill: 'Spatial', origin: 'S3', timeLimitSec: 180, seed: 4105, isBoss: false, status: 'playable' },
