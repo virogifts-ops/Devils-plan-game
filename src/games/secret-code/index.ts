@@ -35,7 +35,7 @@ export const secretCode: GameModule<CodeState, CodeConfig, CodeAction> = {
       const index = state.secret.findIndex((digit, i) => !state.guesses.some(g => g.digits[i] === digit));
       return { tier, type: 'reveal', cell: [0, Math.max(0, index)] };
     }
-    const candidates = state.secret.map((digit, index) => ({ type: 'GUESS', digits: state.secret.map((d, i) => i === index ? d : (d + 1) % 6) }));
+    const candidates = state.secret.map((_, index) => ({ type: 'GUESS', digits: state.secret.map((d, i) => i === index ? d : (d + 1) % 6) }));
     return { tier, type: 'solveStep', text: 'The secret uses distinct digits. Compare each guess against the feedback before committing.' , action: candidates[0] };
   },
   progress: state => Math.min(1, state.guesses.length / state.maxGuesses)
