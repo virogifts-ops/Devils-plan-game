@@ -1,7 +1,7 @@
 import Dexie, {type Table} from 'dexie';
 export interface CampaignRecord{id:'campaign';completed:number[];stars:Record<number,number>;bestTimes:Record<number,number>}
 class DevilPlanDatabase extends Dexie{
- campaign!:Table<CampaignRecord,'id'>;
+ campaign!:Table<CampaignRecord,string>;
  constructor(){super('devils-plan-solo');this.version(1).stores({campaign:'id'});}
 }
 export const gameDb=new DevilPlanDatabase();
