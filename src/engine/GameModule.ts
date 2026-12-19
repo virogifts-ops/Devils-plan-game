@@ -1,6 +1,6 @@
 export type Skill =
   | 'memory' | 'deduction' | 'spatial' | 'strategy'
-  | 'planning' | 'logic' | 'probability' | 'speed' | 'language';
+  | 'planning' | 'logic' | 'probability' | 'speed' | 'language' | 'arithmetic' | 'induction';
 
 export interface GameMeta {
   name: string;
