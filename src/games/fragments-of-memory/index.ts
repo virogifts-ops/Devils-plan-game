@@ -62,5 +62,5 @@ export const fragmentsOfMemory: GameModule<MemoryState, MemoryConfig, MemoryActi
     if (tier === 2) return { tier, type: 'reveal', cell: cell < 0 ? undefined : [Math.floor(cell / state.size), cell % state.size] };
     return { tier, type: 'solveStep', text: 'Place the highlighted fragment in its matching position.', action: cell < 0 ? undefined : { type: 'PLACE', cell, fragment: state.target[cell] } };
   },
-  progress: state => state.placements.reduce((total, value, index) => total + (value === state.target[index] ? 1 : 0), 0) / state.target.length
+  progress: state => state.placements.reduce<number>((total, value, index) => total + (value === state.target[index] ? 1 : 0), 0) / state.target.length
 };
