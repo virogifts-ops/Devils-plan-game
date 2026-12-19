@@ -44,7 +44,7 @@ export default function App() {
 
 function GameView({level,onBack,onComplete}:{level:typeof levels[number];onBack:()=>void;onComplete:(stars:number,elapsed:number)=>void}) {
   const [elapsed,setElapsed]=useState(0);const [hints,setHints]=useState(0);const [hintTier,setHintTier]=useState<1|2|3>(1);const [notice,setNotice]=useState('');const [completed,setCompleted]=useState(false);const [selectedPiece,setSelectedPiece]=useState<number|null>(null);
-  useEffect(()=>{const id=window.setInterval(()=>setElapsed(v=>v+1),1000);return()=>window.clearInterval(id);},[]);
+  useEffect(()=>{const id=window.setInterval(()=>setElapsed(v=>Math.min(v+1,level.timeLimitSec||180)),1000);return()=>window.clearInterval(id);},[level.timeLimitSec]);\n  useEffect(()=>{if(id!=='fragments-of-memory'||memoryStarted||memory.phase!=='preview')return;const timer=window.setTimeout(()=>{setMemory(s=>fragmentsOfMemory.reduce(s,{type:'START',now:Date.now()}));setMemoryStarted(true);},5000);return()=>window.clearTimeout(timer);},[id,memoryStarted,memory.phase]);
   const memorySize=level.id===10?5:4;
   const [memory,setMemory]=useState(()=>fragmentsOfMemory.generate(level.seed,{size:memorySize,previewMs:5000}));const [memoryStarted,setMemoryStarted]=useState(false);const [selectedCell,setSelectedCell]=useState<number|null>(null);
   const [code,setCode]=useState(()=>secretCode.generate(level.seed,{length:3,maxGuesses:8}));const [draft,setDraft]=useState<number[]>([]);
