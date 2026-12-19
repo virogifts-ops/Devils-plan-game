@@ -35,6 +35,7 @@ export default function App() {
     setProgress(previous => {
       const next = { completed: [...new Set([...previous.completed, id])], stars: { ...previous.stars, [id]: Math.max(previous.stars[id] || 0, stars) }, bestTimes: { ...previous.bestTimes, [id]: Math.min(previous.bestTimes[id] || Number.MAX_SAFE_INTEGER, elapsed) } };
       localStorage.setItem('devils-plan-progress', JSON.stringify(next));
+      void writeCampaign(next);
       return next;
     });
   }
