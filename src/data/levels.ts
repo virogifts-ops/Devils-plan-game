@@ -62,7 +62,7 @@ export const levels: LevelDef[] = [
   { id: 47, gameId: 'weight-of-words', name: 'Weight of Words Hard', chapter: 5, difficulty: 10, skill: 'Cryptarithm', origin: 'New', timeLimitSec: 840, seed: 4247, isBoss: false, status: 'planned' },
   { id: 48, gameId: 'balance-mancala', name: 'Balance Mancala Hard', chapter: 5, difficulty: 10, skill: 'Strategy', origin: 'S2', timeLimitSec: 720, seed: 4248, isBoss: false, status: 'planned' },
   { id: 49, gameId: 'gauntlet-two', name: 'The Gauntlet II', chapter: 5, difficulty: 10, skill: 'Mixed', origin: 'S2/S3', timeLimitSec: 540, seed: 4249, isBoss: true, status: 'planned' },
-  { id: 50, gameId: 'devils-plan-finale', name: 'The Devil's Plan', chapter: 5, difficulty: 10, skill: 'All', origin: 'Meta', timeLimitSec: 1200, seed: 4250, isBoss: true, status: 'planned' }
+  { id: 50, gameId: 'devils-plan-finale', name: "The Devil's Plan", chapter: 5, difficulty: 10, skill: 'All', origin: 'Meta', timeLimitSec: 1200, seed: 4250, isBoss: true, status: 'planned' }
 ];
 
 export const chapters = [
