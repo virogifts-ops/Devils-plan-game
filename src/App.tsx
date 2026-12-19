@@ -1,19 +1,18 @@
-import { useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, Brain, Check, ChevronRight, Clock3, Crown, Lightbulb, LockKeyhole, RotateCcw, Sparkles, Trophy } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowLeft, ArrowRight, Brain, Check, ChevronRight, Clock3, Lightbulb, LockKeyhole, RotateCcw, Sparkles, Trophy } from 'lucide-react';
 import { chapters, levels } from './data/levels';
 import { fragmentsOfMemory } from './games/fragments-of-memory';
 import { secretCode } from './games/secret-code';
 import { colorLink } from './games/color-link';
 
 type GameId = 'fragments-of-memory' | 'secret-code' | 'color-link';
-const gameModules = { 'fragments-of-memory': fragmentsOfMemory, 'secret-code': secretCode, 'color-link': colorLink };
 
 export default function App() {
   const [activeLevel, setActiveLevel] = useState<number | null>(null);
   const [completed, setCompleted] = useState<number[]>(() => JSON.parse(localStorage.getItem('devils-plan-completed') || '[]'));
   const [showIntro, setShowIntro] = useState(true);
   const current = levels.find(level => level.id === activeLevel);
-  const unlocked = useMemo(() => new Set([1, ...completed.map(id => id + 1)]), [completed]);
+  const playableLevels = levels.filter(level => level.status === 'playable');
 
   function finishLevel(id: number) {
     const next = [...new Set([...completed, id])];
@@ -52,8 +51,9 @@ export default function App() {
             </div>
             {chapter.id === 1 ? <div className="level-grid">{levels.filter(l => l.chapter === 1).map(level => {
               const done = completed.includes(level.id);
-              const open = unlocked.has(level.id);
               const playable = level.status === 'playable';
+              const playableIndex = playableLevels.findIndex(item => item.id === level.id);
+              const open = playable && (playableIndex === 0 || completed.includes(playableLevels[playableIndex - 1]?.id ?? -1));
               return <button key={level.id} className={`level-card ${done ? 'done' : ''} ${!open || !playable ? 'muted' : ''}`} disabled={!open || !playable} onClick={() => setActiveLevel(level.id)}>
                 <span className="level-top"><span>LEVEL {String(level.id).padStart(2, '0')}</span>{done ? <Check size={14} /> : !playable ? <LockKeyhole size={13} /> : <ChevronRight size={15} />}</span>
                 <strong>{level.name}</strong><span className="level-meta">{level.skill.toUpperCase()} <i>·</i> {level.difficulty}/10</span>
@@ -75,6 +75,7 @@ function GameView({ level, onBack, onComplete }: { level: typeof levels[number];
   const [memorySeed, setMemorySeed] = useState(0);
   const [memory, setMemory] = useState(() => fragmentsOfMemory.generate(level.seed, { size: level.id === 10 ? 5 : 4, previewMs: 5000 }));
   const [memoryStarted, setMemoryStarted] = useState(false);
+  const [selectedCell, setSelectedCell] = useState<number | null>(null);
   const [code, setCode] = useState(() => secretCode.generate(level.seed, { length: 3, maxGuesses: 8 }));
   const [draft, setDraft] = useState<number[]>([]);
   const [link, setLink] = useState(() => colorLink.generate(level.seed, { size: 4 }));
@@ -89,6 +90,7 @@ function GameView({ level, onBack, onComplete }: { level: typeof levels[number];
     setMemorySeed(v => v + 1);
     setMemory(fragmentsOfMemory.generate(level.seed + memorySeed + 1, { size: level.id === 10 ? 5 : 4, previewMs: 5000 }));
     setMemoryStarted(false);
+    setSelectedCell(null);
     setCode(secretCode.generate(level.seed, { length: 3, maxGuesses: 8 }));
     setDraft([]);
     setLink(colorLink.generate(level.seed, { size: 4 }));
@@ -110,7 +112,7 @@ function GameView({ level, onBack, onComplete }: { level: typeof levels[number];
       <h1>{level.name}</h1>
       <div className="game-subline"><span>DIFFICULTY {level.difficulty}/10</span><span><Clock3 size={13} /> {Math.round((level.timeLimitSec || 180) / 60)} MIN</span></div>
       <div className="game-panel">
-        {isMemory && <><div className="panel-intro"><Brain size={18} /><span>MEMORISE THE PATTERN. THEN REBUILD IT.</span></div><div className="memory-grid" style={{ gridTemplateColumns: `repeat(${memory.size}, 1fr)` }}>{memory.target.map((tile, i) => <button key={i} className={`memory-tile tone-${tile}`} onClick={() => { if (!memoryStarted) { setMemory(fragmentsOfMemory.reduce(memory, { type: 'START', now: Date.now() })); setMemoryStarted(true); } else setMemory(fragmentsOfMemory.reduce(memory, { type: 'PLACE', cell: i, fragment: tile })); }} aria-label={`Memory tile ${i + 1}`}>{memoryStarted ? (memory.placements[i] === null ? '?' : '✓') : ''}</button>)}</div><p className="instruction">{memoryStarted ? 'Tap a tile to place the remembered fragment. Match every position.' : 'Study the pattern, then tap the board to begin your reconstruction.'}</p>{memoryStarted && <div className="memory-progress">{Math.round(fragmentsOfMemory.progress(memory) * 100)}% MATCHED</div>}<button className="primary-button full" onClick={() => { if (!memoryStarted) { setMemory(fragmentsOfMemory.reduce(memory, { type: 'START', now: Date.now() })); setMemoryStarted(true); } else { setMemory(fragmentsOfMemory.reduce(memory, { type: 'CHECK' })); } }}>{memoryStarted ? 'CHECK MY BOARD' : 'I’M READY'}</button></>}
+        {isMemory && <><div className="panel-intro"><Brain size={18} /><span>MEMORISE THE PATTERN. THEN REBUILD IT.</span></div><div className="memory-grid" style={{ gridTemplateColumns: `repeat(${memory.size}, 1fr)` }}>{memory.target.map((tile, i) => { const placed = memory.placements[i]; return <button key={i} className={`memory-tile ${memoryStarted ? (placed === null ? 'empty-tile' : `tone-${placed}`) : `tone-${tile}`} ${selectedCell === i ? 'selected-tile' : ''}`} onClick={() => { if (memoryStarted) setSelectedCell(i); }} aria-label={`Memory position ${i + 1}`}>{memoryStarted && placed === null ? '＋' : ''}</button>; })}</div>{memoryStarted && <div className="fragment-palette">{[0,1,2,3,4,5].map(fragment => <button key={fragment} className={`palette-tile tone-${fragment}`} aria-label={`Choose fragment colour ${fragment + 1}`} onClick={() => { if (selectedCell !== null) { setMemory(fragmentsOfMemory.reduce(memory, { type: 'PLACE', cell: selectedCell, fragment })); setSelectedCell(null); } }} />)}</div>}<p className="instruction">{memoryStarted ? (selectedCell === null ? 'Select a position, then choose the fragment colour to place there.' : 'Now choose the fragment colour for this position.') : 'Study the pattern. When you are ready, the board will be hidden and you must rebuild it.'}</p>{memoryStarted && <div className="memory-progress">{Math.round(fragmentsOfMemory.progress(memory) * 100)}% MATCHED</div>}<button className="primary-button full" onClick={() => { if (!memoryStarted) { setMemory(fragmentsOfMemory.reduce(memory, { type: 'START', now: Date.now() })); setMemoryStarted(true); } else { setMemory(fragmentsOfMemory.reduce(memory, { type: 'CHECK' })); } }}>{memoryStarted ? 'CHECK MY BOARD' : 'I’M READY'}</button></>}
         {isCode && <><div className="panel-intro"><Brain size={18} /><span>CRACK THE THREE-DIGIT CODE. NO REPEATS.</span></div><div className="code-slots">{[0,1,2].map(i => <button key={i} className="code-slot" onClick={() => setDraft(d => d.length === i ? d.slice(0, -1) : d)}>{draft[i] === undefined ? '—' : draft[i]}</button>)}</div><div className="digit-pad">{[0,1,2,3,4,5].map(d => <button key={d} disabled={draft.includes(d) || draft.length >= 3} onClick={() => setDraft(v => [...v, d])}>{d}</button>)}</div><button className="primary-button full" disabled={draft.length !== 3 || code.phase !== 'play'} onClick={() => { setCode(secretCode.reduce(code, { type: 'GUESS', digits: draft })); setDraft([]); }}>SUBMIT GUESS</button><div className="guess-history">{code.guesses.map((g, i) => <div className="guess-row" key={i}><span>{g.digits.join(' · ')}</span><span>{g.exact} EXACT</span><span>{g.misplaced} MISPLACED</span></div>)}</div><p className="instruction">{code.phase === 'lost' ? 'The code escaped you. Restart to try again.' : 'Exact = right digit, right place. Misplaced = right digit, wrong place.'}</p></>}
         {isLink && <><div className="panel-intro"><Sparkles size={18} /><span>CONNECT EACH PAIR WITHOUT CROSSING.</span></div><div className="link-board" style={{ gridTemplateColumns: `repeat(${link.size}, 1fr)` }}>{Array.from({ length: link.size * link.size }, (_, cell) => { const pairIndex = link.pairs.findIndex(pair => pair.includes(cell)); const pathIndex = link.paths.findIndex(path => path?.includes(cell)); return <button key={cell} className={`link-cell ${pairIndex >= 0 ? `pair-${pairIndex}` : ''} ${pathIndex >= 0 ? `pair-${pathIndex}` : ''}`} onClick={() => setPathDraft(v => [...v, cell])}>{pairIndex >= 0 ? '●' : pathIndex >= 0 ? '•' : ''}</button>; })}</div><div className="pair-list">{link.pairs.map((pair, i) => <button key={i} className={`pair-choice pair-text-${i}`} onClick={() => { const path = pathDraft.length ? pathDraft : [pair[0], pair[1]]; setLink(colorLink.reduce(link, { type: 'SET_PATH', pair: i, cells: path })); setPathDraft([]); }}>PAIR {i + 1} · {pair[0] + 1} → {pair[1] + 1}</button>)}</div><p className="instruction">Select cells in order to sketch a path, then choose its matching pair. Paths must be orthogonal and cannot overlap.</p></>}
       </div>
