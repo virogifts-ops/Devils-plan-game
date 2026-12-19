@@ -68,15 +68,15 @@ describe('reducer integrity',()=>{
  it('identifies the counterfeit coin correctly',()=>{const state=scaleGame.generate(4212,{coinCount:9,maxWeighings:3});expect(scaleGame.isWon(scaleGame.reduce(state,{type:'IDENTIFY',coin:state.oddCoin}))).toBe(true);});
  it('solves Secret Number with the correct target',()=>{const state=secretNumber.generate(4213,{min:1,max:100,maxGuesses:10});expect(secretNumber.isWon(secretNumber.reduce(state,{type:'GUESS',value:state.target}))).toBe(true);});
  it('solves the Virus Game when the correct infected players are selected',()=>{const state=virusGame.generate(4211,{npcCount:6,virusCount:2,statementsPerNpc:2});const selected=state.npcs.filter(n=>n.role==='virus').reduce((s,n)=>virusGame.reduce(s,{type:'TOGGLE',npcId:n.id}),state);expect(virusGame.isWon(virusGame.reduce(selected,{type:'SUBMIT'}))).toBe(true);});
- it('solves Loop Fence only after selecting the full outer loop',()=>{const state=loopFence.generate(9,{size:4});expect(state.target).toHaveLength(16);const won=state.target.reduce((s,edge)=>loopFence.reduce(s,{type:'TOGGLE',edge}),state);expect(loopFence.isWon(won)).toBe(true);});
+ it('solves Loop Fence only after selecting the full outline of the shaded region',()=>{const state=loopFence.generate(9,{size:4});const won=state.target.reduce((acc,edge)=>loopFence.reduce(acc,{type:'TOGGLE',edge}),state);expect(loopFence.isWon(won)).toBe(true);expect(loopFence.isWon(loopFence.reduce(state,{type:'TOGGLE',edge:state.target[0]}))).toBe(false);});
 });
 describe('regression: gameplay bugs found in play-testing',()=>{
  it('Fragments of Memory reports how many squares are right instead of silently ignoring a failed check',()=>{
   let s=fragmentsOfMemory.reduce(fragmentsOfMemory.generate(4101,{size:4,previewMs:8000}),{type:'START',now:0});
   s.target.forEach((t,i)=>{s=fragmentsOfMemory.reduce(s,{type:'PLACE',cell:i,fragment:i===3?(t+1)%6:t});});
   s=fragmentsOfMemory.reduce(s,{type:'CHECK'});
-  expect(fragmentsOfMemory.isWon(s)).toBe(false);expect(s.lastCheck).toEqual({correct:15,total:16});
-  s=fragmentsOfMemory.reduce(s,{type:'PLACE',cell:3,fragment:s.target[3]});expect(s.lastCheck).toBeNull();
+  expect(fragmentsOfMemory.isWon(s)).toBe(false);expect(s.lastCheck).toEqual({correct:15,total:16,wrong:[3]});
+  s=fragmentsOfMemory.reduce(s,{type:'PLACE',cell:3,fragment:s.target[3]});expect(s.lastCheck?.wrong).toEqual([3]);
   s=fragmentsOfMemory.reduce(s,{type:'CHECK'});expect(fragmentsOfMemory.isWon(s)).toBe(true);
  });
  it('Fragments of Memory ignores a check before the memorise phase ends',()=>{const s=fragmentsOfMemory.generate(4101,{size:4,previewMs:8000});expect(fragmentsOfMemory.reduce(s,{type:'CHECK'})).toBe(s);});
@@ -152,10 +152,25 @@ describe('regression: gameplay bugs found in play-testing',()=>{
    let lo=1,hi=100;while(s.phase==='play'){const g=Math.floor((lo+hi)/2);s=secretNumber.reduce(s,{type:'GUESS',value:g});const f=s.guesses[s.guesses.length-1].feedback;if(f==='higher')lo=g+1;else if(f==='lower')hi=g-1;if(lo>hi){lo=1;hi=100;}}
    expect(s.guesses.length).toBeLessThanOrEqual(10);}
  });
- it('Loop Fence edge numbering matches the drawn board perimeter',()=>{
-  const s=loopFence.generate(0,{size:4});const hCount=4*5;
-  const coords=s.target.map(i=>i<hCount?{h:true,row:Math.floor(i/4),col:i%4}:{h:false,row:Math.floor((i-hCount)/5),col:(i-hCount)%5});
-  expect(coords.filter(c=>c.h&&c.row===0)).toHaveLength(4);expect(coords.filter(c=>c.h&&c.row===4)).toHaveLength(4);
-  expect(coords.filter(c=>!c.h&&c.col===0)).toHaveLength(4);expect(coords.filter(c=>!c.h&&c.col===4)).toHaveLength(4);
+ it('Loop Fence outline is always a single simple loop around the shaded squares',()=>{
+  for(let seed=0;seed<200;seed++){const s=loopFence.generate(seed,{size:4});const n=4,hCount=n*(n+1);const degree=new Map<number,number>();const bump=(r:number,c:number)=>degree.set(r*(n+1)+c,(degree.get(r*(n+1)+c)||0)+1);
+   for(const e of s.target){if(e<hCount){const r=Math.floor(e/n),c=e%n;bump(r,c);bump(r,c+1);}else{const v=e-hCount;const r=Math.floor(v/(n+1)),c=v%(n+1);bump(r,c);bump(r+1,c);}}
+   for(const d of degree.values())expect(d).toBe(2);
+   expect(s.region.length).toBeGreaterThanOrEqual(3);
+   const inRegion=(r:number,c:number)=>r>=0&&c>=0&&r<n&&c<n&&s.region.includes(r*n+c);
+   for(const e of s.target){const sides=e<hCount?[inRegion(Math.floor(e/n)-1,e%n),inRegion(Math.floor(e/n),e%n)]:[inRegion(Math.floor((e-hCount)/(n+1)),(e-hCount)%(n+1)-1),inRegion(Math.floor((e-hCount)/(n+1)),(e-hCount)%(n+1))];expect(sides[0]!==sides[1]).toBe(true);}}
+ });
+ it('a replayed trial (different seed) deals a different puzzle',()=>{
+  const distinct=(make:(seed:number)=>unknown)=>new Set(Array.from({length:25},(_,i)=>JSON.stringify(make(4100+i*7919)))).size;
+  expect(distinct(seed=>loopFence.generate(seed,{size:4}))).toBeGreaterThan(5);
+  expect(distinct(seed=>fragmentsOfMemory.generate(seed,{size:4,previewMs:8000}))).toBeGreaterThan(20);
+  expect(distinct(seed=>secretCode.generate(seed,{length:3,maxGuesses:8}))).toBeGreaterThan(10);
+  expect(distinct(seed=>colorLink.generate(seed,{size:5}))).toBeGreaterThan(5);
+  expect(distinct(seed=>virusGame.generate(seed,{npcCount:6,virusCount:2,statementsPerNpc:2}))).toBeGreaterThan(20);
+  expect(distinct(seed=>symmetricalPuzzle.generate(seed,{size:5}))).toBeGreaterThan(20);
+  expect(distinct(seed=>secretNumber.generate(seed,{min:1,max:100,maxGuesses:10}))).toBeGreaterThan(20);
+ });
+ it('Mancala can start with the AI and with a different seed count',()=>{
+  const ai=balanceMancala.generate(1,{stonesPerPit:5,aiDepth:4,aiFirst:true});expect(ai.currentPlayer).toBe(1);expect(ai.pits[0]).toBe(5);
  });
 });

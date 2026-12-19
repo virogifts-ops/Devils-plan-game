@@ -9,8 +9,8 @@ export interface MemoryState {
   phase: 'preview' | 'play' | 'won';
   previewEndsAt: number;
   previewMs: number;
-  /** Result of the most recent failed CHECK (cleared as soon as the board changes). */
-  lastCheck: { correct: number; total: number } | null;
+  /** Result of the most recent failed CHECK (kept until the next check so wrong squares stay marked while you fix them). */
+  lastCheck: { correct: number; total: number; wrong: number[] } | null;
 }
 export type MemoryAction =
   | { type: 'START'; now: number }
@@ -45,20 +45,21 @@ export const fragmentsOfMemory: GameModule<MemoryState, MemoryConfig, MemoryActi
       if (!Number.isInteger(action.fragment) || action.fragment < 0 || action.fragment > 5) return state;
       const placements = [...state.placements];
       placements[action.cell] = action.fragment;
-      return { ...state, placements, lastCheck: null };
+      return { ...state, placements };
     }
     if (action.type === 'CLEAR') {
       if (!Number.isInteger(action.cell) || action.cell < 0 || action.cell >= state.placements.length) return state;
       const placements = [...state.placements];
       placements[action.cell] = null;
-      return { ...state, placements, lastCheck: null };
+      return { ...state, placements };
     }
     if (action.type === 'CHECK') {
       const correct = state.placements.reduce<number>((total, value, index) => total + (value === state.target[index] ? 1 : 0), 0);
       const total = state.target.length;
+      const wrong = state.target.flatMap((value, index) => (state.placements[index] === value ? [] : [index]));
       return correct === total
-        ? { ...state, phase: 'won', lastCheck: { correct, total } }
-        : { ...state, lastCheck: { correct, total } };
+        ? { ...state, phase: 'won', lastCheck: { correct, total, wrong } }
+        : { ...state, lastCheck: { correct, total, wrong } };
     }
     return state;
   },
