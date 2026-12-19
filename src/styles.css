@@ -119,3 +119,7 @@
 .briefing-countdown strong{color:#f0b5a6;font-size:15px}
 .briefing-footer .primary-button{min-width:160px}
 @media(max-width:520px){.briefing-overlay{padding:9px}.briefing-panel{max-height:96vh;padding:21px 18px 18px}.briefing-topline{font-size:7px;letter-spacing:1px}.briefing-footer{bottom:-18px;margin:16px -18px -18px;padding:13px 18px 18px}.briefing-footer .primary-button{min-width:130px;padding:12px 13px}.briefing-section li{font-size:11px}.instruction-open-button{padding:8px}.instruction-open-button span{display:none}.game-top-actions{gap:7px}}
+
+
+/* Lives economy */
+.lives-display{display:flex;align-items:center;gap:7px;padding:7px 11px;border:1px solid #8e3430;background:#1d1011;color:#e9c7b8;font:9px 'DM Mono';letter-spacing:1px;white-space:nowrap}.lives-display .life-symbol{color:#d94b45;font-size:17px;line-height:1}.lives-display strong{font-size:16px;color:#fff0e7;font-variant-numeric:tabular-nums}.lives-display small{color:#b98f82;font-size:8px}.game-lives{color:#e7a39a!important}.game-lives b{color:#ed7770;font-weight:700}.game-actions{flex-wrap:wrap;gap:8px}.game-actions .subtle-button{font-size:9px}@media(max-width:520px){.lives-display{padding:6px 8px;gap:5px}.lives-display strong{font-size:14px}.lives-display small{font-size:7px}.topbar{gap:8px}.brand-wordmark{font-size:12px}.campaign-clock{font-size:7px}.game-actions{justify-content:space-between}.game-actions .subtle-button{font-size:8px;gap:5px}}
