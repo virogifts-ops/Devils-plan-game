@@ -68,7 +68,7 @@ export default function App() {
     void writeCampaign(next);
     setProgress(next);
   }
-  if (current) return <GameView key={current.id} level={current} failures={progress.failedAttempts[current.id]||0} campaignSecondsLeft={campaignSecondsLeft} onFail={() => failLevel(current.id)} onBack={() => setActiveLevel(null)} onComplete={(stars, elapsed) => finishLevel(current.id, stars, elapsed)} />;
+  if (current) return <GameView key={current.id} level={current} failures={progress.failedAttempts[current.id]||0} campaignSecondsLeft={campaignSecondsLeft} onFail={() => failLevel(current.id)} onBack={() => setActiveLevel(null)} onContinue={() => { const nextLevel = levels.find(level => level.id > current.id && level.status === 'playable'); setActiveLevel(nextLevel?.id ?? null); }} onComplete={(stars, elapsed) => finishLevel(current.id, stars, elapsed)} />;
   return <main className="app-shell">
     <header className="topbar"><div className="brand-wordmark" aria-label="The Devil’s Plan">THE DEVIL’S <span>PLAN</span></div><div className="campaign-clock"><Clock3 size={14}/><span>CAMPAIGN {formatClock(campaignSecondsLeft)}</span></div><button className="icon-button" aria-label="Statistics" onClick={() => document.getElementById('campaign-stats')?.scrollIntoView({behavior:'smooth'})}><Trophy size={18}/></button></header>
     <section className="hero"><div className="eyebrow"><span className="eyebrow-line"/> THE MIND IS THE ONLY WEAPON <span className="eyebrow-line"/></div><h1>WELCOME TO<br/><em>THE GAME.</em></h1><p>Fifty trials. One mind. No one to save you.</p><div className="hero-rule"><span>SEASON ONE</span><span>50 LEVELS</span><span>5 CHAPTERS</span></div></section>
@@ -83,7 +83,7 @@ export default function App() {
   </main>;
 }
 
-function GameView({level,failures,campaignSecondsLeft,onFail,onBack,onComplete}:{level:typeof levels[number];failures:number;campaignSecondsLeft:number;onFail:()=>void;onBack:()=>void;onComplete:(stars:number,elapsed:number)=>void}) {
+function GameView({level,failures,campaignSecondsLeft,onFail,onBack,onContinue,onComplete}:{level:typeof levels[number];failures:number;campaignSecondsLeft:number;onFail:()=>void;onBack:()=>void;onContinue:()=>void;onComplete:(stars:number,elapsed:number)=>void}) {
   const [elapsed,setElapsed]=useState(0);const [hints,setHints]=useState(0);const [hintTier,setHintTier]=useState<1|2|3>(1);const [notice,setNotice]=useState('');const [completed,setCompleted]=useState(false);const [selectedPiece,setSelectedPiece]=useState<number|null>(null);
   const memorySize=level.id===10?5:4;const previewMs=memorySize*2000;const [attempt,setAttempt]=useState(0);const failureRecorded=useRef(false);const [activePair,setActivePair]=useState<number|null>(null);const [linkPointerDown,setLinkPointerDown]=useState(false);const linkDragRef=useRef(false);const [previewLeft,setPreviewLeft]=useState(previewMs/1000);
   const [memory,setMemory]=useState(()=>fragmentsOfMemory.generate(level.seed,{size:memorySize,previewMs}));const [memoryStarted,setMemoryStarted]=useState(false);const [selectedCell,setSelectedCell]=useState<number|null>(null);
@@ -152,6 +152,6 @@ function GameView({level,failures,campaignSecondsLeft,onFail,onBack,onComplete}:
   </div>
   {notice&&!over&&<div className="notice"><Lightbulb size={16}/>{notice}</div>}
   {lost&&<div className="notice failed"><span>{campaignTimedOut?'The 60-minute campaign clock has expired.':timedOut&&!solved?'The level timer has expired.':'Trial failed.'} {failures+1>=5?'This was your fifth failure. The campaign is over.':'You have '+(4-failures)+' attempt'+(4-failures===1?'':'s')+' remaining on this level.'}</span>{failures+1<5&&<button className="primary-button" onClick={restart}>TRY AGAIN</button>}</div>}
-  {won&&<div className="win-panel"><Trophy size={25}/><div><strong>TRIAL CLEARED</strong><span>{completed?`Your result is saved${notice?' — '+notice.replace(/^Trial cleared — /,''):'.'}`:'Saving your result…'}</span></div><button className="primary-button" onClick={onBack}>CONTINUE <ArrowRight size={15}/></button></div>}
+  {won&&<div className="win-panel"><Trophy size={25}/><div><strong>TRIAL CLEARED</strong><span>{completed?`Your result is saved${notice?' — '+notice.replace(/^Trial cleared — /,''):'.'}`:'Saving your result…'}</span></div><button className="primary-button" onClick={onContinue}>CONTINUE <ArrowRight size={15}/></button></div>}
   <div className="game-actions"><button className="subtle-button" onClick={askHint}><Lightbulb size={15}/> HINT <span>{hints} USED · TIER {hintTier}</span></button><button className="subtle-button" onClick={restart}><RotateCcw size={15}/> RESTART</button></div></div></main>;
 }
