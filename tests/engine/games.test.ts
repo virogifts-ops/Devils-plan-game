@@ -1,45 +1,35 @@
-import { describe, expect, it } from 'vitest';
-import { fragmentsOfMemory } from '../../src/games/fragments-of-memory';
-import { secretCode } from '../../src/games/secret-code';
-import { colorLink } from '../../src/games/color-link';
+import {describe,expect,it} from 'vitest';
+import {fragmentsOfMemory} from '../../src/games/fragments-of-memory';
+import {secretCode} from '../../src/games/secret-code';
+import {colorLink} from '../../src/games/color-link';
+import {spotTheDifference} from '../../src/games/spot-the-difference';
+import {wordTower} from '../../src/games/word-tower';
+import {higherOrLower} from '../../src/games/higher-or-lower';
+import {symmetricalPuzzle} from '../../src/games/symmetrical-puzzle';
+import {piecePuzzle} from '../../src/games/piece-puzzle';
+import {loopFence} from '../../src/games/loop-fence';
 
-describe('deterministic game generation', () => {
-  it('generates the same memory board for the same seed', () => {
-    expect(fragmentsOfMemory.generate(4101, { size: 4, previewMs: 5000 }))
-      .toEqual(fragmentsOfMemory.generate(4101, { size: 4, previewMs: 5000 }));
-  });
-
-  it('generates the same secret code for the same seed', () => {
-    expect(secretCode.generate(4104, { length: 3, maxGuesses: 8 }))
-      .toEqual(secretCode.generate(4104, { length: 3, maxGuesses: 8 }));
-  });
-
-  it('generates the same Color Link endpoints for the same seed', () => {
-    expect(colorLink.generate(4107, { size: 4 }))
-      .toEqual(colorLink.generate(4107, { size: 4 }));
-  });
+describe('seeded puzzle generation',()=>{
+ it('is deterministic across all Chapter 1 modules',()=>{
+  expect(fragmentsOfMemory.generate(4101,{size:4,previewMs:5000})).toEqual(fragmentsOfMemory.generate(4101,{size:4,previewMs:5000}));
+  expect(secretCode.generate(4104,{length:3,maxGuesses:8})).toEqual(secretCode.generate(4104,{length:3,maxGuesses:8}));
+  expect(colorLink.generate(4107,{size:4})).toEqual(colorLink.generate(4107,{size:4}));
+  expect(spotTheDifference.generate(4102,{size:4})).toEqual(spotTheDifference.generate(4102,{size:4}));
+  expect(wordTower.generate(4103,{word:'TRIAL'})).toEqual(wordTower.generate(4103,{word:'TRIAL'}));
+  expect(higherOrLower.generate(4106,{rounds:5})).toEqual(higherOrLower.generate(4106,{rounds:5}));
+  expect(symmetricalPuzzle.generate(4105,{size:5})).toEqual(symmetricalPuzzle.generate(4105,{size:5}));
+  expect(piecePuzzle.generate(4108,{size:3})).toEqual(piecePuzzle.generate(4108,{size:3}));
+  expect(loopFence.generate(4109,{size:4})).toEqual(loopFence.generate(4109,{size:4}));
+ });
+ it('always creates adjacent, disjoint Color Link pairs',()=>{for(let seed=0;seed<100;seed++){const s=colorLink.generate(seed,{size:4});const cells=s.pairs.flat();expect(new Set(cells).size).toBe(cells.length);for(const [a,b] of s.pairs)expect(Math.abs(Math.floor(a/4)-Math.floor(b/4))+Math.abs(a%4-b%4)).toBe(1);}});
+ it('never creates equal adjacent Higher or Lower values',()=>{for(let seed=0;seed<100;seed++){const s=higherOrLower.generate(seed,{rounds:8});for(let i=1;i<s.values.length;i++)expect(s.values[i]).not.toBe(s.values[i-1]);}});
 });
 
-describe('pure game reducers', () => {
-  it('does not mutate the memory state when placing a fragment', () => {
-    const state = fragmentsOfMemory.generate(4101, { size: 4, previewMs: 5000 });
-    const playing = fragmentsOfMemory.reduce(state, { type: 'START', now: 1000 });
-    const next = fragmentsOfMemory.reduce(playing, { type: 'PLACE', cell: 0, fragment: 2 });
-    expect(playing.placements[0]).toBeNull();
-    expect(next.placements[0]).toBe(2);
-  });
-
-  it('wins the code game only when every digit is correct', () => {
-    const state = secretCode.generate(4104, { length: 3, maxGuesses: 8 });
-    const won = secretCode.reduce(state, { type: 'GUESS', digits: state.secret });
-    expect(secretCode.isWon(won)).toBe(true);
-    expect(secretCode.isLost(won)).toBe(false);
-  });
-
-  it('rejects a non-adjacent Color Link path', () => {
-    const state = colorLink.generate(4107, { size: 4 });
-    const [start, end] = state.pairs[0];
-    const invalid = colorLink.reduce(state, { type: 'SET_PATH', pair: 0, cells: [start, start, end] });
-    expect(invalid.paths).toHaveLength(0);
-  });
+describe('reducer integrity',()=>{
+ it('does not mutate memory state',()=>{const state=fragmentsOfMemory.generate(4101,{size:4,previewMs:5000});const playing=fragmentsOfMemory.reduce(state,{type:'START',now:1000});const next=fragmentsOfMemory.reduce(playing,{type:'PLACE',cell:0,fragment:2});expect(playing.placements[0]).toBeNull();expect(next.placements[0]).toBe(2);});
+ it('wins Secret Code only for the exact sequence',()=>{const state=secretCode.generate(4104,{length:3,maxGuesses:8});const won=secretCode.reduce(state,{type:'GUESS',digits:state.secret});expect(secretCode.isWon(won)).toBe(true);expect(secretCode.isLost(won)).toBe(false);});
+ it('rejects a non-adjacent Color Link path',()=>{const state=colorLink.generate(4107,{size:4});const [start,end]=state.pairs[0];expect(colorLink.reduce(state,{type:'SET_PATH',pair:0,cells:[start,start,end]}).paths).toHaveLength(0);});
+ it('accepts the correct Spot the Difference cell',()=>{const state=spotTheDifference.generate(4102,{size:4});expect(spotTheDifference.isWon(spotTheDifference.reduce(state,{type:'SELECT',cell:state.changedCell}))).toBe(true);});
+ it('accepts a correctly ordered word',()=>{const state=wordTower.generate(1,{word:'MIND'});const chosen=state.answer.split('').map(letter=>state.letters.indexOf(letter));const picked=chosen.reduce((s,index)=>wordTower.reduce(s,{type:'PICK',index}),state);expect(wordTower.isWon(wordTower.reduce(picked,{type:'SUBMIT'}))).toBe(true);});
+ it('allows a complete higher/lower perfect run',()=>{const state=higherOrLower.generate(5,{rounds:3});const won=state.values.slice(0,-1).reduce((s,value,i)=>higherOrLower.reduce(s,{type:'GUESS',direction:state.values[i+1]>value?'higher':'lower'}),state);expect(higherOrLower.isWon(won)).toBe(true);});
 });
