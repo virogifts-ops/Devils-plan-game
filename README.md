@@ -4,7 +4,7 @@ A single-player, offline-first strategy and deduction campaign inspired by the g
 
 ## Current build
 
-**Chapter 1 is now implemented as a playable ten-level slice.** The repository now contains a React + TypeScript + Vite PWA scaffold, the shared game-module contract, deterministic seeded generation, and the first playable game modules:
+**The full 50-level campaign map is in place, with 13 playable levels so far.** The React + TypeScript + Vite PWA includes the shared game-module contract, deterministic puzzle generation, reusable timer/scoring engines, and an NPC testimony engine. Chapter 1 is playable from start to finish; the first three Chapter 2 trials are also playable:
 
 - Fragments of Memory
 - Secret Code
@@ -15,8 +15,11 @@ A single-player, offline-first strategy and deduction campaign inspired by the g
 - Higher or Lower
 - Piece Puzzle
 - Loop Fence
+- The Virus Game
+- The Scale Game
+- Secret Number
 
-All ten Chapter 1 levels are now playable, with sequential unlocks, a shared countdown display, rotating hint tiers, star awards, and local campaign records. GitHub Actions now runs the unit tests and production build on every push and pull request.
+All ten Chapter 1 levels and the first three Chapter 2 levels are playable. The campaign uses sequential unlocks, timed trials, three-tier hints, star awards, and local campaign records. GitHub Actions runs unit tests and a production build on every push and pull request. Levels 14–50 are mapped and visible but remain under development.
 
 ## Run locally
 
@@ -36,10 +39,10 @@ npm run build
 
 ## Roadmap
 
-1. Validate the Chapter 1 vertical slice in CI and refine puzzle solvability and UX.
-2. Add the shared timer, scoring, hint economy, and IndexedDB persistence.
-3. Implement the NPC testimony/deduction engine for Chapter 2.
-4. Add planning and minimax strategy games.
-5. Complete the finale and harden offline PWA behaviour.
+1. Finish the remaining Chapter 2 deduction and strategy games.
+2. Add Dexie/IndexedDB persistence, replays, and achievements.
+3. Implement the planning, minimax AI, and gauntlet games in Chapters 3–4.
+4. Build the three-stage finale and validate the full 50-level campaign.
+5. Harden offline installation, accessibility, and mobile gameplay.
 
 See the project brief in the repository history for the full 50-level campaign specification.
