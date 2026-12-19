@@ -35,3 +35,15 @@
 .fence-line.on{stroke:var(--gold);stroke-width:7;filter:drop-shadow(0 0 6px #ff2a1a88)}
 .fence-dot{fill:var(--stone)}
 .game-actions .subtle-button:disabled{opacity:.35;cursor:default}
+
+/* Symmetrical puzzle: make fixed clues and the mirror axis unmistakable. */
+.symmetry-legend{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin:-5px 0 14px;color:#aaa196;font:9px 'DM Mono';letter-spacing:.7px}
+.symmetry-legend span{display:flex;align-items:center;gap:7px}
+.symmetry-legend i{display:inline-block;width:11px;height:11px;border:1px solid #b9a98a;border-radius:2px}
+.symmetry-legend .legend-fixed{background:#a99a7e}
+.symmetry-legend .legend-edit{background:#171414;border-style:dashed}
+.symmetry-grid{position:relative}
+.symmetry-grid .fixed-empty{background:linear-gradient(135deg,#37312a,#2a2621);border:1px solid #9c8d73;opacity:1}
+.symmetry-grid .locked-tile:not(.fixed-empty){opacity:1;border:1px solid #c5b18a}
+.symmetry-grid .symmetry-centre{box-shadow:inset 2px 0 #d9bd7b,inset -2px 0 #d9bd7b}
+.symmetry-progress{text-align:center;color:#d9bd7b;font:10px 'DM Mono';letter-spacing:.5px;margin:15px 0 0}
