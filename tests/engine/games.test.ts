@@ -9,6 +9,8 @@ import {symmetricalPuzzle} from '../../src/games/symmetrical-puzzle';
 import {piecePuzzle} from '../../src/games/piece-puzzle';
 import {loopFence} from '../../src/games/loop-fence';
 import {virusGame} from '../../src/games/virus-game';
+import {scaleGame} from '../../src/games/scale-game';
+import {secretNumber} from '../../src/games/secret-number';
 
 describe('seeded puzzle generation',()=>{
  it('is deterministic across all Chapter 1 modules',()=>{
@@ -22,6 +24,8 @@ describe('seeded puzzle generation',()=>{
   expect(piecePuzzle.generate(4108,{size:3})).toEqual(piecePuzzle.generate(4108,{size:3}));
   expect(loopFence.generate(4109,{size:4})).toEqual(loopFence.generate(4109,{size:4}));
   expect(virusGame.generate(4211,{npcCount:6,virusCount:2,statementsPerNpc:2})).toEqual(virusGame.generate(4211,{npcCount:6,virusCount:2,statementsPerNpc:2}));
+  expect(scaleGame.generate(4212,{coinCount:9,maxWeighings:3})).toEqual(scaleGame.generate(4212,{coinCount:9,maxWeighings:3}));
+  expect(secretNumber.generate(4213,{min:1,max:100,maxGuesses:10})).toEqual(secretNumber.generate(4213,{min:1,max:100,maxGuesses:10}));
  });
  it('always creates adjacent, disjoint Color Link pairs',()=>{for(let seed=0;seed<100;seed++){const s=colorLink.generate(seed,{size:4});const cells=s.pairs.flat();expect(new Set(cells).size).toBe(cells.length);for(const [a,b] of s.pairs)expect(Math.abs(Math.floor(a/4)-Math.floor(b/4))+Math.abs(a%4-b%4)).toBe(1);}});
  it('never creates equal adjacent Higher or Lower values',()=>{for(let seed=0;seed<100;seed++){const s=higherOrLower.generate(seed,{rounds:8});for(let i=1;i<s.values.length;i++)expect(s.values[i]).not.toBe(s.values[i-1]);}});
@@ -34,6 +38,8 @@ describe('reducer integrity',()=>{
  it('accepts the correct Spot the Difference cell',()=>{const state=spotTheDifference.generate(4102,{size:4});expect(spotTheDifference.isWon(spotTheDifference.reduce(state,{type:'SELECT',cell:state.changedCell}))).toBe(true);});
  it('accepts a correctly ordered word',()=>{const state=wordTower.generate(1,{word:'MIND'});const chosen=state.answer.split('').map(letter=>state.letters.indexOf(letter));const picked=chosen.reduce((s,index)=>wordTower.reduce(s,{type:'PICK',index}),state);expect(wordTower.isWon(wordTower.reduce(picked,{type:'SUBMIT'}))).toBe(true);});
  it('allows a complete higher/lower perfect run',()=>{const state=higherOrLower.generate(5,{rounds:3});const won=state.values.slice(0,-1).reduce((s,value,i)=>higherOrLower.reduce(s,{type:'GUESS',direction:state.values[i+1]>value?'higher':'lower'}),state);expect(higherOrLower.isWon(won)).toBe(true);});
+ it('identifies the counterfeit coin correctly',()=>{const state=scaleGame.generate(4212,{coinCount:9,maxWeighings:3});expect(scaleGame.isWon(scaleGame.reduce(state,{type:'IDENTIFY',coin:state.oddCoin}))).toBe(true);});
+ it('solves Secret Number with the correct target',()=>{const state=secretNumber.generate(4213,{min:1,max:100,maxGuesses:10});expect(secretNumber.isWon(secretNumber.reduce(state,{type:'GUESS',value:state.target}))).toBe(true);});
  it('solves the Virus Game when the correct infected players are selected',()=>{const state=virusGame.generate(4211,{npcCount:6,virusCount:2,statementsPerNpc:2});const selected=state.npcs.filter(n=>n.role==='virus').reduce((s,n)=>virusGame.reduce(s,{type:'TOGGLE',npcId:n.id}),state);expect(virusGame.isWon(virusGame.reduce(selected,{type:'SUBMIT'}))).toBe(true);});
  it('solves Loop Fence only after selecting the full outer loop',()=>{const state=loopFence.generate(9,{size:4});expect(state.target).toHaveLength(16);const won=state.target.reduce((s,edge)=>loopFence.reduce(s,{type:'TOGGLE',edge}),state);expect(loopFence.isWon(won)).toBe(true);});
 });
