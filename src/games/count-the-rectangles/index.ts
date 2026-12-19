@@ -6,7 +6,6 @@ export interface Config { rows:number; cols:number; target:number; valueMin:numb
 export interface State { rows:number; cols:number; grid:number[][]; target:number; mode:'count'|'find'; found:Rect[]; totalCount:number; submitted?:number; wrongSubmits:number; phase:'playing'|'won'|'lost'; }
 export type Action = {type:'SUBMIT_COUNT';count:number}|{type:'TIMEOUT'};
 function rectSum(grid:number[][],r:Rect){let sum=0;for(let i=r.r1;i<=r.r2;i++)for(let j=r.c1;j<=r.c2;j++)sum+=grid[i][j];return sum;}
-const keyOf=(r:Rect)=>`${r.r1},${r.c1},${r.r2},${r.c2}`;
 export function countAllRectangles(grid:number[][],target:number):Rect[]{const out:Rect[]=[];for(let r1=0;r1<grid.length;r1++)for(let r2=r1;r2<grid.length;r2++)for(let c1=0;c1<grid[0].length;c1++)for(let c2=c1;c2<grid[0].length;c2++){const rect={r1,c1,r2,c2};if(rectSum(grid,rect)===target)out.push(rect);}return out;}
 export const countTheRectangles:GameModule<State,Config,Action>={
  id:'count-the-rectangles',meta:{name:'Count the Rectangles',chapter:3,difficulty:7,skills:['logic','spatial','arithmetic'],origin:'S3'},
