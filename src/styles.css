@@ -59,7 +59,7 @@
 .palette-tile{width:38px;height:38px;flex:none}
 .memory-selection{text-align:center;margin:12px auto 0;color:#f0d7a5;font:9px 'DM Mono';letter-spacing:1px;line-height:1.6}
 /* Color Link: larger, longer-route board with visible continuous paths */
-.link-board{position:relative;width:min(100%,390px);aspect-ratio:1;gap:0;isolation:isolate;border:1px solid #7b6c62;background:#121010;touch-action:manipulation}
+.link-board{position:relative;width:min(100%,390px);aspect-ratio:1;gap:0;isolation:isolate;border:1px solid #7b6c62;background:#121010;touch-action:none}
 .link-cell{position:relative;z-index:1;aspect-ratio:1;min-width:0;border-radius:0;border:1px solid #514747;background:#1a1717;font-size:18px}
 .link-cell.pair-0{background:#8f493e;color:#fff0e9;border-color:#d18b70}
 .link-cell.pair-1{background:#45684e;color:#effff0;border-color:#a1c6a8}
