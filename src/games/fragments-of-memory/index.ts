@@ -8,6 +8,9 @@ export interface MemoryState {
   placements: (number | null)[];
   phase: 'preview' | 'play' | 'won';
   previewEndsAt: number;
+  previewMs: number;
+  /** Result of the most recent failed CHECK (cleared as soon as the board changes). */
+  lastCheck: { correct: number; total: number } | null;
 }
 export type MemoryAction =
   | { type: 'START'; now: number }
@@ -27,12 +30,14 @@ export const fragmentsOfMemory: GameModule<MemoryState, MemoryConfig, MemoryActi
       target,
       placements: Array(count).fill(null),
       phase: 'preview',
-      previewEndsAt: 0
+      previewEndsAt: 0,
+      previewMs: config.previewMs,
+      lastCheck: null
     };
   },
   reduce(state, action) {
     if (action.type === 'START' && state.phase === 'preview') {
-      return { ...state, previewEndsAt: action.now + 5000, phase: 'play' };
+      return { ...state, previewEndsAt: action.now + state.previewMs, phase: 'play' };
     }
     if (state.phase !== 'play') return state;
     if (action.type === 'PLACE') {
@@ -40,16 +45,20 @@ export const fragmentsOfMemory: GameModule<MemoryState, MemoryConfig, MemoryActi
       if (!Number.isInteger(action.fragment) || action.fragment < 0 || action.fragment > 5) return state;
       const placements = [...state.placements];
       placements[action.cell] = action.fragment;
-      return { ...state, placements };
+      return { ...state, placements, lastCheck: null };
     }
     if (action.type === 'CLEAR') {
       if (!Number.isInteger(action.cell) || action.cell < 0 || action.cell >= state.placements.length) return state;
       const placements = [...state.placements];
       placements[action.cell] = null;
-      return { ...state, placements };
+      return { ...state, placements, lastCheck: null };
     }
-    if (action.type === 'CHECK' && state.placements.every((value, index) => value === state.target[index])) {
-      return { ...state, phase: 'won' };
+    if (action.type === 'CHECK') {
+      const correct = state.placements.reduce<number>((total, value, index) => total + (value === state.target[index] ? 1 : 0), 0);
+      const total = state.target.length;
+      return correct === total
+        ? { ...state, phase: 'won', lastCheck: { correct, total } }
+        : { ...state, lastCheck: { correct, total } };
     }
     return state;
   },

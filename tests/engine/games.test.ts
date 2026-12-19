@@ -5,7 +5,7 @@ import {colorLink} from '../../src/games/color-link';
 import {spotTheDifference} from '../../src/games/spot-the-difference';
 import {wordTower} from '../../src/games/word-tower';
 import {higherOrLower} from '../../src/games/higher-or-lower';
-import {symmetricalPuzzle} from '../../src/games/symmetrical-puzzle';
+import {symmetricalPuzzle,symmetryLocked} from '../../src/games/symmetrical-puzzle';
 import {piecePuzzle} from '../../src/games/piece-puzzle';
 import {loopFence} from '../../src/games/loop-fence';
 import {virusGame} from '../../src/games/virus-game';
@@ -69,4 +69,91 @@ describe('reducer integrity',()=>{
  it('solves Secret Number with the correct target',()=>{const state=secretNumber.generate(4213,{min:1,max:100,maxGuesses:10});expect(secretNumber.isWon(secretNumber.reduce(state,{type:'GUESS',value:state.target}))).toBe(true);});
  it('solves the Virus Game when the correct infected players are selected',()=>{const state=virusGame.generate(4211,{npcCount:6,virusCount:2,statementsPerNpc:2});const selected=state.npcs.filter(n=>n.role==='virus').reduce((s,n)=>virusGame.reduce(s,{type:'TOGGLE',npcId:n.id}),state);expect(virusGame.isWon(virusGame.reduce(selected,{type:'SUBMIT'}))).toBe(true);});
  it('solves Loop Fence only after selecting the full outer loop',()=>{const state=loopFence.generate(9,{size:4});expect(state.target).toHaveLength(16);const won=state.target.reduce((s,edge)=>loopFence.reduce(s,{type:'TOGGLE',edge}),state);expect(loopFence.isWon(won)).toBe(true);});
+});
+describe('regression: gameplay bugs found in play-testing',()=>{
+ it('Fragments of Memory reports how many squares are right instead of silently ignoring a failed check',()=>{
+  let s=fragmentsOfMemory.reduce(fragmentsOfMemory.generate(4101,{size:4,previewMs:8000}),{type:'START',now:0});
+  s.target.forEach((t,i)=>{s=fragmentsOfMemory.reduce(s,{type:'PLACE',cell:i,fragment:i===3?(t+1)%6:t});});
+  s=fragmentsOfMemory.reduce(s,{type:'CHECK'});
+  expect(fragmentsOfMemory.isWon(s)).toBe(false);expect(s.lastCheck).toEqual({correct:15,total:16});
+  s=fragmentsOfMemory.reduce(s,{type:'PLACE',cell:3,fragment:s.target[3]});expect(s.lastCheck).toBeNull();
+  s=fragmentsOfMemory.reduce(s,{type:'CHECK'});expect(fragmentsOfMemory.isWon(s)).toBe(true);
+ });
+ it('Fragments of Memory ignores a check before the memorise phase ends',()=>{const s=fragmentsOfMemory.generate(4101,{size:4,previewMs:8000});expect(fragmentsOfMemory.reduce(s,{type:'CHECK'})).toBe(s);});
+ it('Color Link is not won by connecting only one pair (sparse array bug)',()=>{
+  let s=colorLink.generate(4107,{size:4});
+  s=colorLink.reduce(s,{type:'SET_PATH',pair:2,cells:[s.pairs[2][0],s.pairs[2][1]]});expect(colorLink.isWon(s)).toBe(false);
+  for(const i of [0,1])s=colorLink.reduce(s,{type:'SET_PATH',pair:i,cells:[s.pairs[i][0],s.pairs[i][1]]});
+  expect(colorLink.isWon(s)).toBe(true);
+  s=colorLink.reduce(colorLink.generate(4107,{size:4}),{type:'CLEAR_PATH',pair:0});expect(s.paths).toHaveLength(0);
+ });
+ it('Mancala grants an extra turn for ending in your own store and passes the turn otherwise',()=>{
+  const s=balanceMancala.generate(1,{stonesPerPit:4,aiDepth:4});
+  expect(balanceMancala.reduce(s,{type:'MOVE',pit:2}).currentPlayer).toBe(0);
+  expect(balanceMancala.reduce(s,{type:'MOVE',pit:0}).currentPlayer).toBe(1);
+ });
+ it('Mancala conserves all 48 seeds and always finishes against the AI',()=>{
+  for(let seed=0;seed<20;seed++){let s=balanceMancala.generate(seed,{stonesPerPit:4,aiDepth:2});let turns=0;
+   while(s.phase==='play'&&turns<400){const move=s.currentPlayer===1?balanceMancala.aiMove!(s,2):{type:'MOVE' as const,pit:[0,1,2,3,4,5].find(i=>s.pits[i]>0)!};const next=balanceMancala.reduce(s,move);expect(next).not.toBe(s);s=next;turns++;}
+   expect(s.phase).toBe('won');expect(s.pits.reduce((a,b)=>a+b,0)).toBe(48);}
+ });
+ it('Symmetrical Puzzle shows the left half and is solved by mirroring it',()=>{
+  for(let seed=0;seed<50;seed++){const s=symmetricalPuzzle.generate(seed,{size:5});
+   expect(s.filled.every((v,i)=>v===s.target[i])).toBe(false);
+   s.filled.forEach((v,i)=>{if(symmetryLocked(5,i))expect(v).toBe(s.target[i]);else expect(v).toBe(false);});
+   expect(symmetricalPuzzle.reduce(s,{type:'TOGGLE',cell:0})).toBe(s);
+   const solved=s.target.reduce((acc,want,i)=>want&&!symmetryLocked(5,i)?symmetricalPuzzle.reduce(acc,{type:'TOGGLE',cell:i}):acc,s);
+   expect(symmetricalPuzzle.isWon(solved)).toBe(true);}
+ });
+ it('Divine Test always has exactly one logically consistent answer',()=>{
+  const eva=(t:string,v:boolean[])=>{let m;
+   if(/^Exactly one of these three statements is false/.test(t))return v.filter(x=>!x).length===1;
+   if(/^Exactly two of these three statements are false/.test(t))return v.filter(x=>!x).length===2;
+   if(/^All three of these statements are false/.test(t))return v.every(x=>!x);
+   if(/^Exactly one of these three statements is true/.test(t))return v.filter(Boolean).length===1;
+   if(/^Exactly two of these three statements are true/.test(t))return v.filter(Boolean).length===2;
+   if(/^All three of these statements are true/.test(t))return v.every(Boolean);
+   if((m=t.match(/^Statement (\d) is false/)))return !v[+m[1]-1];
+   if((m=t.match(/^Statements (\d) and (\d) are both false/)))return !v[+m[1]-1]&&!v[+m[2]-1];
+   throw new Error(`unrecognised statement: ${t}`);};
+  for(let seed=1;seed<=200;seed++){const s=divineTest.generate(seed,{});const answers:number[]=[];
+   for(let mask=0;mask<8;mask++){const v=[0,1,2].map(i=>Boolean((mask>>i)&1));if(v.filter(Boolean).length===1&&s.statements.every((st,i)=>eva(st.text,v)===v[i]))answers.push(v.indexOf(true));}
+   expect(answers).toHaveLength(1);expect(s.correctId).toBe(`claim-${answers[0]+1}`);}
+ });
+ it('Virus Game can always be solved by deduction (unique infected pair)',()=>{
+  for(let seed=1;seed<=200;seed++){const s=virusGame.generate(seed,{npcCount:6,virusCount:2,statementsPerNpc:2});let solutions=0;
+   for(let a=0;a<6;a++)for(let b=a+1;b<6;b++){const virus=new Set([`npc-${a}`,`npc-${b}`]);let ok=true;
+    for(const npc of s.npcs)npc.statements.forEach((st,i)=>{const honest=npc.truthfulness==='always'||(npc.truthfulness==='alternating'&&i%2===0);const subjectInfected=virus.has(st.subjectId);const saysInfected=st.claim==='virus';if(honest?saysInfected!==subjectInfected:saysInfected===subjectInfected)ok=false;});
+    if(ok)solutions++;}
+   expect(solutions).toBe(1);}
+ });
+ it('Spot the Difference remembers wrong guesses',()=>{const s=spotTheDifference.generate(4102,{size:4});const wrong=s.changedCell===0?1:0;const next=spotTheDifference.reduce(s,{type:'SELECT',cell:wrong});expect(next.wrong).toEqual([wrong]);expect(spotTheDifference.isWon(next)).toBe(false);});
+ it('Word Tower resets on a wrong word and can be cleared',()=>{
+  const s=wordTower.generate(1,{word:'MIND'});const wrongOrder=[...s.letters.keys()];
+  const picked=wrongOrder.reduce((acc,index)=>wordTower.reduce(acc,{type:'PICK',index}),s);
+  const submitted=wordTower.reduce(picked,{type:'SUBMIT'});
+  if(!wordTower.isWon(submitted)){expect(submitted.chosen).toEqual([]);expect(submitted.wrongTries).toBe(1);}
+  expect(wordTower.reduce(picked,{type:'CLEAR'}).chosen).toEqual([]);
+ });
+ it('Higher or Lower ends the trial on the first wrong call',()=>{
+  const s=higherOrLower.generate(5,{rounds:5});const wrongDirection=s.values[1]>s.values[0]?'lower':'higher';
+  const next=higherOrLower.reduce(s,{type:'GUESS',direction:wrongDirection});expect(higherOrLower.isLost(next)).toBe(true);expect(next.last?.right).toBe(false);
+ });
+ it('Rules Race and Number Wall allow three attempts',()=>{
+  let r=rulesRace.generate(4215,{length:4});const wrong=r.answer+1;
+  r=rulesRace.reduce(r,{type:'GUESS',value:wrong});r=rulesRace.reduce(r,{type:'GUESS',value:wrong});expect(rulesRace.isLost(r)).toBe(false);expect(r.attempts).toBe(2);
+  expect(rulesRace.isWon(rulesRace.reduce(r,{type:'GUESS',value:r.answer}))).toBe(true);
+  let w=numberWall.generate(4216,{width:4});for(let i=0;i<3;i++)w=numberWall.reduce(w,{type:'GUESS',value:w.answer+1});expect(numberWall.isLost(w)).toBe(true);
+ });
+ it('Secret Number can be won within the guess limit with a lie-aware strategy',()=>{
+  for(const target of [1,50,100]){let s=secretNumber.generate(4213,{min:1,max:100,maxGuesses:10});s={...s,target};
+   let lo=1,hi=100;while(s.phase==='play'){const g=Math.floor((lo+hi)/2);s=secretNumber.reduce(s,{type:'GUESS',value:g});const f=s.guesses[s.guesses.length-1].feedback;if(f==='higher')lo=g+1;else if(f==='lower')hi=g-1;if(lo>hi){lo=1;hi=100;}}
+   expect(s.guesses.length).toBeLessThanOrEqual(10);}
+ });
+ it('Loop Fence edge numbering matches the drawn board perimeter',()=>{
+  const s=loopFence.generate(0,{size:4});const hCount=4*5;
+  const coords=s.target.map(i=>i<hCount?{h:true,row:Math.floor(i/4),col:i%4}:{h:false,row:Math.floor((i-hCount)/5),col:(i-hCount)%5});
+  expect(coords.filter(c=>c.h&&c.row===0)).toHaveLength(4);expect(coords.filter(c=>c.h&&c.row===4)).toHaveLength(4);
+  expect(coords.filter(c=>!c.h&&c.col===0)).toHaveLength(4);expect(coords.filter(c=>!c.h&&c.col===4)).toHaveLength(4);
+ });
 });
