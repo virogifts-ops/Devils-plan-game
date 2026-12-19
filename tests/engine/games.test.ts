@@ -15,6 +15,14 @@ import {zoo as zooGame} from '../../src/games/zoo';
 import {rulesRace} from '../../src/games/rules-race';
 import {numberWall} from '../../src/games/number-wall';
 import {balanceMancala} from '../../src/games/balance-mancala';
+import {levels} from '../../src/data/levels';
+import {createTimer,pauseTimer,resumeTimer,addTimerPenalty,remainingTimerMs,isTimerExpired} from '../../src/engine/timer';
+import {scoreRun} from '../../src/engine/scoring';
+
+describe('shared timer and scoring',()=>{
+ it('excludes paused time and includes penalties',()=>{let timer=createTimer(10000,1000);timer=pauseTimer(timer,4000);expect(remainingTimerMs(timer,9000)).toBe(7000);timer=resumeTimer(timer,9000);timer=addTimerPenalty(timer,2000);expect(remainingTimerMs(timer,10000)).toBe(4000);expect(isTimerExpired(timer,15000)).toBe(true);});
+ it('awards three, two, one or zero stars by the campaign rules',()=>{expect(scoreRun({completed:true,elapsedMs:5000,timeLimitMs:10000,hintsUsed:0}).stars).toBe(3);expect(scoreRun({completed:true,elapsedMs:5000,timeLimitMs:10000,hintsUsed:2}).stars).toBe(2);expect(scoreRun({completed:true,elapsedMs:15000,timeLimitMs:10000,hintsUsed:2}).stars).toBe(1);expect(scoreRun({completed:false,elapsedMs:0,timeLimitMs:10000,hintsUsed:0}).stars).toBe(0);});
+});
 
 describe('campaign catalogue',()=>{
  it('contains 50 sequentially numbered levels and the current playable slice',()=>{expect(levels).toHaveLength(50);expect(levels.map(level=>level.id)).toEqual(Array.from({length:50},(_,i)=>i+1));expect(levels.filter(level=>level.status==='playable')).toHaveLength(16);});
