@@ -1,0 +1,66 @@
+import type { GameModule, HintPayload } from '../../engine/GameModule';
+import { mulberry32 } from '../../engine/rng';
+
+export interface MemoryConfig { size: number; previewMs: number; }
+export interface MemoryState {
+  size: number;
+  target: number[];
+  placements: (number | null)[];
+  phase: 'preview' | 'play' | 'won';
+  previewEndsAt: number;
+}
+export type MemoryAction =
+  | { type: 'START'; now: number }
+  | { type: 'PLACE'; cell: number; fragment: number }
+  | { type: 'CLEAR'; cell: number }
+  | { type: 'CHECK' };
+
+export const fragmentsOfMemory: GameModule<MemoryState, MemoryConfig, MemoryAction> = {
+  id: 'fragments-of-memory',
+  meta: { name: 'Fragments of Memory', chapter: 1, difficulty: 1, skills: ['memory'], origin: 'S1' },
+  generate(seed, config) {
+    const rng = mulberry32(seed);
+    const count = config.size * config.size;
+    const target = Array.from({ length: count }, () => Math.floor(rng() * 6));
+    return {
+      size: config.size,
+      target,
+      placements: Array(count).fill(null),
+      phase: 'preview',
+      previewEndsAt: 0
+    };
+  },
+  reduce(state, action) {
+    if (action.type === 'START' && state.phase === 'preview') {
+      return { ...state, previewEndsAt: action.now + 5000, phase: 'play' };
+    }
+    if (state.phase !== 'play') return state;
+    if (action.type === 'PLACE') {
+      if (!Number.isInteger(action.cell) || action.cell < 0 || action.cell >= state.placements.length) return state;
+      if (!Number.isInteger(action.fragment) || action.fragment < 0 || action.fragment > 5) return state;
+      const placements = [...state.placements];
+      placements[action.cell] = action.fragment;
+      return { ...state, placements };
+    }
+    if (action.type === 'CLEAR') {
+      if (!Number.isInteger(action.cell) || action.cell < 0 || action.cell >= state.placements.length) return state;
+      const placements = [...state.placements];
+      placements[action.cell] = null;
+      return { ...state, placements };
+    }
+    if (action.type === 'CHECK' && state.placements.every((value, index) => value === state.target[index])) {
+      return { ...state, phase: 'won' };
+    }
+    return state;
+  },
+  isWon: state => state.phase === 'won',
+  isLost: () => false,
+  hint(state, tier): HintPayload {
+    const wrong = state.placements.findIndex((value, index) => value !== null && value !== state.target[index]);
+    const cell = wrong >= 0 ? wrong : state.placements.findIndex(value => value === null);
+    if (tier === 1) return { tier, type: 'nudge', text: 'Look for the pieces with the most distinctive colours first.' };
+    if (tier === 2) return { tier, type: 'reveal', cell: cell < 0 ? undefined : [Math.floor(cell / state.size), cell % state.size] };
+    return { tier, type: 'solveStep', text: 'Place the highlighted fragment in its matching position.', action: cell < 0 ? undefined : { type: 'PLACE', cell, fragment: state.target[cell] } };
+  },
+  progress: state => state.placements.reduce((total, value, index) => total + (value === state.target[index] ? 1 : 0), 0) / state.target.length
+};
