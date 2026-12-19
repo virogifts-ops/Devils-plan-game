@@ -5,9 +5,9 @@ export interface HigherLowerState { values:number[]; round:number; correct:numbe
 export type HigherLowerAction={type:'GUESS';direction:'higher'|'lower'};
 export const higherOrLower:GameModule<HigherLowerState,HigherLowerConfig,HigherLowerAction>={
  id:'higher-or-lower',meta:{name:'Higher or Lower',chapter:1,difficulty:2,skills:['probability','logic'],origin:'New'},
- generate(seed,cfg){const rng=mulberry32(seed);const values=Array.from({length:cfg.rounds+1},()=>Math.floor(rng()*13)+1);return {values,round:0,correct:0,phase:'play'};},
- reduce(s,a){if(s.phase!=='play'||s.round>=s.values.length-1)return s;const current=s.values[s.round],next=s.values[s.round+1];const right=a.direction==='higher'?next>current:next<current;const round=s.round+1;const correct=s.correct+(right?1:0);return {...s,round,correct,phase:round===s.values.length-1?(correct===s.values.length-1?'won':'lost'):'play'};},
+ generate(seed,cfg){const rng=mulberry32(seed);const values:number[]=[];while(values.length<cfg.rounds+1){const next=Math.floor(rng()*13)+1;if(next!==values[values.length-1])values.push(next);}return{values,round:0,correct:0,phase:'play'};},
+ reduce(s,a){if(s.phase!=='play'||s.round>=s.values.length-1)return s;const current=s.values[s.round],next=s.values[s.round+1];const right=a.direction==='higher'?next>current:next<current;const round=s.round+1;const correct=s.correct+(right?1:0);return{...s,round,correct,phase:round===s.values.length-1?(correct===s.values.length-1?'won':'lost'):'play'};},
  isWon:s=>s.phase==='won',isLost:s=>s.phase==='lost',
- hint(s,tier):HintPayload{const a=s.values[s.round],b=s.values[s.round+1];return tier===1?{tier,type:'nudge',text:'Think about how many values remain above and below the current number.'}:tier===2?{tier,type:'reveal',cell:[0,0],text:`The next value is ${b}.`}:{tier,type:'solveStep',text:`Choose ${b>a?'higher':b<a?'lower':'either'} for this round.`};},
+ hint(s,tier):HintPayload{const a=s.values[s.round],b=s.values[s.round+1];return tier===1?{tier,type:'nudge',text:'Consider the number range still available above and below the current value.'}:tier===2?{tier,type:'reveal',cell:[0,0],text:`The next value is ${b}.`}:{tier,type:'solveStep',text:`Choose ${b>a?'higher':'lower'} for this round.`};},
  progress:s=>s.round/(s.values.length-1)
 };
