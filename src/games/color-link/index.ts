@@ -14,17 +14,22 @@ export const colorLink:GameModule<LinkState,LinkConfig,LinkAction>={
  generate(seed,cfg){
   const rng=mulberry32(seed);
   const size=cfg.size;
-  const candidates:[number,number][]=[];
-  for(let a=0;a<size*size;a++)for(let b=a+1;b<size*size;b++)if(distance(a,b,size)>=Math.max(3,Math.floor(size*0.7)))candidates.push([a,b]);
-  for(let i=candidates.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[candidates[i],candidates[j]]=[candidates[j],candidates[i]];}
-  const pairs:[number,number][]=[];
-  const used=new Set<number>();
-  for(const pair of candidates){
-   if(!used.has(pair[0])&&!used.has(pair[1])){
-    pairs.push(pair);used.add(pair[0]);used.add(pair[1]);
-    if(pairs.length===3)break;
-   }
+  const coords:number[][]=[];
+  for(let row=0;row<size;row++){
+   const cols=row%2===0?Array.from({length:size},(_,i)=>i):Array.from({length:size},(_,i)=>size-1-i);
+   for(const col of cols)coords.push([row,col]);
   }
+  const rotations=Math.floor(rng()*4);
+  const flip=rng()<0.5;
+  const cellAt=(index:number)=>{
+   let [row,col]=coords[index];
+   if(flip)col=size-1-col;
+   for(let r=0;r<rotations;r++)[row,col]=[col,size-1-row];
+   return row*size+col;
+  };
+  const cuts=[0,8,16,size*size];
+  const routes=[Array.from({length:cuts[1]-cuts[0]},(_,i)=>cellAt(cuts[0]+i)),Array.from({length:cuts[2]-cuts[1]},(_,i)=>cellAt(cuts[1]+i)),Array.from({length:cuts[3]-cuts[2]},(_,i)=>cellAt(cuts[2]+i))];
+  const pairs=routes.map(route=>[route[0],route[route.length-1]] as [number,number]);
   return{size,pairs,paths:[],phase:'play'};
  },
  reduce(state,action){
@@ -42,7 +47,7 @@ export const colorLink:GameModule<LinkState,LinkConfig,LinkAction>={
  isWon:s=>s.phase==='won',
  isLost:()=>false,
  hint(s,tier):HintPayload{
-  return tier===1?{tier,type:'nudge',text:'The matching endpoints are deliberately far apart. Plan a winding route through the open cells; routes cannot cross or share squares.'}:tier===2?{tier,type:'reveal',cell:[Math.floor(s.pairs[0][0]/s.size),s.pairs[0][0]%s.size]}:{tier,type:'solveStep',text:'Try routing the outside pairs around the board edges before connecting the remaining pair.'};
+  return tier===1?{tier,type:'nudge',text:'The matching endpoints are deliberately far apart. Plan a winding route through the open cells; routes cannot cross or share squares.'}:tier===2?{tier,type:'reveal',cell:[Math.floor(s.pairs[0][0]/s.size),s.pairs[0][0]%s.size]}:{tier,type:'solveStep',text:'Trace the longest route first, then fit the other two into the remaining corridors. Every square must belong to exactly one route.'};
  },
  progress:s=>s.pairs.filter((_,i)=>Array.isArray(s.paths[i])).length/s.pairs.length
 };
