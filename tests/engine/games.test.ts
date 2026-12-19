@@ -14,6 +14,7 @@ import {secretNumber} from '../../src/games/secret-number';
 import {zoo as zooGame} from '../../src/games/zoo';
 import {rulesRace} from '../../src/games/rules-race';
 import {numberWall} from '../../src/games/number-wall';
+import {balanceMancala} from '../../src/games/balance-mancala';
 
 describe('campaign catalogue',()=>{
  it('contains 50 sequentially numbered levels and the current playable slice',()=>{expect(levels).toHaveLength(50);expect(levels.map(level=>level.id)).toEqual(Array.from({length:50},(_,i)=>i+1));expect(levels.filter(level=>level.status==='playable')).toHaveLength(16);});
@@ -36,6 +37,7 @@ describe('seeded puzzle generation',()=>{
   expect(zooGame.generate(4214,{count:6})).toEqual(zooGame.generate(4214,{count:6}));
   expect(rulesRace.generate(4215,{length:4})).toEqual(rulesRace.generate(4215,{length:4}));
   expect(numberWall.generate(4216,{width:4})).toEqual(numberWall.generate(4216,{width:4}));
+  expect(balanceMancala.generate(4218,{stonesPerPit:4,aiDepth:4})).toEqual(balanceMancala.generate(4218,{stonesPerPit:4,aiDepth:4}));
  });
  it('always creates adjacent, disjoint Color Link pairs',()=>{for(let seed=0;seed<100;seed++){const s=colorLink.generate(seed,{size:4});const cells=s.pairs.flat();expect(new Set(cells).size).toBe(cells.length);for(const [a,b] of s.pairs)expect(Math.abs(Math.floor(a/4)-Math.floor(b/4))+Math.abs(a%4-b%4)).toBe(1);}});
  it('never creates equal adjacent Higher or Lower values',()=>{for(let seed=0;seed<100;seed++){const s=higherOrLower.generate(seed,{rounds:8});for(let i=1;i<s.values.length;i++)expect(s.values[i]).not.toBe(s.values[i-1]);}});
@@ -48,6 +50,7 @@ describe('reducer integrity',()=>{
  it('accepts the correct Spot the Difference cell',()=>{const state=spotTheDifference.generate(4102,{size:4});expect(spotTheDifference.isWon(spotTheDifference.reduce(state,{type:'SELECT',cell:state.changedCell}))).toBe(true);});
  it('accepts a correctly ordered word',()=>{const state=wordTower.generate(1,{word:'MIND'});const chosen=state.answer.split('').map(letter=>state.letters.indexOf(letter));const picked=chosen.reduce((s,index)=>wordTower.reduce(s,{type:'PICK',index}),state);expect(wordTower.isWon(wordTower.reduce(picked,{type:'SUBMIT'}))).toBe(true);});
  it('allows a complete higher/lower perfect run',()=>{const state=higherOrLower.generate(5,{rounds:3});const won=state.values.slice(0,-1).reduce((s,value,i)=>higherOrLower.reduce(s,{type:'GUESS',direction:state.values[i+1]>value?'higher':'lower'}),state);expect(higherOrLower.isWon(won)).toBe(true);});
+ it('keeps Mancala moves pure and returns a legal AI move',()=>{const state=balanceMancala.generate(4218,{stonesPerPit:4,aiDepth:4});const next=balanceMancala.reduce(state,{type:'MOVE',pit:0});expect(state.pits[0]).toBe(4);expect(next.pits).not.toEqual(state.pits);const ai=balanceMancala.aiMove?.({...next,currentPlayer:1},4);expect(ai?.type).toBe('MOVE');});
  it('solves Zoo with all correct habitats',()=>{const state=zooGame.generate(4214,{count:6});const solved=state.animals.reduce((s,a)=>zooGame.reduce(s,{type:'ASSIGN',animalId:a.id,habitat:a.habitat}),state);expect(zooGame.isWon(solved)).toBe(true);});
  it('solves Rules Race with its generated next term',()=>{const state=rulesRace.generate(4215,{length:4});expect(rulesRace.isWon(rulesRace.reduce(state,{type:'GUESS',value:state.answer}))).toBe(true);});
  it('solves Number Wall with its generated apex',()=>{const state=numberWall.generate(4216,{width:4});expect(numberWall.isWon(numberWall.reduce(state,{type:'GUESS',value:state.answer}))).toBe(true);});
