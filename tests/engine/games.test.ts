@@ -2,7 +2,7 @@ import {describe,expect,it} from 'vitest';
 import {fragmentsOfMemory} from '../../src/games/fragments-of-memory';
 import {secretCode} from '../../src/games/secret-code';
 import {colorLink} from '../../src/games/color-link';
-import {spotTheDifference} from '../../src/games/spot-the-difference';
+import {countTheRectangles,countAllRectangles} from '../../src/games/count-the-rectangles';
 import {wordTower} from '../../src/games/word-tower';
 import {higherOrLower} from '../../src/games/higher-or-lower';
 import {symmetricalPuzzle,symmetryLocked} from '../../src/games/symmetrical-puzzle';
@@ -34,7 +34,7 @@ describe('seeded puzzle generation',()=>{
   expect(fragmentsOfMemory.generate(4101,{size:4,previewMs:5000})).toEqual(fragmentsOfMemory.generate(4101,{size:4,previewMs:5000}));
   expect(secretCode.generate(4104,{length:3,maxGuesses:8})).toEqual(secretCode.generate(4104,{length:3,maxGuesses:8}));
   expect(colorLink.generate(4107,{size:5})).toEqual(colorLink.generate(4107,{size:5}));
-  expect(spotTheDifference.generate(4102,{size:4})).toEqual(spotTheDifference.generate(4102,{size:4}));
+  expect(countTheRectangles.generate(4102,{rows:4,cols:4,target:8,valueMin:1,valueMax:6,minSolutions:3,maxSolutions:6,mode:'count'})).toEqual(countTheRectangles.generate(4102,{rows:4,cols:4,target:8,valueMin:1,valueMax:6,minSolutions:3,maxSolutions:6,mode:'count'}));
   expect(wordTower.generate(4103,{word:'TRIAL'})).toEqual(wordTower.generate(4103,{word:'TRIAL'}));
   expect(higherOrLower.generate(4106,{rounds:5})).toEqual(higherOrLower.generate(4106,{rounds:5}));
   expect(symmetricalPuzzle.generate(4105,{size:5})).toEqual(symmetricalPuzzle.generate(4105,{size:5}));
@@ -57,7 +57,7 @@ describe('reducer integrity',()=>{
  it('does not mutate memory state',()=>{const state=fragmentsOfMemory.generate(4101,{size:4,previewMs:5000});const playing=fragmentsOfMemory.reduce(state,{type:'START',now:1000});const next=fragmentsOfMemory.reduce(playing,{type:'PLACE',cell:0,fragment:2});expect(playing.placements[0]).toBeNull();expect(next.placements[0]).toBe(2);});
  it('wins Secret Code only for the exact sequence',()=>{const state=secretCode.generate(4104,{length:3,maxGuesses:8});const won=secretCode.reduce(state,{type:'GUESS',digits:state.secret});expect(secretCode.isWon(won)).toBe(true);expect(secretCode.isLost(won)).toBe(false);});
  it('rejects a non-adjacent Color Link path',()=>{const state=colorLink.generate(4107,{size:5});const [start,end]=state.pairs[0];expect(colorLink.reduce(state,{type:'SET_PATH',pair:0,cells:[start,start,end]}).paths).toHaveLength(0);});
- it('accepts the correct Spot the Difference cell',()=>{const state=spotTheDifference.generate(4102,{size:4});expect(spotTheDifference.isWon(spotTheDifference.reduce(state,{type:'SELECT',cell:state.changedCell}))).toBe(true);});
+
  it('accepts a correctly ordered word',()=>{const state=wordTower.generate(1,{word:'MIND'});const chosen=state.answer.split('').map(letter=>state.letters.indexOf(letter));const picked=chosen.reduce((s,index)=>wordTower.reduce(s,{type:'PICK',index}),state);expect(wordTower.isWon(wordTower.reduce(picked,{type:'SUBMIT'}))).toBe(true);});
  it('allows a complete higher/lower perfect run',()=>{const state=higherOrLower.generate(5,{rounds:3});const won=state.values.slice(0,-1).reduce((s,value,i)=>higherOrLower.reduce(s,{type:'GUESS',direction:state.values[i+1]>value?'higher':'lower'}),state);expect(higherOrLower.isWon(won)).toBe(true);});
  it('selects the one true Divine Test statement',()=>{const state=divineTest.generate(4217,{});expect(divineTest.isWon(divineTest.reduce(state,{type:'SELECT',statementId:state.correctId}))).toBe(true);});
@@ -129,7 +129,7 @@ describe('regression: gameplay bugs found in play-testing',()=>{
     if(ok)solutions++;}
    expect(solutions).toBe(1);}
  });
- it('Spot the Difference remembers wrong guesses',()=>{const s=spotTheDifference.generate(4102,{size:4});const wrong=s.changedCell===0?1:0;const next=spotTheDifference.reduce(s,{type:'SELECT',cell:wrong});expect(next.wrong).toEqual([wrong]);expect(spotTheDifference.isWon(next)).toBe(false);});
+
  it('Word Tower resets on a wrong word and can be cleared',()=>{
   const s=wordTower.generate(1,{word:'MIND'});const wrongOrder=[...s.letters.keys()];
   const picked=wrongOrder.reduce((acc,index)=>wordTower.reduce(acc,{type:'PICK',index}),s);
@@ -173,4 +173,11 @@ describe('regression: gameplay bugs found in play-testing',()=>{
  it('Mancala can start with the AI and with a different seed count',()=>{
   const ai=balanceMancala.generate(1,{stonesPerPit:5,aiDepth:4,aiFirst:true});expect(ai.currentPlayer).toBe(1);expect(ai.pits[0]).toBe(5);
  });
+});
+
+describe('Count the Rectangles',()=>{
+ const cfg={rows:4,cols:4,target:8,valueMin:1,valueMax:6,minSolutions:3,maxSolutions:6,mode:'count' as const};
+ it('enumerates each distinct axis-aligned rectangle, including single cells and overlaps',()=>{expect(countAllRectangles([[8,1],[1,7]],8)).toEqual([{r1:0,c1:0,r2:0,c2:0},{r1:1,c1:1,r2:1,c2:1}]);});
+ it('generates deterministic, correctly tuned puzzles',()=>{const a=countTheRectangles.generate(4102,cfg),b=countTheRectangles.generate(4102,cfg);expect(a).toEqual(b);expect(a.totalCount).toBeGreaterThanOrEqual(cfg.minSolutions);expect(a.totalCount).toBeLessThanOrEqual(cfg.maxSolutions);expect(countAllRectangles(a.grid,a.target).length).toBe(a.totalCount);});
+ it('wins on the exact count and loses after three wrong submissions',()=>{const s=countTheRectangles.generate(4102,cfg);expect(countTheRectangles.isWon(countTheRectangles.reduce(s,{type:'SUBMIT_COUNT',count:s.totalCount}))).toBe(true);let wrong=s;for(let i=0;i<3;i++)wrong=countTheRectangles.reduce(wrong,{type:'SUBMIT_COUNT',count:s.totalCount+100});expect(countTheRectangles.isLost(wrong)).toBe(true);});
 });
