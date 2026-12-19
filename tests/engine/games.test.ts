@@ -11,6 +11,9 @@ import {loopFence} from '../../src/games/loop-fence';
 import {virusGame} from '../../src/games/virus-game';
 import {scaleGame} from '../../src/games/scale-game';
 import {secretNumber} from '../../src/games/secret-number';
+import {zoo as zooGame} from '../../src/games/zoo';
+import {rulesRace} from '../../src/games/rules-race';
+import {numberWall} from '../../src/games/number-wall';
 
 describe('seeded puzzle generation',()=>{
  it('is deterministic across all Chapter 1 modules',()=>{
@@ -26,6 +29,9 @@ describe('seeded puzzle generation',()=>{
   expect(virusGame.generate(4211,{npcCount:6,virusCount:2,statementsPerNpc:2})).toEqual(virusGame.generate(4211,{npcCount:6,virusCount:2,statementsPerNpc:2}));
   expect(scaleGame.generate(4212,{coinCount:9,maxWeighings:3})).toEqual(scaleGame.generate(4212,{coinCount:9,maxWeighings:3}));
   expect(secretNumber.generate(4213,{min:1,max:100,maxGuesses:10})).toEqual(secretNumber.generate(4213,{min:1,max:100,maxGuesses:10}));
+  expect(zooGame.generate(4214,{count:6})).toEqual(zooGame.generate(4214,{count:6}));
+  expect(rulesRace.generate(4215,{length:4})).toEqual(rulesRace.generate(4215,{length:4}));
+  expect(numberWall.generate(4216,{width:4})).toEqual(numberWall.generate(4216,{width:4}));
  });
  it('always creates adjacent, disjoint Color Link pairs',()=>{for(let seed=0;seed<100;seed++){const s=colorLink.generate(seed,{size:4});const cells=s.pairs.flat();expect(new Set(cells).size).toBe(cells.length);for(const [a,b] of s.pairs)expect(Math.abs(Math.floor(a/4)-Math.floor(b/4))+Math.abs(a%4-b%4)).toBe(1);}});
  it('never creates equal adjacent Higher or Lower values',()=>{for(let seed=0;seed<100;seed++){const s=higherOrLower.generate(seed,{rounds:8});for(let i=1;i<s.values.length;i++)expect(s.values[i]).not.toBe(s.values[i-1]);}});
@@ -38,6 +44,9 @@ describe('reducer integrity',()=>{
  it('accepts the correct Spot the Difference cell',()=>{const state=spotTheDifference.generate(4102,{size:4});expect(spotTheDifference.isWon(spotTheDifference.reduce(state,{type:'SELECT',cell:state.changedCell}))).toBe(true);});
  it('accepts a correctly ordered word',()=>{const state=wordTower.generate(1,{word:'MIND'});const chosen=state.answer.split('').map(letter=>state.letters.indexOf(letter));const picked=chosen.reduce((s,index)=>wordTower.reduce(s,{type:'PICK',index}),state);expect(wordTower.isWon(wordTower.reduce(picked,{type:'SUBMIT'}))).toBe(true);});
  it('allows a complete higher/lower perfect run',()=>{const state=higherOrLower.generate(5,{rounds:3});const won=state.values.slice(0,-1).reduce((s,value,i)=>higherOrLower.reduce(s,{type:'GUESS',direction:state.values[i+1]>value?'higher':'lower'}),state);expect(higherOrLower.isWon(won)).toBe(true);});
+ it('solves Zoo with all correct habitats',()=>{const state=zooGame.generate(4214,{count:6});const solved=state.animals.reduce((s,a)=>zooGame.reduce(s,{type:'ASSIGN',animalId:a.id,habitat:a.habitat}),state);expect(zooGame.isWon(solved)).toBe(true);});
+ it('solves Rules Race with its generated next term',()=>{const state=rulesRace.generate(4215,{length:4});expect(rulesRace.isWon(rulesRace.reduce(state,{type:'GUESS',value:state.answer}))).toBe(true);});
+ it('solves Number Wall with its generated apex',()=>{const state=numberWall.generate(4216,{width:4});expect(numberWall.isWon(numberWall.reduce(state,{type:'GUESS',value:state.answer}))).toBe(true);});
  it('identifies the counterfeit coin correctly',()=>{const state=scaleGame.generate(4212,{coinCount:9,maxWeighings:3});expect(scaleGame.isWon(scaleGame.reduce(state,{type:'IDENTIFY',coin:state.oddCoin}))).toBe(true);});
  it('solves Secret Number with the correct target',()=>{const state=secretNumber.generate(4213,{min:1,max:100,maxGuesses:10});expect(secretNumber.isWon(secretNumber.reduce(state,{type:'GUESS',value:state.target}))).toBe(true);});
  it('solves the Virus Game when the correct infected players are selected',()=>{const state=virusGame.generate(4211,{npcCount:6,virusCount:2,statementsPerNpc:2});const selected=state.npcs.filter(n=>n.role==='virus').reduce((s,n)=>virusGame.reduce(s,{type:'TOGGLE',npcId:n.id}),state);expect(virusGame.isWon(virusGame.reduce(selected,{type:'SUBMIT'}))).toBe(true);});
