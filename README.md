@@ -4,13 +4,19 @@ A single-player, offline-first strategy and deduction campaign inspired by the g
 
 ## Current build
 
-**Phase 1 foundation is in progress.** The repository now contains a React + TypeScript + Vite PWA scaffold, the shared game-module contract, deterministic seeded generation, and the first playable game modules:
+**Chapter 1 is now implemented as a playable ten-level slice.** The repository now contains a React + TypeScript + Vite PWA scaffold, the shared game-module contract, deterministic seeded generation, and the first playable game modules:
 
 - Fragments of Memory
 - Secret Code
 - Color Link
+- Spot the Difference
+- Word Tower
+- Symmetrical Puzzle
+- Higher or Lower
+- Piece Puzzle
+- Loop Fence
 
-The Chapter 1 campaign map lists all ten planned trials. Levels marked **Coming soon** are intentionally visible but not yet playable; the next build steps will implement those games and complete the progression/scoring systems.
+All ten Chapter 1 levels are now playable, with sequential unlocks, a shared countdown display, rotating hint tiers, star awards, and local campaign records. GitHub Actions now runs the unit tests and production build on every push and pull request.
 
 ## Run locally
 
@@ -30,7 +36,7 @@ npm run build
 
 ## Roadmap
 
-1. Complete and test the Chapter 1 vertical slice.
+1. Validate the Chapter 1 vertical slice in CI and refine puzzle solvability and UX.
 2. Add the shared timer, scoring, hint economy, and IndexedDB persistence.
 3. Implement the NPC testimony/deduction engine for Chapter 2.
 4. Add planning and minimax strategy games.
