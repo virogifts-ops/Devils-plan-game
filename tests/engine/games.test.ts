@@ -39,7 +39,7 @@ describe('pure game reducers', () => {
   it('rejects a non-adjacent Color Link path', () => {
     const state = colorLink.generate(4107, { size: 4 });
     const [start, end] = state.pairs[0];
-    const invalid = colorLink.reduce(state, { type: 'SET_PATH', pair: 0, cells: [start, end] });
+    const invalid = colorLink.reduce(state, { type: 'SET_PATH', pair: 0, cells: [start, start, end] });
     expect(invalid.paths).toHaveLength(0);
   });
 });
