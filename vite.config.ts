@@ -8,19 +8,20 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icons/icon.svg', 'icons/apple-touch-icon.png'],
+      includeAssets: ['icons/favicon-64.png', 'icons/apple-touch-icon.png'],
       manifest: {
         name: "The Devil's Plan — Solo",
         short_name: "Devil's Plan",
         description: 'A solo strategy and deduction campaign.',
-        theme_color: '#101311',
-        background_color: '#101311',
+        theme_color: '#000000',
+        background_color: '#000000',
         display: 'standalone',
         start_url: base,
         scope: base,
         icons: [
-          { src: `${base}icons/apple-touch-icon.png`, sizes: '180x180', type: 'image/png', purpose: 'any' },
-          { src: `${base}icons/icon.svg`, sizes: 'any', type: 'image/svg+xml', purpose: 'any' }
+          { src: `${base}icons/icon-192.png`, sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: `${base}icons/icon-512.png`, sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: `${base}icons/icon-maskable-512.png`, sizes: '512x512', type: 'image/png', purpose: 'maskable' }
         ]
       },
       workbox: { navigateFallback: `${base}index.html`, clientsClaim: true, skipWaiting: true, cleanupOutdatedCaches: true }
