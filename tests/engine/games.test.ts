@@ -15,6 +15,10 @@ import {zoo as zooGame} from '../../src/games/zoo';
 import {rulesRace} from '../../src/games/rules-race';
 import {numberWall} from '../../src/games/number-wall';
 
+describe('campaign catalogue',()=>{
+ it('contains 50 sequentially numbered levels and the current playable slice',()=>{expect(levels).toHaveLength(50);expect(levels.map(level=>level.id)).toEqual(Array.from({length:50},(_,i)=>i+1));expect(levels.filter(level=>level.status==='playable')).toHaveLength(16);});
+});
+
 describe('seeded puzzle generation',()=>{
  it('is deterministic across all Chapter 1 modules',()=>{
   expect(fragmentsOfMemory.generate(4101,{size:4,previewMs:5000})).toEqual(fragmentsOfMemory.generate(4101,{size:4,previewMs:5000}));
