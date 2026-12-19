@@ -1,0 +1,165 @@
+export type InstructionSection = { heading: string; steps: string[] };
+
+export const gameInstructions: Record<string, { objective: string; controls: string; sections: InstructionSection[]; win: string; mistakes?: string }> = {
+  'fragments-of-memory': {
+    objective: 'Recreate the hidden pattern of coloured symbols on the board.',
+    controls: 'When the preview ends, tap a board square to select it, then tap a labelled colour button beneath the board to place that colour. Work through every square, then press CHECK.',
+    sections: [
+      { heading: '1 · STUDY THE PREVIEW', steps: ['A grid of coloured symbols is shown briefly. Memorise both the colour and the exact position of every symbol.', 'Empty-looking spaces are part of the pattern too. When the preview ends, the original pattern is hidden.'] },
+      { heading: '2 · REBUILD THE GRID', steps: ['Tap one square on the board. A highlight shows which square is selected.', 'Tap one of the six labelled colour buttons: RED, GOLD, GREEN, BLUE, VIOLET or WHITE.', 'The chosen colour is placed in the selected square. The selection moves to the next square automatically when there is one.', 'To change a square, tap it again and choose a different colour.'] },
+      { heading: '3 · CHECK YOUR ANSWER', steps: ['Fill every position, including positions that were empty in the preview if the game shows an empty option.', 'Press CHECK to submit the reconstruction. Incorrect positions are marked so you can see what needs attention.'] }
+    ],
+    win: 'Match the original pattern in every position before the level timer expires.'
+  },
+  'secret-code': {
+    objective: 'Discover the hidden three-digit code. Each digit is different.',
+    controls: 'Tap digits on the on-screen number pad to fill the three slots, then press SUBMIT GUESS. Tap a filled slot to erase that slot and everything after it.',
+    sections: [
+      { heading: '1 · ENTER A THREE-DIGIT GUESS', steps: ['The keypad contains digits 0 to 5.', 'Tap three different digits in the order you want to test them. A digit already used is disabled.', 'If you make a mistake, tap one of the filled code slots. That slot and the slots after it are cleared.'] },
+      { heading: '2 · READ THE CLUES', steps: ['Press SUBMIT GUESS when all three slots are filled.', 'EXACT means a digit is correct and is in the correct position.', 'MISPLACED means a digit is in the secret code but is in a different position.', 'A digit that is not counted as exact or misplaced is not in the code. Use the feedback from every row to narrow down the possibilities.'] }
+    ],
+    win: 'Submit the exact three digits in the correct order before you run out of guesses.',
+    mistakes: 'Digits cannot repeat. The order matters.'
+  },
+  'spot-the-difference': {
+    objective: 'Find the single square whose colour changes between the two grids.',
+    controls: 'Compare the two boards, then tap the square you believe is different in either board.',
+    sections: [
+      { heading: '1 · COMPARE BOTH BOARDS', steps: ['The two grids show the same pattern except for one altered position.', 'Scan row by row, comparing the left and right boards in the same position.', 'The altered tile may be a different shade, so compare carefully rather than relying on the overall pattern.'] },
+      { heading: '2 · SELECT THE DIFFERENCE', steps: ['Tap the suspected square in either grid. You only need to identify the matching position; you do not need to tap both boards.', 'A wrong choice is crossed out. Continue comparing the remaining positions and try again.'] }
+    ],
+    win: 'Select the one position that is different.'
+  },
+  'word-tower': {
+    objective: 'Rearrange the scrambled letters to form the target word.',
+    controls: 'Tap each letter tile once to add it to the answer row. Tap a placed letter to undo the last choice, or use UNDO LAST / CLEAR LETTERS. Press SUBMIT WORD when every slot is filled.',
+    sections: [
+      { heading: '1 · BUILD YOUR ANSWER', steps: ['The letter rack contains all the letters you need, mixed into a new order.', 'Tap a letter in the rack. It moves into the answer row and becomes unavailable in the rack.', 'Use every letter exactly once. The answer row shows the order you have built.'] },
+      { heading: '2 · EDIT AND SUBMIT', steps: ['Tap a letter in the answer row or press UNDO LAST to remove the most recently selected letter.', 'Press CLEAR LETTERS to empty the answer and start again.', 'SUBMIT WORD becomes available when the answer row contains the required number of letters.', 'If the word is wrong, the letters are returned so you can try another arrangement.'] }
+    ],
+    win: 'Submit the correct word using all the letters.'
+  },
+  'higher-or-lower': {
+    objective: 'Make five consecutive predictions about whether the next number will be higher or lower.',
+    controls: 'Look at the large current number and the odds, then tap LOWER or HIGHER. Each tap makes one prediction.',
+    sections: [
+      { heading: '1 · READ THE CURRENT NUMBER', steps: ['The large number is the latest card revealed from a shuffled deck containing 1 through 13.', 'The same number cannot appear twice. All numbers already revealed are removed from the remaining deck.'] },
+      { heading: '2 · USE THE LIVE ODDS', steps: ['The LOWER panel shows how many remaining numbers are below the current number and the percentage chance of drawing one.', 'The HIGHER panel shows how many remaining numbers are above it and the percentage chance of drawing one.', 'Numbers equal to the current number cannot appear again, because the deck has no duplicates.'] },
+      { heading: '3 · MAKE YOUR PREDICTION', steps: ['Tap LOWER if you think the next card will be smaller, or HIGHER if you think it will be larger.', 'The next number is revealed and the game tells you whether the prediction was correct.', 'The current number and odds update after every reveal.'] }
+    ],
+    win: 'Get all five predictions correct. One incorrect prediction ends the trial.'
+  },
+  'symmetrical-puzzle': {
+    objective: 'Complete the right half of the grid as an exact mirror image of the left half.',
+    controls: 'Tap any editable square on the right half to switch it between filled and empty. The left half and centre line are fixed clues.',
+    sections: [
+      { heading: '1 · UNDERSTAND THE MIRROR LINE', steps: ['The centre column is the mirror line and cannot be changed.', 'The left half is the answer key. Every square on the right has a matching square the same distance from the centre on the left.', 'A filled square must mirror a filled square. An empty square must mirror an empty square. Empty spaces are clues too.'] },
+      { heading: '2 · COPY THE PATTERN', steps: ['For each row, compare the left square nearest the centre with the right square nearest the centre, then work outwards.', 'Tap a right-side square once to fill it. Tap it again to make it empty.', 'The progress counter reports how many right-side squares currently match.'] },
+      { heading: '3 · CHECK THE MIRROR', steps: ['Press CHECK MY MIRROR to see how many right-side squares are correct.', 'If the check is incomplete, compare each square with the one directly opposite it. You can keep editing and check again.'] }
+    ],
+    win: 'Every editable square on the right must match its exact mirror position on the left.'
+  },
+  'color-link': {
+    objective: 'Connect all three matching colour pairs while covering every square on the board exactly once.',
+    controls: 'Start on a coloured endpoint and drag through neighbouring squares to its matching endpoint. On touchscreens, keep your finger down while dragging. You can also tap the squares one by one.',
+    sections: [
+      { heading: '1 · CHOOSE A PAIR', steps: ['Each colour has two endpoint dots. A pair label below the board identifies its start and finish.', 'Press and hold the first endpoint of a pair to begin drawing its route. You can also tap the pair label and then tap its first endpoint.'] },
+      { heading: '2 · DRAW A CONTINUOUS ROUTE', steps: ['Move one square at a time: horizontally or vertically to a square directly beside the current square.', 'Drag across the board, or tap each next square in sequence. The coloured line shows the route being drawn.', 'Continue until you reach the matching endpoint of that same colour.', 'You cannot jump diagonally, cross another route, use another pair’s endpoint, or revisit an earlier square in the same route.', 'To undo the most recent step while drawing, move back to the previous square. Use the pair label to clear and redraw that route.'] },
+      { heading: '3 · COVER THE WHOLE BOARD', steps: ['Connecting the three pairs is not enough: every square on the 5 × 5 board must belong to exactly one route.', 'Routes cannot overlap. Plan their bends so all 25 squares are covered without gaps.'] }
+    ],
+    win: 'All three pairs must be connected and all 25 squares covered exactly once, with no gaps, overlaps or crossings.'
+  },
+  'piece-puzzle': {
+    objective: 'Put the numbered tiles into ascending order.',
+    controls: 'Tap one tile to select it, then tap a second tile to swap their positions. Tap the selected tile again to deselect it.',
+    sections: [
+      { heading: '1 · SELECT A TILE', steps: ['The board contains numbered tiles in a mixed arrangement.', 'Tap any tile. Its outline shows that it is selected.'] },
+      { heading: '2 · SWAP TWO TILES', steps: ['Tap a different tile to swap the two numbers.', 'A tile shown in green is already in its correct position.', 'You can swap any two positions; the tiles do not need to be next to each other.', 'If you selected the wrong first tile, tap it again to cancel the selection.'] }
+    ],
+    win: 'Arrange the numbers in order from 1 to 9, reading left to right and top to bottom.'
+  },
+  'loop-fence': {
+    objective: 'Select fence segments to create the required single closed loop.',
+    controls: 'Tap a line segment between two neighbouring dots to turn it on. Tap it again to remove it. Keyboard users can focus a segment and press Enter or Space.',
+    sections: [
+      { heading: '1 · READ THE GRID', steps: ['Dots are the junctions. The short horizontal and vertical lines between neighbouring dots are the possible fence segments.', 'Only the line segments can be selected; tapping a dot does not place a fence.'] },
+      { heading: '2 · BUILD THE LOOP', steps: ['Tap an unused segment to add it to your fence. It becomes highlighted.', 'Tap a highlighted segment again to remove it.', 'Join segments end to end to form one continuous path that returns to its starting point.', 'Avoid branches, loose ends and separate loops. Plan the route before filling too many edges.'] }
+    ],
+    win: 'Match the puzzle’s required fence pattern to make one valid closed loop.'
+  },
+  'virus-game': {
+    objective: 'Use the players’ statements and truth rules to identify the two infected players.',
+    controls: 'Read every player card. Tap SELECT AS INFECTED on exactly two players, then press SUBMIT ACCUSATION.',
+    sections: [
+      { heading: '1 · READ EACH PLAYER CARD', steps: ['Each card shows a player name, their truth rule and their statements.', 'ALWAYS TRUTHFUL means every statement by that player is true.', 'ALWAYS LIES means every statement by that player is false.', 'ALTERNATES means that player switches between truthful and false statements in the order shown.'] },
+      { heading: '2 · SOLVE THE LOGIC', steps: ['Treat each statement as a claim about the players. Check whether it can be true or false under the speaker’s rule.', 'Use statements that refer to one another to eliminate impossible combinations.', 'Every player is mentioned by someone. Use the full set of statements rather than judging a card in isolation.'] },
+      { heading: '3 · MAKE YOUR ACCUSATION', steps: ['Tap SELECT AS INFECTED on the two people you believe are infected. Selected cards are highlighted.', 'Tap a selected card again to remove that person from your selection.', 'When exactly two players are selected, press SUBMIT ACCUSATION.'] }
+    ],
+    win: 'Select the exact two infected players and submit the accusation.'
+  },
+  'scale-game': {
+    objective: 'Find the one counterfeit coin. It is heavier than every genuine coin.',
+    controls: 'Choose ADD TO LEFT or ADD TO RIGHT, then tap coin numbers to place them on that pan. Press WEIGH SELECTED COINS when both pans contain the same number of coins.',
+    sections: [
+      { heading: '1 · PLACE COINS ON THE PANS', steps: ['The coin rack lists the numbered coins. Choose which pan you are filling with ADD TO LEFT or ADD TO RIGHT.', 'Tap a coin number to add it to the selected pan. Tap it again to remove it.', 'A coin cannot be on both pans at once; moving it to one side removes it from the other.', 'Both pans must contain the same number of coins before a weighing can be submitted.'] },
+      { heading: '2 · INTERPRET THE RESULT', steps: ['Press WEIGH SELECTED COINS to compare the pans. The result tells you whether the left pan is heavier, the right pan is heavier, or the pans balance.', 'Use that information to eliminate coins that cannot be the heavier counterfeit.', 'You have at most three weighings. Think about how to divide the remaining suspects before using each one.'] },
+      { heading: '3 · IDENTIFY THE COIN', steps: ['After at least one weighing, use the IDENTIFY buttons to nominate the counterfeit coin.', 'Choose carefully: the counterfeit is heavier, not lighter.'] }
+    ],
+    win: 'Identify the single heavier counterfeit coin within three weighings.'
+  },
+  'secret-number': {
+    objective: 'Find the hidden whole number between 1 and 100 using the clues. One directional clue is a lie.',
+    controls: 'Tap the number field, type a whole number, then press GUESS. On a phone, the numeric keypad opens automatically.',
+    sections: [
+      { heading: '1 · ENTER A NUMBER', steps: ['Choose a whole number within the displayed range (initially 1 to 100).', 'Type it into the number field and press GUESS.', 'Your guess is added to the history with feedback telling you to go higher, go lower, or confirming a correct answer.'] },
+      { heading: '2 · INTERPRET THE CLUES', steps: ['Use the higher/lower feedback to narrow the possible range.', 'Exactly one higher/lower clue is false, and it is among your first four guesses. Do not assume every directional clue is truthful.', 'A correct guess is always truthful. Keep track of which clue could be the lie and use the remaining information consistently.'] }
+    ],
+    win: 'Enter the exact hidden number within the available ten guesses.'
+  },
+  'zoo': {
+    objective: 'Assign every animal to its correct habitat.',
+    controls: 'For each animal, tap one of the habitat buttons: FOREST, WATER or SAVANNAH. The selected habitat is highlighted. You can change any assignment before the puzzle is complete.',
+    sections: [
+      { heading: '1 · EXAMINE THE ANIMALS', steps: ['Each row names an animal and offers the three possible habitats.', 'Use your knowledge of the animal and the habitat categories to decide where it belongs.'] },
+      { heading: '2 · PLACE EACH ANIMAL', steps: ['Tap FOREST, WATER or SAVANNAH on that animal’s row.', 'The highlighted button shows your current choice.', 'If you change your mind, tap a different habitat in the same row. You can revise earlier choices at any time.', 'The progress text shows how many animals have an assignment; it does not necessarily mean those assignments are correct.'] }
+    ],
+    win: 'Every animal must be assigned to its correct habitat.'
+  },
+  'rules-race': {
+    objective: 'Discover the mathematical rule behind the displayed sequence and enter the missing next number.',
+    controls: 'Tap the Next number field, type a whole number, then press SUBMIT.',
+    sections: [
+      { heading: '1 · STUDY THE SEQUENCE', steps: ['Read the numbers from left to right. The question mark is the next term in the sequence.', 'Look for a consistent rule: for example, adding or subtracting a fixed amount, multiplying, alternating operations, or a relationship between successive terms.'] },
+      { heading: '2 · TEST YOUR ANSWER', steps: ['Enter a whole number in the Next number field.', 'Press SUBMIT to check it. If it is wrong, the game reports how many attempts remain.', 'Use the feedback and the full sequence to refine the rule.'] }
+    ],
+    win: 'Enter the exact next term before you use all available attempts.'
+  },
+  'number-wall': {
+    objective: 'Calculate the missing number at the top of the number wall.',
+    controls: 'Tap the Top brick field, enter a whole number, then press SUBMIT.',
+    sections: [
+      { heading: '1 · UNDERSTAND THE WALL', steps: ['Each brick rests on two bricks directly beneath it.', 'The value of a brick is the sum of the two bricks immediately below it.', 'Work upwards from the bottom row, combining neighbouring values to calculate the row above.'] },
+      { heading: '2 · FIND THE TOP VALUE', steps: ['For each pair of adjacent bricks, add their values to find the brick above them.', 'Repeat this process row by row until you reach the single missing top brick.', 'Enter that total in the Top brick field and press SUBMIT.', 'If the answer is wrong, use the remaining attempts to check your arithmetic and try again.'] }
+    ],
+    win: 'Submit the correct value for the top brick before your attempts run out.'
+  },
+  'balance-mancala': {
+    objective: 'Play Mancala against the computer and finish with more seeds in your store.',
+    controls: 'Tap one of the six pits on your bottom row that contains seeds. The computer takes its turn automatically.',
+    sections: [
+      { heading: '1 · KNOW THE BOARD', steps: ['The six pits along the bottom are yours. The six pits along the top belong to the AI.', 'The large store at the bottom-right is YOUR STORE. The store at the top-left is the AI STORE.', 'The numbers in the pits show how many seeds are currently in each pit.'] },
+      { heading: '2 · TAKE A TURN', steps: ['Tap one of your non-empty bottom pits. All seeds from that pit are picked up and distributed one at a time into following pits around the board.', 'Seeds are placed in your store when the route passes it. Your opponent’s store is skipped.', 'If your last seed lands in your own store, you earn another turn.', 'If your last seed lands in an empty pit on your side, you capture that seed and the seeds in the directly opposite AI pit.'] },
+      { heading: '3 · FINISH THE MATCH', steps: ['The AI responds automatically after your move. Wait for its move to finish before choosing again.', 'The match ends when one side has no seeds left in its six pits. Remaining seeds are collected into the appropriate store.', 'Compare the two store totals to see who won.'] }
+    ],
+    win: 'Finish with more seeds in YOUR STORE than the AI has in its store.'
+  },
+  'divine-test': {
+    objective: 'Choose the one statement that is true. The other two statements are false.',
+    controls: 'Read all three claims, then tap the single claim you believe is true. Your choice is submitted immediately, so do not tap until you have reasoned it through.',
+    sections: [
+      { heading: '1 · TEST EACH CLAIM', steps: ['There are three statements. Exactly one is true and exactly two are false.', 'Consider what would happen if Claim 1 were true. Check whether that would force either of the other claims to be true or false.', 'Repeat the same reasoning for Claim 2 and Claim 3. Reject any possibility that creates more than one true statement or no true statements.'] },
+      { heading: '2 · LOCK IN YOUR ANSWER', steps: ['When you have identified the only claim consistent with the rule, tap that claim once.', 'This is a single-choice decision. Treat the tap as your final answer.'] }
+    ],
+    win: 'Select the only claim that can be true while the other two are false.'
+  }
+};
