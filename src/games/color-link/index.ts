@@ -6,7 +6,6 @@ export interface LinkState { size: number; pairs: [number, number][]; paths: num
 export type LinkAction = { type: 'SET_PATH'; pair: number; cells: number[] } | { type: 'CLEAR_PATH'; pair: number };
 
 const adjacent=(a:number,b:number,size:number)=>Math.abs(Math.floor(a/size)-Math.floor(b/size))+Math.abs(a%size-b%size)===1;
-const distance=(a:number,b:number,size:number)=>Math.abs(Math.floor(a/size)-Math.floor(b/size))+Math.abs(a%size-b%size);
 
 export const colorLink:GameModule<LinkState,LinkConfig,LinkAction>={
  id:'color-link',
@@ -42,7 +41,9 @@ export const colorLink:GameModule<LinkState,LinkConfig,LinkAction>={
   const otherCells=state.paths.filter((_,i)=>i!==action.pair).flat();
   if(path.some(cell=>otherCells.includes(cell)))return state;
   const paths=[...state.paths];paths[action.pair]=[...path];
-  return{...state,paths,phase:state.pairs.every((_,i)=>Array.isArray(paths[i]))?'won':'play'};
+  const allRoutesPresent=state.pairs.every((_,i)=>Array.isArray(paths[i]));
+  const covered=new Set(paths.flat());
+  return{...state,paths,phase:allRoutesPresent&&covered.size===state.size*state.size?'won':'play'};
  },
  isWon:s=>s.phase==='won',
  isLost:()=>false,
