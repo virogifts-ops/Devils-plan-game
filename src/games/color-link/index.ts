@@ -26,8 +26,18 @@ export const colorLink:GameModule<LinkState,LinkConfig,LinkAction>={
    for(let r=0;r<rotations;r++)[row,col]=[col,size-1-row];
    return row*size+col;
   };
-  const cuts=[0,8,16,size*size];
-  const routes=[Array.from({length:cuts[1]-cuts[0]},(_,i)=>cellAt(cuts[0]+i)),Array.from({length:cuts[2]-cuts[1]},(_,i)=>cellAt(cuts[1]+i)),Array.from({length:cuts[3]-cuts[2]},(_,i)=>cellAt(cuts[2]+i))];
+  // Cut the snake route into three segments of varying length so replays do not repeat the same layout.
+  // Re-cut until no pair's endpoints touch, so every pair needs a real route.
+  const total=size*size;
+  const touching=(a:number,b:number)=>Math.abs(Math.floor(a/size)-Math.floor(b/size))+Math.abs(a%size-b%size)<=1;
+  let routes:number[][]=[];
+  for(let attempt=0;attempt<200;attempt++){
+    const first=5+Math.floor(rng()*Math.max(1,Math.floor(total/2)-8));
+    const second=first+5+Math.floor(rng()*Math.max(1,total-5-(first+5)+1));
+    const cuts=[0,first,second,total];
+    routes=[0,1,2].map(k=>Array.from({length:cuts[k+1]-cuts[k]},(_,i)=>cellAt(cuts[k]+i)));
+    if(routes.every(route=>!touching(route[0],route[route.length-1])))break;
+  }
   const pairs=routes.map(route=>[route[0],route[route.length-1]] as [number,number]);
   return{size,pairs,paths:[],phase:'play'};
  },
@@ -51,5 +61,5 @@ export const colorLink:GameModule<LinkState,LinkConfig,LinkAction>={
  hint(s,tier):HintPayload{
   return tier===1?{tier,type:'nudge',text:'The matching endpoints are deliberately far apart. Plan a winding route through the open cells; routes cannot cross or share squares.'}:tier===2?{tier,type:'reveal',cell:[Math.floor(s.pairs[0][0]/s.size),s.pairs[0][0]%s.size]}:{tier,type:'solveStep',text:'Trace the longest route first, then fit the other two into the remaining corridors. Every square must belong to exactly one route.'};
  },
- progress:s=>s.pairs.filter((_,i)=>Array.isArray(s.paths[i])).length/s.pairs.length
+ progress:s=>s.pairs.filter((_,i)=>(s.paths[i]?.length||0)>1).length/s.pairs.length
 };

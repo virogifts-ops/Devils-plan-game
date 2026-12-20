@@ -1,6 +1,7 @@
 import {describe,expect,it} from 'vitest';
 import {fragmentsOfMemory} from '../../src/games/fragments-of-memory';
 import {secretCode} from '../../src/games/secret-code';
+import {blackBox} from '../../src/games/black-box';
 import {colorLink} from '../../src/games/color-link';
 import {countTheRectangles,countAllRectangles} from '../../src/games/count-the-rectangles';
 import {wordTower} from '../../src/games/word-tower';
@@ -181,4 +182,12 @@ describe('Count the Rectangles',()=>{
  it('generates deterministic, correctly tuned puzzles',()=>{const a=countTheRectangles.generate(4102,cfg),b=countTheRectangles.generate(4102,cfg);expect(a).toEqual(b);expect(a.totalCount).toBeGreaterThanOrEqual(cfg.minSolutions);expect(a.totalCount).toBeLessThanOrEqual(cfg.maxSolutions);expect(countAllRectangles(a.grid,a.target).length).toBe(a.totalCount);});
  it('ignores blank cells when counting rectangles',()=>{expect(countAllRectangles([[3,0,3],[3,3,0]],6)).toEqual([{r1:0,c1:0,r2:1,c2:0},{r1:1,c1:0,r2:1,c2:1}]);});
  it('wins on the exact count and loses after three wrong submissions',()=>{const s=countTheRectangles.generate(4102,cfg);expect(countTheRectangles.isWon(countTheRectangles.reduce(s,{type:'SUBMIT_COUNT',count:s.totalCount}))).toBe(true);let wrong=s;for(let i=0;i<3;i++)wrong=countTheRectangles.reduce(wrong,{type:'SUBMIT_COUNT',count:s.totalCount+100});expect(countTheRectangles.isLost(wrong)).toBe(true);});
+});
+
+describe('regression: review findings',()=>{
+ it('Black Box beams only ever exit at a real entry number, and readings are reciprocal',()=>{for(let seed=1;seed<60;seed++){const st=blackBox.generate(seed);const res=Array.from({length:20},(_,e)=>blackBox.fire(st,e).shots[0].result);res.forEach((r,e)=>{if(r==='RETURN')return;const m=/^EXIT (\d+)$/.exec(r);expect(m).not.toBeNull();const back=Number(m![1])-1;expect(back>=0&&back<20).toBe(true);expect(res[back]).toBe(`EXIT ${e+1}`);});}});
+ it('Black Box bounces a beam straight back when an atom sits diagonally ahead of its entry',()=>{const st={...blackBox.generate(1),atoms:[1,24,23]};expect(blackBox.fire(st,0).shots[0].result).toBe('RETURN');});
+ it('Black Box layouts can always be told apart by firing all twenty beams',()=>{const seen=new Map<string,string>();for(let seed=0;seed<40;seed++){const st=blackBox.generate(4212+seed*104729);let t=st;for(let e=0;e<20;e++)t=blackBox.fire(t,e);const key=t.shots.map(x=>x.result).join('|');const atoms=[...st.atoms].sort((a,b)=>a-b).join(',');if(seen.has(key))expect(seen.get(key)).toBe(atoms);seen.set(key,atoms);}expect(seen.size).toBeGreaterThan(0);});
+ it('Color Link progress does not count a cleared route',()=>{const st=colorLink.generate(4106,{size:5});const route=[st.pairs[0][0]];let cur=st.pairs[0][0];const target=st.pairs[0][1];while(cur!==target){const r=Math.floor(cur/5),c=cur%5,tr=Math.floor(target/5),tc=target%5;cur=r!==tr?cur+(tr>r?5:-5):cur+(tc>c?1:-1);route.push(cur);}let s=colorLink.reduce(st,{type:'SET_PATH',pair:0,cells:route});const before=colorLink.progress(s);s=colorLink.reduce(s,{type:'CLEAR_PATH',pair:0});expect(colorLink.progress(s)<before).toBe(true);expect(colorLink.progress(s)).toBe(0);});
+ it('Color Link deals many different layouts',()=>{const layouts=new Set(Array.from({length:200},(_,i)=>JSON.stringify(colorLink.generate(4106+i*7,{size:5}).pairs)));expect(layouts.size).toBeGreaterThan(30);});
 });
