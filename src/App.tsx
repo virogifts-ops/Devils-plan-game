@@ -45,8 +45,17 @@ const loadProgress = (): SavedProgress => {
 export default function App() {
   const [activeLevel, setActiveLevelRaw] = useState<number | null>(null);
   const [replaySalt, setReplaySalt] = useState(0);
-  // A level you have already cleared always deals a brand-new puzzle; first plays keep the authored one.
-  const setActiveLevel = (id: number | null) => { setReplaySalt(id !== null && progress.completed.includes(id) ? 1 + Math.floor(Math.random() * 900000) : 0); setActiveLevelRaw(id); };
+  // Persist a monotonically increasing replay sequence so revisiting cleared trials never reuses a random salt.
+  const [replaySequence, setReplaySequence] = useState(() => { try { return Math.max(0, Number(localStorage.getItem('devils-plan-replay-sequence')) || 0); } catch { return 0; } });
+  const setActiveLevel = (id: number | null) => {
+    if (id !== null && progress.completed.includes(id)) {
+      const next = replaySequence + 1;
+      setReplaySequence(next);
+      try { localStorage.setItem('devils-plan-replay-sequence', String(next)); } catch { /* storage unavailable */ }
+      setReplaySalt(next * 104729);
+    } else setReplaySalt(0);
+    setActiveLevelRaw(id);
+  };
   const [progress, setProgress] = useState<SavedProgress>(loadProgress);
   const [showIntro, setShowIntro] = useState(() => !localStorage.getItem('devils-plan-intro-seen'));
   const [showGameOver, setShowGameOver] = useState(false);
