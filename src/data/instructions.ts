@@ -122,6 +122,51 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     ],
     win: 'Identify the single heavier counterfeit coin within three weighings.'
   },
+  'knights-tour': {
+    objective: 'Visit all 25 squares on the board using the movement of a chess knight. Every square must be visited exactly once.',
+    controls: 'The starting square is fixed. Tap a square that is a legal knight move from your current position. Visited squares cannot be selected again.',
+    sections: [
+      { heading: '1 · LEARN THE KNIGHT MOVE', steps: ['A knight moves two squares in one direction and then one square at a right angle.', 'The move can be made in any of the eight L-shaped directions, provided the destination is on the board.'] },
+      { heading: '2 · PLAN THE TOUR', steps: ['Start from the numbered first square.', 'Each new move must land on an unvisited square. You cannot jump to a square that is not a legal knight move.', 'Think ahead: avoid leaving isolated squares that the knight can no longer reach.'] }
+    ],
+    win: 'Visit all 25 squares exactly once.'
+  },
+  'count-the-cubes': {
+    objective: 'Count every individual cube in the displayed stack structure.',
+    controls: 'Inspect each column, enter the total number of cubes and press SUBMIT. You have three attempts.',
+    sections: [
+      { heading: '1 · COUNT EACH COLUMN', steps: ['Each column is a vertical stack of cubes.', 'Count every cube in a stack, not just the top cube.', 'Add the heights of all columns to get the total number of cubes.'] },
+      { heading: '2 · SUBMIT THE TOTAL', steps: ['Enter one whole-number total.', 'You have three attempts. Check every column before submitting.'] }
+    ],
+    win: 'Submit the exact total number of cubes.'
+  },
+  'equation-pyramid': {
+    objective: 'Find the missing numbers in an equation pyramid.',
+    controls: 'Enter the two missing bottom-row values, then press CHECK PYRAMID.',
+    sections: [
+      { heading: '1 · UNDERSTAND THE RULE', steps: ['Every brick is the sum of the two bricks directly beneath it.', 'Work upwards from the bottom row: add neighbouring values to calculate the brick above them.'] },
+      { heading: '2 · COMPLETE THE PYRAMID', steps: ['Two values in the bottom row are hidden.', 'Use the visible upper bricks and the addition rule to work out both missing values.', 'Enter both values and check them together.'] }
+    ],
+    win: 'Enter both missing numbers correctly.'
+  },
+  'cooperative-puzzle': {
+    objective: 'Fit the four pieces into the target silhouette.',
+    controls: 'Select each piece to place it into the matching row of the target. A placed piece cannot be selected again.',
+    sections: [
+      { heading: '1 · STUDY THE TARGET', steps: ['The target is a four-by-four square divided into four complete rows.', 'Each piece represents one full row of four squares.'] },
+      { heading: '2 · PLACE ALL FOUR PIECES', steps: ['Choose each piece once and fit it into the corresponding row.', 'The row indicators show which sections of the silhouette are already filled.'] }
+    ],
+    win: 'Place all four pieces to complete the silhouette.'
+  },
+  'magic-square-49': {
+    objective: 'Complete a 7 × 7 magic square using the numbers 1 to 49.',
+    controls: 'Fill the eight empty cells with whole numbers, then press CHECK MAGIC SQUARE.',
+    sections: [
+      { heading: '1 · UNDERSTAND THE MAGIC TOTAL', steps: ['Every number from 1 to 49 is used exactly once.', 'Each row and each column must add to 175.', 'The two long diagonals must also add to 175.'] },
+      { heading: '2 · COMPLETE THE GRID', steps: ['Eight cells are hidden. The other 41 numbers are fixed clues.', 'Use the row, column and diagonal totals to calculate the missing values.', 'Enter all eight numbers before checking the square.'] }
+    ],
+    win: 'Enter all eight missing numbers correctly.'
+  },
   'secret-number': {
     objective: 'Find the hidden whole number between 1 and 100 using the clues. One directional clue is a lie.',
     controls: 'Tap the number field, type a whole number, then press GUESS. On a phone, the numeric keypad opens automatically.',
