@@ -22,7 +22,7 @@ export const levels: LevelDef[] = [
   { id: 7, gameId: 'piece-puzzle', name: 'Piece Puzzle', chapter: 1, difficulty: 3, skill: 'Spatial', origin: 'S3', timeLimitSec: 240, seed: 4107, isBoss: false, status: 'playable' },
   { id: 8, gameId: 'number-wall', name: 'Number Wall', chapter: 1, difficulty: 3, skill: 'Arithmetic', origin: 'New', timeLimitSec: 180, seed: 4108, isBoss: false, status: 'playable' },
   { id: 9, gameId: 'fragments-of-memory', name: 'Fragments of Memory II', chapter: 2, difficulty: 4, skill: 'Memory', origin: 'S1', timeLimitSec: 240, seed: 4109, isBoss: true, status: 'playable' },
-  { id: 10, gameId: 'count-the-rectangles', name: 'Count the Rectangles', chapter: 1, difficulty: 1, skill: 'Perception', origin: 'S3', timeLimitSec: 120, seed: 4110, isBoss: false, status: 'playable' },
+  { id: 10, gameId: 'count-the-rectangles', name: 'Count the Rectangles', chapter: 2, difficulty: 1, skill: 'Perception', origin: 'S3', timeLimitSec: 120, seed: 4110, isBoss: false, status: 'playable' },
   { id: 11, gameId: 'virus-game', name: 'The Virus Game', chapter: 2, difficulty: 4, skill: 'Social Deduction', origin: 'S1', timeLimitSec: 360, seed: 4211, isBoss: true, status: 'playable' },
   { id: 12, gameId: 'scale-game', name: 'The Scale Game', chapter: 2, difficulty: 4, skill: 'Logic', origin: 'S1', timeLimitSec: 240, seed: 4212, isBoss: false, status: 'playable' },
   { id: 13, gameId: 'secret-number', name: 'Secret Number', chapter: 2, difficulty: 5, skill: 'Deduction', origin: 'S1', timeLimitSec: 360, seed: 4213, isBoss: false, status: 'playable' },
