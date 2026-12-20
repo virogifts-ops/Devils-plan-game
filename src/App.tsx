@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ArrowLeft, ArrowRight, BookOpen, Brain, Check, ChevronRight, Clock3, Lightbulb, LockKeyhole, RotateCcw, Sparkles, Trophy } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, Brain, Check, ChevronDown, ChevronRight, Clock3, Lightbulb, LockKeyhole, RotateCcw, Sparkles, Trophy } from 'lucide-react';
 import { Avatar, Hand, PlayingCard } from './art/ShowArt';
 import { AVATAR_VARIANTS, SKIN_COUNT, castFor, contestantNumber } from './art/show';
 import { chapters, levels } from './data/levels';
