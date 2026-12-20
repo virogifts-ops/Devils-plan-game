@@ -35,6 +35,32 @@ const trace=(entry:number,atoms:Set<number>,n:number):string=>{
   }
   return 'RETURN';
 };
+
+export type TraceVisual = { result: string; points: Array<[number,number]> };
+export const traceVisual=(entry:number,atoms:Set<number>,n:number):TraceVisual=>{
+  let [r,c,dr,dc]=entryPoint(entry,n);
+  const points:Array<[number,number]>=[[c+0.5,r+0.5]];
+  const seen=new Set<string>();
+  for(let step=0;step<120;step++){
+    let nr=r+dr,nc=c+dc;
+    if(nr>=0&&nr<n&&nc>=0&&nc<n&&atoms.has(nr*n+nc))return {result:'HIT',points:[...points,[nc+0.5,nr+0.5]]};
+    const leftR=nr-dc,leftC=nc+dr,rightR=nr+dc,rightC=nc-dr;
+    const left=leftR>=0&&leftR<n&&leftC>=0&&leftC<n&&atoms.has(leftR*n+leftC);
+    const right=rightR>=0&&rightR<n&&rightC>=0&&rightC<n&&atoms.has(rightR*n+rightC);
+    if(left&&right)return {result:'RETURN',points};
+    if((left||right)&&(r<0||r>=n||c<0||c>=n))return {result:'RETURN',points};
+    if(left){const oldDr=dr;dr=dc;dc=-oldDr;}
+    else if(right){const oldDr=dr;dr=-dc;dc=oldDr;}
+    nr=r+dr;nc=c+dc;
+    if(nr<0||nr>=n||nc<0||nc>=n)return {result:exitLabel(nr,nc,n),points:[...points,[nc+0.5,nr+0.5]]};
+    points.push([nc+0.5,nr+0.5]);
+    if(atoms.has(nr*n+nc))return {result:'HIT',points};
+    r=nr;c=nc;const key=`${r},${c},${dr},${dc}`;
+    if(seen.has(key))return {result:'RETURN',points};seen.add(key);
+  }
+  return {result:'RETURN',points};
+};
+
 const allLayouts=()=>{
   const out:number[][]=[];
   for(let a=0;a<25;a++)for(let b=a+1;b<25;b++)for(let c=b+1;c<25;c++)out.push([a,b,c]);
