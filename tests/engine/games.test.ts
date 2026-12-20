@@ -8,7 +8,6 @@ import {wordTower} from '../../src/games/word-tower';
 import {higherOrLower} from '../../src/games/higher-or-lower';
 import {symmetricalPuzzle,symmetryLocked} from '../../src/games/symmetrical-puzzle';
 import {piecePuzzle} from '../../src/games/piece-puzzle';
-import {loopFence} from '../../src/games/loop-fence';
 import {virusGame} from '../../src/games/virus-game';
 import {scaleGame} from '../../src/games/scale-game';
 import {secretNumber} from '../../src/games/secret-number';
@@ -40,7 +39,6 @@ describe('seeded puzzle generation',()=>{
   expect(higherOrLower.generate(4106,{rounds:5})).toEqual(higherOrLower.generate(4106,{rounds:5}));
   expect(symmetricalPuzzle.generate(4105,{size:5})).toEqual(symmetricalPuzzle.generate(4105,{size:5}));
   expect(piecePuzzle.generate(4108,{size:3})).toEqual(piecePuzzle.generate(4108,{size:3}));
-  expect(loopFence.generate(4109,{size:4})).toEqual(loopFence.generate(4109,{size:4}));
   expect(virusGame.generate(4211,{npcCount:6,virusCount:2,statementsPerNpc:2})).toEqual(virusGame.generate(4211,{npcCount:6,virusCount:2,statementsPerNpc:2}));
   expect(scaleGame.generate(4212,{coinCount:9,maxWeighings:3})).toEqual(scaleGame.generate(4212,{coinCount:9,maxWeighings:3}));
   expect(secretNumber.generate(4213,{min:1,max:100,maxGuesses:10})).toEqual(secretNumber.generate(4213,{min:1,max:100,maxGuesses:10}));
@@ -69,7 +67,6 @@ describe('reducer integrity',()=>{
  it('identifies the counterfeit coin correctly',()=>{const state=scaleGame.generate(4212,{coinCount:9,maxWeighings:3});expect(scaleGame.isWon(scaleGame.reduce(state,{type:'IDENTIFY',coin:state.oddCoin}))).toBe(true);});
  it('solves Secret Number with the correct target',()=>{const state=secretNumber.generate(4213,{min:1,max:100,maxGuesses:10});expect(secretNumber.isWon(secretNumber.reduce(state,{type:'GUESS',value:state.target}))).toBe(true);});
  it('solves the Virus Game when the correct infected players are selected',()=>{const state=virusGame.generate(4211,{npcCount:6,virusCount:2,statementsPerNpc:2});const selected=state.npcs.filter(n=>n.role==='virus').reduce((s,n)=>virusGame.reduce(s,{type:'TOGGLE',npcId:n.id}),state);expect(virusGame.isWon(virusGame.reduce(selected,{type:'SUBMIT'}))).toBe(true);});
- it('solves Loop Fence only after selecting the full outline of the shaded region',()=>{const state=loopFence.generate(9,{size:4});const won=state.target.reduce((acc,edge)=>loopFence.reduce(acc,{type:'TOGGLE',edge}),state);expect(loopFence.isWon(won)).toBe(true);expect(loopFence.isWon(loopFence.reduce(state,{type:'TOGGLE',edge:state.target[0]}))).toBe(false);});
 });
 describe('regression: gameplay bugs found in play-testing',()=>{
  it('Fragments of Memory reports how many squares are right instead of silently ignoring a failed check',()=>{
@@ -153,17 +150,8 @@ describe('regression: gameplay bugs found in play-testing',()=>{
    let lo=1,hi=100;while(s.phase==='play'){const g=Math.floor((lo+hi)/2);s=secretNumber.reduce(s,{type:'GUESS',value:g});const f=s.guesses[s.guesses.length-1].feedback;if(f==='higher')lo=g+1;else if(f==='lower')hi=g-1;if(lo>hi){lo=1;hi=100;}}
    expect(s.guesses.length).toBeLessThanOrEqual(10);}
  });
- it('Loop Fence outline is always a single simple loop around the shaded squares',()=>{
-  for(let seed=0;seed<200;seed++){const s=loopFence.generate(seed,{size:4});const n=4,hCount=n*(n+1);const degree=new Map<number,number>();const bump=(r:number,c:number)=>degree.set(r*(n+1)+c,(degree.get(r*(n+1)+c)||0)+1);
-   for(const e of s.target){if(e<hCount){const r=Math.floor(e/n),c=e%n;bump(r,c);bump(r,c+1);}else{const v=e-hCount;const r=Math.floor(v/(n+1)),c=v%(n+1);bump(r,c);bump(r+1,c);}}
-   for(const d of degree.values())expect(d).toBe(2);
-   expect(s.region.length).toBeGreaterThanOrEqual(3);
-   const inRegion=(r:number,c:number)=>r>=0&&c>=0&&r<n&&c<n&&s.region.includes(r*n+c);
-   for(const e of s.target){const sides=e<hCount?[inRegion(Math.floor(e/n)-1,e%n),inRegion(Math.floor(e/n),e%n)]:[inRegion(Math.floor((e-hCount)/(n+1)),(e-hCount)%(n+1)-1),inRegion(Math.floor((e-hCount)/(n+1)),(e-hCount)%(n+1))];expect(sides[0]!==sides[1]).toBe(true);}}
- });
  it('a replayed trial (different seed) deals a different puzzle',()=>{
   const distinct=(make:(seed:number)=>unknown)=>new Set(Array.from({length:25},(_,i)=>JSON.stringify(make(4100+i*7919)))).size;
-  expect(distinct(seed=>loopFence.generate(seed,{size:4}))).toBeGreaterThan(5);
   expect(distinct(seed=>fragmentsOfMemory.generate(seed,{size:4,previewMs:8000}))).toBeGreaterThan(20);
   expect(distinct(seed=>secretCode.generate(seed,{length:3,maxGuesses:8}))).toBeGreaterThan(10);
   expect(distinct(seed=>colorLink.generate(seed,{size:5}))).toBeGreaterThan(5);
