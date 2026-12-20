@@ -3,7 +3,7 @@ import { mulberry32 } from '../../engine/rng';
 
 export interface SymmetryConfig { size: number }
 export interface SymmetryState { size: number; target: boolean[]; filled: boolean[]; phase: 'play' | 'won' }
-export type SymmetryAction = { type: 'TOGGLE'; cell: number };
+export type SymmetryAction = { type: 'TOGGLE'; cell: number } | { type: 'CHECK' };
 
 /** The left half (and centre column) is given; the player rebuilds the right half as a mirror image. */
 export const symmetryLocked = (size: number, cell: number): boolean => cell % size < Math.ceil(size / 2);
@@ -33,7 +33,9 @@ export const symmetricalPuzzle: GameModule<SymmetryState, SymmetryConfig, Symmet
     return { size, target, filled, phase: 'play' };
   },
   reduce(s, a) {
-    if (s.phase === 'won' || a.cell < 0 || a.cell >= s.filled.length || symmetryLocked(s.size, a.cell)) return s;
+    if (s.phase === 'won') return s;
+    if (a.type === 'CHECK') return s.filled.every((v, i) => v === s.target[i]) ? { ...s, phase: 'won' } : s;
+    if (a.cell < 0 || a.cell >= s.filled.length || symmetryLocked(s.size, a.cell)) return s;
     const filled = [...s.filled];
     filled[a.cell] = !filled[a.cell];
     return { ...s, filled, phase: filled.every((v, i) => v === s.target[i]) ? 'won' : 'play' };
