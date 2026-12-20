@@ -137,13 +137,13 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     win: 'Enter the exact next term before you use all available attempts.'
   },
   'number-wall': {
-    objective: 'Calculate the missing number at the top of the number wall.',
-    controls: 'Tap the Top brick field, enter a whole number, then press SUBMIT.',
+    objective: 'Complete the number wall by calculating the two missing bricks.',
+    controls: 'Enter a whole number for each missing brick, then press CHECK BOTH BRICKS.',
     sections: [
       { heading: '1 · UNDERSTAND THE WALL', steps: ['Each brick rests on two bricks directly beneath it.', 'The value of a brick is the sum of the two bricks immediately below it.', 'Work upwards from the bottom row, combining neighbouring values to calculate the row above.'] },
-      { heading: '2 · FIND THE TOP VALUE', steps: ['For each pair of adjacent bricks, add their values to find the brick above them.', 'Repeat this process row by row until you reach the single missing top brick.', 'Enter that total in the Top brick field and press SUBMIT.', 'If the answer is wrong, use the remaining attempts to check your arithmetic and try again.'] }
+      { heading: '2 · FILL THE TWO GAPS', steps: ['Find the two bricks marked with question marks.', 'For each missing brick, add the values of the two bricks directly beneath it.', 'Enter both values and press CHECK BOTH BRICKS. You must get both correct in the same attempt.', 'If either answer is wrong, use the remaining attempts to check your arithmetic and try again.'] }
     ],
-    win: 'Submit the correct value for the top brick before your attempts run out.'
+    win: 'Submit both correct missing values before your attempts run out.'
   },
   'balance-mancala': {
     objective: 'Play Mancala against the computer and finish with more seeds in your store.',
