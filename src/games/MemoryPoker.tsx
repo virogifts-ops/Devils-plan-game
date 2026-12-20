@@ -1,9 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 type Card = { rank: number; suit: string; id: string };
 type Hand = { rank: number; tie: number[]; label: string };
 const SUITS = ['♠', '♥', '♦', '♣'];
-const SUIT_NAMES = ['SPADES', 'HEARTS', 'DIAMONDS', 'CLUBS'];
 const LETTERS = 'ABCDEFGHIJKLMNOP'.split('');
 const rankName = (n: number) => n === 14 ? 'A' : n === 13 ? 'K' : n === 12 ? 'Q' : n === 11 ? 'J' : String(n);
 const cardName = (c: Card) => `${rankName(c.rank)}${c.suit}`;
@@ -43,22 +42,13 @@ export function MemoryPoker({ onWin, onLose }: Props) {
   const [selected, setSelected] = useState<number[]>([]);
   const [outcome, setOutcome] = useState<{player: Hand; rival: Hand; playerCards: Card[]; rivalCards: Card[]; winner: 'player' | 'rival' | 'draw'} | null>(null);
   const [resultText, setResultText] = useState('');
-  const [finished, setFinished] = useState(false);
   const newDeal = () => { const deck = shuffle(makeDeck()); setCards(deck.slice(0, 16)); setShared(deck.slice(16, 19)); setSelected([]); setOutcome(null); setSeconds(20); setSelectionSeconds(60); setPhase('memorise'); };
   useEffect(() => { newDeal(); }, []);
-  useEffect(() => {
-    if (phase !== 'memorise' && phase !== 'select') return;
-    const timer = window.setInterval(() => {
-      if (phase === 'memorise') setSeconds(v => { if (v <= 1) { setPhase('select'); return 0; } return v - 1; });
-      else setSelectionSeconds(v => { if (v <= 1) { setPhase('reveal'); setResultText('TIME EXPIRED — no hand submitted.'); return 0; } return v - 1; });
-    }, 1000);
-    return () => window.clearInterval(timer);
-  }, [phase]);
   const lockSelection = (chosen = selected) => {
-    if (chosen.length !== 2) return;
+    if (chosen.length !== 2 || phase !== 'select') return;
     const playerCards = chosen.map(i => cards[i]);
     // The rival remembers most of the board, but may miss two positions.
-    const rivalMemory = shuffle(cards.map((c, i) => ({ c, i }))).slice(0, 14).map(x => x.c);
+    const rivalMemory = shuffle(cards).slice(0, 14);
     const rivalBest = bestPair(rivalMemory, shared);
     const playerHand = evaluate([...playerCards, ...shared]);
     const rivalHand = rivalBest.hand;
@@ -69,13 +59,36 @@ export function MemoryPoker({ onWin, onLose }: Props) {
     setPlayerWins(nextPlayer); setRivalWins(nextRival);
     setOutcome({ player: playerHand, rival: rivalHand, playerCards, rivalCards: rivalBest.pair, winner });
     setResultText(winner === 'player' ? 'YOU WIN THIS HAND' : winner === 'rival' ? 'RIVAL WINS THIS HAND' : 'THE HAND IS A DRAW');
-    setPhase('reveal');
     if (nextPlayer >= 3 || nextRival >= 3 || round >= 5) {
-      setFinished(true);
       setPhase('complete');
       if (nextPlayer > nextRival) onWin(); else onLose();
-    }
+    } else setPhase('reveal');
   };
+  const timeoutSelection = () => {
+    const nextRival = rivalWins + 1;
+    setRivalWins(nextRival);
+    setOutcome(null);
+    setResultText('TIME EXPIRED — THE RIVAL TAKES THIS HAND');
+    if (nextRival >= 3 || round >= 5) {
+      setPhase('complete');
+      if (playerWins > nextRival) onWin(); else onLose();
+    } else setPhase('reveal');
+  };
+  useEffect(() => {
+    if (phase !== 'memorise' && phase !== 'select') return;
+    const timer = window.setInterval(() => {
+      if (phase === 'memorise') {
+        if (seconds <= 1) { setSeconds(0); setPhase('select'); }
+        else setSeconds(v => v - 1);
+      } else {
+        if (selectionSeconds <= 1) {
+          setSelectionSeconds(0);
+          if (selected.length === 2) lockSelection(selected); else timeoutSelection();
+        } else setSelectionSeconds(v => v - 1);
+      }
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [phase, seconds, selectionSeconds, selected, playerWins, rivalWins, round, cards, shared]);
   const startNext = () => { setRound(v => v + 1); newDeal(); };
   const cardClass = (card: Card) => card.suit === '♥' || card.suit === '♦' ? 'poker-card red-suit' : 'poker-card';
   return <section className="memory-poker">
@@ -85,7 +98,7 @@ export function MemoryPoker({ onWin, onLose }: Props) {
     <div className="poker-community"><span>SHARED CARDS</span>{shared.map(card => <div key={card.id} className={cardClass(card)}><b>{rankName(card.rank)}</b><span>{card.suit}</span></div>)}</div>
     {phase === 'select' && <><p className="instruction">Choose the two lettered positions you remember will make the strongest five-card hand with the shared cards.</p><p className="poker-selection">{selected.length} / 2 SELECTED</p><button className="primary-button full" disabled={selected.length !== 2} onClick={() => lockSelection()}>LOCK IN MY TWO CARDS</button></>}
     {phase === 'memorise' && <p className="instruction">Study the rank and suit of every card. They will turn face down when the timer reaches zero.</p>}
-    {(phase === 'reveal' || phase === 'complete') && outcome && <div className="poker-outcome"><strong>{resultText}</strong><div><span>YOUR HAND · {outcome.player.label}</span><div className="poker-hand">{outcome.playerCards.map(c => <span key={c.id} className={cardClass(c)}>{rankName(c.rank)}{c.suit}</span>)}{shared.map(c => <span key={c.id} className={cardClass(c)}>{rankName(c.rank)}{c.suit}</span>)}</div></div><div><span>RIVAL HAND · {outcome.rival.label}</span><div className="poker-hand">{outcome.rivalCards.map(c => <span key={c.id} className={cardClass(c)}>{rankName(c.rank)}{c.suit}</span>)}{shared.map(c => <span key={c.id} className={cardClass(c)}>{rankName(c.rank)}{c.suit}</span>)}</div></div></div>}
+    {(phase === 'reveal' || phase === 'complete') && <p className="poker-result-line">{resultText}</p>}\n    {(phase === 'reveal' || phase === 'complete') && outcome && <div className="poker-outcome"><strong>{resultText}</strong><div><span>YOUR HAND · {outcome.player.label}</span><div className="poker-hand">{outcome.playerCards.map(c => <span key={c.id} className={cardClass(c)}>{rankName(c.rank)}{c.suit}</span>)}{shared.map(c => <span key={c.id} className={cardClass(c)}>{rankName(c.rank)}{c.suit}</span>)}</div></div><div><span>RIVAL HAND · {outcome.rival.label}</span><div className="poker-hand">{outcome.rivalCards.map(c => <span key={c.id} className={cardClass(c)}>{rankName(c.rank)}{c.suit}</span>)}{shared.map(c => <span key={c.id} className={cardClass(c)}>{rankName(c.rank)}{c.suit}</span>)}</div></div></div>}
     {phase === 'reveal' && <button className="primary-button full" onClick={startNext}>NEXT HAND</button>}
     {phase === 'complete' && <p className="instruction">{playerWins > rivalWins ? 'You won the match. The memory and poker combination was strong enough.' : 'The rival won the match. Review the revealed hands and try again.'}</p>}
   </section>;
