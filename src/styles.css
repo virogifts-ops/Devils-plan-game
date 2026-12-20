@@ -338,7 +338,7 @@ body{touch-action:pan-y;position:relative}
 /* Global leaderboard and contestant registration */
 .contestant-picker{display:grid;gap:12px;max-width:520px;margin:0 auto 44px;padding:22px;background:linear-gradient(145deg,#211c1c,#171313);border:1px solid #493c3c;border-radius:5px}
 .contestant-name-label{font:9px 'DM Mono';letter-spacing:1.5px;color:#b7a99b}
-.contestant-name-input{width:100%;padding:12px 13px;background:#100d0d;border:1px solid #665454;border-radius:3px;color:#f2e8dc;font:13px 'DM Sans';outline:none}
+.contestant-name-input{width:100%;padding:12px 13px;background:#100d0d;border:1px solid #665454;border-radius:3px;color:#f2e8dc;font:16px 'DM Sans';outline:none}
 .contestant-name-input:focus{border-color:var(--gold)}
 .registration-error,.leaderboard-status{color:#ff8a7c;font-size:11px;margin:0}
 .global-leaderboard{padding:30px 0 10px;border-top:1px solid #fffced18}
