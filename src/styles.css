@@ -341,19 +341,20 @@ body{touch-action:pan-y;position:relative}
 .contestant-name-input{width:100%;padding:12px 13px;background:#100d0d;border:1px solid #665454;border-radius:3px;color:#f2e8dc;font:16px 'DM Sans';outline:none}
 .contestant-name-input:focus{border-color:var(--gold)}
 .registration-error,.leaderboard-status{color:#ff8a7c;font-size:11px;margin:0}
-.global-leaderboard{padding:30px 0 10px;border-top:1px solid #fffced18}
-.global-leaderboard h2{font:600 27px 'Cinzel';margin:7px 0}
-.leaderboard-subtitle{font-size:11px;color:#999188;margin:0 0 17px}
-.leaderboard-list{list-style:none;padding:0;margin:0;display:grid;gap:7px}
-.leaderboard-list li{display:flex;align-items:center;gap:12px;padding:10px 12px;background:#171313;border:1px solid #403737;border-radius:4px;min-width:0}
-.leaderboard-list li .npc-avatar{width:34px;height:40px;flex:0 0 34px}
-.leaderboard-list .record-rank{font:12px 'DM Mono';color:var(--gold);width:22px}
-.leaderboard-player{font:600 13px 'Cinzel';flex:1;min-width:0;overflow-wrap:anywhere}
-.leaderboard-player small{display:block;font:8px 'DM Mono';letter-spacing:1px;color:var(--gold);margin-top:3px}
-.leaderboard-score{text-align:right;display:grid;gap:3px}
+.global-leaderboard{padding:22px 0 24px;border-bottom:1px solid #fffced18;scroll-margin-top:78px}
+.global-leaderboard h2{font:600 25px 'Cinzel';margin:6px 0}
+.leaderboard-subtitle{font-size:11px;color:#999188;margin:0 0 14px}
+.leaderboard-list{list-style:none;padding:0;margin:0;display:grid;gap:0;border-top:1px solid #403737}
+.leaderboard-list li{display:grid;grid-template-columns:30px 1fr 76px;align-items:center;gap:10px;padding:10px 8px;background:transparent;border:0;border-bottom:1px solid #403737;border-radius:0;min-width:0}
+.leaderboard-list li .npc-avatar{width:22px;height:27px;flex:0 0 22px;grid-column:2;grid-row:1;justify-self:start}
+.leaderboard-list .record-rank{font:11px 'DM Mono';color:var(--gold);width:auto;grid-column:1;grid-row:1}
+.leaderboard-player{font:600 12px 'Cinzel';min-width:0;overflow-wrap:anywhere;grid-column:2;grid-row:1;padding-left:30px}
+.leaderboard-player small{display:inline-block;font:8px 'DM Mono';letter-spacing:1px;color:var(--gold);margin-left:7px}
+.leaderboard-score{text-align:right;display:grid;gap:3px;grid-column:3;grid-row:1}
 .leaderboard-score strong{font:12px 'DM Mono';color:#e8c56d}
 .leaderboard-score small{font:8px 'DM Mono';color:#928a80}
-.leaderboard-list li.leaderboard-you{border-color:#b78b42;background:#211b13}
-@media(max-width:520px){.contestant-picker{margin-left:0;margin-right:0;padding:17px}.leaderboard-list li{gap:8px;padding:9px}.leaderboard-list li .npc-avatar{width:30px;height:36px;flex-basis:30px}}
-
+.leaderboard-list li.leaderboard-you{background:#211b13;box-shadow:inset 2px 0 #b78b42}
+.leaderboard-nav-button{display:inline-flex;align-items:center;gap:6px;padding:8px 10px;border:1px solid #b78b4255;background:#211b13;color:#e8c56d;border-radius:3px;font:9px 'DM Mono';letter-spacing:.7px;white-space:nowrap}
+.leaderboard-nav-button:hover{border-color:var(--gold);background:#302416}
+@media(max-width:520px){.contestant-picker{margin-left:0;margin-right:0;padding:17px}.leaderboard-list li{gap:8px;padding:10px 5px}.leaderboard-list li .npc-avatar{width:20px;height:24px;flex-basis:20px}.leaderboard-nav-button{font-size:8px;padding:7px 8px}}
 .campaign-heading-actions{display:flex;align-items:center;gap:18px}.new-campaign-button{display:inline-flex;align-items:center;gap:7px;padding:9px 11px;border:1px solid #a63a342e;background:#a51d1b12;color:#d9aaa0;border-radius:3px;font:9px 'DM Mono';letter-spacing:1px;white-space:nowrap}.new-campaign-button:hover{border-color:#c44b43;color:#fff}.new-campaign-panel .new-campaign-actions{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:24px}.new-campaign-panel .new-campaign-actions .subtle-button{padding:13px 18px}.new-campaign-panel .new-campaign-actions .primary-button{display:flex;align-items:center;gap:8px}@media(max-width:560px){.campaign-heading-actions{gap:10px;flex-direction:column;align-items:flex-end}.new-campaign-button{font-size:8px;padding:8px}.new-campaign-panel .new-campaign-actions{flex-wrap:wrap}}
