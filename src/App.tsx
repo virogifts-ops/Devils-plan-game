@@ -268,6 +268,9 @@ function GameView({player,level,seedOffset,failures,lives,onSpendLives,campaignS
       id==='cooperative-puzzle'?{text:'Start with the most constrained pentomino: the straight I-piece can only occupy a straight five-cell run. Place the unusual F and P shapes next, matching their notches and protrusions to the remaining outline; leave the U-piece until the open three-sided pocket is clear.'}:
       id==='equation-pyramid'?{text:'Work backwards from the two visible bricks above the missing bottom values. Each upper brick is the sum of its two supports, so subtract the known neighbouring value to recover the missing support. Then verify both values by rebuilding the pyramid upwards.'}:
       id==='magic-square-49'?{text:'Every row and column must total 175. For each blank, subtract the visible numbers in its row from 175; do the same for its column. The two results must agree. Use the diagonal totals as a final cross-check before submitting.'}:
+      id==='secret-code'&&tier===3?{text:`The exact code is ${code.secret.join(' · ')}. Enter these digits in order.`}:
+      id==='virus-game'&&tier===3?{text:`The infected players are ${virus.npcs.filter(n=>n.role==='virus').map(n=>n.name).join(' and ')}. Select exactly these names.`}:
+      id==='balance-mancala'&&tier===3?(()=>{const move=balanceMancala.aiMove?.(mancala,5);return move?{text:`Strongest move now: play pit ${move.pit+1}. This move gives the best available position according to the game's strategy search.`}:balanceMancala.hint(mancala,tier);})():
       id==='divine-test'?divineTest.hint(divine,tier):
       id==='balance-mancala'?balanceMancala.hint(mancala,tier):
       id==='zoo'?zooGame.hint(zoo,tier):
