@@ -177,7 +177,7 @@ export default function App() {
     safeSet('devils-plan-progress',JSON.stringify(next));
     void writeCampaign(next);
     setProgress(next);
-    if(remainingLives===0){setActiveLevel(null);setGameOverReason('prison');setShowGameOver(true);}
+    if(remainingLives===0){const reset:SavedProgress={completed:[],stars:{},bestTimes:{},failedAttempts:{},campaignDeadline:null,campaignPausedAt:null,campaignWarnings:[],lives:10,chaptersRewarded:[],inPrison:false,prisonAttempted:true};progressRef.current=reset;safeSet('devils-plan-progress',JSON.stringify(reset));void writeCampaign(reset);setProgress(reset);setActiveLevel(null);setGameOverReason('prison');setShowGameOver(true);}
     else if(failures>=5){setActiveLevel(null);setShowPrisonIntro(true);}
   }
   if (progress.inPrison && showPrisonIntro) return <main className="app-shell"><div className="intro-overlay" role="dialog" aria-modal="true" aria-labelledby="prison-alert-title"><section className="intro-panel prison-alert-panel"><div className="eyebrow">FIVE FAILURES · PENALTY TRIAL</div><h2 id="prison-alert-title">YOU’RE GOING<br/><em>TO JAIL.</em></h2><p>You have failed the same game five times. Your remaining lives: <strong>{progress.lives}</strong>.</p><p>Clear the Prison game to earn five lives and return to the campaign.</p><button className="primary-button" onClick={()=>setShowPrisonIntro(false)}>ENTER THE PRISON GAME <ArrowRight size={16}/></button></section></div></main>;
