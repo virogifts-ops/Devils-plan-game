@@ -185,7 +185,7 @@ describe('Count the Rectangles',()=>{
 });
 
 describe('regression: review findings',()=>{
- it('Black Box distinguishes direct hits from returns and uses valid exits',()=>{for(let seed=1;seed<60;seed++){const st=blackBox.generate(seed);const res=Array.from({length:20},(_,e)=>blackBox.fire(st,e).shots[0].result);res.forEach(r=>{if(r==='RETURN'||r==='HIT')return;const m=/^EXIT (\\d+)$/.exec(r);expect(m).not.toBeNull();const back=Number(m![1])-1;expect(back>=0&&back<20).toBe(true);});}});
+ it('Black Box distinguishes direct hits from returns and uses valid exits',()=>{for(let seed=1;seed<60;seed++){const st=blackBox.generate(seed);const res=Array.from({length:20},(_,e)=>blackBox.fire(st,e).shots[0].result);res.forEach(r=>{if(r==='RETURN'||r==='HIT')return;const m=/^EXIT (\d+)$/.exec(r);expect(m).not.toBeNull();const back=Number(m![1])-1;expect(back>=0&&back<20).toBe(true);});}});
  it('Black Box returns a beam when an atom sits diagonally beside its entry',()=>{const st={...blackBox.generate(1),atoms:[1,24,23]};expect(blackBox.fire(st,0).shots[0].result).toBe('RETURN');});
  it('Black Box reports a direct atom collision as HIT, not RETURN',()=>{const st={...blackBox.generate(1),atoms:[0,12,24]};expect(blackBox.fire(st,0).shots[0].result).toBe('HIT');});
  it('Black Box reduces every generated layout to one possibility after all twenty beams',()=>{for(let seed=1;seed<30;seed++){let st=blackBox.generate(seed);for(let e=0;e<20;e++)st=blackBox.fire(st,e);expect(blackBox.candidateCount(st)).toBe(1);}});
