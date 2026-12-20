@@ -35,7 +35,7 @@ export const colorLink:GameModule<LinkState,LinkConfig,LinkAction>={
   if(state.phase!=='play'||action.pair<0||action.pair>=state.pairs.length)return state;
   if(action.type==='CLEAR_PATH'){if(!state.paths[action.pair])return state;const paths=[...state.paths];delete paths[action.pair];return{...state,paths};}
   const path=action.cells;
-  if(path.length<2||path[0]!==state.pairs[action.pair][0]||path[path.length-1]!==state.pairs[action.pair][1])return state;
+  const endpoints=state.pairs[action.pair];\n  if(path.length<2||!endpoints.includes(path[0])||!endpoints.includes(path[path.length-1])||path[0]===path[path.length-1]||!endpoints.includes(path[0])||!endpoints.includes(path[path.length-1]))return state;
   if(path.some((cell,i)=>!Number.isInteger(cell)||cell<0||cell>=state.size*state.size||(i>0&&!adjacent(path[i-1],cell,state.size))))return state;
   if(new Set(path).size!==path.length)return state;
   const otherCells=state.paths.filter((_,i)=>i!==action.pair).flat();
