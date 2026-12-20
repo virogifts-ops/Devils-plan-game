@@ -45,14 +45,21 @@ const loadProgress = (): SavedProgress => {
 export default function App() {
   const [activeLevel, setActiveLevelRaw] = useState<number | null>(null);
   const [replaySalt, setReplaySalt] = useState(0);
-  // Persist a monotonically increasing replay sequence so revisiting cleared trials never reuses a random salt.
+  // Track visits per trial, not just cleared trials: every return must generate a fresh puzzle.
+  const [levelVisits, setLevelVisits] = useState<Record<number, number>>(() => { try { return JSON.parse(localStorage.getItem('devils-plan-level-visits') || '{}'); } catch { return {}; } });
   const [replaySequence, setReplaySequence] = useState(() => { try { return Math.max(0, Number(localStorage.getItem('devils-plan-replay-sequence')) || 0); } catch { return 0; } });
   const setActiveLevel = (id: number | null) => {
-    if (id !== null && progress.completed.includes(id)) {
-      const next = replaySequence + 1;
-      setReplaySequence(next);
-      try { localStorage.setItem('devils-plan-replay-sequence', String(next)); } catch { /* storage unavailable */ }
-      setReplaySalt(next * 104729);
+    if (id !== null) {
+      const visits = levelVisits[id] || 0;
+      const updatedVisits = { ...levelVisits, [id]: visits + 1 };
+      setLevelVisits(updatedVisits);
+      try { localStorage.setItem('devils-plan-level-visits', JSON.stringify(updatedVisits)); } catch { /* storage unavailable */ }
+      if (visits > 0) {
+        const next = replaySequence + 1;
+        setReplaySequence(next);
+        try { localStorage.setItem('devils-plan-replay-sequence', String(next)); } catch { /* storage unavailable */ }
+        setReplaySalt(next * 104729);
+      } else setReplaySalt(0);
     } else setReplaySalt(0);
     setActiveLevelRaw(id);
   };
