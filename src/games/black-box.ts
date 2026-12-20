@@ -1,3 +1,5 @@
+export const MAX_SHOTS = 10;
+
 export type RayResult = { entry: number; result: string };
 export type State = { size: number; atoms: number[]; shots: RayResult[]; selected: number[]; submitted: boolean; correct: boolean };
 
@@ -56,7 +58,7 @@ export const blackBox={
     return {size:5,atoms:[...atoms],shots:[],selected:[],submitted:false,correct:false};
   },
   fire(state:State,entry:number):State{
-    if(!Number.isInteger(entry)||entry<0||entry>=4*state.size||state.shots.some(s=>s.entry===entry)||state.submitted)return state;
+    if(!Number.isInteger(entry)||entry<0||entry>=4*state.size||state.shots.length>=MAX_SHOTS||state.shots.some(s=>s.entry===entry)||state.submitted)return state;
     return {...state,shots:[...state.shots,{entry,result:trace(entry,new Set(state.atoms),state.size)}]};
   },
   candidateCount(state:State):number{
@@ -67,7 +69,7 @@ export const blackBox={
     return {...state,selected:state.selected.includes(cell)?state.selected.filter(v=>v!==cell):state.selected.length<3?[...state.selected,cell]:state.selected};
   },
   submit(state:State):State{
-    if(state.submitted||state.selected.length!==3||state.shots.length<1||blackBox.candidateCount(state)!==1)return state;
+    if(state.submitted||state.selected.length!==3||state.shots.length<1)return state;
     const correct=state.selected.every(v=>state.atoms.includes(v))&&state.atoms.every(v=>state.selected.includes(v));
     return {...state,submitted:true,correct};
   },
