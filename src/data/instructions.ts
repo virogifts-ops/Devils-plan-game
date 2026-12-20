@@ -174,7 +174,7 @@ export const gameInstructions: Record<string, { objective: string; controls: str
       { heading: '1 · ENTER A NUMBER', steps: ['Choose a whole number within the displayed range (initially 1 to 100).', 'Type it into the number field and press GUESS.', 'Your guess is added to the history with feedback telling you to go higher, go lower, or confirming a correct answer.'] },
       { heading: '2 · INTERPRET THE CLUES', steps: ['Use the higher/lower feedback to narrow the possible range.', 'Exactly one higher/lower clue is false, and it is among your first four guesses. Do not assume every directional clue is truthful.', 'A correct guess is always truthful. Keep track of which clue could be the lie and use the remaining information consistently.'] }
     ],
-    win: 'Enter the exact hidden number within the available ten guesses.'
+    win: 'Enter the exact hidden number within your available guesses. You may spend one life once to add ten more guesses.'
   },
   'zoo': {
     objective: 'Assign every animal to its correct habitat.',
