@@ -65,17 +65,26 @@ export const lightsOut: GameModule<LightsOutState, LightsOutConfig, LightsOutAct
   generate(seed, cfg) {
     const rng = mulberry32(seed);
     const n = cfg.size * cfg.size;
-    for (let attempt = 0; attempt < 200; attempt++) {
-      // Scramble a dark board with random presses so it is always solvable, then keep only boards that need real work.
+    // Build a solvable board from a small set of presses. Keep the
+    // shortest solution modest so this introductory version is fair.
+    for (let attempt = 0; attempt < 100; attempt++) {
       const lights = Array<boolean>(n).fill(false);
-      const presses = 9 + Math.floor(rng() * 6);
-      for (let k = 0; k < presses; k++) for (const t of pressTargets(cfg.size, Math.floor(rng() * n))) lights[t] = !lights[t];
+      const presses = 3 + Math.floor(rng() * 3);
+      const used = new Set<number>();
+      while (used.size < presses) used.add(Math.floor(rng() * n));
+      for (const cell of used) for (const t of pressTargets(cfg.size, cell)) lights[t] = !lights[t];
       const best = bestSolution(cfg.size, lights);
-      if (best && best.length >= 6 && lights.filter(Boolean).length >= 8) return { size: cfg.size, lights, moves: 0, par: best.length, phase: 'play' };
+      if (best && best.length >= 2 && best.length <= 5 && lights.some(Boolean)) {
+        return { size: cfg.size, lights, moves: 0, par: best.length, phase: 'play' };
+      }
     }
+    // Deterministic, known-solvable fallback: these presses create the board.
     const lights = Array<boolean>(n).fill(false);
-    for (const cell of [0, 6, 12, 18, 24, 3, 21, 7]) for (const t of pressTargets(cfg.size, cell)) lights[t] = !lights[t];
-    return { size: cfg.size, lights, moves: 0, par: bestSolution(cfg.size, lights)!.length, phase: 'play' };
+    for (const cell of [0, Math.min(2, n - 1), Math.floor(n / 2)]) {
+      for (const t of pressTargets(cfg.size, cell)) lights[t] = !lights[t];
+    }
+    const best = bestSolution(cfg.size, lights);
+    return { size: cfg.size, lights, moves: 0, par: best?.length ?? 3, phase: 'play' };
   },
   reduce(s, a) {
     if (s.phase !== 'play' || a.type !== 'PRESS' || !Number.isInteger(a.cell) || a.cell < 0 || a.cell >= s.lights.length) return s;
