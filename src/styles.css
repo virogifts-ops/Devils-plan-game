@@ -396,3 +396,19 @@ body{touch-action:pan-y}
 .campaign-warning-time{margin:20px 0 8px;font-size:clamp(48px,15vw,68px);font-weight:800;line-height:1;color:#f0d89b;font-variant-numeric:tabular-nums;letter-spacing:.04em}
 .campaign-warning-card h2{margin:12px 0 10px;font-size:20px;letter-spacing:.08em;color:#f4efe3}
 .campaign-warning-card p{margin:0 0 24px;color:#c3c9c2;font-size:14px;line-height:1.55}
+
+
+/* Black Box: explain ray outcomes and expose deduction progress. */
+.blackbox-status{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px auto;max-width:680px}
+.blackbox-status span{display:flex;gap:6px;align-items:center;padding:7px 10px;border:1px solid #4c555c;border-radius:6px;background:#111820;color:#b9c1c6;font:700 9px 'DM Mono';letter-spacing:.06em}
+.blackbox-status b{color:#f2c879;font-size:11px}
+.blackbox-rule-guide{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:680px;margin:12px auto}
+.blackbox-rule-guide>div{display:grid;grid-template-columns:1fr auto;gap:3px 8px;align-items:center;padding:9px;border:1px solid #454d54;border-radius:8px;background:#11171d}
+.blackbox-rule-guide b{font:700 10px 'DM Mono';letter-spacing:.08em;color:#e6d1a5}
+.blackbox-rule-guide span{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#27333b;color:#f3c66f;font-size:19px;font-weight:800}
+.blackbox-rule-guide small{grid-column:1/-1;color:#b6bdc1;font-size:10px;line-height:1.45}
+.blackbox-results span.blackbox-result-hit b{color:#ff9b80}
+.blackbox-results span.blackbox-result-return b{color:#e4c17c}
+.blackbox-results span.blackbox-result-exit b{color:#9bd4c0}
+.blackbox-results span i{font-style:normal;color:#aeb8bf}
+@media(max-width:520px){.blackbox-rule-guide{gap:5px}.blackbox-rule-guide>div{padding:7px 6px}.blackbox-rule-guide small{font-size:9px}.blackbox-status{gap:5px}.blackbox-status span{padding:6px 7px;font-size:8px}}

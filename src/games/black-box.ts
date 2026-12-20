@@ -1,70 +1,74 @@
 export type RayResult = { entry: number; result: string };
 export type State = { size: number; atoms: number[]; shots: RayResult[]; selected: number[]; submitted: boolean; correct: boolean };
 
-const entryPoint = (entry:number,n:number):[number,number,number,number] => {
-  if(entry<n) return [-1,entry,1,0];
-  if(entry<2*n) { const c=entry-n; return [c,n,-0, -1]; }
-  if(entry<3*n) { const c=3*n-1-entry; return [n,c,-1,0]; }
-  const r=4*n-1-entry; return [r,-1,0,1];
+const entryPoint=(entry:number,n:number):[number,number,number,number]=>{
+  if(entry<n)return [-1,entry,1,0];
+  if(entry<2*n)return [entry-n,n,0,-1];
+  if(entry<3*n)return [n,3*n-1-entry,-1,0];
+  return [4*n-1-entry,-1,0,1];
 };
-// Exits are reported as the number of the entry point at that position, so a reading matches the numbered buttons:
-// 1-5 along the top (left to right), 6-10 down the right, 11-15 along the bottom (right to left), 16-20 up the left.
 const exitLabel=(r:number,c:number,n:number)=>{
   if(r<0)return `EXIT ${c+1}`;
   if(c>=n)return `EXIT ${n+r+1}`;
   if(r>=n)return `EXIT ${3*n-c}`;
   return `EXIT ${4*n-r}`;
 };
-const trace=(entry:number,atoms:Set<number>,n:number)=>{
-  let [r,c,dr,dc]=entryPoint(entry,n); const seen=new Set<string>();
-  for(let step=0;step<80;step++){
-    const nr=r+dr,nc=c+dc;
-    if(nr<0||nr>=n||nc<0||nc>=n)return exitLabel(nr,nc,n);
-    if(atoms.has(nr*n+nc))return 'RETURN';
-    let left=false,right=false;
-    if(dr!==0){left=nc>0&&atoms.has(nr*n+nc-1);right=nc<n-1&&atoms.has(nr*n+nc+1);}
-    else {left=nr>0&&atoms.has((nr-1)*n+nc);right=nr<n-1&&atoms.has((nr+1)*n+nc);}
+const trace=(entry:number,atoms:Set<number>,n:number):string=>{
+  let [r,c,dr,dc]=entryPoint(entry,n);const seen=new Set<string>();
+  for(let step=0;step<120;step++){
+    let nr=r+dr,nc=c+dc;
+    if(nr>=0&&nr<n&&nc>=0&&nc<n&&atoms.has(nr*n+nc))return 'HIT';
+    const leftR=nr-dc,leftC=nc+dr,rightR=nr+dc,rightC=nc-dr;
+    const left=leftR>=0&&leftR<n&&leftC>=0&&leftC<n&&atoms.has(leftR*n+leftC);
+    const right=rightR>=0&&rightR<n&&rightC>=0&&rightC<n&&atoms.has(rightR*n+rightC);
     if(left&&right)return 'RETURN';
-    // An atom diagonally ahead of a ray that is still on the edge bounces it straight back out of its entry.
     if((left||right)&&(r<0||r>=n||c<0||c>=n))return 'RETURN';
-    if(left||right){
-      if(dr!==0){const turn=left?1:-1;dr=0;dc=turn;}
-      else {const turn=left?1:-1;dr=turn;dc=0;}
-    }else{r=nr;c=nc;}
-    const key=`${r},${c},${dr},${dc}`;
-    if(seen.has(key))return 'RETURN';
-    seen.add(key);
+    if(left){const oldDr=dr;dr=dc;dc=-oldDr;}
+    else if(right){const oldDr=dr;dr=-dc;dc=oldDr;}
+    nr=r+dr;nc=c+dc;
+    if(nr<0||nr>=n||nc<0||nc>=n)return exitLabel(nr,nc,n);
+    if(atoms.has(nr*n+nc))return 'HIT';
+    r=nr;c=nc;const key=`${r},${c},${dr},${dc}`;
+    if(seen.has(key))return 'RETURN';seen.add(key);
   }
   return 'RETURN';
 };
+const allLayouts=()=>{
+  const out:number[][]=[];
+  for(let a=0;a<25;a++)for(let b=a+1;b<25;b++)for(let c=b+1;c<25;c++)out.push([a,b,c]);
+  return out;
+};
+let layoutsCache:number[][]|null=null;
+const layouts=()=>layoutsCache||(layoutsCache=allLayouts());
 const signature=(atoms:number[],n:number)=>{const set=new Set(atoms);return Array.from({length:4*n},(_,e)=>trace(e,set,n)).join('|');};
 let signatureTable:Map<string,number>|null=null;
 const signatureCounts=()=>{
   if(signatureTable)return signatureTable;
-  const n=5,table=new Map<string,number>();
-  for(let a=0;a<n*n;a++)for(let b=a+1;b<n*n;b++)for(let c=b+1;c<n*n;c++){const key=signature([a,b,c],n);table.set(key,(table.get(key)||0)+1);}
+  const table=new Map<string,number>();
+  for(const atoms of layouts()){const key=signature(atoms,5);table.set(key,(table.get(key)||0)+1);}
   return signatureTable=table;
 };
 export const blackBox={
   generate(seed:number):State{
-    const n=5;let x=(seed>>>0)||1;const rand=()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};
-    const pick=()=>{const atoms:number[]=[];while(atoms.length<3){const p=Math.floor(rand()*n*n);if(!atoms.includes(p))atoms.push(p);}return atoms;};
-    // Prefer layouts that firing all twenty beams can tell apart from every other layout, so the puzzle is always solvable by deduction.
-    let atoms=pick();
-    for(let tries=0;tries<400&&(signatureCounts().get(signature(atoms,n))||0)>1;tries++)atoms=pick();
-    return {size:n,atoms,shots:[],selected:[],submitted:false,correct:false};
+    let x=(seed>>>0)||1;const rand=()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};
+    const unique=layouts().filter(atoms=>(signatureCounts().get(signature(atoms,5))||0)===1);
+    const atoms=unique[Math.floor(rand()*unique.length)]||[0,12,24];
+    return {size:5,atoms:[...atoms],shots:[],selected:[],submitted:false,correct:false};
   },
   fire(state:State,entry:number):State{
-    if(state.shots.some(s=>s.entry===entry))return state;
-    const result=trace(entry,new Set(state.atoms),state.size);
-    return {...state,shots:[...state.shots,{entry,result}]};
+    if(!Number.isInteger(entry)||entry<0||entry>=4*state.size||state.shots.some(s=>s.entry===entry)||state.submitted)return state;
+    return {...state,shots:[...state.shots,{entry,result:trace(entry,new Set(state.atoms),state.size)}]};
+  },
+  candidateCount(state:State):number{
+    return layouts().filter(atoms=>{const set=new Set(atoms);return state.shots.every(shot=>trace(shot.entry,set,state.size)===shot.result);}).length;
   },
   toggle(state:State,cell:number):State{
-    if(state.submitted)return state;
+    if(state.submitted||!Number.isInteger(cell)||cell<0||cell>=state.size*state.size)return state;
     return {...state,selected:state.selected.includes(cell)?state.selected.filter(v=>v!==cell):state.selected.length<3?[...state.selected,cell]:state.selected};
   },
   submit(state:State):State{
-    const correct=state.selected.length===3&&state.selected.every(v=>state.atoms.includes(v))&&state.atoms.every(v=>state.selected.includes(v));
+    if(state.submitted||state.selected.length!==3||state.shots.length<1||blackBox.candidateCount(state)!==1)return state;
+    const correct=state.selected.every(v=>state.atoms.includes(v))&&state.atoms.every(v=>state.selected.includes(v));
     return {...state,submitted:true,correct};
   },
   isWon(state:State){return state.submitted&&state.correct;},
