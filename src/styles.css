@@ -358,3 +358,9 @@ body{touch-action:pan-y;position:relative}
 .leaderboard-nav-button:hover{border-color:var(--gold);background:#302416}
 @media(max-width:520px){.contestant-picker{margin-left:0;margin-right:0;padding:17px}.leaderboard-list li{gap:8px;padding:10px 5px}.leaderboard-list li .npc-avatar{width:20px;height:24px;flex-basis:20px}.leaderboard-nav-button{font-size:8px;padding:7px 8px}}
 .campaign-heading-actions{display:flex;align-items:center;gap:18px}.new-campaign-button{display:inline-flex;align-items:center;gap:7px;padding:9px 11px;border:1px solid #a63a342e;background:#a51d1b12;color:#d9aaa0;border-radius:3px;font:9px 'DM Mono';letter-spacing:1px;white-space:nowrap}.new-campaign-button:hover{border-color:#c44b43;color:#fff}.new-campaign-panel .new-campaign-actions{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:24px}.new-campaign-panel .new-campaign-actions .subtle-button{padding:13px 18px}.new-campaign-panel .new-campaign-actions .primary-button{display:flex;align-items:center;gap:8px}@media(max-width:560px){.campaign-heading-actions{gap:10px;flex-direction:column;align-items:flex-end}.new-campaign-button{font-size:8px;padding:8px}.new-campaign-panel .new-campaign-actions{flex-wrap:wrap}}
+
+/* Make the two missing Chapter 1 bricks unmistakable. */
+.wall-row .wall-missing{position:relative;background:linear-gradient(145deg,#fff1bd,#f4d47e)!important;border:2px solid #f5bd45!important;color:#641b20!important;box-shadow:inset 0 0 0 2px #fff8df,0 0 12px #e5a83b55!important}
+.wall-row .wall-missing strong{font:700 24px 'DM Mono';line-height:1;color:#641b20!important}
+.wall-brick-label{position:absolute;top:2px;left:4px;font:700 8px 'DM Mono';line-height:1;color:#704b16;letter-spacing:.4px}
+.wall-missing-answers label span{font-size:10px;color:#f0c66b}
