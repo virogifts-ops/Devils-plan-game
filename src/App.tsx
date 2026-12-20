@@ -226,7 +226,7 @@ function GameView({player,level,seedOffset,failures,lives,onSpendLives,campaignS
   const [rectangles,setRectangles]=useState<RectangleState>(()=>countTheRectangles.generate(baseSeed,rectangleConfig));
   const [rectangleDraft,setRectangleDraft]=useState('');
   const [word,setWord]=useState(()=>wordTower.generate(baseSeed,{word:wordFor(baseSeed)}));const [higher,setHigher]=useState(()=>higherOrLower.generate(baseSeed,{rounds:5}));
-  const [lights,setLights]=useState(()=>lightsOut.generate(baseSeed,{size:5}));
+  const [lights,setLights]=useState(()=>lightsOut.generate(baseSeed,{size:3}));
   const [sudoku,setSudoku]=useState(()=>miniSudoku.generate(baseSeed,{givens:14}));
   const [blackbox,setBlackbox]=useState(()=>blackBox.generate(baseSeed));
   const [virus,setVirus]=useState(()=>virusGame.generate(baseSeed,{npcCount:6,virusCount:2,statementsPerNpc:2}));
