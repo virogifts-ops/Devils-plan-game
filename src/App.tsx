@@ -112,17 +112,19 @@ export default function App() {
   function enterLevel(id:number){if(!progress.campaignDeadline){const started={...progress,campaignDeadline:Date.now()+CAMPAIGN_TIME_SEC*1000};setProgress(started);localStorage.setItem('devils-plan-progress',JSON.stringify(started));void writeCampaign(started);}setActiveLevel(id);}
   const current = levels.find(level => level.id === activeLevel);
   function finishLevel(id: number, stars: number, elapsed: number) {
-    setProgress(previous => {
-      const completed = [...new Set([...previous.completed, id])];
-      const chapter = levels.find(level => level.id === id)?.chapter;
-      const chapterLevels = levels.filter(level => level.chapter === chapter && level.status === 'playable');
-      const chapterCleared = !!chapter && chapterLevels.length > 0 && chapterLevels.every(level => completed.includes(level.id));
-      const rewardChapter = chapterCleared && !previous.chaptersRewarded.includes(chapter);
-      const next = { completed, stars: { ...previous.stars, [id]: Math.max(previous.stars[id] || 0, stars) }, bestTimes: { ...previous.bestTimes, [id]: Math.min(previous.bestTimes[id] || Number.MAX_SAFE_INTEGER, elapsed) }, failedAttempts: { ...previous.failedAttempts }, campaignDeadline: previous.campaignDeadline, campaignPausedAt: previous.campaignPausedAt ?? null, lives: previous.lives + (rewardChapter ? 5 : 0), chaptersRewarded: rewardChapter ? [...previous.chaptersRewarded, chapter!] : [...previous.chaptersRewarded], inPrison: previous.inPrison, prisonAttempted: previous.prisonAttempted };
-      localStorage.setItem('devils-plan-progress', JSON.stringify(next));
-      void writeCampaign(next);
-      return next;
-    });
+    // Persist the completed trial immediately, before React schedules a render.
+    // This prevents a pagehide event from seeing the pre-completion progress.
+    const previous = progressRef.current;
+    const completed = [...new Set([...previous.completed, id])];
+    const chapter = levels.find(level => level.id === id)?.chapter;
+    const chapterLevels = levels.filter(level => level.chapter === chapter && level.status === 'playable');
+    const chapterCleared = !!chapter && chapterLevels.length > 0 && chapterLevels.every(level => completed.includes(level.id));
+    const rewardChapter = chapterCleared && !previous.chaptersRewarded.includes(chapter);
+    const next: SavedProgress = { completed, stars: { ...previous.stars, [id]: Math.max(previous.stars[id] || 0, stars) }, bestTimes: { ...previous.bestTimes, [id]: Math.min(previous.bestTimes[id] || Number.MAX_SAFE_INTEGER, elapsed) }, failedAttempts: { ...previous.failedAttempts }, campaignDeadline: previous.campaignDeadline, campaignPausedAt: previous.campaignPausedAt ?? null, lives: previous.lives + (rewardChapter ? 5 : 0), chaptersRewarded: rewardChapter ? [...previous.chaptersRewarded, chapter!] : [...previous.chaptersRewarded], inPrison: previous.inPrison, prisonAttempted: previous.prisonAttempted };
+    progressRef.current = next;
+    localStorage.setItem('devils-plan-progress', JSON.stringify(next));
+    void writeCampaign(next);
+    setProgress(next);
   }
   function failLevel(id:number) {
     const failures=(progress.failedAttempts[id]||0)+1;
