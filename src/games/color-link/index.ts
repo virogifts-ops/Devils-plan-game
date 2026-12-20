@@ -33,7 +33,7 @@ export const colorLink:GameModule<LinkState,LinkConfig,LinkAction>={
  },
  reduce(state,action){
   if(state.phase!=='play'||action.pair<0||action.pair>=state.pairs.length)return state;
-  if(action.type==='CLEAR_PATH'){if(!state.paths[action.pair])return state;const paths=[...state.paths];delete paths[action.pair];return{...state,paths};}
+  if(action.type==='CLEAR_PATH'){if(!state.paths[action.pair])return state;const paths=Array.from({length:state.pairs.length},(_,i)=>i===action.pair?[]:(state.paths[i]||[]));return{...state,paths};}
   const path=action.cells;
   const endpoints=state.pairs[action.pair];
   if(path.length<2||!endpoints.includes(path[0])||!endpoints.includes(path[path.length-1])||path[0]===path[path.length-1]||!endpoints.includes(path[0])||!endpoints.includes(path[path.length-1]))return state;
@@ -42,7 +42,7 @@ export const colorLink:GameModule<LinkState,LinkConfig,LinkAction>={
   const otherCells=state.paths.filter((_,i)=>i!==action.pair).flat();
   if(path.some(cell=>otherCells.includes(cell)))return state;
   const paths=[...state.paths];paths[action.pair]=[...path];
-  const allRoutesPresent=state.pairs.every((_,i)=>Array.isArray(paths[i]));
+  const allRoutesPresent=state.pairs.every((_,i)=>(paths[i]?.length||0)>1);
   const covered=new Set(paths.flat());
   return{...state,paths,phase:allRoutesPresent&&covered.size===state.size*state.size?'won':'play'};
  },
