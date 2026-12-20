@@ -20,8 +20,8 @@ const trace=(entry:number,atoms:Set<number>,n:number)=>{
     if(nr<0||nr>=n||nc<0||nc>=n)return exitLabel(nr,nc,n);
     if(atoms.has(nr*n+nc))return 'RETURN';
     let left=false,right=false;
-    if(dr!==0){left=atoms.has(nr*n+nc-1);right=atoms.has(nr*n+nc+1);}
-    else {left=atoms.has((nr-1)*n+nc);right=atoms.has((nr+1)*n+nc);}
+    if(dr!==0){left=nc>0&&atoms.has(nr*n+nc-1);right=nc<n-1&&atoms.has(nr*n+nc+1);}
+    else {left=nr>0&&atoms.has((nr-1)*n+nc);right=nr<n-1&&atoms.has((nr+1)*n+nc);}
     if(left&&right)return 'RETURN';
     if(left||right){
       if(dr!==0){const turn=left?1:-1;dr=0;dc=turn;}
