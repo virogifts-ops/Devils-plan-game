@@ -32,7 +32,7 @@ export const levels: LevelDef[] = [
   { id: 17, gameId: 'divine-test', name: 'Divine Test', chapter: 2, difficulty: 6, skill: 'Truth/Lie', origin: 'S3', timeLimitSec: 360, seed: 4217, isBoss: false, status: 'playable' },
   { id: 18, gameId: 'balance-mancala', name: 'Balance Mancala', chapter: 2, difficulty: 6, skill: 'Strategy', origin: 'S2', timeLimitSec: 420, seed: 4218, isBoss: false, status: 'playable' },
   { id: 19, gameId: 'question-and-truth', name: 'Question and Truth', chapter: 2, difficulty: 6, skill: 'Speed Deduction', origin: 'S2', timeLimitSec: 300, seed: 4219, isBoss: false, status: 'planned' },
-  { id: 20, gameId: 'virus-game', name: 'The Virus Game — Outbreak', chapter: 2, difficulty: 7, skill: 'Social Deduction', origin: 'S1', timeLimitSec: 600, seed: 4220, isBoss: true, status: 'planned' },
+  { id: 20, gameId: 'fragments-of-memory', name: 'Fragments of Memory II', chapter: 2, difficulty: 7, skill: 'Memory', origin: 'S1', timeLimitSec: 600, seed: 4220, isBoss: false, status: 'playable' },
   { id: 21, gameId: 'laying-grass', name: 'Laying Grass', chapter: 3, difficulty: 6, skill: 'Spatial Planning', origin: 'S1', timeLimitSec: 360, seed: 4221, isBoss: false, status: 'planned' },
   { id: 22, gameId: 'treasure-island', name: 'Treasure Island', chapter: 3, difficulty: 6, skill: 'Path Planning', origin: 'S2', timeLimitSec: 420, seed: 4222, isBoss: false, status: 'planned' },
   { id: 23, gameId: 'big-or-small', name: 'Big or Small', chapter: 3, difficulty: 6, skill: 'Probability', origin: 'S2', timeLimitSec: 300, seed: 4223, isBoss: false, status: 'planned' },
