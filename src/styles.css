@@ -259,3 +259,30 @@ body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .coin-token.right b{transform:rotate(-45deg);font-weight:800}
 .coin-token{font-style:normal}.coin-button.identify-rack,.identify-rack .coin-button{font-family:'DM Mono',monospace}
 .number-card .show-card span{font:inherit;letter-spacing:0;color:#0c0b0d}.number-card .show-card-lg span{font-size:78px;line-height:1}.number-card .show-card.face-down span{color:#ff4a3a}
+
+/* ===== people: contestant picker, badges and faces ===== */
+.crowd-person{width:clamp(62px,21vw,104px)}
+.contestant-picker{padding:8px 0 26px;border-bottom:1px solid var(--line)}
+.picker-cast{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:14px 0 12px}
+.picker-avatar{background:#ffffff08;border:2px solid #ffffff14;border-radius:8px;padding:8px 6px 4px;transition:.15s}
+.picker-avatar:hover{border-color:#ffffff40}
+.picker-avatar.picked{border-color:var(--gold);background:#2a1213;box-shadow:0 0 14px #ff2a1a55}
+.picker-skins{display:flex;gap:10px;align-items:center}
+.skin-swatch{width:26px;height:26px;border-radius:50%;border:2px solid #ffffff30;padding:0}
+.skin-swatch.picked{border-color:#fff;box-shadow:0 0 0 2px var(--gold)}
+.skin-0{background:#e4bb9b}.skin-1{background:#d4a07c}.skin-2{background:#f0cfb2}.skin-3{background:#c08a66}
+.level-card{position:relative}
+.level-avatar{position:absolute;right:12px;bottom:10px;width:38px;opacity:.9;pointer-events:none}
+.level-card.muted .level-avatar{filter:grayscale(1) brightness(.6);opacity:.4}
+.player-badge{float:right;display:grid;justify-items:center;gap:3px;width:62px;margin:2px 0 8px 12px}
+.player-badge span{font:8px 'DM Mono';letter-spacing:.8px;color:#a89880;white-space:nowrap}
+.win-panel .win-avatar{width:46px;flex:none;filter:drop-shadow(0 0 8px #ff2a1a88)}
+.notice.failed .fail-avatar{width:38px;flex:none;filter:grayscale(.85) brightness(.75)}
+.divine-option{grid-template-columns:54px 1fr;column-gap:12px;align-items:center}
+.divine-option .divine-avatar{grid-row:1/span 2;width:54px}
+.divine-option>span,.divine-option>strong{grid-column:2}
+.mancala-store .store-avatar{width:34px}
+.intro-cast{display:flex;gap:8px;justify-content:center;margin:0 auto 18px;max-width:240px}
+.intro-cast .show-avatar{width:33%}
+.prison-cell{position:relative;width:90px;margin:0 auto 12px}
+.prison-bars-over{position:absolute;inset:-6px;background:repeating-linear-gradient(90deg,#1a1415 0 7px,transparent 7px 20px);border-top:5px solid #1a1415;border-bottom:5px solid #1a1415;border-radius:3px;box-shadow:0 0 12px #000a}

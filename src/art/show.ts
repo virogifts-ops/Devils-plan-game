@@ -4,7 +4,13 @@ export type Shape = { tag: 'polygon' | 'circle' | 'rect' | 'path' | 'text'; attr
 
 const HAIR = '#0c0b0d';
 export const SKIN_TONES = ['#e4bb9b', '#d4a07c', '#f0cfb2', '#c08a66'];
-export const AVATAR_VARIANTS = 7;
+export const AVATAR_VARIANTS = 12;
+export const SKIN_COUNT = SKIN_TONES.length;
+export const CAST_NAMES = ['Aster', 'Briar', 'Cedar', 'Dahlia', 'Ember', 'Flint', 'Hollis', 'Indigo', 'Juniper', 'Kestrel'];
+/** Every named character always has the same face, wherever they appear. */
+export const castFor = (name: string): { variant: number; skin: number } => { const i = Math.max(0, CAST_NAMES.indexOf(name)); return { variant: i, skin: (i * 3 + 1) % SKIN_COUNT }; };
+export const contestantNumber = (variant: number, skin: number): string => String(variant * SKIN_COUNT + skin + 1).padStart(3, '0');
+const GLASSES_ON = [2, 8, 11];
 
 const hair = (variant: number): Shape[] => {
   const p = (points: string): Shape => ({ tag: 'polygon', attrs: { points, fill: HAIR } });
@@ -18,9 +24,23 @@ const hair = (variant: number): Shape[] => {
     case 3: return [p('26,28 32,10 52,3 72,10 76,28 62,19 40,19'), p('26,30 32,30 32,84 26,84'), p('68,30 74,30 74,84 68,84')]; // braids
     case 4: return [p('24,28 30,8 70,8 76,28'), p('58,22 92,22 90,30 58,30'), { tag: 'rect', attrs: { x: 82, y: 16, width: 6, height: 5, fill: '#f4f4f4' } }]; // cap
     case 5: return [p('26,28 34,13 66,13 74,28 60,20 40,20'), p('44,1 56,1 56,13 44,13')]; // top-knot
-    default: return [p('26,30 28,12 50,3 74,10 76,30 68,20 44,17 38,30')]; // side part
+    case 6: return [p('26,30 28,12 50,3 74,10 76,30 68,20 44,17 38,30')]; // side part
+    case 7: return [p('26,28 32,10 52,3 72,10 76,28 62,19 40,19'), p('70,16 86,22 92,54 82,68 78,40 70,28')]; // ponytail
+    case 8: return [ // afro
+      { tag: 'circle', attrs: { cx: 28, cy: 26, r: 12, fill: HAIR } }, { tag: 'circle', attrs: { cx: 34, cy: 14, r: 14, fill: HAIR } },
+      { tag: 'circle', attrs: { cx: 50, cy: 8, r: 16, fill: HAIR } }, { tag: 'circle', attrs: { cx: 66, cy: 14, r: 14, fill: HAIR } },
+      { tag: 'circle', attrs: { cx: 72, cy: 26, r: 12, fill: HAIR } }];
+    case 9: return [p('26,28 32,10 52,3 72,10 76,28 62,19 40,19'), { tag: 'polygon', attrs: { points: '26,23 74,23 75,29 25,29', fill: '#ff4a3a' } }]; // headband
+    case 10: return [p('22,30 28,10 54,2 76,12 74,28 60,19 44,22 34,36 30,84 18,82 20,42')]; // long, swept to one side
+    default: return [p('32,22 40,17 60,17 68,22 62,20 38,20')]; // shaved
   }
 };
+
+const glasses: Shape[] = [
+  { tag: 'rect', attrs: { x: 33, y: 31, width: 15, height: 10, rx: 2, fill: 'none', stroke: '#111', 'stroke-width': 2 } },
+  { tag: 'rect', attrs: { x: 52, y: 31, width: 15, height: 10, rx: 2, fill: 'none', stroke: '#111', 'stroke-width': 2 } },
+  { tag: 'rect', attrs: { x: 48, y: 34, width: 4, height: 2, fill: '#111' } }
+];
 
 export function avatarShapes(variant: number, skinIndex = variant): Shape[] {
   const skin = SKIN_TONES[Math.abs(skinIndex) % SKIN_TONES.length];
@@ -30,7 +50,8 @@ export function avatarShapes(variant: number, skinIndex = variant): Shape[] {
     { tag: 'polygon', attrs: { points: '42,52 58,52 58,68 42,68', fill: skin } },
     { tag: 'polygon', attrs: { points: '37,64 63,64 50,88', fill: '#a67c1b' } },
     { tag: 'polygon', attrs: { points: '28,24 72,24 68,42 50,62 32,42', fill: skin } },
-    ...hair(variant)
+    ...hair(variant),
+    ...(GLASSES_ON.includes(variant % AVATAR_VARIANTS) ? glasses : [])
   ];
 }
 
