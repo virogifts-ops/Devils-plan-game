@@ -80,14 +80,15 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     ],
     win: 'Arrange the numbers in order from 1 to 9, reading left to right and top to bottom.'
   },
-  'loop-fence': {
-    objective: 'Select fence segments to create the required single closed loop.',
-    controls: 'Tap a line segment between two neighbouring dots to turn it on. Tap it again to remove it. Keyboard users can focus a segment and press Enter or Space.',
+  'black-box': {
+    objective: 'Locate all three hidden atoms inside the 5 × 5 black box by interpreting the beam readings.',
+    controls: 'Fire beams by tapping numbered entry points. Each point can be used once. Tap three grid squares to mark the hidden atoms, then submit.',
     sections: [
-      { heading: '1 · READ THE GRID', steps: ['Dots are the junctions. The short horizontal and vertical lines between neighbouring dots are the possible fence segments.', 'Only the line segments can be selected; tapping a dot does not place a fence.'] },
-      { heading: '2 · BUILD THE LOOP', steps: ['Tap an unused segment to add it to your fence. It becomes highlighted.', 'Tap a highlighted segment again to remove it.', 'Join segments end to end to form one continuous path that returns to its starting point.', 'Avoid branches, loose ends and separate loops. Plan the route before filling too many edges.'] }
+      { heading: '1 · FIRE THE BEAMS', steps: ['The 5 × 5 board hides exactly three atoms. You cannot see them directly.', 'Tap a numbered entry point to fire a beam into the box. The beam log records where it exits, or whether it returns to its entry point.', 'You can fire from any of the 20 entry points. Each entry can be tested once.'] },
+      { heading: '2 · DECODE THE RESULTS', steps: ['A beam that meets an atom head-on returns to its entry point.', 'An atom beside the beam path can deflect it, changing the exit point. Two-sided interference can send it back.', 'Compare several readings. A single result may fit multiple layouts; use the full set to narrow down the possibilities.'] },
+      { heading: '3 · MARK THE ATOMS', steps: ['Tap exactly three squares that you believe contain atoms. Tap a marked square again to unmark it.', 'You need at least four beam readings before you can submit.', 'When you are confident, press SUBMIT THREE LOCATIONS.'] }
     ],
-    win: 'Match the puzzle’s required fence pattern to make one valid closed loop.'
+    win: 'Identify the exact locations of all three hidden atoms.'
   },
   'virus-game': {
     objective: 'Use the players’ statements and truth rules to identify the two infected players.',
