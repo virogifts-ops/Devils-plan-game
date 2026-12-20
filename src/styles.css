@@ -412,3 +412,15 @@ body{touch-action:pan-y}
 .blackbox-results span.blackbox-result-exit b{color:#9bd4c0}
 .blackbox-results span i{font-style:normal;color:#aeb8bf}
 @media(max-width:520px){.blackbox-rule-guide{gap:5px}.blackbox-rule-guide>div{padding:7px 6px}.blackbox-rule-guide small{font-size:9px}.blackbox-status{gap:5px}.blackbox-status span{padding:6px 7px;font-size:8px}}
+
+/* Black Box: visible laser trajectories and entry orientation */
+.blackbox-board-wrap{width:100%;max-width:360px;margin:auto}
+.blackbox-board{position:relative;isolation:isolate}
+.blackbox-laser-overlay{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);z-index:3;pointer-events:none;overflow:visible}
+.blackbox-laser-path{fill:none;stroke:#ffdf78;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;opacity:.92;filter:drop-shadow(0 0 4px #ff9e36)}
+.blackbox-laser-path:nth-child(2n){stroke:#76e3ff;filter:drop-shadow(0 0 4px #39bde8)}
+.blackbox-laser-path:nth-child(3n){stroke:#ff8eb4;filter:drop-shadow(0 0 4px #f45a92)}
+.blackbox-edge-labels{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:7px auto 0;color:#c8b88f;font:700 9px 'DM Mono';letter-spacing:.06em}
+.blackbox-edge-labels span{padding:4px 6px;border:1px solid #4b555d;border-radius:4px;background:#111820}
+.blackbox-entry-grid button{line-height:1.35}
+.blackbox-entry-grid button:not(.fired){color:#fff0c9}
