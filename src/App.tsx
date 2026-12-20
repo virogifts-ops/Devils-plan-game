@@ -78,7 +78,7 @@ export default function App() {
   const [locked, setLockedState] = useState<boolean>(() => { try { return localStorage.getItem('devils-plan-avatar-locked') === '1' && !!localStorage.getItem('devils-plan-display-name'); } catch { return false; } });
   const refreshLeaderboard = () => fetch(LEADERBOARD_API+'/leaderboard').then(r=>r.json()).then(data=>setLeaderboard(Array.isArray(data.players)?data.players:[])).catch(()=>setLeaderboardError('Leaderboard is temporarily unavailable.'));
   const lockPlayer = async () => {
-    const cleanName=displayName.trim().replace(/\\s+/g,' ');
+    const cleanName=displayName.trim().replace(/\s+/g,' ');
     if(cleanName.length<2||cleanName.length>18){setRegistrationError('Choose a name between 2 and 18 characters.');return;}
     setRegistrationError('');
     try {
