@@ -475,3 +475,17 @@ body{touch-action:pan-y}
 .failure-alert-panel,.prison-alert-panel{max-width:440px}
 .failure-alert-panel p strong,.prison-alert-panel p strong{color:#f3d18a;font-size:1.2em}
 .failure-alert-panel .subtle-button{margin-top:10px}
+
+
+/* Timed Secret Prison challenge */
+.prison-countdown{margin:18px 0 22px;padding:16px 18px;border:1px solid rgba(255,255,255,.16);border-radius:16px;background:rgba(10,14,19,.72);display:grid;gap:7px;text-align:center}
+.prison-countdown>span{font-size:.68rem;letter-spacing:.18em;font-weight:800;color:#c6b78e}
+.prison-countdown>strong{font-size:clamp(2.5rem,12vw,4.25rem);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:.04em;color:#f4e5bd}
+.prison-countdown-track{height:6px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
+.prison-countdown-track i{display:block;height:100%;background:linear-gradient(90deg,#b69b59,#e5c77f);transition:width .3s linear}
+.prison-result-panel{margin:18px 0;padding:18px;border:1px solid rgba(212,183,112,.4);border-radius:14px;background:rgba(190,155,75,.1);text-align:center}
+.prison-result-panel>strong{font-size:1rem;letter-spacing:.14em;color:#f2d58e}
+.prison-result-panel p{margin:8px 0;color:rgba(255,255,255,.82)}
+.prison-failed-panel{border-color:rgba(198,91,91,.45);background:rgba(155,49,49,.12)}
+.prison-failed-panel>strong{color:#ffb2a9}
+@media(max-width:480px){.prison-countdown{padding:13px}.prison-result-panel{padding:14px}}
