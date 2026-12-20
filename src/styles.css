@@ -21,7 +21,7 @@
 .difference-tile.wrong-tile::after{content:'✕';position:absolute;inset:0;display:grid;place-items:center;color:#150a0b;font-size:16px;font-weight:700}
 .locked-tile{opacity:.55;cursor:default;border-style:solid}
 .locked-tile.empty-tile{opacity:.35}
-.game-panel.game-over{pointer-events:none;opacity:.7}
+.game-panel.game-over{pointer-events:none;opacity:.7}.game-panel.game-won{pointer-events:none}
 .notice.failed{margin:0 0 16px;justify-content:space-between;gap:14px;background:#2a1011;border-color:#7a1e22;color:#ffc9c0}
 .notice.failed .primary-button{white-space:nowrap;padding:10px 14px}
 .word-placeholder{align-self:center;color:#7d6f6a;font:10px 'DM Mono';letter-spacing:1.4px}
