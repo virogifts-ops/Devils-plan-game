@@ -44,7 +44,9 @@ export const traceVisual=(entry:number,atoms:Set<number>,n:number):TraceVisual=>
   const seen=new Set<string>();
   let deflected=false;
   const hitPath=(hr:number,hc:number):TraceVisual=>{
-    points.push([hc+0.5,hr+0.5]);
+    const hitPoint:[number,number]=[hc+0.5,hr+0.5];
+    const last=points[points.length-1];
+    if(last[0]!==hitPoint[0]||last[1]!==hitPoint[1])points.push(hitPoint);
     let er=hr,ec=hc;
     while(er+dr>=0&&er+dr<n&&ec+dc>=0&&ec+dc<n){er+=dr;ec+=dc;}
     points.push([ec+0.5+dc*0.5,er+0.5+dr*0.5]);
