@@ -1,0 +1,92 @@
+import { useEffect, useMemo, useState } from 'react';
+
+type Card = { rank: number; suit: string; id: string };
+type Hand = { rank: number; tie: number[]; label: string };
+const SUITS = ['♠', '♥', '♦', '♣'];
+const SUIT_NAMES = ['SPADES', 'HEARTS', 'DIAMONDS', 'CLUBS'];
+const LETTERS = 'ABCDEFGHIJKLMNOP'.split('');
+const rankName = (n: number) => n === 14 ? 'A' : n === 13 ? 'K' : n === 12 ? 'Q' : n === 11 ? 'J' : String(n);
+const cardName = (c: Card) => `${rankName(c.rank)}${c.suit}`;
+const makeDeck = (): Card[] => SUITS.flatMap(suit => Array.from({ length: 13 }, (_, i) => ({ rank: i + 2, suit, id: `${i + 2}-${suit}` })));
+const shuffle = <T,>(items: T[]): T[] => { const a = [...items]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const choose = (cards: Card[]): [Card, Card][] => { const out: [Card, Card][] = []; for (let i = 0; i < cards.length; i++) for (let j = i + 1; j < cards.length; j++) out.push([cards[i], cards[j]]); return out; };
+const straightHigh = (ranks: number[]) => { const u = [...new Set(ranks)].sort((a, b) => b - a); if (u.includes(14)) u.push(1); for (let i = 0; i <= u.length - 5; i++) if (u[i] - u[i + 4] === 4 && new Set(u.slice(i, i + 5)).size === 5) return u[i]; return 0; };
+const evaluate = (cards: Card[]): Hand => {
+  const ranks = cards.map(c => c.rank).sort((a, b) => b - a);
+  const counts = new Map<number, number>(); ranks.forEach(r => counts.set(r, (counts.get(r) || 0) + 1));
+  const groups = [...counts.entries()].sort((a, b) => b[1] - a[1] || b[0] - a[0]);
+  const flush = cards.every(c => c.suit === cards[0].suit);
+  const straight = straightHigh(ranks);
+  if (flush && straight) return { rank: 8, tie: [straight], label: straight === 14 ? 'ROYAL FLUSH' : 'STRAIGHT FLUSH' };
+  if (groups[0][1] === 4) return { rank: 7, tie: [groups[0][0], groups[1][0]], label: 'FOUR OF A KIND' };
+  if (groups[0][1] === 3 && groups[1]?.[1] === 2) return { rank: 6, tie: [groups[0][0], groups[1][0]], label: 'FULL HOUSE' };
+  if (flush) return { rank: 5, tie: ranks, label: 'FLUSH' };
+  if (straight) return { rank: 4, tie: [straight], label: 'STRAIGHT' };
+  if (groups[0][1] === 3) return { rank: 3, tie: [groups[0][0], ...groups.slice(1).map(g => g[0]).sort((a,b)=>b-a)], label: 'THREE OF A KIND' };
+  if (groups[0][1] === 2 && groups[1]?.[1] === 2) return { rank: 2, tie: [Math.max(groups[0][0], groups[1][0]), Math.min(groups[0][0], groups[1][0]), groups[2][0]], label: 'TWO PAIR' };
+  if (groups[0][1] === 2) return { rank: 1, tie: [groups[0][0], ...groups.slice(1).map(g => g[0]).sort((a,b)=>b-a)], label: 'ONE PAIR' };
+  return { rank: 0, tie: ranks, label: 'HIGH CARD' };
+};
+const compare = (a: Hand, b: Hand) => { if (a.rank !== b.rank) return a.rank - b.rank; for (let i = 0; i < Math.max(a.tie.length, b.tie.length); i++) { const d = (a.tie[i] || 0) - (b.tie[i] || 0); if (d) return d; } return 0; };
+const bestPair = (grid: Card[], shared: Card[]) => choose(grid).map(pair => ({ pair, hand: evaluate([...pair, ...shared]) })).sort((a, b) => compare(b.hand, a.hand))[0];
+
+type Props = { onWin: () => void; onLose: () => void };
+export function MemoryPoker({ onWin, onLose }: Props) {
+  const [round, setRound] = useState(1);
+  const [playerWins, setPlayerWins] = useState(0);
+  const [rivalWins, setRivalWins] = useState(0);
+  const [cards, setCards] = useState<Card[]>([]);
+  const [shared, setShared] = useState<Card[]>([]);
+  const [phase, setPhase] = useState<'memorise' | 'select' | 'reveal' | 'complete'>('memorise');
+  const [seconds, setSeconds] = useState(20);
+  const [selectionSeconds, setSelectionSeconds] = useState(60);
+  const [selected, setSelected] = useState<number[]>([]);
+  const [outcome, setOutcome] = useState<{player: Hand; rival: Hand; playerCards: Card[]; rivalCards: Card[]; winner: 'player' | 'rival' | 'draw'} | null>(null);
+  const [resultText, setResultText] = useState('');
+  const [finished, setFinished] = useState(false);
+  const newDeal = () => { const deck = shuffle(makeDeck()); setCards(deck.slice(0, 16)); setShared(deck.slice(16, 19)); setSelected([]); setOutcome(null); setSeconds(20); setSelectionSeconds(60); setPhase('memorise'); };
+  useEffect(() => { newDeal(); }, []);
+  useEffect(() => {
+    if (phase !== 'memorise' && phase !== 'select') return;
+    const timer = window.setInterval(() => {
+      if (phase === 'memorise') setSeconds(v => { if (v <= 1) { setPhase('select'); return 0; } return v - 1; });
+      else setSelectionSeconds(v => { if (v <= 1) { setPhase('reveal'); setResultText('TIME EXPIRED — no hand submitted.'); return 0; } return v - 1; });
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [phase]);
+  const lockSelection = (chosen = selected) => {
+    if (chosen.length !== 2) return;
+    const playerCards = chosen.map(i => cards[i]);
+    // The rival remembers most of the board, but may miss two positions.
+    const rivalMemory = shuffle(cards.map((c, i) => ({ c, i }))).slice(0, 14).map(x => x.c);
+    const rivalBest = bestPair(rivalMemory, shared);
+    const playerHand = evaluate([...playerCards, ...shared]);
+    const rivalHand = rivalBest.hand;
+    const cmp = compare(playerHand, rivalHand);
+    const winner = cmp > 0 ? 'player' : cmp < 0 ? 'rival' : 'draw';
+    const nextPlayer = playerWins + (winner === 'player' ? 1 : 0);
+    const nextRival = rivalWins + (winner === 'rival' ? 1 : 0);
+    setPlayerWins(nextPlayer); setRivalWins(nextRival);
+    setOutcome({ player: playerHand, rival: rivalHand, playerCards, rivalCards: rivalBest.pair, winner });
+    setResultText(winner === 'player' ? 'YOU WIN THIS HAND' : winner === 'rival' ? 'RIVAL WINS THIS HAND' : 'THE HAND IS A DRAW');
+    setPhase('reveal');
+    if (nextPlayer >= 3 || nextRival >= 3 || round >= 5) {
+      setFinished(true);
+      setPhase('complete');
+      if (nextPlayer > nextRival) onWin(); else onLose();
+    }
+  };
+  const startNext = () => { setRound(v => v + 1); newDeal(); };
+  const cardClass = (card: Card) => card.suit === '♥' || card.suit === '♦' ? 'poker-card red-suit' : 'poker-card';
+  return <section className="memory-poker">
+    <div className="poker-score"><span>YOU <strong>{playerWins}</strong></span><span>FIRST TO 3 WINS</span><span>RIVAL <strong>{rivalWins}</strong></span></div>
+    <div className="poker-phase"><strong>{phase === 'memorise' ? 'MEMORISE THE 16 CARDS' : phase === 'select' ? 'PICK TWO CARDS FROM MEMORY' : phase === 'complete' ? 'MATCH COMPLETE' : 'HAND REVEAL'}</strong><span>{phase === 'memorise' ? `00:${String(seconds).padStart(2, '0')} remaining` : phase === 'select' ? `00:${String(selectionSeconds).padStart(2, '0')} to choose` : `HAND ${round} OF 5`}</span></div>
+    <div className="poker-grid">{cards.map((card, i) => <button key={card.id} disabled={phase !== 'select' || (selected.length === 2 && !selected.includes(i))} className={`${phase === 'memorise' ? cardClass(card) : phase === 'reveal' || phase === 'complete' ? cardClass(card) : 'poker-card poker-hidden'} ${selected.includes(i) ? 'poker-selected' : ''}`} onClick={() => setSelected(prev => prev.includes(i) ? prev.filter(x => x !== i) : prev.length < 2 ? [...prev, i] : prev)}>{phase === 'memorise' || phase === 'reveal' || phase === 'complete' ? <><b>{rankName(card.rank)}</b><span>{card.suit}</span></> : <><b>{LETTERS[i]}</b></>}</button>)}</div>
+    <div className="poker-community"><span>SHARED CARDS</span>{shared.map(card => <div key={card.id} className={cardClass(card)}><b>{rankName(card.rank)}</b><span>{card.suit}</span></div>)}</div>
+    {phase === 'select' && <><p className="instruction">Choose the two lettered positions you remember will make the strongest five-card hand with the shared cards.</p><p className="poker-selection">{selected.length} / 2 SELECTED</p><button className="primary-button full" disabled={selected.length !== 2} onClick={() => lockSelection()}>LOCK IN MY TWO CARDS</button></>}
+    {phase === 'memorise' && <p className="instruction">Study the rank and suit of every card. They will turn face down when the timer reaches zero.</p>}
+    {(phase === 'reveal' || phase === 'complete') && outcome && <div className="poker-outcome"><strong>{resultText}</strong><div><span>YOUR HAND · {outcome.player.label}</span><div className="poker-hand">{outcome.playerCards.map(c => <span key={c.id} className={cardClass(c)}>{rankName(c.rank)}{c.suit}</span>)}{shared.map(c => <span key={c.id} className={cardClass(c)}>{rankName(c.rank)}{c.suit}</span>)}</div></div><div><span>RIVAL HAND · {outcome.rival.label}</span><div className="poker-hand">{outcome.rivalCards.map(c => <span key={c.id} className={cardClass(c)}>{rankName(c.rank)}{c.suit}</span>)}{shared.map(c => <span key={c.id} className={cardClass(c)}>{rankName(c.rank)}{c.suit}</span>)}</div></div></div>}
+    {phase === 'reveal' && <button className="primary-button full" onClick={startNext}>NEXT HAND</button>}
+    {phase === 'complete' && <p className="instruction">{playerWins > rivalWins ? 'You won the match. The memory and poker combination was strong enough.' : 'The rival won the match. Review the revealed hands and try again.'}</p>}
+  </section>;
+}
