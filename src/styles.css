@@ -489,3 +489,19 @@ body{touch-action:pan-y}
 .prison-failed-panel{border-color:rgba(198,91,91,.45);background:rgba(155,49,49,.12)}
 .prison-failed-panel>strong{color:#ffb2a9}
 @media(max-width:480px){.prison-countdown{padding:13px}.prison-result-panel{padding:14px}}
+
+
+.hint-confirm-overlay{z-index:12;background:#090707ef;backdrop-filter:blur(14px);padding:18px}
+.hint-confirm-panel{width:min(100%,430px);padding:36px 30px 28px;background:linear-gradient(155deg,#302626 0%,#1a1515 72%);border:1px solid #8a6b51;box-shadow:0 28px 100px #000c,0 0 45px #c49a4a12}
+.hint-confirm-icon{width:58px;height:58px;margin:0 auto 20px;display:grid;place-items:center;border:1px solid #b89a5b66;border-radius:50%;color:#e4c47c;background:#b89a5b12;box-shadow:0 0 28px #d4a84b18}
+.hint-confirm-panel .eyebrow{color:#d8b66e;letter-spacing:2px;font-size:9px}
+.hint-confirm-panel h2{font-size:clamp(40px,10vw,58px);line-height:.98;margin:18px 0}
+.hint-confirm-panel p{max-width:330px;font-size:13px;line-height:1.8;color:#c2b9ad;margin:0 auto 22px}
+.hint-confirm-panel p strong{color:#f0d28d}
+.hint-cost-line{display:grid;grid-template-columns:1fr auto;gap:8px 18px;text-align:left;padding:15px 17px;margin:0 0 20px;border:1px solid #fffced1b;background:#100d0d8c;font:10px 'DM Mono';letter-spacing:1px;color:#9d9589}
+.hint-cost-line strong{color:#e6c67f;text-align:right;font-size:14px}
+.hint-confirm-panel .primary-button{min-height:48px}
+.hint-confirm-panel .primary-button:disabled{opacity:.35}
+.hint-confirm-panel .hint-no-lives{color:#ff9b83;margin:-7px auto 16px}
+.hint-cancel-button{width:100%;justify-content:center;margin-top:10px;color:#c1b8aa;padding:12px}
+@media(max-width:520px){.hint-confirm-panel{padding:30px 20px 22px}.hint-confirm-panel h2{margin:14px 0}.hint-confirm-panel p{font-size:12px}}
