@@ -418,8 +418,6 @@ body{touch-action:pan-y}
 .blackbox-board{position:relative;isolation:isolate}
 .blackbox-laser-overlay{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);z-index:3;pointer-events:none;overflow:visible}
 .blackbox-laser-path{fill:none;stroke:#ffdf78;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;opacity:.92;filter:drop-shadow(0 0 4px #ff9e36)}
-.blackbox-laser-path:nth-child(2n){stroke:#76e3ff;filter:drop-shadow(0 0 4px #39bde8)}
-.blackbox-laser-path:nth-child(3n){stroke:#ff8eb4;filter:drop-shadow(0 0 4px #f45a92)}
 .blackbox-edge-labels{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:7px auto 0;color:#c8b88f;font:700 9px 'DM Mono';letter-spacing:.06em}
 .blackbox-edge-labels span{padding:4px 6px;border:1px solid #4b555d;border-radius:4px;background:#111820}
 .blackbox-entry-grid button{line-height:1.35}
@@ -438,3 +436,12 @@ body{touch-action:pan-y}
 .blackbox-entry-bottom{margin:5px 34px 0}
 .blackbox-entry-help{font-size:10px!important;color:#e2d2ad!important}
 @media(max-width:520px){.blackbox-board-wrap{max-width:390px}.blackbox-perimeter-middle{grid-template-columns:27px minmax(0,1fr) 27px;gap:4px}.blackbox-entry-top{margin-left:31px;margin-right:31px;gap:4px}.blackbox-entry-bottom{margin-left:31px;margin-right:31px}.blackbox-perimeter-entry{min-height:31px}.blackbox-board{max-width:none}}
+
+/* Outcome colours are semantic: red hit, green clear, yellow deflected. */
+.blackbox-laser-path{stroke:#55e49a;filter:drop-shadow(0 0 4px #24d77b)}
+.blackbox-laser-path.laser-hit{stroke:#ff5555;stroke-width:5.5;filter:drop-shadow(0 0 5px #ff2020) drop-shadow(0 0 10px #ed2929)}
+.blackbox-laser-path.laser-clear{stroke:#55e49a;filter:drop-shadow(0 0 4px #24d77b)}
+.blackbox-laser-path.laser-deflected{stroke:#ffd15b;filter:drop-shadow(0 0 5px #ffb21e)}
+.blackbox-legend-hit span{color:#ff6868!important;background:#482225!important}
+.blackbox-legend-clear span{color:#65e6a1!important;background:#183b2c!important}
+.blackbox-legend-deflected span{color:#ffd15b!important;background:#45371b!important}
