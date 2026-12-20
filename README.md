@@ -11,10 +11,10 @@ The full 50-level campaign map is in place, with **18 playable trials** so far. 
 1. Fragments of Memory
 2. Word Tower
 3. Secret Code
-4. Symmetrical Puzzle
+4. Lights Out
 5. Higher or Lower
 6. Color Link
-7. Piece Puzzle
+7. Mini Sudoku
 8. Number Wall
 9. The Scale Game
 10. Count the Rectangles

@@ -6,8 +6,8 @@ import {colorLink} from '../../src/games/color-link';
 import {countTheRectangles,countAllRectangles} from '../../src/games/count-the-rectangles';
 import {wordTower} from '../../src/games/word-tower';
 import {higherOrLower} from '../../src/games/higher-or-lower';
-import {symmetricalPuzzle,symmetryLocked} from '../../src/games/symmetrical-puzzle';
-import {piecePuzzle} from '../../src/games/piece-puzzle';
+import {lightsOut,solutions as lightsSolutions} from '../../src/games/lights-out';
+import {miniSudoku,conflicts as sudokuConflicts} from '../../src/games/mini-sudoku';
 import {virusGame} from '../../src/games/virus-game';
 import {scaleGame} from '../../src/games/scale-game';
 import {secretNumber} from '../../src/games/secret-number';
@@ -37,8 +37,8 @@ describe('seeded puzzle generation',()=>{
   expect(countTheRectangles.generate(4102,{rows:4,cols:4,target:8,valueMin:1,valueMax:6,minSolutions:3,maxSolutions:6,mode:'count'})).toEqual(countTheRectangles.generate(4102,{rows:4,cols:4,target:8,valueMin:1,valueMax:6,minSolutions:3,maxSolutions:6,mode:'count'}));
   expect(wordTower.generate(4103,{word:'TRIAL'})).toEqual(wordTower.generate(4103,{word:'TRIAL'}));
   expect(higherOrLower.generate(4106,{rounds:5})).toEqual(higherOrLower.generate(4106,{rounds:5}));
-  expect(symmetricalPuzzle.generate(4105,{size:5})).toEqual(symmetricalPuzzle.generate(4105,{size:5}));
-  expect(piecePuzzle.generate(4108,{size:3})).toEqual(piecePuzzle.generate(4108,{size:3}));
+  expect(lightsOut.generate(4104,{size:5})).toEqual(lightsOut.generate(4104,{size:5}));
+  expect(miniSudoku.generate(4107,{givens:14})).toEqual(miniSudoku.generate(4107,{givens:14}));
   expect(virusGame.generate(4211,{npcCount:6,virusCount:2,statementsPerNpc:2})).toEqual(virusGame.generate(4211,{npcCount:6,virusCount:2,statementsPerNpc:2}));
   expect(scaleGame.generate(4212,{coinCount:9,maxWeighings:3})).toEqual(scaleGame.generate(4212,{coinCount:9,maxWeighings:3}));
   expect(secretNumber.generate(4213,{min:1,max:100,maxGuesses:10})).toEqual(secretNumber.generate(4213,{min:1,max:100,maxGuesses:10}));
@@ -98,14 +98,6 @@ describe('regression: gameplay bugs found in play-testing',()=>{
    while(s.phase==='play'&&turns<400){const move=s.currentPlayer===1?balanceMancala.aiMove!(s,2):{type:'MOVE' as const,pit:[0,1,2,3,4,5].find(i=>s.pits[i]>0)!};const next=balanceMancala.reduce(s,move);expect(next).not.toBe(s);s=next;turns++;}
    expect(s.phase).toBe('won');expect(s.pits.reduce((a,b)=>a+b,0)).toBe(48);}
  });
- it('Symmetrical Puzzle shows the left half and is solved by mirroring it',()=>{
-  for(let seed=0;seed<50;seed++){const s=symmetricalPuzzle.generate(seed,{size:5});
-   expect(s.filled.every((v,i)=>v===s.target[i])).toBe(false);
-   s.filled.forEach((v,i)=>{if(symmetryLocked(5,i))expect(v).toBe(s.target[i]);else expect(v).toBe(false);});
-   expect(symmetricalPuzzle.reduce(s,{type:'TOGGLE',cell:0})).toBe(s);
-   const solved=s.target.reduce((acc,want,i)=>want&&!symmetryLocked(5,i)?symmetricalPuzzle.reduce(acc,{type:'TOGGLE',cell:i}):acc,s);
-   expect(symmetricalPuzzle.isWon(solved)).toBe(true);}
- });
  it('Divine Test always has exactly one logically consistent answer',()=>{
   const eva=(t:string,v:boolean[])=>{let m;
    if(/^Exactly one of these three statements is false/.test(t))return v.filter(x=>!x).length===1;
@@ -157,7 +149,7 @@ describe('regression: gameplay bugs found in play-testing',()=>{
   expect(distinct(seed=>secretCode.generate(seed,{length:3,maxGuesses:8}))).toBeGreaterThan(10);
   expect(distinct(seed=>colorLink.generate(seed,{size:5}))).toBeGreaterThan(5);
   expect(distinct(seed=>virusGame.generate(seed,{npcCount:6,virusCount:2,statementsPerNpc:2}))).toBeGreaterThan(20);
-  expect(distinct(seed=>symmetricalPuzzle.generate(seed,{size:5}))).toBeGreaterThan(20);
+  expect(distinct(seed=>lightsOut.generate(seed,{size:5}))).toBeGreaterThan(20);
   expect(distinct(seed=>secretNumber.generate(seed,{min:1,max:100,maxGuesses:10}))).toBeGreaterThan(20);
  });
  it('Mancala can start with the AI and with a different seed count',()=>{
@@ -181,4 +173,11 @@ describe('regression: review findings',()=>{
  it('Black Box allows an early correct submission and ends the trial on a wrong guess',()=>{let st=blackBox.generate(4212);st=blackBox.submit({...st,selected:[...st.atoms]});expect(st.submitted).toBe(false);st=blackBox.fire(st,0);st=blackBox.submit({...st,selected:[...st.atoms]});expect(blackBox.isWon(st)).toBe(true);let wrong=blackBox.generate(4213);wrong=blackBox.fire(wrong,0);const guess=Array.from({length:25},(_,i)=>i).filter(i=>!wrong.atoms.includes(i)).slice(0,3);wrong=blackBox.submit({...wrong,selected:guess});expect(blackBox.isLost(wrong)).toBe(true);});
  it('Color Link progress does not count a cleared route',()=>{const st=colorLink.generate(4106,{size:5});const route=[st.pairs[0][0]];let cur=st.pairs[0][0];const target=st.pairs[0][1];while(cur!==target){const r=Math.floor(cur/5),c=cur%5,tr=Math.floor(target/5),tc=target%5;cur=r!==tr?cur+(tr>r?5:-5):cur+(tc>c?1:-1);route.push(cur);}let s=colorLink.reduce(st,{type:'SET_PATH',pair:0,cells:route});const before=colorLink.progress(s);s=colorLink.reduce(s,{type:'CLEAR_PATH',pair:0});expect(colorLink.progress(s)<before).toBe(true);expect(colorLink.progress(s)).toBe(0);});
  it('Color Link deals many different layouts',()=>{const layouts=new Set(Array.from({length:200},(_,i)=>JSON.stringify(colorLink.generate(4106+i*7,{size:5}).pairs)));expect(layouts.size).toBeGreaterThan(30);});
+});
+
+describe('replacement Chapter 1 games',()=>{
+ it('Lights Out boards are always solvable, need real work, and clear with the shortest solution',()=>{for(let seed=0;seed<60;seed++){const s=lightsOut.generate(seed*17+4104,{size:5});expect(s.lights.filter(Boolean).length).toBeGreaterThanOrEqual(8);expect(s.par).toBeGreaterThanOrEqual(6);const all=lightsSolutions(5,s.lights);expect(all).toHaveLength(4);const best=all.reduce((a,b)=>b.length<a.length?b:a);expect(best).toHaveLength(s.par);const won=best.reduce((acc,cell)=>lightsOut.reduce(acc,{type:'PRESS',cell}),s);expect(lightsOut.isWon(won)).toBe(true);}});
+ it('Lights Out follows a hint to the end and ignores bad presses',()=>{let s=lightsOut.generate(4104,{size:5});expect(lightsOut.reduce(s,{type:'PRESS',cell:-1})).toBe(s);expect(lightsOut.reduce(s,{type:'PRESS',cell:25})).toBe(s);for(let i=0;i<30&&!lightsOut.isWon(s);i++){const h=lightsOut.hint(s,3);s=lightsOut.reduce(s,h.action as {type:'PRESS';cell:number});}expect(lightsOut.isWon(s)).toBe(true);});
+ it('Mini Sudoku has exactly one solution, fixed givens, and is solved by entering it',()=>{for(let seed=0;seed<25;seed++){const s=miniSudoku.generate(seed*13+4107,{givens:14});expect(s.given.filter(Boolean)).toHaveLength(14);expect(sudokuConflicts(s.grid)).toEqual([]);expect(sudokuConflicts(s.solution)).toEqual([]);expect(s.solution.every(v=>v>=1&&v<=6)).toBe(true);const given=s.given.findIndex(Boolean);expect(miniSudoku.reduce(s,{type:'SET',cell:given,value:(s.grid[given]%6)+1})).toBe(s);let won=s;s.solution.forEach((value,cell)=>{won=miniSudoku.reduce(won,{type:'SET',cell,value});});expect(miniSudoku.isWon(won)).toBe(true);}});
+ it('Mini Sudoku flags clashes and offers a correct hint',()=>{const s=miniSudoku.generate(4107,{givens:14});const empty=s.given.findIndex(g=>!g);const wrong=(s.solution[empty]%6)+1;const bad=miniSudoku.reduce(s,{type:'SET',cell:empty,value:wrong});expect(bad.grid[empty]).toBe(wrong);const h=miniSudoku.hint(bad,3);expect(h.action).toBeDefined();const fixed=miniSudoku.reduce(bad,h.action as {type:'SET';cell:number;value:number});const cell=(h.action as {cell:number}).cell;expect(fixed.grid[cell]).toBe(s.solution[cell]);});
 });

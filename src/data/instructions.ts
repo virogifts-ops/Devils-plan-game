@@ -62,15 +62,26 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     ],
     win: 'Answer at least four of the five probability questions correctly.'
   },
-  'symmetrical-puzzle': {
-    objective: 'Complete the right half of the grid as an exact mirror image of the left half.',
-    controls: 'Tap any editable square on the right half to switch it between filled and empty. The left half and centre line are fixed clues.',
+  'lights-out': {
+    objective: 'Switch off every light on the 5 × 5 board.',
+    controls: 'Tap a square to press it. A press flips that square and the squares directly above, below, left and right of it.',
     sections: [
-      { heading: '1 · UNDERSTAND THE MIRROR LINE', steps: ['The centre column is the mirror line and cannot be changed.', 'The left half is the answer key. Every square on the right has a matching square the same distance from the centre on the left.', 'A filled square must mirror a filled square. An empty square must mirror an empty square. Empty spaces are clues too.'] },
-      { heading: '2 · COPY THE PATTERN', steps: ['For each row, compare the left square nearest the centre with the right square nearest the centre, then work outwards.', 'Tap a right-side square once to fill it. Tap it again to make it empty.', 'The progress counter reports how many right-side squares currently match.'] },
-      { heading: '3 · CHECK THE MIRROR', steps: ['Press CHECK MY MIRROR to see how many right-side squares are correct.', 'If the check is incomplete, compare each square with the one directly opposite it. You can keep editing and check again.'] }
+      { heading: '1 · UNDERSTAND A PRESS', steps: ['Each press flips up to five lights: the square you tap and its four neighbours. Squares on an edge have fewer neighbours.', 'Pressing the same square twice cancels out, so the order of your presses never matters. Only which squares you press an odd number of times counts.'] },
+      { heading: '2 · WORK ROW BY ROW', steps: ['A light in the top row can only be fixed by pressing in the top two rows. Settle the top row first, then move down: once a row is right, only presses in the row above can change a light in the row below.', 'Trying squares at random almost never works. Work out what each press will do before you tap it.'] },
+      { heading: '3 · BEAT THE PAR', steps: ['BEST POSSIBLE shows the fewest presses that can clear this board. Matching it is hard; clearing the board before time runs out is what counts.'] }
     ],
-    win: 'Every editable square on the right must match its exact mirror position on the left.'
+    win: 'Every light on the board must be off before time expires.',
+    mistakes: 'There is no penalty for extra presses, but each one can undo earlier work.'
+  },
+  'mini-sudoku': {
+    objective: 'Fill the 6 × 6 grid so every row, column and 2 × 3 box contains the numbers 1 to 6 exactly once.',
+    controls: 'Tap an empty square, then tap a number on the keypad. ERASE clears the selected square. Given numbers cannot be changed.',
+    sections: [
+      { heading: '1 · THE RULES', steps: ['Each row holds 1 to 6 once. Each column holds 1 to 6 once. Each of the six 2 × 3 boxes (marked by the thicker lines) holds 1 to 6 once.', 'Squares that clash with another square turn red.'] },
+      { heading: '2 · FIND FORCED SQUARES', steps: ['Look for a square where five of the six numbers already appear in its row, column or box. Only one number is left for it.', 'Look for a number that has only one possible square left in a row, column or box.', 'The puzzle has exactly one solution and never needs guessing.'] }
+    ],
+    win: 'Complete the grid so that no number repeats in any row, column or box.',
+    mistakes: 'A wrong number may not turn red straight away. If a later square seems impossible, an earlier entry is wrong.'
   },
   'color-link': {
     objective: 'Connect all three matching colour pairs while covering every square on the board exactly once.',
@@ -81,15 +92,6 @@ export const gameInstructions: Record<string, { objective: string; controls: str
       { heading: '3 · COVER THE WHOLE BOARD', steps: ['Connecting the three pairs is not enough: every square on the 5 × 5 board must belong to exactly one route.', 'Routes cannot overlap. Plan their bends so all 25 squares are covered without gaps.'] }
     ],
     win: 'All three pairs must be connected and all 25 squares covered exactly once, with no gaps, overlaps or crossings.'
-  },
-  'piece-puzzle': {
-    objective: 'Put the numbered tiles into ascending order.',
-    controls: 'Tap one tile to select it, then tap a second tile to swap their positions. Tap the selected tile again to deselect it.',
-    sections: [
-      { heading: '1 · SELECT A TILE', steps: ['The board contains numbered tiles in a mixed arrangement.', 'Tap any tile. Its outline shows that it is selected.'] },
-      { heading: '2 · SWAP TWO TILES', steps: ['Tap a different tile to swap the two numbers.', 'A tile shown in green is already in its correct position.', 'You can swap any two positions; the tiles do not need to be next to each other.', 'If you selected the wrong first tile, tap it again to cancel the selection.'] }
-    ],
-    win: 'Arrange the numbers in order from 1 to 9, reading left to right and top to bottom.'
   },
   'black-box': {
     objective: 'Use a limited number of laser readings to identify the exact positions of the three hidden atoms in the 5 × 5 box.',
