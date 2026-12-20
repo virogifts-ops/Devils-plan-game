@@ -42,14 +42,14 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     win: 'Submit the correct word using all the letters.'
   },
   'higher-or-lower': {
-    objective: 'Make five consecutive predictions about whether the next number will be higher or lower.',
-    controls: 'Look at the large current number and the odds, then tap LOWER or HIGHER. Each tap makes one prediction.',
+    objective: 'Use the remaining numbers to identify whether HIGHER or LOWER has more possible outcomes.',
+    controls: 'Compare the counts and percentages, then tap the direction with more unseen numbers. If the counts are equal, either answer is accepted.',
     sections: [
-      { heading: '1 · READ THE CURRENT NUMBER', steps: ['The large number is the latest card revealed from a shuffled deck containing 1 through 13.', 'The same number cannot appear twice. All numbers already revealed are removed from the remaining deck.'] },
-      { heading: '2 · USE THE LIVE ODDS', steps: ['The LOWER panel shows how many remaining numbers are below the current number and the percentage chance of drawing one.', 'The HIGHER panel shows how many remaining numbers are above it and the percentage chance of drawing one.', 'Numbers equal to the current number cannot appear again, because the deck has no duplicates.'] },
-      { heading: '3 · MAKE YOUR PREDICTION', steps: ['Tap LOWER if you think the next card will be smaller, or HIGHER if you think it will be larger.', 'The next number is revealed and the game tells you whether the prediction was correct.', 'The current number and odds update after every reveal.'] }
+      { heading: '1 · READ THE CURRENT NUMBER', steps: ['The large card shows the current number from 1 to 13.', 'Each question uses a new number. Numbers already used are removed from the remaining pool.'] },
+      { heading: '2 · COMPARE THE ODDS', steps: ['The LOWER panel counts every unseen number below the current number.', 'The HIGHER panel counts every unseen number above the current number.', 'The larger count is the more likely direction. There is no random next-card draw deciding whether you are right.'] },
+      { heading: '3 · CHOOSE THE BETTER ODDS', steps: ['Tap HIGHER or LOWER to select the direction with more remaining possibilities.', 'If both counts are equal, either choice is correct.', 'There are five questions. You may get one question wrong and still pass.'] }
     ],
-    win: 'Get all five predictions correct. One incorrect prediction ends the trial.'
+    win: 'Answer at least four of the five probability questions correctly.'
   },
   'symmetrical-puzzle': {
     objective: 'Complete the right half of the grid as an exact mirror image of the left half.',
