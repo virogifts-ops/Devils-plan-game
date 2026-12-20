@@ -55,6 +55,18 @@ const loadProgress = (): SavedProgress => {
   } catch { return { completed: [], stars: {}, bestTimes: {}, failedAttempts: {}, campaignDeadline: null, campaignPausedAt: null, campaignWarnings: [], lives: 10, chaptersRewarded: [], inPrison: false, prisonAttempted: false }; }
 };
 
+// One-time campaign clock reset (requested 2026-12-20): clears the running deadline on this device so the 60 minutes restart
+// when the next trial is entered. Progress, stars and lives are untouched.
+(() => {
+  const flag = 'devils-plan-clock-reset-20261220';
+  if (safeGet(flag) === '1') return;
+  const saved = loadProgress();
+  const refreshed: SavedProgress = { ...saved, campaignDeadline: null, campaignPausedAt: null };
+  safeSet('devils-plan-progress', JSON.stringify(refreshed));
+  void writeCampaign(refreshed);
+  safeSet(flag, '1');
+})();
+
 export default function App() {
   const [activeLevel, setActiveLevelRaw] = useState<number | null>(null);
   const [replaySalt, setReplaySalt] = useState(0);
