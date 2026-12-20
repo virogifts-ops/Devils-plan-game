@@ -27,7 +27,7 @@ describe('shared timer and scoring',()=>{
 });
 
 describe('campaign catalogue',()=>{
- it('contains 50 sequentially numbered levels and the current playable slice',()=>{expect(levels).toHaveLength(50);expect(levels.map(level=>level.id)).toEqual(Array.from({length:50},(_,i)=>i+1));expect(levels.filter(level=>level.status==='playable')).toHaveLength(18);});
+ it('contains 50 sequentially numbered levels and the current playable slice',()=>{expect(levels).toHaveLength(50);expect(levels.map(level=>level.id)).toEqual(Array.from({length:50},(_,i)=>i+1));expect(levels.filter(level=>level.status==='playable')).toHaveLength(19);});
 });
 
 describe('seeded puzzle generation',()=>{
