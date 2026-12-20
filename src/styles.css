@@ -445,3 +445,28 @@ body{touch-action:pan-y}
 .blackbox-legend-hit span{color:#ff6868!important;background:#482225!important}
 .blackbox-legend-clear span{color:#65e6a1!important;background:#183b2c!important}
 .blackbox-legend-deflected span{color:#ffd15b!important;background:#45371b!important}
+
+
+/* Season 3 Memory Poker */
+.memory-poker{display:flex;flex-direction:column;gap:12px;width:100%;max-width:560px;margin:0 auto}
+.poker-score{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border:1px solid #66563d;border-radius:10px;background:#1b252d;color:#d8c7a5;font:700 11px 'DM Mono';letter-spacing:.06em}
+.poker-score strong{display:inline-flex;align-items:center;justify-content:center;min-width:25px;height:25px;margin-left:5px;border-radius:50%;background:#b48a48;color:#171b20;font-size:14px}
+.poker-phase{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#f1dfb8;font-size:12px}
+.poker-phase strong{letter-spacing:.07em}
+.poker-phase span{font:700 12px 'DM Mono';color:#e8bd70}
+.poker-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.poker-card{display:flex;flex-direction:column;align-items:center;justify-content:center;aspect-ratio: .76;min-width:0;border:1px solid #c5b99f;border-radius:7px;background:#f5f0e5;color:#18232b;font:700 clamp(17px,4vw,24px) Georgia,serif;box-shadow:0 2px 0 #8e826e}
+.poker-card span{font-size:1.05em;line-height:1.05}
+.poker-card.red-suit{color:#b83b39}
+.poker-card.poker-hidden{background:repeating-linear-gradient(135deg,#243c4b,#243c4b 5px,#304d5d 5px,#304d5d 10px);border:2px solid #c6a76b;color:#f2dcae;font:700 17px 'DM Mono';box-shadow:0 2px 0 #101820}
+.poker-card.poker-selected{outline:3px solid #e5b95d;outline-offset:1px;transform:translateY(-2px)}
+.poker-card:disabled{opacity:1}
+.poker-community{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px;border-radius:9px;background:#17232c;border:1px solid #394d57}
+.poker-community>span{margin-right:5px;color:#d7c6a3;font:700 10px 'DM Mono';letter-spacing:.07em}
+.poker-community .poker-card{width:47px;flex:none;font-size:17px}
+.poker-selection,.poker-result-line{text-align:center;color:#e7c17a;font:700 12px 'DM Mono';letter-spacing:.06em}
+.poker-outcome{display:grid;gap:10px;padding:12px;border:1px solid #64563f;border-radius:10px;background:#1a252d;color:#e9dcc1;font-size:11px}
+.poker-outcome>div>span{display:block;margin-bottom:6px;color:#d7b675;font:700 10px 'DM Mono';letter-spacing:.05em}
+.poker-hand{display:flex;gap:5px}
+.poker-hand .poker-card{width:39px;min-height:54px;aspect-ratio:auto;font-size:14px}
+@media(max-width:420px){.poker-grid{gap:5px}.poker-community{gap:5px;padding:8px}.poker-community .poker-card{width:41px}.poker-community>span{font-size:9px}.poker-score{font-size:10px}.poker-outcome{padding:9px}.poker-hand .poker-card{width:34px;min-height:48px}}
