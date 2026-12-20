@@ -234,11 +234,12 @@
 @media(max-width:520px){.rectangle-grid{gap:4px;padding:6px}.rectangle-cell{font-size:clamp(20px,6vw,27px)}.rectangle-target{margin:14px auto 16px}}
 /* ===== show-style artwork: cracked concrete, flat avatars, hands, playing cards ===== */
 body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;background:
- linear-gradient(rgba(5,3,4,.6),rgba(5,3,4,.6)),
+ linear-gradient(rgba(5,3,4,.7),rgba(5,3,4,.7)),
  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.38' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 12 0 0 0 -8.6'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E"),
  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='t'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.13' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 10 0 0 0 -7.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23t)'/%3E%3C/svg%3E"),
- radial-gradient(ellipse at 50% 38%,transparent 40%,#00000066 100%),
- radial-gradient(ellipse at 50% -10%,#4a0c0f99 0%,transparent 55%),
+ radial-gradient(ellipse at 50% 38%,transparent 30%,#000000b3 100%),
+ radial-gradient(ellipse 45% 70% at 50% 40%,#7a0e1a66 0%,transparent 70%),
+ radial-gradient(ellipse at 50% -10%,#6a0c10cc 0%,transparent 55%),
  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='520'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .02' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values=%270 0 0 0 .55 0 0 0 0 .53 0 0 0 0 .53 0 0 0 1.1 -.2%27/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23b)'/%3E%3C/svg%3E"),
  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900' fill='none' stroke='%23000' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M120 0 L150 90 L118 170 L170 260 L140 330 M150 90 L230 120 L270 190 M170 260 L90 300 L70 380' stroke-width='2' opacity='.55'/%3E%3Cpath d='M720 0 L690 110 L740 200 L700 300 L760 380 M700 300 L620 340 L600 430 M740 200 L830 230' stroke-width='2' opacity='.5'/%3E%3Cpath d='M380 900 L420 800 L380 710 L440 620 L410 540' stroke-width='1.6' opacity='.45'/%3E%3C/svg%3E") 0 0/900px 900px,
