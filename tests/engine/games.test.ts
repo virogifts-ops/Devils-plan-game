@@ -137,9 +137,9 @@ describe('regression: gameplay bugs found in play-testing',()=>{
   if(!wordTower.isWon(submitted)){expect(submitted.chosen).toEqual([]);expect(submitted.wrongTries).toBe(1);}
   expect(wordTower.reduce(picked,{type:'CLEAR'}).chosen).toEqual([]);
  });
- it('Higher or Lower ends the trial on the first wrong call',()=>{
-  const s=higherOrLower.generate(5,{rounds:5});const wrongDirection=s.values[1]>s.values[0]?'lower':'higher';
-  const next=higherOrLower.reduce(s,{type:'GUESS',direction:wrongDirection});expect(higherOrLower.isLost(next)).toBe(true);expect(next.last?.right).toBe(false);
+ it('Higher or Lower continues after one wrong answer and only loses below four correct',()=>{
+  const s=higherOrLower.generate(5,{rounds:5});const current=s.values[0];const remaining=s.values.slice(1);const above=remaining.filter(n=>n>current).length;const below=remaining.filter(n=>n<current).length;const wrongDirection=above>below?'lower':below>above?'higher':'lower';
+  const next=higherOrLower.reduce(s,{type:'GUESS',direction:wrongDirection});expect(higherOrLower.isLost(next)).toBe(false);expect(next.round).toBe(1);expect(next.last?.right).toBe(above===below?true:false);
  });
  it('Rules Race and Number Wall allow three attempts',()=>{
   let r=rulesRace.generate(4215,{length:4});const wrong=r.answer+1;
