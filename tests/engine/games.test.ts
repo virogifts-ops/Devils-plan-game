@@ -1,7 +1,7 @@
 import {describe,expect,it} from 'vitest';
 import {fragmentsOfMemory} from '../../src/games/fragments-of-memory';
 import {secretCode} from '../../src/games/secret-code';
-import {blackBox} from '../../src/games/black-box';
+import {blackBox,MAX_SHOTS} from '../../src/games/black-box';
 import {colorLink} from '../../src/games/color-link';
 import {countTheRectangles,countAllRectangles} from '../../src/games/count-the-rectangles';
 import {wordTower} from '../../src/games/word-tower';
@@ -188,8 +188,8 @@ describe('regression: review findings',()=>{
  it('Black Box distinguishes direct hits from returns and uses valid exits',()=>{for(let seed=1;seed<60;seed++){const st=blackBox.generate(seed);const res=Array.from({length:20},(_,e)=>blackBox.fire(st,e).shots[0].result);res.forEach(r=>{if(r==='RETURN'||r==='HIT')return;const m=/^EXIT (\d+)$/.exec(r);expect(m).not.toBeNull();const back=Number(m![1])-1;expect(back>=0&&back<20).toBe(true);});}});
  it('Black Box returns a beam when an atom sits diagonally beside its entry',()=>{const st={...blackBox.generate(1),atoms:[1,24,23]};expect(blackBox.fire(st,0).shots[0].result).toBe('RETURN');});
  it('Black Box reports a direct atom collision as HIT, not RETURN',()=>{const st={...blackBox.generate(1),atoms:[0,12,24]};expect(blackBox.fire(st,0).shots[0].result).toBe('HIT');});
- it('Black Box reduces every generated layout to one possibility after all twenty beams',()=>{for(let seed=1;seed<30;seed++){let st=blackBox.generate(seed);for(let e=0;e<20;e++)st=blackBox.fire(st,e);expect(blackBox.candidateCount(st)).toBe(1);}});
- it('Black Box only allows submission after the readings identify one layout',()=>{let st=blackBox.generate(4212);st=blackBox.submit({...st,selected:[...st.atoms]});expect(st.submitted).toBe(false);for(let e=0;e<20;e++)st=blackBox.fire(st,e);st=blackBox.submit({...st,selected:[...st.atoms]});expect(blackBox.isWon(st)).toBe(true);});
+ it('Black Box limits the player to ten shots from the twenty entry points',()=>{expect(MAX_SHOTS).toBe(10);for(let seed=1;seed<30;seed++){let st=blackBox.generate(seed);for(let e=0;e<20;e++)st=blackBox.fire(st,e);expect(st.shots).toHaveLength(MAX_SHOTS);expect(blackBox.candidateCount(st)).toBeGreaterThanOrEqual(1);}});
+ it('Black Box allows an early correct submission and ends the trial on a wrong guess',()=>{let st=blackBox.generate(4212);st=blackBox.submit({...st,selected:[...st.atoms]});expect(st.submitted).toBe(false);st=blackBox.fire(st,0);st=blackBox.submit({...st,selected:[...st.atoms]});expect(blackBox.isWon(st)).toBe(true);let wrong=blackBox.generate(4213);wrong=blackBox.fire(wrong,0);const guess=Array.from({length:25},(_,i)=>i).filter(i=>!wrong.atoms.includes(i)).slice(0,3);wrong=blackBox.submit({...wrong,selected:guess});expect(blackBox.isLost(wrong)).toBe(true);});
  it('Color Link progress does not count a cleared route',()=>{const st=colorLink.generate(4106,{size:5});const route=[st.pairs[0][0]];let cur=st.pairs[0][0];const target=st.pairs[0][1];while(cur!==target){const r=Math.floor(cur/5),c=cur%5,tr=Math.floor(target/5),tc=target%5;cur=r!==tr?cur+(tr>r?5:-5):cur+(tc>c?1:-1);route.push(cur);}let s=colorLink.reduce(st,{type:'SET_PATH',pair:0,cells:route});const before=colorLink.progress(s);s=colorLink.reduce(s,{type:'CLEAR_PATH',pair:0});expect(colorLink.progress(s)<before).toBe(true);expect(colorLink.progress(s)).toBe(0);});
  it('Color Link deals many different layouts',()=>{const layouts=new Set(Array.from({length:200},(_,i)=>JSON.stringify(colorLink.generate(4106+i*7,{size:5}).pairs)));expect(layouts.size).toBeGreaterThan(30);});
 });
