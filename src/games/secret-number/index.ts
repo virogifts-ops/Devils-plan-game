@@ -1,0 +1,13 @@
+import type{GameModule,HintPayload}from'../../engine/GameModule';import{mulberry32}from'../../engine/rng';
+export interface SecretNumberConfig{min:number;max:number;maxGuesses:number}
+export interface NumberGuess{value:number;feedback:'higher'|'lower'|'correct';wasLie:boolean}
+export interface SecretNumberState{target:number;min:number;max:number;maxGuesses:number;guesses:NumberGuess[];lieAt:number;phase:'play'|'won'|'lost'}
+export type SecretNumberAction={type:'GUESS';value:number};
+export const secretNumber:GameModule<SecretNumberState,SecretNumberConfig,SecretNumberAction>={
+ id:'secret-number',meta:{name:'Secret Number',chapter:2,difficulty:5,skills:['deduction','probability'],origin:'S1'},
+ generate(seed,cfg){const rng=mulberry32(seed);return{target:Math.floor(rng()*(cfg.max-cfg.min+1))+cfg.min,min:cfg.min,max:cfg.max,maxGuesses:cfg.maxGuesses,guesses:[],lieAt:Math.floor(rng()*Math.min(4,cfg.maxGuesses)),phase:'play'};},
+ reduce(s,a){if(s.phase!=='play'||!Number.isInteger(a.value)||a.value<s.min||a.value>s.max)return s;const actual=a.value===s.target?'correct':a.value<s.target?'higher':'lower';const index=s.guesses.length;const wasLie=index===s.lieAt&&actual!=='correct';const feedback:'higher'|'lower'|'correct'=wasLie?(actual==='higher'?'lower':'higher'):actual;const guesses=[...s.guesses,{value:a.value,feedback,wasLie}];return{...s,guesses,phase:actual==='correct'?'won':guesses.length>=s.maxGuesses?'lost':'play'};},
+ isWon:s=>s.phase==='won',isLost:s=>s.phase==='lost',
+ hint(s,tier):HintPayload{return tier===1?{tier,type:'nudge',text:'Use a binary-search strategy, but remember one direction may be a lie.'}:tier===2?{tier,type:'reveal',cell:[0,0],text:`The number is in the ${s.target<=Math.floor((s.min+s.max)/2)?'lower':'upper'} half of the range.`}:{tier,type:'solveStep',text:`The secret number is ${s.target}.`};},
+ progress:s=>s.guesses.length/s.maxGuesses
+};

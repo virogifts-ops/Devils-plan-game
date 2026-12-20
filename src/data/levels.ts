@@ -1,0 +1,74 @@
+export interface LevelDef {
+  id: number;
+  gameId: string;
+  name: string;
+  chapter: 1 | 2 | 3 | 4 | 5;
+  difficulty: number;
+  skill: string;
+  origin: string;
+  timeLimitSec?: number;
+  seed: number;
+  isBoss: boolean;
+  status: 'playable' | 'planned';
+}
+
+export const levels: LevelDef[] = [
+  { id: 1, gameId: 'fragments-of-memory', name: 'Fragments of Memory', chapter: 1, difficulty: 1, skill: 'Memory', origin: 'S1', timeLimitSec: 120, seed: 4101, isBoss: false, status: 'playable' },
+  { id: 2, gameId: 'word-tower', name: 'Word Tower', chapter: 1, difficulty: 2, skill: 'Language', origin: 'S1', timeLimitSec: 180, seed: 4102, isBoss: false, status: 'playable' },
+  { id: 3, gameId: 'secret-code', name: 'Secret Code', chapter: 1, difficulty: 2, skill: 'Deduction', origin: 'S3', timeLimitSec: 180, seed: 4103, isBoss: false, status: 'playable' },
+  { id: 4, gameId: 'symmetrical-puzzle', name: 'Symmetrical Puzzle', chapter: 1, difficulty: 2, skill: 'Spatial', origin: 'S3', timeLimitSec: 180, seed: 4104, isBoss: false, status: 'playable' },
+  { id: 5, gameId: 'higher-or-lower', name: 'Higher or Lower', chapter: 1, difficulty: 2, skill: 'Probability', origin: 'New', timeLimitSec: 120, seed: 4105, isBoss: false, status: 'playable' },
+  { id: 6, gameId: 'color-link', name: 'Color Link', chapter: 1, difficulty: 3, skill: 'Spatial', origin: 'S3', timeLimitSec: 240, seed: 4106, isBoss: false, status: 'playable' },
+  { id: 7, gameId: 'piece-puzzle', name: 'Piece Puzzle', chapter: 1, difficulty: 3, skill: 'Spatial', origin: 'S3', timeLimitSec: 240, seed: 4107, isBoss: false, status: 'playable' },
+  { id: 8, gameId: 'number-wall', name: 'Number Wall', chapter: 1, difficulty: 3, skill: 'Arithmetic', origin: 'New', timeLimitSec: 180, seed: 4108, isBoss: false, status: 'playable' },
+  { id: 9, gameId: 'scale-game', name: 'The Scale Game', chapter: 1, difficulty: 3, skill: 'Logic', origin: 'S1', timeLimitSec: 240, seed: 4109, isBoss: false, status: 'playable' },
+  { id: 10, gameId: 'count-the-rectangles', name: 'Count the Rectangles', chapter: 1, difficulty: 4, skill: 'Perception', origin: 'S3', timeLimitSec: 120, seed: 4110, isBoss: false, status: 'playable' },
+  { id: 11, gameId: 'virus-game', name: 'The Virus Game', chapter: 2, difficulty: 4, skill: 'Social Deduction', origin: 'S1', timeLimitSec: 360, seed: 4211, isBoss: true, status: 'playable' },
+  { id: 12, gameId: 'black-box', name: 'The Black Box', chapter: 2, difficulty: 4, skill: 'Deduction', origin: 'New', timeLimitSec: 300, seed: 4212, isBoss: false, status: 'playable' },
+  { id: 13, gameId: 'secret-number', name: 'Secret Number', chapter: 2, difficulty: 5, skill: 'Deduction', origin: 'S1', timeLimitSec: 360, seed: 4213, isBoss: false, status: 'playable' },
+  { id: 14, gameId: 'zoo', name: 'Zoo', chapter: 2, difficulty: 5, skill: 'Game Theory', origin: 'S1', timeLimitSec: 360, seed: 4214, isBoss: false, status: 'playable' },
+  { id: 15, gameId: 'rules-race', name: 'Rules Race', chapter: 2, difficulty: 5, skill: 'Induction', origin: 'S1', timeLimitSec: 360, seed: 4215, isBoss: false, status: 'playable' },
+  { id: 16, gameId: 'number-wall', name: 'Number Wall II', chapter: 2, difficulty: 5, skill: 'Arithmetic', origin: 'New', timeLimitSec: 300, seed: 4216, isBoss: false, status: 'playable' },
+  { id: 17, gameId: 'divine-test', name: 'Divine Test', chapter: 2, difficulty: 6, skill: 'Truth/Lie', origin: 'S3', timeLimitSec: 360, seed: 4217, isBoss: false, status: 'playable' },
+  { id: 18, gameId: 'balance-mancala', name: 'Balance Mancala', chapter: 2, difficulty: 6, skill: 'Strategy', origin: 'S2', timeLimitSec: 420, seed: 4218, isBoss: false, status: 'playable' },
+  { id: 19, gameId: 'question-and-truth', name: 'Question and Truth', chapter: 2, difficulty: 6, skill: 'Speed Deduction', origin: 'S2', timeLimitSec: 300, seed: 4219, isBoss: false, status: 'planned' },
+  { id: 20, gameId: 'virus-game', name: 'The Virus Game — Outbreak', chapter: 2, difficulty: 7, skill: 'Social Deduction', origin: 'S1', timeLimitSec: 600, seed: 4220, isBoss: true, status: 'planned' },
+  { id: 21, gameId: 'laying-grass', name: 'Laying Grass', chapter: 3, difficulty: 6, skill: 'Spatial Planning', origin: 'S1', timeLimitSec: 360, seed: 4221, isBoss: false, status: 'planned' },
+  { id: 22, gameId: 'treasure-island', name: 'Treasure Island', chapter: 3, difficulty: 6, skill: 'Path Planning', origin: 'S2', timeLimitSec: 420, seed: 4222, isBoss: false, status: 'planned' },
+  { id: 23, gameId: 'big-or-small', name: 'Big or Small', chapter: 3, difficulty: 6, skill: 'Probability', origin: 'S2', timeLimitSec: 300, seed: 4223, isBoss: false, status: 'planned' },
+  { id: 24, gameId: 'equation-traffic-light', name: 'Equation Traffic Light', chapter: 3, difficulty: 7, skill: 'Deduction', origin: 'S3', timeLimitSec: 480, seed: 4224, isBoss: false, status: 'planned' },
+  { id: 25, gameId: 'card-janggi', name: 'Card Janggi', chapter: 3, difficulty: 7, skill: 'Strategy', origin: 'S3', timeLimitSec: 480, seed: 4225, isBoss: false, status: 'planned' },
+  { id: 26, gameId: 'hall-of-mirrors', name: 'Hall of Mirrors', chapter: 3, difficulty: 7, skill: 'Spatial Logic', origin: 'New', timeLimitSec: 360, seed: 4226, isBoss: false, status: 'planned' },
+  { id: 27, gameId: 'gyul-hap', name: 'Gyul! Hap!', chapter: 3, difficulty: 7, skill: 'Speed Matching', origin: 'S1', timeLimitSec: 240, seed: 4227, isBoss: false, status: 'planned' },
+  { id: 28, gameId: 'weight-of-words', name: 'Weight of Words', chapter: 3, difficulty: 8, skill: 'Cryptarithm', origin: 'New', timeLimitSec: 540, seed: 4228, isBoss: false, status: 'planned' },
+  { id: 29, gameId: 'prison-break', name: 'Prison Break', chapter: 3, difficulty: 8, skill: 'Planning', origin: 'New', timeLimitSec: 480, seed: 4229, isBoss: false, status: 'planned' },
+  { id: 30, gameId: 'death-room-gauntlet', name: 'The Death Room — Gauntlet', chapter: 3, difficulty: 8, skill: 'Mixed', origin: 'S2/S3', timeLimitSec: 600, seed: 4230, isBoss: true, status: 'planned' },
+  { id: 31, gameId: 'bagh-chal', name: 'Bagh Chal', chapter: 4, difficulty: 8, skill: 'Strategy', origin: 'S2', timeLimitSec: 600, seed: 4231, isBoss: false, status: 'planned' },
+  { id: 32, gameId: 'halloween-monster', name: 'Halloween Monster', chapter: 4, difficulty: 8, skill: 'Resource Mgmt', origin: 'S2', timeLimitSec: 480, seed: 4232, isBoss: false, status: 'planned' },
+  { id: 33, gameId: 'cursed-grid', name: 'Cursed Grid', chapter: 4, difficulty: 8, skill: 'Deduction', origin: 'New', timeLimitSec: 540, seed: 4233, isBoss: false, status: 'planned' },
+  { id: 34, gameId: 'zombie-virus', name: 'Zombie Virus', chapter: 4, difficulty: 8, skill: 'Simulation', origin: 'New', timeLimitSec: 540, seed: 4234, isBoss: false, status: 'planned' },
+  { id: 35, gameId: 'laying-grass', name: 'Laying Grass Extreme', chapter: 4, difficulty: 9, skill: 'Spatial', origin: 'S1', timeLimitSec: 600, seed: 4235, isBoss: false, status: 'planned' },
+  { id: 36, gameId: 'lie-detector', name: 'Lie Detector', chapter: 4, difficulty: 9, skill: 'Logic', origin: 'New', timeLimitSec: 480, seed: 4236, isBoss: false, status: 'planned' },
+  { id: 37, gameId: 'color-link', name: 'Color Link Hard', chapter: 4, difficulty: 9, skill: 'Spatial', origin: 'S3', timeLimitSec: 600, seed: 4237, isBoss: false, status: 'planned' },
+  { id: 38, gameId: 'time-attack-sudoku', name: 'Time Attack Sudoku', chapter: 4, difficulty: 9, skill: 'Logic', origin: 'New', timeLimitSec: 420, seed: 4238, isBoss: false, status: 'planned' },
+  { id: 39, gameId: 'card-janggi', name: 'Card Janggi Hard', chapter: 4, difficulty: 9, skill: 'Strategy', origin: 'S3', timeLimitSec: 720, seed: 4239, isBoss: false, status: 'planned' },
+  { id: 40, gameId: 'equation-traffic-light', name: 'Equation Traffic Light II', chapter: 4, difficulty: 10, skill: 'Deduction', origin: 'S3', timeLimitSec: 720, seed: 4240, isBoss: true, status: 'planned' },
+  { id: 41, gameId: 'fragments-of-memory', name: 'Fragments of Memory III', chapter: 5, difficulty: 9, skill: 'Memory', origin: 'S1', timeLimitSec: 360, seed: 4241, isBoss: false, status: 'planned' },
+  { id: 42, gameId: 'virus-game', name: 'The Virus Game — Full Table', chapter: 5, difficulty: 10, skill: 'Social Deduction', origin: 'S1', timeLimitSec: 840, seed: 4242, isBoss: false, status: 'planned' },
+  { id: 43, gameId: 'secret-number', name: 'Secret Number Hard', chapter: 5, difficulty: 10, skill: 'Deduction', origin: 'S1', timeLimitSec: 600, seed: 4243, isBoss: false, status: 'planned' },
+  { id: 44, gameId: 'treasure-island', name: 'Treasure Island II', chapter: 5, difficulty: 10, skill: 'Path Planning', origin: 'S2', timeLimitSec: 720, seed: 4244, isBoss: false, status: 'planned' },
+  { id: 45, gameId: 'scale-game', name: 'The Scale Game Hard', chapter: 5, difficulty: 10, skill: 'Logic', origin: 'S1', timeLimitSec: 600, seed: 4245, isBoss: false, status: 'planned' },
+  { id: 46, gameId: 'number-wall', name: 'Number Wall Extreme', chapter: 5, difficulty: 10, skill: 'Arithmetic', origin: 'New', timeLimitSec: 720, seed: 4246, isBoss: false, status: 'planned' },
+  { id: 47, gameId: 'weight-of-words', name: 'Weight of Words Hard', chapter: 5, difficulty: 10, skill: 'Cryptarithm', origin: 'New', timeLimitSec: 840, seed: 4247, isBoss: false, status: 'planned' },
+  { id: 48, gameId: 'balance-mancala', name: 'Balance Mancala Hard', chapter: 5, difficulty: 10, skill: 'Strategy', origin: 'S2', timeLimitSec: 720, seed: 4248, isBoss: false, status: 'planned' },
+  { id: 49, gameId: 'gauntlet-two', name: 'The Gauntlet II', chapter: 5, difficulty: 10, skill: 'Mixed', origin: 'S2/S3', timeLimitSec: 540, seed: 4249, isBoss: true, status: 'planned' },
+  { id: 50, gameId: 'devils-plan-finale', name: "The Devil's Plan", chapter: 5, difficulty: 10, skill: 'All', origin: 'Meta', timeLimitSec: 1200, seed: 4250, isBoss: true, status: 'planned' }
+];
+
+export const chapters = [
+  { id: 1, name: 'The Anteroom', subtitle: 'Learn the rules. Trust nothing.' },
+  { id: 2, name: 'The Living Area', subtitle: 'Deduction, hidden information, first opponents.' },
+  { id: 3, name: 'The Prison', subtitle: 'Plan carefully. Every move has a cost.' },
+  { id: 4, name: 'The Death Room', subtitle: 'Sustained pressure. No easy answers.' },
+  { id: 5, name: 'The Final Table', subtitle: 'Everything you have learned will be tested.' }
+] as const;
