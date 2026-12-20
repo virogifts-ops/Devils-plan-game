@@ -82,7 +82,8 @@ export default function App() {
   const progressRef = useRef(progress);
   progressRef.current = progress;
   const [showIntro, setShowIntro] = useState(() => !safeGet('devils-plan-intro-seen'));
-  const [showGameOver, setShowGameOver] = useState(false);\n  const [showPrisonIntro, setShowPrisonIntro] = useState(false);
+  const [showGameOver, setShowGameOver] = useState(false);
+  const [showPrisonIntro, setShowPrisonIntro] = useState(false);
   const [gameOverReason, setGameOverReason] = useState<'prison' | 'clock'>('prison');
   const [confirmNewCampaign, setConfirmNewCampaign] = useState(false);
   const [player, setPlayerState] = useState<PlayerAvatar>(loadAvatar);
