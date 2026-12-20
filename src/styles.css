@@ -335,3 +335,23 @@ body{touch-action:pan-y;position:relative}
 @media(prefers-reduced-motion:reduce){.trial-cleared-overlay,.trial-cleared-popup{animation:none}}
 
 .wall-missing{background:#211719!important;border:1px dashed var(--gold)!important;color:var(--gold);font-weight:700}.wall-missing-answers{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.wall-missing-answers label{display:grid;gap:6px}.wall-missing-answers label span{font:8px 'DM Mono';letter-spacing:1px;color:var(--gold)}.wall-missing-answers input{min-width:0;width:100%;box-sizing:border-box;background:#161313;border:1px solid #806d56;color:#fff;padding:12px;text-align:center;font:17px 'DM Mono'}
+/* Global leaderboard and contestant registration */
+.contestant-picker{display:grid;gap:12px;max-width:520px;margin:0 auto 44px;padding:22px;background:linear-gradient(145deg,#211c1c,#171313);border:1px solid #493c3c;border-radius:5px}
+.contestant-name-label{font:9px 'DM Mono';letter-spacing:1.5px;color:#b7a99b}
+.contestant-name-input{width:100%;padding:12px 13px;background:#100d0d;border:1px solid #665454;border-radius:3px;color:#f2e8dc;font:13px 'DM Sans';outline:none}
+.contestant-name-input:focus{border-color:var(--gold)}
+.registration-error,.leaderboard-status{color:#ff8a7c;font-size:11px;margin:0}
+.global-leaderboard{padding:30px 0 10px;border-top:1px solid #fffced18}
+.global-leaderboard h2{font:600 27px 'Cinzel';margin:7px 0}
+.leaderboard-subtitle{font-size:11px;color:#999188;margin:0 0 17px}
+.leaderboard-list{list-style:none;padding:0;margin:0;display:grid;gap:7px}
+.leaderboard-list li{display:flex;align-items:center;gap:12px;padding:10px 12px;background:#171313;border:1px solid #403737;border-radius:4px;min-width:0}
+.leaderboard-list li .npc-avatar{width:34px;height:40px;flex:0 0 34px}
+.leaderboard-list .record-rank{font:12px 'DM Mono';color:var(--gold);width:22px}
+.leaderboard-player{font:600 13px 'Cinzel';flex:1;min-width:0;overflow-wrap:anywhere}
+.leaderboard-player small{display:block;font:8px 'DM Mono';letter-spacing:1px;color:var(--gold);margin-top:3px}
+.leaderboard-score{text-align:right;display:grid;gap:3px}
+.leaderboard-score strong{font:12px 'DM Mono';color:#e8c56d}
+.leaderboard-score small{font:8px 'DM Mono';color:#928a80}
+.leaderboard-list li.leaderboard-you{border-color:#b78b42;background:#211b13}
+@media(max-width:520px){.contestant-picker{margin-left:0;margin-right:0;padding:17px}.leaderboard-list li{gap:8px;padding:9px}.leaderboard-list li .npc-avatar{width:30px;height:36px;flex-basis:30px}}
