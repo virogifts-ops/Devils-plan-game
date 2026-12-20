@@ -39,11 +39,12 @@ const trace=(entry:number,atoms:Set<number>,n:number):string=>{
 export type TraceVisual = { result: string; points: Array<[number,number]> };
 export const traceVisual=(entry:number,atoms:Set<number>,n:number):TraceVisual=>{
   let [r,c,dr,dc]=entryPoint(entry,n);
-  const points:Array<[number,number]>=[[c+0.5,r+0.5]];
+  const clamp=(v:number)=>Math.max(0,Math.min(n,v));
+  const points:Array<[number,number]>=[[clamp(c+0.5),clamp(r+0.5)]];
   const seen=new Set<string>();
   for(let step=0;step<120;step++){
     let nr=r+dr,nc=c+dc;
-    if(nr>=0&&nr<n&&nc>=0&&nc<n&&atoms.has(nr*n+nc))return {result:'HIT',points:[...points,[nc+0.5,nr+0.5]]};
+    if(nr>=0&&nr<n&&nc>=0&&nc<n&&atoms.has(nr*n+nc))return {result:'HIT',points:[...points,[clamp(nc+0.5),clamp(nr+0.5)]]};
     const leftR=nr-dc,leftC=nc+dr,rightR=nr+dc,rightC=nc-dr;
     const left=leftR>=0&&leftR<n&&leftC>=0&&leftC<n&&atoms.has(leftR*n+leftC);
     const right=rightR>=0&&rightR<n&&rightC>=0&&rightC<n&&atoms.has(rightR*n+rightC);
