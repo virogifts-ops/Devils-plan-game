@@ -63,12 +63,12 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     win: 'Answer at least four of the five probability questions correctly.'
   },
   'lights-out': {
-    objective: 'Switch off every light on the 5 × 5 board.',
+    objective: 'Switch off every light on the 3 × 3 board.',
     controls: 'Tap a square to press it. A press flips that square and the squares directly above, below, left and right of it.',
     sections: [
       { heading: '1 · UNDERSTAND A PRESS', steps: ['Each press flips up to five lights: the square you tap and its four neighbours. Squares on an edge have fewer neighbours.', 'Pressing the same square twice cancels out, so the order of your presses never matters. Only which squares you press an odd number of times counts.'] },
-      { heading: '2 · WORK ROW BY ROW', steps: ['A light in the top row can only be fixed by pressing in the top two rows. Settle the top row first, then move down: once a row is right, only presses in the row above can change a light in the row below.', 'Trying squares at random almost never works. Work out what each press will do before you tap it.'] },
-      { heading: '3 · BEAT THE PAR', steps: ['BEST POSSIBLE shows the fewest presses that can clear this board. Matching it is hard; clearing the board before time runs out is what counts.'] }
+      { heading: '2 · WORK ROW BY ROW', steps: ['Start by looking for presses that change several lit squares at once. On this smaller board, test how each press affects its cross of up to five squares, then use the BEST POSSIBLE count as a guide.', 'Trying squares at random almost never works. Work out what each press will do before you tap it.'] },
+      { heading: '3 · BEAT THE PAR', steps: ['BEST POSSIBLE shows the fewest presses needed to clear this board. You only need to switch every light off; you do not need to match the best score.'] }
     ],
     win: 'Every light on the board must be off before time expires.',
     mistakes: 'There is no penalty for extra presses, but each one can undo earlier work.'
