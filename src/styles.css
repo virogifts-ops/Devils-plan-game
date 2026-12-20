@@ -314,3 +314,5 @@ body{touch-action:pan-y;position:relative}
 @keyframes trialFadeIn{from{opacity:0}to{opacity:1}}
 @keyframes trialPopIn{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){.trial-cleared-overlay,.trial-cleared-popup{animation:none}}
+
+.wall-missing{background:#211719!important;border:1px dashed var(--gold)!important;color:var(--gold);font-weight:700}.wall-missing-answers{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.wall-missing-answers label{display:grid;gap:6px}.wall-missing-answers label span{font:8px 'DM Mono';letter-spacing:1px;color:var(--gold)}.wall-missing-answers input{min-width:0;width:100%;box-sizing:border-box;background:#161313;border:1px solid #806d56;color:#fff;padding:12px;text-align:center;font:17px 'DM Mono'}
