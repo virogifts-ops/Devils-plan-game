@@ -36,30 +36,38 @@ const trace=(entry:number,atoms:Set<number>,n:number):string=>{
   return 'RETURN';
 };
 
-export type TraceVisual = { result: string; points: Array<[number,number]> };
+export type TraceVisual = { result: string; kind: 'hit'|'clear'|'deflected'; points: Array<[number,number]> };
 export const traceVisual=(entry:number,atoms:Set<number>,n:number):TraceVisual=>{
   let [r,c,dr,dc]=entryPoint(entry,n);
   const clamp=(v:number)=>Math.max(0,Math.min(n,v));
   const points:Array<[number,number]>=[[clamp(c+0.5),clamp(r+0.5)]];
   const seen=new Set<string>();
+  let deflected=false;
+  const hitPath=(hr:number,hc:number):TraceVisual=>{
+    points.push([hc+0.5,hr+0.5]);
+    let er=hr,ec=hc;
+    while(er+dr>=0&&er+dr<n&&ec+dc>=0&&ec+dc<n){er+=dr;ec+=dc;}
+    points.push([ec+0.5+dc*0.5,er+0.5+dr*0.5]);
+    return {result:'HIT',kind:'hit',points};
+  };
   for(let step=0;step<120;step++){
     let nr=r+dr,nc=c+dc;
-    if(nr>=0&&nr<n&&nc>=0&&nc<n&&atoms.has(nr*n+nc))return {result:'HIT',points:[...points,[clamp(nc+0.5),clamp(nr+0.5)]]};
+    if(nr>=0&&nr<n&&nc>=0&&nc<n&&atoms.has(nr*n+nc))return hitPath(nr,nc);
     const leftR=nr-dc,leftC=nc+dr,rightR=nr+dc,rightC=nc-dr;
     const left=leftR>=0&&leftR<n&&leftC>=0&&leftC<n&&atoms.has(leftR*n+leftC);
     const right=rightR>=0&&rightR<n&&rightC>=0&&rightC<n&&atoms.has(rightR*n+rightC);
-    if(left&&right)return {result:'RETURN',points};
-    if((left||right)&&(r<0||r>=n||c<0||c>=n))return {result:'RETURN',points};
-    if(left){const oldDr=dr;dr=dc;dc=-oldDr;}
-    else if(right){const oldDr=dr;dr=-dc;dc=oldDr;}
+    if(left&&right)return {result:'RETURN',kind:'deflected',points};
+    if((left||right)&&(r<0||r>=n||c<0||c>=n))return {result:'RETURN',kind:'deflected',points};
+    if(left){const oldDr=dr;dr=dc;dc=-oldDr;deflected=true;}
+    else if(right){const oldDr=dr;dr=-dc;dc=oldDr;deflected=true;}
     nr=r+dr;nc=c+dc;
-    if(nr<0||nr>=n||nc<0||nc>=n)return {result:exitLabel(nr,nc,n),points:[...points,[nc+0.5,nr+0.5]]};
+    if(nr<0||nr>=n||nc<0||nc>=n)return {result:exitLabel(nr,nc,n),kind:deflected?'deflected':'clear',points:[...points,[nc+0.5,nr+0.5]]};
     points.push([nc+0.5,nr+0.5]);
-    if(atoms.has(nr*n+nc))return {result:'HIT',points};
+    if(atoms.has(nr*n+nc))return hitPath(nr,nc);
     r=nr;c=nc;const key=`${r},${c},${dr},${dc}`;
-    if(seen.has(key))return {result:'RETURN',points};seen.add(key);
+    if(seen.has(key))return {result:'RETURN',kind:'deflected',points};seen.add(key);
   }
-  return {result:'RETURN',points};
+  return {result:'RETURN',kind:'deflected',points};
 };
 
 const allLayouts=()=>{
