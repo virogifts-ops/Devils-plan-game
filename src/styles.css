@@ -470,4 +470,8 @@ body{touch-action:pan-y}
 .poker-hand{display:flex;gap:5px}
 .poker-hand .poker-card{width:39px;min-height:54px;aspect-ratio:auto;font-size:14px}
 @media(max-width:420px){.poker-grid{gap:5px}.poker-community{gap:5px;padding:8px}.poker-community .poker-card{width:41px}.poker-community>span{font-size:9px}.poker-score{font-size:10px}.poker-outcome{padding:9px}.poker-hand .poker-card{width:34px;min-height:48px}}
-\n/* Failure and prison transition dialogs */\n.failure-alert-panel,.prison-alert-panel{max-width:440px}\n.failure-alert-panel p strong,.prison-alert-panel p strong{color:#f3d18a;font-size:1.2em}\n.failure-alert-panel .subtle-button{margin-top:10px}\n
+
+/* Failure and prison transition dialogs */
+.failure-alert-panel,.prison-alert-panel{max-width:440px}
+.failure-alert-panel p strong,.prison-alert-panel p strong{color:#f3d18a;font-size:1.2em}
+.failure-alert-panel .subtle-button{margin-top:10px}
