@@ -30,10 +30,25 @@ function CountCubes({seed,onWin}:{seed:number;onWin:()=>void}) {
  return <><p className="instruction">Each column is a stack. Count every cube in every column, including the cubes underneath the top cube.</p><div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:12,maxWidth:340,margin:'22px auto'}}>{heights.map((h,i)=><div key={i} style={{display:'flex',flexDirection:'column-reverse',alignItems:'center',minHeight:116,borderBottom:'2px solid #718078',paddingBottom:4}}>{Array.from({length:h},(_,j)=><div key={j} style={{width:48,height:25,marginTop:-2,background:(i+j)%2?'#91a68e':'#c4b58c',border:'1px solid #4b5c51',transform:'skewY(-8deg)',boxShadow:'3px 3px 0 #53675a'}}/>)}<small style={{marginTop:5,color:'var(--muted,#aaa)'}}>COLUMN {i+1}</small></div>)}</div><div className="number-entry"><input type="number" inputMode="numeric" value={answer} onChange={e=>setAnswer(e.target.value)} placeholder="Total number of cubes"/><button className="primary-button" disabled={!answer||tries>=3} onClick={submit}>SUBMIT</button></div><p className="instruction" aria-live="polite">{message}</p><p className="instruction">ATTEMPTS USED · {tries}/3</p></>;
 }
 function CooperativePuzzle({seed,onWin}:{seed:number;onWin:()=>void}) {
- const order=useMemo(()=>{const r=rngFor(seed);return Array.from({length:4},(_,i)=>i).sort(()=>r()-.5);},[seed]);
- const [placed,setPlaced]=useState<number[]>([]);const [message,setMessage]=useState('Place the four pieces into the matching silhouette. Each piece belongs in one complete row.');
- function choose(row:number){if(placed.includes(row))return;const next=[...placed,row];setPlaced(next);if(next.length===4){onWin();setMessage('All four pieces are in place.');}}
- return <><p className="instruction">The target is a 4 × 4 square. Fit each long piece across one complete row. The piece labels are shuffled; place them in the correct row order from top to bottom.</p><div style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:5,maxWidth:320,margin:'18px auto'}}>{Array.from({length:16},(_,i)=><div key={i} style={{aspectRatio:'1',borderRadius:5,background:placed.includes(Math.floor(i/4))?'#91a68e':'#35463e',border:'1px solid #7b8a7e'}}/>)}</div><div style={{display:'grid',gridTemplateColumns:'repeat(2,1fr)',gap:8,maxWidth:360,margin:'auto'}}>{order.map((row,i)=><button key={row} className="secondary-button" disabled={placed.includes(row)} onClick={()=>choose(row)} style={{padding:12}}>{placed.includes(row)?'PLACED':`PIECE ${String.fromCharCode(65+i)} · ROW ${row+1}`}</button>)}</div><p className="instruction" aria-live="polite">{message}</p></>;
+ const pieces=[
+  {id:'I',shape:[[0,0],[0,1],[0,2],[0,3],[0,4]],anchor:[0,0]},
+  {id:'P',shape:[[0,0],[0,1],[1,0],[1,1],[2,0]],anchor:[1,0]},
+  {id:'F',shape:[[0,1],[1,1],[1,2],[2,0],[2,1]],anchor:[1,1]},
+  {id:'U',shape:[[0,0],[0,1],[1,1],[2,0],[2,1]],anchor:[1,3]}
+ ];
+ const order=useMemo(()=>{const r=rngFor(seed);return [...pieces].sort(()=>r()-.5);},[seed]);
+ const [selected,setSelected]=useState<string|null>(null);
+ const [placed,setPlaced]=useState<string[]>([]);
+ const [message,setMessage]=useState('Select a pentomino piece, then tap the top-left anchor square where it belongs.');
+ function place(cell:number){
+  if(!selected){setMessage('Choose a piece first.');return;}
+  const piece=pieces.find(p=>p.id===selected)!;const row=Math.floor(cell/5),col=cell%5;
+  if(row!==piece.anchor[0]||col!==piece.anchor[1]){setMessage('That placement does not fit the silhouette. Try another anchor square.');return;}
+  const next=[...placed,selected];setPlaced(next);setSelected(null);
+  if(next.length===4){onWin();setMessage('All four pentominoes fit the target silhouette.');}
+  else setMessage(`Piece ${selected} placed. Choose another piece.`);
+ }
+ return <><p className="instruction">Fit all four five-square pieces into the 4 × 5 silhouette without rotating them. Select a piece, then tap the square at the top-left of its placement.</p><div style={{display:'grid',gridTemplateColumns:'repeat(5,minmax(0,1fr))',gap:4,maxWidth:360,margin:'18px auto'}}>{Array.from({length:20},(_,i)=>{const r=Math.floor(i/5),c=i%5;const owner=pieces.find(p=>placed.includes(p.id)&&p.shape.some(([y,x])=>y+p.anchor[0]===r&&x+p.anchor[1]===c));return <button key={i} onClick={()=>place(i)} disabled={!!owner} aria-label={`Row ${r+1}, column ${c+1}`} style={{aspectRatio:'1',borderRadius:5,border:'1px solid #819087',background:owner?'#91a68e':'#34463d',color:'#fff',fontWeight:700}}>{owner?owner.id:''}</button>;})}</div><div style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:8,maxWidth:380,margin:'auto'}}>{order.map(piece=><button key={piece.id} className="secondary-button" disabled={placed.includes(piece.id)} onClick={()=>{setSelected(piece.id);setMessage(`Piece ${piece.id} selected. Tap its correct anchor square on the board.`);}} style={{padding:10,border:selected===piece.id?'2px solid #d4bd83':undefined}}><strong>PIECE {piece.id}</strong><div style={{display:'grid',gridTemplateColumns:'repeat(5,10px)',gap:2,justifyContent:'center',marginTop:6}}>{Array.from({length:15},(_,i)=>{const r=Math.floor(i/5),col=i%5;return <span key={i} style={{width:10,height:10,borderRadius:2,background:piece.shape.some(([y,x])=>y===r&&x===col)?'#b7c5ad':'transparent'}}/>;})}</div></button>)}</div><p className="instruction" aria-live="polite">{message}</p><p className="instruction">{placed.length}/4 pieces placed</p></>;
 }
 function EquationPyramid({seed,onWin}:{seed:number;onWin:()=>void}) {
  const vals=useMemo(()=>{const r=rngFor(seed);const b=Array.from({length:4},()=>2+Math.floor(r()*8));const rows=[b];while(rows[rows.length-1].length>1){const prev=rows[rows.length-1];rows.push(prev.slice(0,-1).map((v,i)=>v+prev[i+1]));}return rows;},[seed]);
