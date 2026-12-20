@@ -150,13 +150,13 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     win: 'Enter both missing numbers correctly.'
   },
   'cooperative-puzzle': {
-    objective: 'Fit the four pieces into the target silhouette.',
-    controls: 'Select each piece to place it into the matching row of the target. A placed piece cannot be selected again.',
+    objective: 'Fit four five-square pentominoes into the 4 × 5 target silhouette.',
+    controls: 'Select a piece, then tap the board square at the top-left anchor of its correct placement. Pieces cannot be rotated or reused.',
     sections: [
-      { heading: '1 · STUDY THE TARGET', steps: ['The target is a four-by-four square divided into four complete rows.', 'Each piece represents one full row of four squares.'] },
-      { heading: '2 · PLACE ALL FOUR PIECES', steps: ['Choose each piece once and fit it into the corresponding row.', 'The row indicators show which sections of the silhouette are already filled.'] }
+      { heading: '1 · STUDY THE PIECES', steps: ['There are four different five-square pieces: I, P, F and U.', 'The target is a 4 × 5 rectangle containing 20 squares, so every square must be covered exactly once.'] },
+      { heading: '2 · FIT THE SILHOUETTE', steps: ['Select one piece from the piece rack.', 'Tap the top-left anchor square where that piece fits. An incorrect placement is rejected so you can try another square.', 'You may place the pieces in any order.'] }
     ],
-    win: 'Place all four pieces to complete the silhouette.'
+    win: 'Place all four pentominoes in their correct positions to cover the 20-square silhouette.'
   },
   'magic-square-49': {
     objective: 'Complete a 7 × 7 magic square using the numbers 1 to 49.',
