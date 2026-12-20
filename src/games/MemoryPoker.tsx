@@ -5,7 +5,6 @@ type Hand = { rank: number; tie: number[]; label: string };
 const SUITS = ['♠', '♥', '♦', '♣'];
 const LETTERS = 'ABCDEFGHIJKLMNOP'.split('');
 const rankName = (n: number) => n === 14 ? 'A' : n === 13 ? 'K' : n === 12 ? 'Q' : n === 11 ? 'J' : String(n);
-const cardName = (c: Card) => `${rankName(c.rank)}${c.suit}`;
 const makeDeck = (): Card[] => SUITS.flatMap(suit => Array.from({ length: 13 }, (_, i) => ({ rank: i + 2, suit, id: `${i + 2}-${suit}` })));
 const shuffle = <T,>(items: T[]): T[] => { const a = [...items]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const choose = (cards: Card[]): [Card, Card][] => { const out: [Card, Card][] = []; for (let i = 0; i < cards.length; i++) for (let j = i + 1; j < cards.length; j++) out.push([cards[i], cards[j]]); return out; };
@@ -29,8 +28,8 @@ const evaluate = (cards: Card[]): Hand => {
 const compare = (a: Hand, b: Hand) => { if (a.rank !== b.rank) return a.rank - b.rank; for (let i = 0; i < Math.max(a.tie.length, b.tie.length); i++) { const d = (a.tie[i] || 0) - (b.tie[i] || 0); if (d) return d; } return 0; };
 const bestPair = (grid: Card[], shared: Card[]) => choose(grid).map(pair => ({ pair, hand: evaluate([...pair, ...shared]) })).sort((a, b) => compare(b.hand, a.hand))[0];
 
-type Props = { onWin: () => void; onLose: () => void };
-export function MemoryPoker({ onWin, onLose }: Props) {
+type Props = { onWin: () => void; onLose: () => void; active: boolean };
+export function MemoryPoker({ onWin, onLose, active }: Props) {
   const [round, setRound] = useState(1);
   const [playerWins, setPlayerWins] = useState(0);
   const [rivalWins, setRivalWins] = useState(0);
@@ -75,7 +74,7 @@ export function MemoryPoker({ onWin, onLose }: Props) {
     } else setPhase('reveal');
   };
   useEffect(() => {
-    if (phase !== 'memorise' && phase !== 'select') return;
+    if (!active || (phase !== 'memorise' && phase !== 'select')) return;
     const timer = window.setInterval(() => {
       if (phase === 'memorise') {
         if (seconds <= 1) { setSeconds(0); setPhase('select'); }
@@ -88,7 +87,7 @@ export function MemoryPoker({ onWin, onLose }: Props) {
       }
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [phase, seconds, selectionSeconds, selected, playerWins, rivalWins, round, cards, shared]);
+  }, [active, phase, seconds, selectionSeconds, selected, playerWins, rivalWins, round, cards, shared]);
   const startNext = () => { setRound(v => v + 1); newDeal(); };
   const cardClass = (card: Card) => card.suit === '♥' || card.suit === '♦' ? 'poker-card red-suit' : 'poker-card';
   return <section className="memory-poker">
