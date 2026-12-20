@@ -424,3 +424,17 @@ body{touch-action:pan-y}
 .blackbox-edge-labels span{padding:4px 6px;border:1px solid #4b555d;border-radius:4px;background:#111820}
 .blackbox-entry-grid button{line-height:1.35}
 .blackbox-entry-grid button:not(.fired){color:#fff0c9}
+
+/* Black Box entry numbers sit directly on the matching edge of the grid. */
+.blackbox-board-wrap{max-width:390px}
+.blackbox-entry-top{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:0 34px 5px}
+.blackbox-perimeter-middle{display:grid;grid-template-columns:30px minmax(0,1fr) 30px;gap:5px;align-items:stretch}
+.blackbox-entry-side{display:flex;flex-direction:column;justify-content:space-around;gap:5px}
+.blackbox-perimeter-entry{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;min-height:34px;padding:2px 1px;border:1px solid #8a754e;border-radius:5px;background:#202b34;color:#ffe6ac;font:700 10px 'DM Mono';}
+.blackbox-perimeter-entry span{font-size:13px;line-height:1}
+.blackbox-perimeter-entry b{font-size:10px}
+.blackbox-perimeter-entry.fired{background:#604b2b;border-color:#e0b65e;color:#fff0c9}
+.blackbox-perimeter-entry:disabled{opacity:1}
+.blackbox-entry-bottom{margin:5px 34px 0}
+.blackbox-entry-help{font-size:10px!important;color:#e2d2ad!important}
+@media(max-width:520px){.blackbox-board-wrap{max-width:390px}.blackbox-perimeter-middle{grid-template-columns:27px minmax(0,1fr) 27px;gap:4px}.blackbox-entry-top{margin-left:31px;margin-right:31px;gap:4px}.blackbox-entry-bottom{margin-left:31px;margin-right:31px}.blackbox-perimeter-entry{min-height:31px}.blackbox-board{max-width:none}}
