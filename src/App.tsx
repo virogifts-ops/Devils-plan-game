@@ -361,7 +361,7 @@ const PRISON_PUZZLES = [
 function SurpriseBonusGame({seed,onFinish}:{seed:number;onFinish:(won:boolean)=>void}) {
   const puzzles:Array<{id:string;question:string;answer:string;explain:string;choices?:string[]}>= [
     {id:'seq-square-gaps',question:'Find the next number: 2, 6, 15, 31, 56, ?',answer:'92',choices:['90','91','92','94'],explain:'The gaps are 4, 9, 16 and 25 — consecutive squares. The next gap is 36, giving 92.'},
-    {id:'seq-double-plus',question:'Find the next number: 3, 7, 15, 31, 63, ?',answer:'127',choices:['125','126','127','129'],explain:'Each term is doubled and then 1 is added: 74 × 2 + 1 = 149.',},
+    {id:'seq-double-plus',question:'Find the next number: 3, 7, 15, 31, 63, ?',answer:'127',choices:['125','126','127','129'],explain:'Each term is doubled and then 1 is added: 63 × 2 + 1 = 127.',},
     {id:'two-digit-reverse',question:'A two-digit number has digits that add to 11. Reversing its digits makes it 27 smaller. What is the original number?',answer:'74',choices:['47','64','74','83'],explain:'7 + 4 = 11, and 74 − 47 = 27.'},
     {id:'machines',question:'Five identical machines make five components in five minutes. At the same rate, how many minutes would 100 machines take to make 100 components?',answer:'5',choices:['4','5','6','20'],explain:'Each machine makes one component in five minutes. One hundred machines make one hundred components simultaneously.'},
     {id:'clock-angle',question:'What is the smaller angle, in degrees, between the hands of an analogue clock at exactly 3:15?',answer:'7.5',choices:['6.5°','7.5°','8.5°','15°'],explain:'The minute hand is at 90°. The hour hand has moved a quarter of the way from 3 to 4, to 97.5°. Difference: 7.5°.'},
@@ -389,8 +389,8 @@ function SurpriseBonusGame({seed,onFinish}:{seed:number;onFinish:(won:boolean)=>
     const index=Math.abs(Math.floor(seed))%available.length;
     return available[index];
   });
-  useEffect(()=>{if(started&&puzzle){const raw=safeGet('devils-plan-bonus-seen');let seen:string[]=[];try{seen=raw?JSON.parse(raw):[];}catch{seen=[];}if(!seen.includes(puzzle.id))safeSet('devils-plan-bonus-seen',JSON.stringify([...seen,puzzle.id]));}},[started,puzzle]);
   const [started,setStarted]=useState(false);const [answer,setAnswer]=useState('');const [seconds,setSeconds]=useState(45);const [result,setResult]=useState<'won'|'lost'|null>(null);
+  useEffect(()=>{if(started&&puzzle){const raw=safeGet('devils-plan-bonus-seen');let seen:string[]=[];try{seen=raw?JSON.parse(raw):[];}catch{seen=[];}if(!seen.includes(puzzle.id))safeSet('devils-plan-bonus-seen',JSON.stringify([...seen,puzzle.id]));}},[started,puzzle]);
   useEffect(()=>{if(!started||result)return;const timer=window.setInterval(()=>{if(document.visibilityState!=='hidden')setSeconds(value=>Math.max(0,value-1));},1000);return()=>window.clearInterval(timer);},[started,result]);
   useEffect(()=>{if(started&&seconds===0&&result===null)setResult('lost');},[started,seconds,result]);
   function submit(){if(!started||result||!answer.trim()||!puzzle)return;const normal=answer.trim().toLowerCase().replace(/°/g,'').replace(/\s*(hours?|minutes?)$/,'').replace(/\.0$/,'');const expected=puzzle.answer.toLowerCase();setResult(normal===expected?'won':'lost');}
