@@ -464,10 +464,10 @@ function ColourBlockJamGame({onWin}:{onWin:()=>void;onLose?:()=>void}) {
  const reset=()=>{
   drag.current=null;setPieces(COLOUR_BLOCK_INITIAL_PIECES.map(p=>({...p,shape:[...p.shape]})));
   setSelected('yellow-a');setMoves(0);setFinished(false);
-  setMessage('Puzzle reset. Match every shape to its own colour exit.');
+  setMessage('Puzzle reset. Clear all 23 shapes; remember that the green exit is wider.');
  };
  return <>
-  <p className="instruction"><strong>MISSION:</strong> Clear all 20 pieces through the matching colour exit. Red exits left, blue exits right, yellow exits at the top and green exits at the bottom. Each opening is exactly two squares wide. Pieces slide horizontally or vertically, cannot rotate, jump or overlap, and only clear when they enter their own exit from the correct direction.</p>
+  <p className="instruction"><strong>MISSION:</strong> Clear all 23 pieces through the matching colour exit. Red exits left, blue exits right, yellow exits at the top and green exits at the bottom. Red, blue and yellow exits are two squares wide; green is three squares wide. Pieces slide horizontally or vertically, cannot rotate, jump or overlap, and only clear when they enter their own exit from the correct direction.</p>
   <div className="cbj-status"><span><b>{pieces.length}</b> PIECES LEFT</span><span><b>{moves}</b> MOVES</span><span>{selectedPiece?<><i style={{backgroundColor:selectedPiece.colour}}/>{selectedPiece.name} SELECTED</>:'SELECT A PIECE'}</span></div>
   <div className="cbj-board-wrap"><div ref={boardRef} className="cbj-board" role="group" aria-label="Eight by eight Colour Block Jam sliding puzzle">
    {Array.from({length:64},(_,i)=><div key={i} className="cbj-cell" aria-hidden="true"/>)}
