@@ -55,11 +55,11 @@ export const levels: LevelDef[] = [
   { id: 40, gameId: 'equation-traffic-light', name: 'Equation Traffic Light II', chapter: 4, difficulty: 10, skill: 'Deduction', origin: 'S3', timeLimitSec: 720, seed: 4240, isBoss: true, status: 'playable' },
   { id: 41, gameId: 'memory-poker', name: 'Memory Poker', chapter: 5, difficulty: 9, skill: 'Memory & Probability', origin: 'S3', timeLimitSec: 480, seed: 4241, isBoss: false, status: 'playable' },
   { id: 42, gameId: 'virus-game', name: 'The Virus Game — Full Table', chapter: 5, difficulty: 10, skill: 'Social Deduction', origin: 'S1', timeLimitSec: 840, seed: 4242, isBoss: false, status: 'playable' },
-  { id: 43, gameId: 'secret-number', name: 'Secret Number Hard', chapter: 5, difficulty: 10, skill: 'Deduction', origin: 'S1', timeLimitSec: 600, seed: 4243, isBoss: false, status: 'playable' },
+  { id: 43, gameId: 'blind-gomoku', name: 'Blind Gomoku', chapter: 5, difficulty: 10, skill: 'Memory & Strategy', origin: 'S1', timeLimitSec: 720, seed: 4243, isBoss: false, status: 'playable' },
   { id: 44, gameId: 'the-heist', name: 'The Heist — High Security', chapter: 5, difficulty: 10, skill: 'Tactical Planning', origin: 'New', timeLimitSec: 720, seed: 4244, isBoss: false, status: 'playable' },
   { id: 45, gameId: 'scale-game', name: 'The Scale Game Hard', chapter: 5, difficulty: 10, skill: 'Logic', origin: 'S1', timeLimitSec: 600, seed: 4245, isBoss: false, status: 'playable' },
   { id: 46, gameId: 'number-wall', name: 'Number Wall Extreme', chapter: 5, difficulty: 10, skill: 'Arithmetic', origin: 'New', timeLimitSec: 720, seed: 4246, isBoss: false, status: 'playable' },
-  { id: 47, gameId: 'hexagon', name: 'Hexagon — Advanced', chapter: 5, difficulty: 10, skill: 'Memory & Spatial Recall', origin: 'S1', timeLimitSec: 180, seed: 4247, isBoss: false, status: 'playable' },
+  { id: 47, gameId: 'montage', name: 'Montage', chapter: 5, difficulty: 10, skill: 'Visual Memory', origin: 'S1', timeLimitSec: 240, seed: 4247, isBoss: false, status: 'playable' },
   { id: 48, gameId: 'balance-mancala', name: 'Balance Mancala Hard', chapter: 5, difficulty: 10, skill: 'Strategy', origin: 'S2', timeLimitSec: 720, seed: 4248, isBoss: false, status: 'playable' },
   { id: 49, gameId: 'gauntlet-two', name: 'The Gauntlet II', chapter: 5, difficulty: 10, skill: 'Mixed', origin: 'S2/S3', timeLimitSec: 540, seed: 4249, isBoss: true, status: 'playable' },
   { id: 50, gameId: 'devils-plan-finale', name: "The Devil's Plan", chapter: 5, difficulty: 10, skill: 'All', origin: 'Meta', timeLimitSec: 1200, seed: 4250, isBoss: true, status: 'playable' }
