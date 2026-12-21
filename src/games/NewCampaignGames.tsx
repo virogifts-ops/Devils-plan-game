@@ -398,7 +398,7 @@ function ColourBlockJamGame({onWin}:{onWin:()=>void;onLose?:()=>void}) {
  const [pieces,setPieces]=useState<ColourBlockPiece[]>(()=>COLOUR_BLOCK_INITIAL_PIECES.map(p=>({...p,shape:[...p.shape]})));
  const [selected,setSelected]=useState('yellow-a');
  const [moves,setMoves]=useState(0);
- const [message,setMessage]=useState('Clear all 20 shapes through the matching glowing exits. Slide in four directions; pieces cannot jump, overlap or rotate.');
+ const [message,setMessage]=useState('Clear all 23 shapes through the matching glowing exits. Green has a wider three-square exit; the other colours have two-square exits.');
  const [finished,setFinished]=useState(false);
  const boardRef=useRef<HTMLDivElement|null>(null);
  const drag=useRef<{id:string;pointer:number;x:number;y:number;row:number;col:number;lastRow:number;lastCol:number;axis:'x'|'y'|null;moved:number}|null>(null);
@@ -407,7 +407,7 @@ function ColourBlockJamGame({onWin}:{onWin:()=>void;onLose?:()=>void}) {
   {id:'red-exit',colour:'#ef5350',side:'LEFT',style:{left:'-9px',top:'37.5%',height:'25%',width:'9px'}},
   {id:'blue-exit',colour:'#42a5f5',side:'RIGHT',style:{right:'-9px',top:'37.5%',height:'25%',width:'9px'}},
   {id:'yellow-exit',colour:'#ffd54f',side:'TOP',style:{top:'-9px',left:'37.5%',width:'25%',height:'9px'}},
-  {id:'green-exit',colour:'#66d18a',side:'BOTTOM',style:{bottom:'-9px',left:'37.5%',width:'25%',height:'9px'}}
+  {id:'green-exit',colour:'#66d18a',side:'BOTTOM',style:{bottom:'-9px',left:'25%',width:'37.5%',height:'9px'}}
  ];
  const applySlide=(id:string,dr:number,dc:number,steps:number)=>{
   if(finished||(!dr&&!dc))return {moved:0,cleared:false};
@@ -418,7 +418,7 @@ function ColourBlockJamGame({onWin}:{onWin:()=>void;onLose?:()=>void}) {
    const name=pieces.find(p=>p.id===id)?.name??'Piece';
    setSelected(result.pieces[0]?.id??'');
    setMessage(name+' cleared its matching exit. '+result.pieces.length+' pieces remain.');
-   if(result.pieces.length===0){setFinished(true);setMessage('All 20 shapes cleared their matching exits. Grid complete.');onWin();}
+   if(result.pieces.length===0){setFinished(true);setMessage('All 23 shapes cleared their matching exits. Grid complete.');onWin();}
   }
   return {moved:result.moved,cleared:result.cleared};
  };
@@ -483,7 +483,7 @@ function ColourBlockJamGame({onWin}:{onWin:()=>void;onLose?:()=>void}) {
   </div></div>
   <p className="cbj-help" aria-live="polite">{message}</p>
   <div className="cbj-controls"><span>DRAG OR USE ARROW KEYS · FOUR DIRECTIONS · NO ROTATION</span><button type="button" className="subtle-button" onClick={reset} disabled={moves===0&&pieces.length===COLOUR_BLOCK_INITIAL_PIECES.length}>RESET</button></div>
-  <p className="instruction">A piece only leaves when it reaches the matching two-square exit while moving outwards. Moving along the edge or into the wrong exit will not remove it.</p>
+  <p className="instruction">A piece only leaves when it reaches its matching exit while moving outwards. Green has a three-square opening; red, blue and yellow have two-square openings. Moving along the edge or into the wrong exit will not remove it.</p>
  </>;
 }
 function CursedGridGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
