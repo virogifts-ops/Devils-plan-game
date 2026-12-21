@@ -80,12 +80,20 @@ export default function App() {
       const updatedVisits = { ...levelVisits, [id]: visits + 1 };
       setLevelVisits(updatedVisits);
       try { safeSet('devils-plan-level-visits', JSON.stringify(updatedVisits)); } catch { /* storage unavailable */ }
-      if (visits > 0) {
-        const next = replaySequence + 1;
-        setReplaySequence(next);
-        try { safeSet('devils-plan-replay-sequence', String(next)); } catch { /* storage unavailable */ }
-        setReplaySalt(next * 104729);
-      } else setReplaySalt(0);
+      // Every entry gets an independent cryptographically random puzzle seed,
+      // including a player's very first visit. Never use the catalogue seed alone.
+      const next = replaySequence + 1;
+      setReplaySequence(next);
+      try { safeSet('devils-plan-replay-sequence', String(next)); } catch { /* storage unavailable */ }
+      let freshSeed = 0;
+      try {
+        const values = new Uint32Array(1);
+        crypto.getRandomValues(values);
+        freshSeed = values[0];
+      } catch {
+        freshSeed = Math.floor(Math.random() * 4294967296);
+      }
+      setReplaySalt(freshSeed || (next * 104729));
     } else setReplaySalt(0);
     setActiveLevelRaw(id);
   };
