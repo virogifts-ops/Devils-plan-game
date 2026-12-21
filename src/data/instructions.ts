@@ -287,7 +287,7 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     controls: 'The board is labelled with columns A–E across the top and rows 1–5 down the side (row 5 is at the top). Tap one empty square to select where your backslash mirror will go, then press TEST BEAM. You have three attempts.',
     sections: [
       { heading: '1 · READ THE BOARD', steps: ['The laser enters from the LEFT at A3 and travels RIGHT along row 3.', 'A fixed slash mirror / is already placed at D3. You cannot move it.', 'Your target is the EXIT on the LEFT side at A5.'] },
-      { heading: '2 · LEARN THE MIRROR RULES', steps: ['A slash mirror / turns a beam travelling RIGHT so it travels UP.', 'A backslash mirror \\ turns a beam travelling UP so it travels LEFT.', 'A mirror turns the beam by 90 degrees. The beam travels in a straight line between mirrors.'] },
+      { heading: '2 · LEARN THE MIRROR RULES', steps: ['A slash mirror / turns a beam travelling RIGHT so it travels UP.', 'A backslash mirror \\ turns a beam travelling UP so it travels LEFT, or a beam travelling RIGHT so it travels DOWN.', 'A mirror turns the beam by 90 degrees. The beam travels in a straight line between mirrors.'] },
       { heading: '3 · PLACE YOUR MIRROR', steps: ['You have one backslash mirror \\ to place on an empty square.', 'Follow the beam after it reflects at D3. Work out which square makes it turn left along row 5 and reach the EXIT at A5.', 'Tap your chosen square, check the selected coordinate, then press TEST BEAM.'] }
     ],
     win: 'The beam must leave through the marked exit at A5.'
