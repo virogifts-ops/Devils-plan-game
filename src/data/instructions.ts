@@ -337,7 +337,7 @@ export const gameInstructions: Record<string, { objective: string; controls: str
   },
   'cursed-grid': {
     objective: 'Use row and column totals to locate all three cursed cells in a 3 × 3 number grid.',
-    controls: 'Tap the three cells you believe are cursed, then press REVEAL CURSED CELLS. You have three checks.',
+    controls: 'Tap the three cells you believe are cursed, then press CHECK CURSED CELLS. You have three checks.',
     sections: [
       { heading: '1 · READ THE GRID', steps: ['The rows are A: 2, 9, 4; B: 5, 6, 3; C: 8, 1, 7.', 'Exactly one cell in each row and each column is cursed.'] },
       { heading: '2 · USE THE SAFE TOTALS', steps: ['Safe row totals: A=13, B=8, C=9.', 'Safe column totals: 1=13, 2=10, 3=7.', 'Subtract each safe total from the full row or column total. The matching row and column identify the cursed cell.'] }
