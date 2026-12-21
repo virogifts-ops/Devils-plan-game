@@ -122,6 +122,7 @@ function MagicSquare({seed,onWin}:{seed:number;onWin:()=>void}) {
 
 function ChapterThreeGame({gameId,seed,onWin,onLose}:{gameId:string;seed:number;onWin:()=>void;onLose?:()=>void}) {
  const v=seed%7;
+ const red=2+(v%4), amber=red+2, green=9-red;
  const challenges:Record<string,{title:string;rules:string;question:string;answer:string;hint:string}> = {
   'laying-grass':{title:'THE RECTANGULAR LAWN',rules:'Each turf roll covers exactly 6 square metres. The lawn is rectangular. Rolls cannot be split, overlapped or wasted.',question:`A lawn is 12 metres by ${8+v} metres. Each roll covers 6m². How many whole rolls are needed to cover the lawn exactly?`,answer:String(12*(8+v)/6),hint:'Calculate the lawn area, then divide by 6. The area is designed to divide exactly.'},
   'treasure-island':{title:'THE ISLAND CROSSING',rules:'Move only up, down, left or right. You cannot enter a reef square. Find the shortest safe route.',question:'Grid coordinates run A–E left to right and 1–5 bottom to top. Start at A1. The reefs are B1, B2, D2 and D4. Finish at E5. How many moves are in the shortest route?',answer:'8',hint:'The Manhattan distance is 8. Check whether the reef layout forces a detour; trace a route around the central reefs.'},
