@@ -295,7 +295,7 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     controls: 'Assign a different digit to every letter in the displayed addition. Enter each letter’s digit, then press CHECK EQUATION.',
     sections: [
       { heading: '1 · RESPECT THE DIGITS', steps: ['Each letter represents one digit from 0 to 9.', 'Different letters must have different digits. A leading letter cannot be zero.'] },
-      { heading: '2 · USE THE CARRIES', steps: ['Work from the units column towards the left, keeping track of any carry into the next column.', 'Use the carries to constrain the digits from right to left. The harder final-table version uses BASE + BALL = GAMES.', 'Enter the numerical value of the result word only.'] }
+      { heading: '2 · USE THE CARRIES', steps: ['Work from the units column towards the left, keeping track of any carry into the next column.', 'Use the carries to constrain the digits from right to left. The harder final-table version uses BASE + BALL = GAMES.', 'Enter one digit for each letter in the matching field.'] }
     ],
     win: 'Submit a digit assignment that makes the full addition correct.'
   },
@@ -337,7 +337,7 @@ export const gameInstructions: Record<string, { objective: string; controls: str
   },
   'cursed-grid': {
     objective: 'Use row and column totals to locate all three cursed cells in a 3 × 3 number grid.',
-    controls: 'Tap the three cells you believe are cursed, then press CHECK CURSED CELLS. You have three checks.',
+    controls: 'Tap the three cells you believe are cursed, then press REVEAL CURSED CELLS. You have three checks.',
     sections: [
       { heading: '1 · READ THE GRID', steps: ['The rows are A: 2, 9, 4; B: 5, 6, 3; C: 8, 1, 7.', 'Exactly one cell in each row and each column is cursed.'] },
       { heading: '2 · USE THE SAFE TOTALS', steps: ['Safe row totals: A=13, B=8, C=9.', 'Safe column totals: 1=13, 2=10, 3=7.', 'Subtract each safe total from the full row or column total. The matching row and column identify the cursed cell.'] }
