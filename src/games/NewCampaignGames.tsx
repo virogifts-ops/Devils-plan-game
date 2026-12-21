@@ -155,32 +155,48 @@ function GyulHapGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
 }
 
 function KnightsRouteGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
- const size=7,start=42,target=6,obstacles=new Set([30,25,15,12,40]);
- const [path,setPath]=useState<number[]>([start]);
+ const size=7,start=42,target=6,obstacles=new Set([5,7,9,11,16,23,24,29,32,35,38]);
+ const shortestMoves=useMemo(()=>{
+  const distances=Array(size*size).fill(Infinity),queue=[start];
+  distances[start]=0;
+  const jumps=[[2,1],[2,-1],[-2,1],[-2,-1],[1,2],[1,-2],[-1,2],[-1,-2]];
+  for(let head=0;head<queue.length;head++){
+   const current=queue[head],row=Math.floor(current/size),col=current%size;
+   for(const [dr,dc] of jumps){
+    const nr=row+dr,nc=col+dc;
+    if(nr<0||nr>=size||nc<0||nc>=size)continue;
+    const next=nr*size+nc;
+    if(obstacles.has(next)||distances[next]!==Infinity)continue;
+    distances[next]=distances[current]+1;queue.push(next);
+   }
+  }
+  return distances[target];
+ },[]);
  const [answer,setAnswer]=useState('');
  const [checked,setChecked]=useState(false);
- const [message,setMessage]=useState('Move the knight in an L-shape. Find the shortest route to the destination.');
- const current=path[path.length-1];
- const move=(cell:number)=>{
-  if(checked||obstacles.has(cell)||cell===current)return;
-  const fr=Math.floor(current/size),fc=current%size,tr=Math.floor(cell/size),tc=cell%size;
-  const dr=Math.abs(tr-fr),dc=Math.abs(tc-fc);
-  if(!((dr===2&&dc===1)||(dr===1&&dc===2))){setMessage('A knight moves exactly two squares in one direction and one square sideways.');return;}
-  if(path.length>35){setMessage('Try resetting the route to explore a different path.');return;}
-  setPath(p=>[...p,cell]);setMessage(cell===target?'You reached the destination. Now enter the minimum number of knight moves for this board.':'Legal move. Keep going, or undo to try another route.');
+ const [message,setMessage]=useState('Study the blocked squares. Work out the shortest route in your head, then enter the number of moves.');
+ const submit=()=>{
+  if(!answer.trim()||checked)return;
+  setChecked(true);
+  if(Number(answer)===shortestMoves){
+   setMessage(`Correct. The shortest possible route is ${shortestMoves} knight moves.`);
+   onWin();
+  }else{
+   setMessage(`Not quite. The shortest possible route is ${shortestMoves} moves. The challenge is over.`);
+   onLose?.();
+  }
  };
- const undo=()=>{if(checked)return;if(path.length>1){setPath(p=>p.slice(0,-1));setMessage('Last move undone.');}};
- const reset=()=>{setPath([start]);setAnswer('');setChecked(false);setMessage('Route reset. Find the shortest path to the destination.');};
- const submit=()=>{if(!answer.trim()||checked)return;setChecked(true);if(Number(answer)===4){setMessage('Correct. The shortest possible route is four knight moves.');onWin();}else{setMessage('Not quite. The shortest route uses a different number of moves. The challenge is over.');onLose?.();}};
- return <><p className="instruction">Move the knight from the starting square to the destination. A knight moves in an L-shape: two squares in one direction, then one square sideways. It can jump over other pieces, but cannot land on a blocked square. Find the fewest moves possible.</p>
- <div style={{display:'grid',gridTemplateColumns:'repeat(7,minmax(0,1fr))',gap:3,width:'min(100%,360px)',margin:'16px auto',padding:5,borderRadius:9,background:'#17231d',border:'1px solid #718277'}}>
- {Array.from({length:49},(_,cell)=>{const row=Math.floor(cell/size),col=cell%size,isKnight=current===cell,isGoal=target===cell,isBlock=obstacles.has(cell),visited=path.slice(0,-1).includes(cell),light=(row+col)%2===0;return <button key={cell} onClick={()=>move(cell)} disabled={isBlock||isKnight||checked} aria-label={isKnight?'Knight position':isGoal?'Destination':isBlock?'Blocked square':'Board square'} style={{aspectRatio:'1',minWidth:0,padding:0,borderRadius:3,border:'1px solid #718277',background:isBlock?'#101512':isKnight?'#d5dfc9':isGoal?'#d2b777':visited?'#66836d':light?'#a9b89f':'#536b5a',color:isKnight?'#17231d':'#fff',fontSize:isKnight?23:17,fontWeight:900,display:'grid',placeItems:'center'}}>{isKnight?'♞':isGoal?'◎':isBlock?'■':visited?'·':''}</button>;})}
- </div>
- <p className="instruction" style={{textAlign:'center'}}>♞ YOUR KNIGHT · ◎ DESTINATION · ■ BLOCKED SQUARE</p>
- <p className="instruction" aria-live="polite">{message}</p>
- <p className="instruction">MOVES MADE: {path.length-1}</p>
- <div style={{display:'flex',gap:8,justifyContent:'center',flexWrap:'wrap',margin:'10px 0'}}><button className="subtle-button" onClick={undo} disabled={path.length<=1||checked}>UNDO MOVE</button><button className="subtle-button" onClick={reset} disabled={checked}>RESET ROUTE</button></div>
- <div style={{maxWidth:320,margin:'12px auto'}}><label className="instruction" htmlFor="knights-route-answer">MINIMUM MOVES REQUIRED</label><input id="knights-route-answer" type="number" min="1" max="20" inputMode="numeric" value={answer} onChange={e=>setAnswer(e.target.value.replace(/[^0-9]/g,'').slice(0,2))} placeholder="Enter number of moves" disabled={checked} style={{width:'100%',marginTop:6,textAlign:'center'}}/><button className="primary-button full" disabled={!answer.trim()||checked} onClick={submit}>CHECK MINIMUM</button></div>
+ return <>
+  <p className="instruction">A knight moves in an L-shape: two squares in one direction, then one square sideways. It can jump over other squares, but it cannot land on a blocked square. The knight is fixed at the start — you cannot move it or test routes on the board. Mentally work out the fewest moves needed to reach the destination.</p>
+  <div style={{display:'grid',gridTemplateColumns:'repeat(7,minmax(0,1fr))',gap:3,width:'min(100%,360px)',margin:'16px auto',padding:5,borderRadius:9,background:'#17231d',border:'1px solid #718277'}}>
+   {Array.from({length:49},(_,cell)=>{
+    const row=Math.floor(cell/size),col=cell%size,isStart=start===cell,isGoal=target===cell,isBlock=obstacles.has(cell),light=(row+col)%2===0;
+    return <div key={cell} role="img" aria-label={isStart?'Knight starting square':isGoal?'Destination':isBlock?'Blocked square':'Open square'} style={{aspectRatio:'1',minWidth:0,padding:0,borderRadius:3,border:'1px solid #718277',background:isBlock?'#101512':isStart?'#d5dfc9':isGoal?'#d2b777':light?'#a9b89f':'#536b5a',color:isStart?'#17231d':'#fff',fontSize:isStart?23:17,fontWeight:900,display:'grid',placeItems:'center',userSelect:'none'}}>{isStart?'♞':isGoal?'◎':isBlock?'■':''}</div>;
+   })}
+  </div>
+  <p className="instruction" style={{textAlign:'center'}}>♞ START · ◎ DESTINATION · ■ BLOCKED SQUARE</p>
+  <p className="instruction" aria-live="polite">{message}</p>
+  <div style={{maxWidth:320,margin:'12px auto'}}><label className="instruction" htmlFor="knights-route-answer">FEWEST KNIGHT MOVES REQUIRED</label><input id="knights-route-answer" type="number" min="1" max="20" inputMode="numeric" value={answer} onChange={e=>setAnswer(e.target.value.replace(/[^0-9]/g,'').slice(0,2))} placeholder="Enter number of moves" disabled={checked} style={{width:'100%',marginTop:6,textAlign:'center'}}/><button className="primary-button full" disabled={!answer.trim()||checked} onClick={submit}>CHECK ANSWER</button></div>
  </>;
 }
 
