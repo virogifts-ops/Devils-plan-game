@@ -245,11 +245,19 @@ function ZombieVirusGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
 }
 
 
-function EquationTrafficLightGame({seed,onWin,onLose}:{seed:number;onWin:()=>void;onLose?:()=>void}) {
- const red=2+((Math.abs(seed)%7)%4),amber=red+2,green=9-red;
- const [values,setValues]=useState(['','','']);const [tries,setTries]=useState(0);const [message,setMessage]=useState('Work out each colour from the three equations. Different colours have different values.');
- function submit(){if(values.some(v=>v==='')||tries>=3)return;const [r,a,g]=values.map(Number);const ok=r===red&&a===amber&&g===green&&new Set([r,a,g]).size===3&&r+a===red+amber&&a+g===amber+green&&r+r===red*2;if(ok){setMessage('All three signals are correct. The traffic system is solved.');onWin();}else{const n=tries+1;setTries(n);setMessage(n>=3?'The signals remain unsolved.':'At least one colour is wrong. Recheck each equation and remember that all values are different.');if(n>=3)onLose?.();}}
- return <><p className="instruction">Each colour is a different whole number from 1 to 9. Solve the equations and enter RED, AMBER and GREEN.</p><div className="logic-challenge-card"><p><strong style={{color:"#e58b83"}}>RED</strong> + <strong style={{color:"#e58b83"}}>RED</strong> = <strong>{red*2}</strong></p><p><strong style={{color:"#e58b83"}}>RED</strong> + <strong style={{color:"#e5b76b"}}>AMBER</strong> = <strong>{red+amber}</strong></p><p><strong style={{color:"#e5b76b"}}>AMBER</strong> + <strong style={{color:"#92b99a"}}>GREEN</strong> = <strong>{amber+green}</strong></p></div><div style={{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:8}}>{['RED','AMBER','GREEN'].map((name,i)=><label key={name} style={{display:'grid',gap:5,textAlign:'center',fontWeight:800,fontSize:12}}>{name}<input type="number" min="1" max="9" inputMode="numeric" value={values[i]} onChange={e=>setValues(v=>v.map((x,j)=>i===j?e.target.value:x))} aria-label={name}/></label>)}</div><button className="primary-button full" disabled={values.some(v=>v==='')||tries>=3} onClick={submit}>CHECK SIGNALS</button><p className="instruction" aria-live="polite">{message} · CHECKS {tries}/3</p></>;
+function EquationTrafficLightGame({seed,difficulty=7,onWin,onLose}:{seed:number;difficulty?:number;onWin:()=>void;onLose?:()=>void}) {
+ const hard=difficulty>=10;
+ const puzzle=useMemo(()=>{
+  if(!hard){const red=2+((Math.abs(seed)%7)%4),amber=red+2,green=9-red;return {names:['RED','AMBER','GREEN'],answers:[red,amber,green],equations:[[0,0,red*2],[0,1,red+amber],[1,2,amber+green]]};}
+  const pool=[1,2,3,4,5,6,7,8,9],r=rngFor(seed);
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
+  const [red,amber,green,blue]=pool;
+  return {names:['RED','AMBER','GREEN','BLUE'],answers:[red,amber,green,blue],equations:[[0,0,red*2],[0,1,red+amber],[1,2,amber+green],[2,3,green+blue]]};
+ },[seed,hard]);
+ const [values,setValues]=useState<string[]>(()=>Array(hard?4:3).fill(''));const [tries,setTries]=useState(0);const [message,setMessage]=useState('Work out each colour from the equations. Different colours have different values.');
+ function submit(){if(values.some(v=>v==='')||tries>=3)return;const entered=values.map(Number);const ok=entered.every((v,i)=>v===puzzle.answers[i])&&new Set(entered).size===entered.length;if(ok){setMessage('All signals are correct. The traffic system is solved.');onWin();}else{const n=tries+1;setTries(n);setMessage(n>=3?'The signals remain unsolved.':'At least one colour is wrong. Recheck each equation and remember that all values are different.');if(n>=3)onLose?.();}}
+ const colour=(name:string)=>name==='RED'?'#e58b83':name==='AMBER'?'#e5b76b':name==='GREEN'?'#92b99a':'#8daed0';
+ return <><p className="instruction">{hard?'Four different colours represent four different whole numbers from 1 to 9. Solve all four linked equations.':'Each colour is a different whole number from 1 to 9. Solve the equations and enter RED, AMBER and GREEN.'}</p><div className="logic-challenge-card">{puzzle.equations.map(([a,b,total],i)=><p key={i}><strong style={{color:colour(puzzle.names[a])}}>{puzzle.names[a]}</strong> + <strong style={{color:colour(puzzle.names[b])}}>{puzzle.names[b]}</strong> = <strong>{total}</strong></p>)}</div><div style={{display:'grid',gridTemplateColumns:`repeat(${puzzle.names.length},minmax(0,1fr))`,gap:8}}>{puzzle.names.map((name,i)=><label key={name} style={{display:'grid',gap:5,textAlign:'center',fontWeight:800,fontSize:12,color:colour(name)}}>{name}<input type="number" min="1" max="9" inputMode="numeric" value={values[i]} onChange={e=>setValues(v=>v.map((x,j)=>i===j?e.target.value:''))} aria-label={name}/></label>)}</div><button className="primary-button full" disabled={values.some(v=>v==='')||tries>=3} onClick={submit}>CHECK SIGNALS</button><p className="instruction" aria-live="polite">{message} · CHECKS {tries}/3</p></>;
 }
 
 function WeightOfWordsGame({difficulty=8,onWin,onLose}:{difficulty?:number;onWin:()=>void;onLose?:()=>void}) {
@@ -352,7 +360,7 @@ function ChapterThreeGame({gameId,seed,difficulty=7,onWin,onLose}:{gameId:string
 
 export function NewCampaignGame({gameId,seed,difficulty=7,onWin,onLose}:Props) {
  if(gameId==='laying-grass')return <LayingGrassGame onWin={onWin} onLose={onLose}/>;
- if(gameId==='equation-traffic-light')return <EquationTrafficLightGame seed={seed} onWin={onWin} onLose={onLose}/>;
+ if(gameId==='equation-traffic-light')return <EquationTrafficLightGame seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
  if(gameId==='weight-of-words')return <WeightOfWordsGame difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
  if(gameId==='prison-break')return <PrisonBreakGame onWin={onWin} onLose={onLose}/>;
  if(gameId==='cursed-grid')return <CursedGridGame onWin={onWin} onLose={onLose}/>;
