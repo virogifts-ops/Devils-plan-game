@@ -554,7 +554,7 @@ function EquationTrafficLightGame({seed,difficulty=7,onWin,onLose}:{seed:number;
 
 function HexagonMemoryGame({seed=1,difficulty=8,onWin,onLose}:{seed?:number;difficulty?:number;onWin:()=>void;onLose?:()=>void}) {
  const cells=useMemo(()=>{const r=rngFor(seed+731);const coords=[[-2,0],[-2,1],[-2,2],[-1,-1],[-1,0],[-1,1],[-1,2],[0,-2],[0,-1],[0,0],[0,1],[0,2],[1,-2],[1,-1],[1,0],[1,1],[2,-2],[2,-1],[2,0]];return coords.map(([q,s],i)=>({q,s,value:1+Math.floor(r()*9),i}));},[seed]);
- const target=useMemo(()=>{const r=rngFor(seed+991);const chosen=[Math.floor(r()*19),Math.floor(r()*19),Math.floor(r()*19)];while(new Set(chosen).size<3)chosen[2]=Math.floor(r()*19);return chosen.reduce((n,i)=>n+cells[i].value,0);},[cells,seed]);
+ const target=useMemo(()=>{const r=rngFor(seed+991);const order=Array.from({length:19},(_,i)=>i).sort(()=>r()-.5);const chosen=order.slice(0,3);return chosen.reduce((n,i)=>n+cells[i].value,0);},[cells,seed]);
  const [phase,setPhase]=useState<'memorise'|'recall'|'done'>('memorise');const [seconds,setSeconds]=useState(30);const [selected,setSelected]=useState<number[]>([]);const [message,setMessage]=useState('Memorise the numbers and their positions. The hexagon will go blank after 30 seconds.');
  useEffect(()=>{if(phase!=='memorise')return;const id=window.setInterval(()=>setSeconds(v=>{if(v<=1){window.clearInterval(id);setPhase('recall');setMessage('Now select THREE areas whose hidden numbers add up to the target.');return 0;}return v-1;}),1000);return()=>window.clearInterval(id);},[phase]);
  const toggle=(i:number)=>{if(phase!=='recall')return;setSelected(v=>v.includes(i)?v.filter(x=>x!==i):v.length<3?[...v,i]:v);};
