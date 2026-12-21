@@ -423,13 +423,6 @@ function ColourBlockJamGame({onWin}:{onWin:()=>void;onLose?:()=>void}) {
   const own=new Set(cells(p));const taken=occupied(list);
   return cells(p,row,col).every(cell=>!taken.has(cell)||own.has(cell));
  };
- const moveTo=(id:string,steps:number)=>{
-  const p=pieces.find(x=>x.id===id);if(!p||finished||!steps)return;
-  const dr=p.orientation==='v'?Math.sign(steps):0,dc=p.orientation==='h'?Math.sign(steps):0;
-  let next=pieces,count=0;
-  for(let i=0;i<Math.abs(steps);i++){const current=next.find(x=>x.id===id)!;if(!canMove(current,dr,dc,next))break;next=next.map(x=>x.id===id?{...x,row:x.row+dr,col:x.col+dc}:x);count++;}
-  if(count){setPieces(next);setMoves(n=>n+count);setSelected(id);}
- };
  const exitSide=(p:Piece)=>p.targetSide==='LEFT'?p.col===0:p.targetSide==='RIGHT'?p.col===4:p.targetSide==='TOP'?p.row===0:p.row===4;
  const finishExit=(id:string)=>{
   const p=pieces.find(x=>x.id===id);if(!p||!exitSide(p))return;
