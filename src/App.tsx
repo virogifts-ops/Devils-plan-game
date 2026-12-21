@@ -284,7 +284,7 @@ function GameView({player,level,seedOffset,failures,lives,hintsUsed,onSpendLives
     const hint: {text?:string;cell?:[number,number]}=
       id==='memory-poker'?{text:'Use the shared cards as anchors: first identify any repeated rank or suit already visible, then build the strongest five-card hand around that group. Do not chase a flush and a straight simultaneously unless the shared cards support both.'}:
       id==='black-box'?{text:'Treat each laser as a line of evidence. A red HIT means an atom lies somewhere on that beam’s path; a green CLEAR rules out every square on it; a yellow DEFLECT means the beam was diverted by an atom beside its route. Cross-reference all shots before choosing exactly three squares.'}:
-      id==='bagh-chal'?{text:'List the eight points surrounding C3: B2, B3, B4, C2, C4, D2, D3 and D4. Cross off the seven coordinates occupied by goats.'}:
+      id==='bagh-chal'?{text:'The first move can be a diagonal step to B4. From there, look for a route that keeps the tiger away from the goats at C4, D4 and E4, and reaches E5 in exactly four moves.'}:
       id==='halloween-monster'?{text:'Use each ingredient only once. Silver is the tightest resource: every cure and shield uses one silver. Fire potions consume two embers each, while frost wards use one herb and one frost crystal.'}:
       id==='laying-grass'?{text:'Start with the top two squares in the leftmost column as your first vertical strip. Keep the centre pond clear, and avoid leaving any isolated single square that cannot be paired.'}:
       id==='hall-of-mirrors'?{text:'After the first / mirror at D3, the beam travels straight up column D. The second mirror must therefore be at D5; a backslash turns an upward beam to the left.'}:
