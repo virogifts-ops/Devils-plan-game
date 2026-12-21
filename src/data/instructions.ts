@@ -349,15 +349,15 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     ],
     win: 'Clear all three stages before using all three attempts or running out of time.'
   },
-  'bagh-chal': {
-    objective: 'Guide the tiger from C3 to the exit at E5 in exactly four moves while avoiding the goats.',
-    controls: 'Tap one adjacent point to move the tiger. It can move horizontally, vertically or diagonally by one point. Use UNDO LAST MOVE or RESET ROUTE to rethink your path.',
+  'sniper-holdem': {
+    objective: 'Build the strongest five-card hand, bet strategically, and snipe a rival’s exact hand before showdown. Reach 75 chips to secure survival.',
+    controls: 'Choose CHECK / CALL, RAISE or FOLD during each betting round. After the final community cards, select one exact hand to snipe or pass. Then review the showdown and deal the next hand.',
     sections: [
-      { heading: '1 · THE TIGER', steps: ['The tiger starts at C3 and must reach E5.', 'It may move one point horizontally, vertically or diagonally.', 'The tiger cannot revisit a square.'] },
-      { heading: '2 · THE GOATS', steps: ['Goats block C1, A2, D2, E2, A3, D3, C4, D4 and E4.', 'The tiger must reach E5 in exactly four moves. Several first moves are possible, but only one route is short enough.'] },
-      { heading: '3 · PLAN THE ROUTE', steps: ['Avoid moving into a dead end. You can undo a move or reset the route while planning.', 'Count each square-to-square move, including diagonal moves.'] }
+      { heading: '1 · THE DECK', steps: ['The deck has four copies of each number from 1 to 10. There are no suits or flushes.', 'Each player receives two private cards. Four community cards are revealed in two pairs.', 'Make your best five-card hand from your two private cards and the four shared cards.'] },
+      { heading: '2 · BETTING', steps: ['Everyone antes one chip at the start of a hand.', 'After the first two community cards, choose to check/call, raise or fold. The rivals respond automatically.', 'The final two community cards are revealed, followed by the second betting round.'] },
+      { heading: '3 · SNIPE & SURVIVE', steps: ['Before the showdown, name one exact hand by its key number and type, or pass.', 'Any hand matching a snipe is ranked below every hand that was not sniped.', 'Four of a kind beats full house, straight, three of a kind, two pair, one pair and high card.', 'Reach 75 chips to pay the safety stake and survive. If nobody reaches safety, the match lasts up to 18 hands; finish with the most chips.'] }
     ],
-    win: 'Reach E5 from C3 in exactly four legal moves.'
+    win: 'Reach the 75-chip safety threshold or finish the 18-hand match with the highest chip total.'
   },
   'halloween-monster': {
     objective: 'Outscore three rival attackers by choosing the right weapon and battlefield, then landing the final blow on monsters to claim their victory points and loot.',
