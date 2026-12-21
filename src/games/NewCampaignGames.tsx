@@ -570,7 +570,7 @@ function HalloweenMonsterGame({seed=1,onWin,onLose}:{seed?:number;onWin:()=>void
    const available=board.map((m,i)=>m?i:-1).filter(i=>i>=0);
    if(!available.length)break;
    const target=available[Math.floor(r()*available.length)];
-   const options=['dagger',...(['poison','ice','dual','grenade','dynamite'].filter(c=>r()>.56))];
+   const options=['dagger',...(['poison','ice','dual','grenade','dynamite'].filter(()=>r()>.56))];
    const w=options[Math.floor(r()*options.length)];
    events.push({player:p,lane:target,weapon:w,power:w==='dagger'?3:w==='poison'?1:w==='ice'?3:w==='dual'?4:w==='grenade'?6:10});
   }
