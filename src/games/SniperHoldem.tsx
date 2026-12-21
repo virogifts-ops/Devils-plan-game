@@ -51,6 +51,8 @@ export function SniperHoldem({seed,onWin,onLose}:{seed:number;onWin:()=>void;onL
  const initial=useMemo(()=>freshRound(seed,1,names.map((name,id)=>({id,name,chips:60,cards:[],folded:false,safe:false}))),[seed]);
  const [game,setGame]=useState<Round>(initial);
  const [raise,setRaise]=useState(2);
+ const [snipeRank,setSnipeRank]=useState('5');
+ const [snipeTop,setSnipeTop]=useState('8');
  const [help,setHelp]=useState(false);
  const [finished,setFinished]=useState(false);
  const [history,setHistory]=useState<string[]>([]);
@@ -93,7 +95,7 @@ export function SniperHoldem({seed,onWin,onLose}:{seed:number;onWin:()=>void;onL
    if(choice==='fold'&&strength<7.4)return {...p,folded:true};
    const cap=Math.min(p.chips,Math.max(1,userPut||1));
    if(strength<4.4&&userPut>1)return {...p,folded:true};
-   const contribution=Math.min(cap,Math.max(1,userPut||1)+(strength>9?Math.min(2,cap):0));
+   const contribution=Math.min(cap,Math.max(1,userPut||1));
    aiContrib+=contribution;
    return {...p,chips:p.chips-contribution};
   });
@@ -134,7 +136,7 @@ export function SniperHoldem({seed,onWin,onLose}:{seed:number;onWin:()=>void;onL
   {currentHand&&<div style={{textAlign:'center',margin:'10px 0',fontSize:12,color:'#e2d4a6'}}>CURRENT BEST: <b>{rankLabel}</b></div>}
   <div style={{padding:'12px 0'}}><div style={{fontWeight:900,fontSize:13,marginBottom:8}}>{game.phase==='bet1'?'FIRST BETTING ROUND':game.phase==='bet2'?'SECOND BETTING ROUND':game.phase==='snipe'?'SNIPING PHASE':game.phase==='result'?'SHOWDOWN':'GAME COMPLETE'}</div><p style={{...muted,fontSize:13}}>{game.message}</p>
    {(game.phase==='bet1'||game.phase==='bet2')&&<div style={{display:'grid',gap:8}}><div style={{display:'flex',gap:8,alignItems:'center',flexWrap:'wrap'}}><button style={btn} onClick={()=>bet('fold')}>FOLD</button><button style={btn} onClick={()=>bet('call')}>CHECK / CALL 1</button></div><div style={{display:'flex',gap:8,alignItems:'center',flexWrap:'wrap'}}><label style={muted}>Raise to:</label><input aria-label="Raise amount" type="number" min={1} max={10} value={raise} onChange={e=>setRaise(Math.max(1,Math.min(10,Number(e.target.value)||1)))} style={{width:70,padding:8,borderRadius:7}}/><button style={{...btn,background:'#a78343',color:'#1b241d'}} onClick={()=>bet('raise',raise)}>RAISE</button></div></div>}
-   {game.phase==='snipe'&&<div style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:7}}><button style={btn} onClick={()=>chooseSnipe('')}>PASS — NO SNIPE</button>{['7:1','7:2','7:3','6:1','6:2','6:3','5:1','5:2','5:3','4:1','4:2','4:3','3:1','3:2','3:3','2:1','2:2','1:1'].map((key)=>{const [rank,top]=key.split(':');return <button key={key} style={btn} onClick={()=>chooseSnipe(key)}>{top} {['','HIGH','PAIR','TWO PAIR','TRIPS','STRAIGHT','FULL HOUSE','FOUR'][Number(rank)]}</button>;})}</div>}
+   {game.phase==='snipe'&&<div style={{display:'grid',gap:8}}><div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}><label style={muted}>HAND TYPE<select value={snipeRank} onChange={e=>setSnipeRank(e.target.value)} style={{display:'block',width:'100%',padding:9,borderRadius:7,marginTop:5}}>{[{v:'7',t:'Four of a kind'},{v:'6',t:'Full house'},{v:'5',t:'Straight'},{v:'4',t:'Three of a kind'},{v:'3',t:'Two pair'},{v:'2',t:'One pair'},{v:'1',t:'High card'}].map(o=><option key={o.v} value={o.v}>{o.t}</option>)}</select></label><label style={muted}>KEY NUMBER<select value={snipeTop} onChange={e=>setSnipeTop(e.target.value)} style={{display:'block',width:'100%',padding:9,borderRadius:7,marginTop:5}}>{Array.from({length:10},(_,i)=>i+1).filter(n=>snipeRank!=='5'||n>=5).map(n=><option key={n} value={n}>{n}</option>)}</select></label></div><button style={{...btn,background:'#a78343',color:'#1b241d'}} onClick={()=>chooseSnipe(snipeRank+':'+snipeTop)}>FIRE SNIPE</button><button style={btn} onClick={()=>chooseSnipe('')}>PASS — NO SNIPE</button></div>}
    {game.phase==='result'&&<button style={{...btn,width:'100%',marginTop:8,background:'#a78343',color:'#1b241d'}} onClick={finishRound}>DEAL NEXT HAND</button>}
    {game.phase==='over'&&<div style={{marginTop:10,fontWeight:900,color:'#e3c77d'}}>TABLE CLOSED</div>}
   </div>
