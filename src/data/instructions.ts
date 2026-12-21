@@ -325,7 +325,7 @@ export const gameInstructions: Record<string, { objective: string; controls: str
       { heading: '2 · BLOCKED POINTS', steps: ['Goats occupy B2, B3, B4, C2, C4, D2 and D4.', 'Check all eight adjacent coordinates around C3. Exactly one is not occupied.'] }
     ],
     win: 'Enter the coordinate of the tiger’s only legal move.'
-  }
+  },
   'halloween-monster': {
     objective: 'Maximise potion production while using every ingredient no more than once.',
     controls: 'Work out the best combination of cures, shields, fire potions and frost wards, then enter the maximum total.',
@@ -334,7 +334,7 @@ export const gameInstructions: Record<string, { objective: string; controls: str
       { heading: '2 · MAXIMISE OUTPUT', steps: ['No ingredient can be reused. You may make any mixture of the four potion types.', 'There are 19 ingredient units in total and every potion consumes at least two. Check whether the upper bound can be reached.'] }
     ],
     win: 'Enter the greatest possible total number of potions.'
-  }
+  },
   'cursed-grid': {
     objective: 'Use row and column totals to locate all three cursed cells in a 3 × 3 number grid.',
     controls: 'Compare each row’s full total with its safe total, then match the cursed values against the column clues. Enter the three coordinates in row order.',
@@ -343,7 +343,7 @@ export const gameInstructions: Record<string, { objective: string; controls: str
       { heading: '2 · USE THE SAFE TOTALS', steps: ['Safe row totals: A=13, B=8, C=9.', 'Safe column totals: 1=13, 2=10, 3=7.', 'Subtract each safe total from the full row or column total. The matching row and column identify the cursed cell.'] }
     ],
     win: 'Enter the three cursed cell coordinates in row order, such as A1B2C3.'
-  }
+  },
   'zombie-virus': {
     objective: 'Calculate the infected population after four rounds of a spreading outbreak with one recovery per round.',
     controls: 'Apply the spread and recovery rule once per round, then enter the final infected total.',
@@ -352,7 +352,7 @@ export const gameInstructions: Record<string, { objective: string; controls: str
       { heading: '2 · RECOVERY', steps: ['At the end of each round, exactly one infected person recovers.', 'Use next infected = current infected × 3 − 1.', 'Repeat the calculation for four complete rounds.'] }
     ],
     win: 'Enter the number of infected people remaining after round four.'
-  }
+  },
   'lie-detector': {
     objective: 'Identify the only person whose statement can be true while the other two statements are false.',
     controls: 'Test each possible truth-teller against the other two claims, then enter the person’s letter.',
