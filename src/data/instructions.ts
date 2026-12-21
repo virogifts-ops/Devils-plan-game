@@ -274,11 +274,11 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     win: 'Submit the correct value for every colour shown.'
   },
   'knights-route': {
-    objective: 'Find the minimum number of knight moves needed to reach the destination.',
-    controls: 'Tap a square to move the knight in a legal L-shape. Use UNDO MOVE to reverse your last move or RESET ROUTE to start again. Enter the minimum number of moves and press CHECK MINIMUM.',
+    objective: 'Mentally calculate the minimum number of knight moves needed to reach the destination without landing on any blocked square.',
+    controls: 'The board is deliberately non-interactive. Do not try to move the knight. Study the start, destination and blocked squares, then enter the fewest legal knight moves and press CHECK ANSWER.',
     sections: [
-      { heading: '1 · KNIGHT MOVEMENT', steps: ['A knight moves exactly two squares horizontally and one vertically, or two vertically and one horizontally.', 'The knight can jump over other pieces, but it cannot land on a blocked square.', 'Only the starting square, destination and blocked squares are marked on the board.'] },
-      { heading: '2 · FIND THE SHORTEST ROUTE', steps: ['Move the knight yourself by tapping the square where it should land.', 'You may undo moves or reset the route while exploring.', 'Work out the fewest legal moves from the start to the destination, then enter that number.'] }
+      { heading: '1 · UNDERSTAND THE KNIGHT MOVE', steps: ['A knight moves exactly two squares horizontally and one vertically, or two vertically and one horizontally.', 'A knight can jump over other squares, but cannot land on a blocked square.'] },
+      { heading: '2 · VISUALISE THE SHORTEST ROUTE', steps: ['The knight stays fixed on its starting square. You cannot move it, trace a route or use the board to test moves.', 'Several direct-looking routes are blocked. Consider the squares the knight could reach after each move and plan around the obstacles.', 'Enter the minimum number of moves from the start to the destination. Count only knight moves, not the squares jumped over.'] }
     ],
     win: 'Enter the correct minimum number of legal knight moves.'
   },
