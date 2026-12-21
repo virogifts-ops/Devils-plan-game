@@ -355,9 +355,9 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     sections: [
       { heading: '1 · BUILD YOUR HAND', steps: ['You receive two private cards. Three shared cards are dealt face-up.', 'Your five cards together make your poker hand. The rival’s two private cards stay hidden until the showdown.'] },
       { heading: '2 · TAKE A SNIPER SHOT', steps: ['You have three shots for the entire match. Choose the type of hand you think your rival has.', 'If your call is correct, the rival’s hand is disqualified and you win the pot. If it is wrong, the normal showdown decides the winner.', 'You do not have to shoot every hand. You can skip and save your remaining shots.'] },
-      { heading: '3 · WIN THE MATCH', steps: ['Both players start with 20 chips. Each hand has a two-chip pot.', 'Reach 30 chips to win immediately. If neither player reaches 30, the player with more chips after 10 hands wins.', 'Hand order: four of a kind, full house, straight, three of a kind, two pair, one pair, high card.'] }
+      { heading: '3 · WIN THE MATCH', steps: ['Both players start with 20 chips. Each hand has a two-chip pot.', 'Reach 26 chips to win immediately. If neither player reaches 30, the player with more chips after 10 hands wins.', 'Hand order: four of a kind, full house, straight, three of a kind, two pair, one pair, high card.'] }
     ],
-    win: 'Reach 30 chips first, or finish 10 hands with more chips than the rival.'
+    win: 'Reach 26 chips first, or finish 10 hands with more chips than the rival.'
   },
   'halloween-monster': {
     objective: 'Outscore three rival attackers by choosing the right weapon and battlefield, then landing the final blow on monsters to claim their victory points and loot.',
