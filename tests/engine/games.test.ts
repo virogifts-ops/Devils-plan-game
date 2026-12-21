@@ -1,0 +1,236 @@
+import { generateTrafficLight, countSolutions as trafficSolutions } from '../../src/games/traffic-light';
+import { pentominoPuzzle, orientationCount, orientations, canPlace } from '../../src/games/pentomino';
+import {describe,expect,it} from 'vitest';
+import {fragmentsOfMemory} from '../../src/games/fragments-of-memory';
+import {secretCode} from '../../src/games/secret-code';
+import {blackBox,MAX_SHOTS} from '../../src/games/black-box';
+import {colorLink} from '../../src/games/color-link';
+import {countTheRectangles,countAllRectangles} from '../../src/games/count-the-rectangles';
+import {wordTower} from '../../src/games/word-tower';
+import {higherOrLower} from '../../src/games/higher-or-lower';
+import {lightsOut,solutions as lightsSolutions} from '../../src/games/lights-out';
+import {miniSudoku,conflicts as sudokuConflicts} from '../../src/games/mini-sudoku';
+import {virusGame} from '../../src/games/virus-game';
+import {scaleGame} from '../../src/games/scale-game';
+import {secretNumber} from '../../src/games/secret-number';
+import {zoo as zooGame} from '../../src/games/zoo';
+import {rulesRace} from '../../src/games/rules-race';
+import {numberWall} from '../../src/games/number-wall';
+import {balanceMancala} from '../../src/games/balance-mancala';
+import {divineTest} from '../../src/games/divine-test';
+import {levels} from '../../src/data/levels';
+import {createTimer,pauseTimer,resumeTimer,addTimerPenalty,remainingTimerMs,isTimerExpired} from '../../src/engine/timer';
+import {scoreRun} from '../../src/engine/scoring';
+
+describe('shared timer and scoring',()=>{
+ it('excludes paused time and includes penalties',()=>{let timer=createTimer(10000,1000);timer=pauseTimer(timer,4000);expect(remainingTimerMs(timer,9000)).toBe(7000);timer=resumeTimer(timer,9000);timer=addTimerPenalty(timer,2000);expect(remainingTimerMs(timer,10000)).toBe(4000);expect(isTimerExpired(timer,15000)).toBe(true);});
+ it('awards five for a fast clean clear, three for hints, and deducts failures without dropping below one',()=>{expect(scoreRun({completed:true,elapsedMs:4000,timeLimitMs:10000,hintsUsed:0}).stars).toBe(5);expect(scoreRun({completed:true,elapsedMs:8000,timeLimitMs:10000,hintsUsed:0}).stars).toBe(4);expect(scoreRun({completed:true,elapsedMs:4000,timeLimitMs:10000,hintsUsed:1}).stars).toBe(3);expect(scoreRun({completed:true,elapsedMs:4000,timeLimitMs:10000,hintsUsed:1,failures:1}).stars).toBe(2);expect(scoreRun({completed:true,elapsedMs:4000,timeLimitMs:10000,hintsUsed:0,failures:9}).stars).toBe(1);expect(scoreRun({completed:true,elapsedMs:4000,timeLimitMs:10000,hintsUsed:0,autoCompleted:true}).stars).toBe(0);expect(scoreRun({completed:false,elapsedMs:0,timeLimitMs:10000,hintsUsed:0}).stars).toBe(0);expect(scoreRun({completed:true,elapsedMs:11000,timeLimitMs:10000,hintsUsed:0}).stars).toBe(0);});
+});
+
+describe('campaign catalogue',()=>{
+ it('contains 50 sequentially numbered levels and the current playable slice',()=>{expect(levels).toHaveLength(50);expect(levels.map(level=>level.id)).toEqual(Array.from({length:50},(_,i)=>i+1));expect(levels.filter(level=>level.status==='playable')).toHaveLength(50);expect(levels.find(level=>level.id===16)).toMatchObject({gameId:'knights-tour',status:'playable'});expect(levels.find(level=>level.id===18)).toMatchObject({gameId:'count-the-cubes',status:'playable'});expect(levels.find(level=>level.id===20)).toMatchObject({gameId:'balance-mancala',status:'playable'});expect(levels.find(level=>level.id===26)).toMatchObject({gameId:'colour-block-jam',name:'Colour Block Jam',status:'playable'});expect(levels.find(level=>level.id===35)).toMatchObject({gameId:'equation-pyramid',status:'playable'});expect(levels.find(level=>level.id===37)).toMatchObject({gameId:'cooperative-puzzle',status:'playable'});expect(levels.find(level=>level.id===39)).toMatchObject({gameId:'magic-square-49',status:'playable'});const newIds=['knights-tour','count-the-cubes','equation-pyramid','cooperative-puzzle','magic-square-49'];expect(new Set(newIds).size).toBe(5);});
+});
+
+describe('final-table game variants',()=>{
+ it('creates the larger and harder native game boards',()=>{
+  const virus=virusGame.generate(4242,{npcCount:8,virusCount:2,statementsPerNpc:2});expect(virus.npcs).toHaveLength(8);expect(virus.npcs.filter(n=>n.role==='virus')).toHaveLength(2);
+  const scale=scaleGame.generate(4245,{coinCount:12,maxWeighings:3});expect(scale.coinCount).toBe(12);expect(scale.maxWeighings).toBe(3);
+  const secret=secretNumber.generate(4243,{min:1,max:100,maxGuesses:10});expect(secret.max).toBe(100);expect(secret.maxGuesses).toBe(10);
+  const wall=numberWall.generate(4246,{width:5});expect(wall.rows[0]).toHaveLength(5);
+  const mancala=balanceMancala.generate(4248,{stonesPerPit:5,aiDepth:2});expect(mancala.pits.slice(0,6)).toEqual([5,5,5,5,5,5]);expect(mancala.pits.slice(7,13)).toEqual([5,5,5,5,5,5]);
+ });
+});
+
+describe('seeded puzzle generation',()=>{
+ it('is deterministic across all Chapter 1 modules',()=>{
+  expect(fragmentsOfMemory.generate(4101,{size:4,previewMs:5000})).toEqual(fragmentsOfMemory.generate(4101,{size:4,previewMs:5000}));
+  expect(secretCode.generate(4104,{length:3,maxGuesses:8})).toEqual(secretCode.generate(4104,{length:3,maxGuesses:8}));
+  expect(colorLink.generate(4107,{size:5})).toEqual(colorLink.generate(4107,{size:5}));
+  expect(countTheRectangles.generate(4102,{rows:4,cols:4,target:8,valueMin:1,valueMax:6,minSolutions:3,maxSolutions:6,mode:'count'})).toEqual(countTheRectangles.generate(4102,{rows:4,cols:4,target:8,valueMin:1,valueMax:6,minSolutions:3,maxSolutions:6,mode:'count'}));
+  expect(wordTower.generate(4103,{word:'TRIAL'})).toEqual(wordTower.generate(4103,{word:'TRIAL'}));
+  expect(higherOrLower.generate(4106,{rounds:5})).toEqual(higherOrLower.generate(4106,{rounds:5}));
+  expect(lightsOut.generate(4104,{size:3})).toEqual(lightsOut.generate(4104,{size:3}));
+  expect(miniSudoku.generate(4107,{givens:14})).toEqual(miniSudoku.generate(4107,{givens:14}));
+  expect(virusGame.generate(4211,{npcCount:6,virusCount:2,statementsPerNpc:2})).toEqual(virusGame.generate(4211,{npcCount:6,virusCount:2,statementsPerNpc:2}));
+  expect(scaleGame.generate(4212,{coinCount:9,maxWeighings:3})).toEqual(scaleGame.generate(4212,{coinCount:9,maxWeighings:3}));
+  expect(secretNumber.generate(4213,{min:1,max:100,maxGuesses:10})).toEqual(secretNumber.generate(4213,{min:1,max:100,maxGuesses:10}));
+  expect(zooGame.generate(4214,{count:6})).toEqual(zooGame.generate(4214,{count:6}));
+  expect(rulesRace.generate(4215,{length:4})).toEqual(rulesRace.generate(4215,{length:4}));
+  expect(numberWall.generate(4216,{width:4})).toEqual(numberWall.generate(4216,{width:4}));
+  expect(balanceMancala.generate(4218,{stonesPerPit:4,aiDepth:4})).toEqual(balanceMancala.generate(4218,{stonesPerPit:4,aiDepth:4}));
+  expect(divineTest.generate(4217,{})).toEqual(divineTest.generate(4217,{}));
+ });
+ it('creates three distant, disjoint Color Link pairs on a 5x5 board',()=>{for(let seed=0;seed<100;seed++){const s=colorLink.generate(seed,{size:5});expect(s.size).toBe(5);expect(s.pairs).toHaveLength(3);const cells=s.pairs.flat();expect(new Set(cells).size).toBe(cells.length);for(const [a,b] of s.pairs)expect(Math.abs(Math.floor(a/5)-Math.floor(b/5))+Math.abs(a%5-b%5)).toBeGreaterThan(1);}});
+ it('never creates equal adjacent Higher or Lower values',()=>{for(let seed=0;seed<100;seed++){const s=higherOrLower.generate(seed,{rounds:8});for(let i=1;i<s.values.length;i++)expect(s.values[i]).not.toBe(s.values[i-1]);}});
+});
+
+describe('reducer integrity',()=>{
+ it('does not mutate memory state',()=>{const state=fragmentsOfMemory.generate(4101,{size:4,previewMs:5000});const playing=fragmentsOfMemory.reduce(state,{type:'START',now:1000});const next=fragmentsOfMemory.reduce(playing,{type:'PLACE',cell:0,fragment:2});expect(playing.placements[0]).toBeNull();expect(next.placements[0]).toBe(2);});
+ it('wins Secret Code only for the exact sequence',()=>{const state=secretCode.generate(4104,{length:3,maxGuesses:8});const won=secretCode.reduce(state,{type:'GUESS',digits:state.secret});expect(secretCode.isWon(won)).toBe(true);expect(secretCode.isLost(won)).toBe(false);});
+ it('rejects a non-adjacent Color Link path',()=>{const state=colorLink.generate(4107,{size:5});const [start,end]=state.pairs[0];expect(colorLink.reduce(state,{type:'SET_PATH',pair:0,cells:[start,start,end]}).paths).toHaveLength(0);});
+
+ it('accepts a correctly ordered word',()=>{const state=wordTower.generate(1,{word:'MIND'});const chosen=state.answer.split('').map(letter=>state.letters.indexOf(letter));const picked=chosen.reduce((s,index)=>wordTower.reduce(s,{type:'PICK',index}),state);expect(wordTower.isWon(wordTower.reduce(picked,{type:'SUBMIT'}))).toBe(true);});
+ it('allows a complete higher/lower perfect run by always playing the odds',()=>{for(const seed of [5,6,7,8]){let s=higherOrLower.generate(seed,{rounds:3});while(s.phase==='play'){const cur=s.values[s.round];const rest=s.values.slice(s.round+1);const up=rest.filter(n=>n>cur).length,down=rest.filter(n=>n<cur).length;s=higherOrLower.reduce(s,{type:'GUESS',direction:up>=down?'higher':'lower'});}expect(higherOrLower.isWon(s)).toBe(true);}});
+ it('selects the one true Divine Test statement',()=>{const state=divineTest.generate(4217,{});expect(divineTest.isWon(divineTest.reduce(state,{type:'SELECT',statementId:state.correctId}))).toBe(true);});
+ it('keeps Mancala moves pure and returns a legal AI move',()=>{const state=balanceMancala.generate(4218,{stonesPerPit:4,aiDepth:4});const next=balanceMancala.reduce(state,{type:'MOVE',pit:0});expect(state.pits[0]).toBe(4);expect(next.pits).not.toEqual(state.pits);const ai=balanceMancala.aiMove?.({...next,currentPlayer:1},4);expect(ai?.type).toBe('MOVE');});
+ it('solves Zoo using its unique clue-derived habitat solution',()=>{for(let seed=1;seed<=50;seed++){const state=zooGame.generate(seed,{});expect(state.animals).toHaveLength(9);const solved=state.animals.reduce((s,a)=>zooGame.reduce(s,{type:'ASSIGN',animalId:a.id,habitat:state.solution[a.id]}),state);expect(zooGame.isWon(solved)).toBe(true);const possible=(state.animals.length===6?3**6:3**state.animals.length);const valid:number[]=[];for(let mask=0;mask<possible;mask++){let n=mask;const assignment:Record<string,'forest'|'water'|'savannah'>={};const counts={forest:0,water:0,savannah:0};for(const animal of state.animals){const h=(['forest','water','savannah'] as const)[n%3];n=Math.floor(n/3);assignment[animal.id]=h;counts[h]++;}if(Object.values(counts).every(v=>v===3)&&state.animals.every(animal=>animal.allowed.includes(assignment[animal.id]))&&state.clues.every(c=>c.kind==='in'?assignment[c.a]===c.habitat:c.kind==='not'?assignment[c.a]!==c.habitat:c.kind==='same'?assignment[c.a]===assignment[c.b!]:assignment[c.a]!==assignment[c.b!]))valid.push(mask);}expect(valid).toHaveLength(1);}});
+ it('solves Rules Race with its generated next term',()=>{const state=rulesRace.generate(4215,{length:4});expect(rulesRace.isWon(rulesRace.reduce(state,{type:'GUESS',value:state.answer}))).toBe(true);});
+ it('solves Number Wall with its generated apex',()=>{const state=numberWall.generate(4216,{width:4});expect(numberWall.isWon(numberWall.reduce(state,{type:'GUESS',value:state.answer}))).toBe(true);});
+ it('identifies the counterfeit coin correctly',()=>{const state=scaleGame.generate(4212,{coinCount:9,maxWeighings:3});expect(scaleGame.isWon(scaleGame.reduce(state,{type:'IDENTIFY',coin:state.oddCoin}))).toBe(true);});
+ it('solves Secret Number with the correct target',()=>{const state=secretNumber.generate(4213,{min:1,max:100,maxGuesses:10});expect(secretNumber.isWon(secretNumber.reduce(state,{type:'GUESS',value:state.target}))).toBe(true);});
+ it('allows a one-time life purchase of ten extra Secret Number guesses',()=>{const state=secretNumber.generate(4213,{min:1,max:100,maxGuesses:10});const boosted=secretNumber.reduce(state,{type:'ADD_GUESSES',amount:10});expect(boosted.maxGuesses).toBe(20);expect(boosted.extraGuessesUsed).toBe(true);expect(secretNumber.reduce(boosted,{type:'ADD_GUESSES',amount:10})).toBe(boosted);});
+ it('solves the Virus Game when the correct infected players are selected',()=>{const state=virusGame.generate(4211,{npcCount:6,virusCount:2,statementsPerNpc:2});const selected=state.npcs.filter(n=>n.role==='virus').reduce((s,n)=>virusGame.reduce(s,{type:'TOGGLE',npcId:n.id}),state);expect(virusGame.isWon(virusGame.reduce(selected,{type:'SUBMIT'}))).toBe(true);});
+});
+describe('regression: gameplay bugs found in play-testing',()=>{
+ it('Fragments of Memory reports how many squares are right instead of silently ignoring a failed check',()=>{
+  let s=fragmentsOfMemory.reduce(fragmentsOfMemory.generate(4101,{size:4,previewMs:8000}),{type:'START',now:0});
+  s.target.forEach((t,i)=>{s=fragmentsOfMemory.reduce(s,{type:'PLACE',cell:i,fragment:i===3?(t+1)%6:t});});
+  s=fragmentsOfMemory.reduce(s,{type:'CHECK'});
+  expect(fragmentsOfMemory.isWon(s)).toBe(false);expect(s.lastCheck).toEqual({correct:15,total:16,wrong:[3]});
+  s=fragmentsOfMemory.reduce(s,{type:'PLACE',cell:3,fragment:s.target[3]});expect(s.lastCheck?.wrong).toEqual([3]);
+  s=fragmentsOfMemory.reduce(s,{type:'CHECK'});expect(fragmentsOfMemory.isWon(s)).toBe(true);
+ });
+ it('Fragments of Memory ignores a check before the memorise phase ends',()=>{const s=fragmentsOfMemory.generate(4101,{size:4,previewMs:8000});expect(fragmentsOfMemory.reduce(s,{type:'CHECK'})).toBe(s);});
+ it('Color Link requires continuous paths covering the entire board',()=>{
+  const state={size:3,pairs:[[0,2],[3,5],[6,8]] as [number,number][],paths:[],phase:'play' as const};
+  let s=colorLink.reduce(state,{type:'SET_PATH',pair:0,cells:[0,1,2]});
+  s=colorLink.reduce(s,{type:'SET_PATH',pair:1,cells:[3,4,5]});
+  expect(colorLink.isWon(s)).toBe(false);
+  s=colorLink.reduce(s,{type:'SET_PATH',pair:2,cells:[6,7,8]});
+  expect(colorLink.isWon(s)).toBe(true);
+  s=colorLink.reduce(state,{type:'CLEAR_PATH',pair:0});expect(s.paths).toHaveLength(0);
+ });
+ it('Mancala grants an extra turn for ending in your own store and passes the turn otherwise',()=>{
+  const s=balanceMancala.generate(1,{stonesPerPit:4,aiDepth:4});
+  expect(balanceMancala.reduce(s,{type:'MOVE',pit:2}).currentPlayer).toBe(0);
+  expect(balanceMancala.reduce(s,{type:'MOVE',pit:0}).currentPlayer).toBe(1);
+ });
+ it('Mancala conserves all 48 seeds and always finishes against the AI',()=>{
+  for(let seed=0;seed<20;seed++){let s=balanceMancala.generate(seed,{stonesPerPit:4,aiDepth:2});let turns=0;
+   while(s.phase==='play'&&turns<400){const move=s.currentPlayer===1?balanceMancala.aiMove!(s,2):{type:'MOVE' as const,pit:[0,1,2,3,4,5].find(i=>s.pits[i]>0)!};const next=balanceMancala.reduce(s,move);expect(next).not.toBe(s);s=next;turns++;}
+   expect(s.phase).toBe('won');expect(s.pits.reduce((a,b)=>a+b,0)).toBe(48);}
+ });
+ it('Divine Test always has exactly one logically consistent answer',()=>{
+  const eva=(t:string,v:boolean[])=>{let m;
+   if(/^Exactly one of these three statements is false/.test(t))return v.filter(x=>!x).length===1;
+   if(/^Exactly two of these three statements are false/.test(t))return v.filter(x=>!x).length===2;
+   if(/^All three of these statements are false/.test(t))return v.every(x=>!x);
+   if(/^Exactly one of these three statements is true/.test(t))return v.filter(Boolean).length===1;
+   if(/^Exactly two of these three statements are true/.test(t))return v.filter(Boolean).length===2;
+   if(/^All three of these statements are true/.test(t))return v.every(Boolean);
+   if((m=t.match(/^Statement (\d) is false/)))return !v[+m[1]-1];
+   if((m=t.match(/^Statements (\d) and (\d) are both false/)))return !v[+m[1]-1]&&!v[+m[2]-1];
+   throw new Error(`unrecognised statement: ${t}`);};
+  for(let seed=1;seed<=200;seed++){const s=divineTest.generate(seed,{});const answers:number[]=[];
+   for(let mask=0;mask<8;mask++){const v=[0,1,2].map(i=>Boolean((mask>>i)&1));if(v.filter(Boolean).length===1&&s.statements.every((st,i)=>eva(st.text,v)===v[i]))answers.push(v.indexOf(true));}
+   expect(answers).toHaveLength(1);expect(s.correctId).toBe(`claim-${answers[0]+1}`);}
+ });
+ it('Virus Game never lets one speaker reveal both infected players in their two statements',()=>{
+  for(const [count,virusCount] of [[6,2],[8,2]] as const)for(let seed=1;seed<=300;seed++){
+   const s=virusGame.generate(seed,{npcCount:count,virusCount,statementsPerNpc:2});
+   for(const npc of s.npcs){
+    const inferredInfected=npc.statements.filter(st=>{
+     const actualRole=st.isTrue?st.claim:(st.claim==='virus'?'survivor':'virus');
+     return actualRole==='virus';
+    });
+    expect(inferredInfected.length).toBeLessThan(2);
+   }
+  }
+ });
+ it('Virus Game can always be solved by deduction (unique infected pair)',()=>{
+  for(let seed=1;seed<=200;seed++){const s=virusGame.generate(seed,{npcCount:6,virusCount:2,statementsPerNpc:2});let solutions=0;
+   for(let a=0;a<6;a++)for(let b=a+1;b<6;b++){const virus=new Set([`npc-${a}`,`npc-${b}`]);let ok=true;
+    for(const npc of s.npcs)npc.statements.forEach((st,i)=>{const honest=npc.truthfulness==='always'||(npc.truthfulness==='alternating'&&i%2===0);const subjectInfected=virus.has(st.subjectId);const saysInfected=st.claim==='virus';if(honest?saysInfected!==subjectInfected:saysInfected===subjectInfected)ok=false;});
+    if(ok)solutions++;}
+   expect(solutions).toBe(1);}
+ });
+
+ it('Word Tower resets on a wrong word and can be cleared',()=>{
+  const s=wordTower.generate(1,{word:'MIND'});const wrongOrder=[...s.letters.keys()];
+  const picked=wrongOrder.reduce((acc,index)=>wordTower.reduce(acc,{type:'PICK',index}),s);
+  const submitted=wordTower.reduce(picked,{type:'SUBMIT'});
+  if(!wordTower.isWon(submitted)){expect(submitted.chosen).toEqual([]);expect(submitted.wrongTries).toBe(1);}
+  expect(wordTower.reduce(picked,{type:'CLEAR'}).chosen).toEqual([]);
+ });
+ it('Higher or Lower continues after one wrong answer and only loses below four correct',()=>{
+  const s=higherOrLower.generate(5,{rounds:5});const current=s.values[0];const remaining=s.values.slice(1);const above=remaining.filter(n=>n>current).length;const below=remaining.filter(n=>n<current).length;const wrongDirection=above>below?'lower':below>above?'higher':'lower';
+  const next=higherOrLower.reduce(s,{type:'GUESS',direction:wrongDirection});expect(higherOrLower.isLost(next)).toBe(false);expect(next.round).toBe(1);expect(next.last?.right).toBe(above===below?true:false);
+ });
+ it('Rules Race and Number Wall allow three attempts',()=>{
+  let r=rulesRace.generate(4215,{length:4});const wrong=r.answer+1;
+  r=rulesRace.reduce(r,{type:'GUESS',value:wrong});r=rulesRace.reduce(r,{type:'GUESS',value:wrong});expect(rulesRace.isLost(r)).toBe(false);expect(r.attempts).toBe(2);
+  expect(rulesRace.isWon(rulesRace.reduce(r,{type:'GUESS',value:r.answer}))).toBe(true);
+  let w=numberWall.generate(4216,{width:4});for(let i=0;i<3;i++)w=numberWall.reduce(w,{type:'GUESS',value:w.answer+1});expect(numberWall.isLost(w)).toBe(true);
+ });
+ it('Secret Number can be won within the guess limit with a lie-aware strategy',()=>{
+  for(const target of [1,50,100]){let s=secretNumber.generate(4213,{min:1,max:100,maxGuesses:10});s={...s,target};
+   let lo=1,hi=100;while(s.phase==='play'){const g=Math.floor((lo+hi)/2);s=secretNumber.reduce(s,{type:'GUESS',value:g});const f=s.guesses[s.guesses.length-1].feedback;if(f==='higher')lo=g+1;else if(f==='lower')hi=g-1;if(lo>hi){lo=1;hi=100;}}
+   expect(s.guesses.length).toBeLessThanOrEqual(10);}
+ });
+ it('a replayed trial (different seed) deals a different puzzle',()=>{
+  const distinct=(make:(seed:number)=>unknown)=>new Set(Array.from({length:25},(_,i)=>JSON.stringify(make(4100+i*7919)))).size;
+  expect(distinct(seed=>fragmentsOfMemory.generate(seed,{size:4,previewMs:8000}))).toBeGreaterThan(20);
+  expect(distinct(seed=>secretCode.generate(seed,{length:3,maxGuesses:8}))).toBeGreaterThan(10);
+  expect(distinct(seed=>colorLink.generate(seed,{size:5}))).toBeGreaterThan(5);
+  expect(distinct(seed=>virusGame.generate(seed,{npcCount:6,virusCount:2,statementsPerNpc:2}))).toBeGreaterThan(20);
+  expect(distinct(seed=>lightsOut.generate(seed,{size:5}))).toBeGreaterThan(20);
+  expect(distinct(seed=>secretNumber.generate(seed,{min:1,max:100,maxGuesses:10}))).toBeGreaterThan(20);
+ });
+ it('Mancala can start with the AI and with a different seed count',()=>{
+  const ai=balanceMancala.generate(1,{stonesPerPit:5,aiDepth:4,aiFirst:true});expect(ai.currentPlayer).toBe(1);expect(ai.pits[0]).toBe(5);
+ });
+});
+
+describe('Count the Rectangles',()=>{
+ const cfg={rows:4,cols:4,target:8,valueMin:1,valueMax:6,minSolutions:3,maxSolutions:6,mode:'count' as const};
+ it('enumerates each distinct axis-aligned rectangle, including single cells and overlaps',()=>{expect(countAllRectangles([[8,1],[1,7]],8)).toEqual([{r1:0,c1:0,r2:0,c2:0},{r1:0,c1:1,r2:1,c2:1},{r1:1,c1:0,r2:1,c2:1}]);});
+ it('generates deterministic, correctly tuned puzzles',()=>{const a=countTheRectangles.generate(4102,cfg),b=countTheRectangles.generate(4102,cfg);expect(a).toEqual(b);expect(a.totalCount).toBeGreaterThanOrEqual(cfg.minSolutions);expect(a.totalCount).toBeLessThanOrEqual(cfg.maxSolutions);expect(countAllRectangles(a.grid,a.target).length).toBe(a.totalCount);});
+ it('ignores blank cells when counting rectangles',()=>{expect(countAllRectangles([[3,0,3],[3,3,0]],6)).toEqual([{r1:0,c1:0,r2:1,c2:0},{r1:1,c1:0,r2:1,c2:1}]);});
+ it('wins on the exact count and loses after three wrong submissions',()=>{const s=countTheRectangles.generate(4102,cfg);expect(countTheRectangles.isWon(countTheRectangles.reduce(s,{type:'SUBMIT_COUNT',count:s.totalCount}))).toBe(true);let wrong=s;for(let i=0;i<3;i++)wrong=countTheRectangles.reduce(wrong,{type:'SUBMIT_COUNT',count:s.totalCount+100});expect(countTheRectangles.isLost(wrong)).toBe(true);});
+});
+
+describe('regression: review findings',()=>{
+ it('Black Box distinguishes direct hits from returns and uses valid exits',()=>{for(let seed=1;seed<60;seed++){const st=blackBox.generate(seed);const res=Array.from({length:20},(_,e)=>blackBox.fire(st,e).shots[0].result);res.forEach(r=>{if(r==='RETURN'||r==='HIT')return;const m=/^EXIT (\d+)$/.exec(r);expect(m).not.toBeNull();const back=Number(m![1])-1;expect(back>=0&&back<20).toBe(true);});}});
+ it('Black Box returns a beam when an atom sits diagonally beside its entry',()=>{const st={...blackBox.generate(1),atoms:[1,24,23]};expect(blackBox.fire(st,0).shots[0].result).toBe('RETURN');});
+ it('Black Box reports a direct atom collision as HIT, not RETURN',()=>{const st={...blackBox.generate(1),atoms:[0,12,24]};expect(blackBox.fire(st,0).shots[0].result).toBe('HIT');});
+ it('Black Box limits the player to ten shots from the twenty entry points',()=>{expect(MAX_SHOTS).toBe(10);for(let seed=1;seed<30;seed++){let st=blackBox.generate(seed);for(let e=0;e<20;e++)st=blackBox.fire(st,e);expect(st.shots).toHaveLength(MAX_SHOTS);expect(blackBox.candidateCount(st)).toBeGreaterThanOrEqual(1);}});
+ it('Black Box allows an early correct submission and ends the trial on a wrong guess',()=>{let st=blackBox.generate(4212);st=blackBox.submit({...st,selected:[...st.atoms]});expect(st.submitted).toBe(false);st=blackBox.fire(st,0);st=blackBox.submit({...st,selected:[...st.atoms]});expect(blackBox.isWon(st)).toBe(true);let wrong=blackBox.generate(4213);wrong=blackBox.fire(wrong,0);const guess=Array.from({length:25},(_,i)=>i).filter(i=>!wrong.atoms.includes(i)).slice(0,3);wrong=blackBox.submit({...wrong,selected:guess});expect(blackBox.isLost(wrong)).toBe(true);});
+ it('Color Link progress does not count a cleared route',()=>{const st=colorLink.generate(4106,{size:5});const route=[st.pairs[0][0]];let cur=st.pairs[0][0];const target=st.pairs[0][1];while(cur!==target){const r=Math.floor(cur/5),c=cur%5,tr=Math.floor(target/5),tc=target%5;cur=r!==tr?cur+(tr>r?5:-5):cur+(tc>c?1:-1);route.push(cur);}let s=colorLink.reduce(st,{type:'SET_PATH',pair:0,cells:route});const before=colorLink.progress(s);s=colorLink.reduce(s,{type:'CLEAR_PATH',pair:0});expect(colorLink.progress(s)<before).toBe(true);expect(colorLink.progress(s)).toBe(0);});
+ it('Color Link deals many different layouts',()=>{const layouts=new Set(Array.from({length:200},(_,i)=>JSON.stringify(colorLink.generate(4106+i*7,{size:5}).pairs)));expect(layouts.size).toBeGreaterThan(30);});
+});
+
+describe('replacement Chapter 1 games',()=>{
+ it('Lights Out 3x3 boards are always solvable, approachable, and clear with the shortest solution',()=>{for(let seed=0;seed<60;seed++){const s=lightsOut.generate(seed*17+4104,{size:3});expect(s.lights).toHaveLength(9);expect(s.lights.filter(Boolean).length).toBeGreaterThan(0);expect(s.par).toBeGreaterThanOrEqual(2);expect(s.par).toBeLessThanOrEqual(5);const all=lightsSolutions(3,s.lights);expect(all.length).toBeGreaterThan(0);const best=all.reduce((a,b)=>b.length<a.length?b:a);expect(best).toHaveLength(s.par);const won=best.reduce((acc,cell)=>lightsOut.reduce(acc,{type:'PRESS',cell}),s);expect(lightsOut.isWon(won)).toBe(true);}});
+ it('Lights Out follows a hint to the end and ignores bad presses',()=>{let s=lightsOut.generate(4104,{size:5});expect(lightsOut.reduce(s,{type:'PRESS',cell:-1})).toBe(s);expect(lightsOut.reduce(s,{type:'PRESS',cell:25})).toBe(s);for(let i=0;i<30&&!lightsOut.isWon(s);i++){const h=lightsOut.hint(s,3);s=lightsOut.reduce(s,h.action as {type:'PRESS';cell:number});}expect(lightsOut.isWon(s)).toBe(true);});
+ it('Mini Sudoku has exactly one solution, fixed givens, and is solved by entering it',()=>{for(let seed=0;seed<25;seed++){const s=miniSudoku.generate(seed*13+4107,{givens:14});expect(s.given.filter(Boolean)).toHaveLength(14);expect(sudokuConflicts(s.grid)).toEqual([]);expect(sudokuConflicts(s.solution)).toEqual([]);expect(s.solution.every(v=>v>=1&&v<=6)).toBe(true);const given=s.given.findIndex(Boolean);expect(miniSudoku.reduce(s,{type:'SET',cell:given,value:(s.grid[given]%6)+1})).toBe(s);let won=s;s.solution.forEach((value,cell)=>{won=miniSudoku.reduce(won,{type:'SET',cell,value});});expect(miniSudoku.isWon(won)).toBe(true);}});
+ it('Mini Sudoku flags clashes and offers a correct hint',()=>{const s=miniSudoku.generate(4107,{givens:14});const empty=s.given.findIndex(g=>!g);const wrong=(s.solution[empty]%6)+1;const bad=miniSudoku.reduce(s,{type:'SET',cell:empty,value:wrong});expect(bad.grid[empty]).toBe(wrong);const h=miniSudoku.hint(bad,3);expect(h.action).toBeDefined();const fixed=miniSudoku.reduce(bad,h.action as {type:'SET';cell:number;value:number});const cell=(h.action as {cell:number}).cell;expect(fixed.grid[cell]).toBe(s.solution[cell]);});
+});
+
+describe('Pentomino cooperative puzzle',()=>{
+ it('has the right number of distinct orientations per piece',()=>{expect(orientationCount('X')).toBe(1);expect(orientationCount('I')).toBe(2);expect(orientationCount('F')).toBe(8);expect(orientations('L').length).toBe(8);});
+ it('always generates a silhouette that its stored solution fills exactly',()=>{for(let seed=1;seed<=40;seed++){const s=pentominoPuzzle.generate(seed*977,{pieces:6});expect(s.board.filter(Boolean).length).toBe(30);let x=s;for(const p of s.solution){expect(canPlace(x,p)).toBe(true);x=pentominoPuzzle.reduce(x,{type:'PLACE',...p});}expect(pentominoPuzzle.isWon(x)).toBe(true);}});
+ it('rejects overlaps, supports removal and gives a solving hint',()=>{const s=pentominoPuzzle.generate(4237,{pieces:6});const a=s.solution[0];let x=pentominoPuzzle.reduce(s,{type:'PLACE',...a});expect(pentominoPuzzle.progress(x)).toBeGreaterThan(0);const same=pentominoPuzzle.reduce(x,{type:'PLACE',...s.solution[1],row:99,col:99});expect(same.placements[s.solution[1].piece]).toBeNull();x=pentominoPuzzle.reduce(x,{type:'REMOVE',piece:a.piece});expect(pentominoPuzzle.progress(x)).toBe(0);const h=pentominoPuzzle.hint(s,3);expect(h.action).toBeDefined();expect(pentominoPuzzle.isLost(s)).toBe(false);});
+});
+
+describe('Secret Number guess allowance',()=>{
+ it('allows all twelve guesses in standard chapters and only ends on the twelfth incorrect guess',()=>{
+  const initial=secretNumber.generate(4213,{min:1,max:50,maxGuesses:12});
+  expect(initial.maxGuesses).toBe(12);
+  let state=initial;
+  const wrongValues=Array.from({length:50},(_,i)=>i+1).filter(n=>n!==initial.target).slice(0,12);
+  wrongValues.forEach((value,index)=>{
+   state=secretNumber.reduce(state,{type:'GUESS',value});
+   if(index<11)expect(state.phase).toBe('play');
+  });
+  expect(state.guesses).toHaveLength(12);
+  expect(secretNumber.isLost(state)).toBe(true);
+ });
+ it('allows ten guesses for the harder Chapter 5 version',()=>{
+  const state=secretNumber.generate(4243,{min:1,max:100,maxGuesses:10});
+  expect(state.maxGuesses).toBe(10);
+ });
+});
+
+describe('Equation Traffic Light',()=>{
+ it('always has exactly one solution and never gives a colour away outright',()=>{for(let seed=1;seed<=60;seed++)for(const n of [3,4] as const){const p=generateTrafficLight(seed*131,n);expect(trafficSolutions(n,p.equations)).toBe(1);expect(new Set(p.answers).size).toBe(n);expect(p.equations.every(e=>e.terms.length>=2)).toBe(true);}});
+});

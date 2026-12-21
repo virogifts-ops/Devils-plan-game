@@ -1,0 +1,635 @@
+import * as React from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { PentominoGame } from './pentomino/PentominoGame';
+import { generateTrafficLight } from './traffic-light';
+import { miniSudoku, conflicts as sudokuConflicts, SUDOKU_SIZE } from './mini-sudoku';
+
+type Props = { gameId: string; seed: number; difficulty?: number; onWin: () => void; onLose?: () => void };
+const rngFor = (seed:number) => { let x=seed>>>0; return () => { x+=0x6D2B79F5; let t=x; t=Math.imul(t^(t>>>15),t|1); t^=t+Math.imul(t^(t>>>7),t|61); return ((t^(t>>>14))>>>0)/4294967296; }; };
+function knightTour(_seed:number,target:number) {
+ // A complete legal 5×5 open knight tour, beginning at the fixed start square.
+ const fullTour=[0,7,4,13,24,17,20,11,2,5,16,23,14,3,6,15,22,19,8,1,10,21,12,9,18];
+ return fullTour.slice(0,target);
+}
+function KnightTour({seed,onWin}:{seed:number;onWin:()=>void}) {
+ const target=25;
+ const tour=useMemo(()=>knightTour(seed,target),[seed,target]); const [path,setPath]=useState<number[]>([tour[0]]); const [message,setMessage]=useState(`Start is fixed. Visit ${target} different squares using legal knight moves. Visit every square on the board exactly once.`);
+ const valid=(a:number,b:number)=>{const dr=Math.abs(Math.floor(a/5)-Math.floor(b/5)),dc=Math.abs(a%5-b%5);return dr*dc===2;};
+ const stuck=(visited:number[])=>visited.length<target&&!Array.from({length:25},(_,i)=>i).some(i=>!visited.includes(i)&&valid(visited[visited.length-1],i));
+ function undo(){if(path.length<=1||path.length===target)return;const next=path.slice(0,-1);setPath(next);setMessage(`${next.length} of ${target} squares visited. Last move undone.`);}
+ function tap(i:number){if(path.length===target)return;if(path.includes(i)){setMessage('That square has already been visited.');return;}if(!valid(path[path.length-1],i)){setMessage('A knight moves two squares one way and one square sideways.');return;}const next=[...path,i];setPath(next);if(next.length===target){setMessage(`Challenge complete! You reached ${target} squares.`);onWin();}else if(stuck(next))setMessage(`${next.length} of ${target} squares visited, and the knight has no legal move left. Press UNDO to step back.`);else setMessage(`${next.length} of ${target} squares visited. Keep going.`);}
+ return <><p className="instruction">Move like a chess knight: two squares in one direction, then one at a right angle. Visit all 25 squares exactly once. Each square is labelled A–Y; the small corner number shows the move order.</p><div style={{display:'grid',gridTemplateColumns:'repeat(5,minmax(0,1fr))',gap:5,maxWidth:390,margin:'18px auto'}}>{Array.from({length:25},(_,i)=><button key={i} onClick={()=>tap(i)} disabled={path.includes(i)} style={{aspectRatio:'1',borderRadius:8,border:'1px solid #68736c',background:path.includes(i)?'#829c84':(Math.floor(i/5)+i%5)%2?'#293a34':'#40534a',color:'#fff',fontWeight:700,fontSize:17,position:'relative'}}><span>{String.fromCharCode(65+i)}</span>{path.includes(i)&&<small style={{position:'absolute',top:3,right:5,fontSize:10,lineHeight:1,background:'#17251e',color:'#fff',borderRadius:8,padding:'3px 5px'}}>{path.indexOf(i)+1}</small>}</button>)}</div><p className="instruction" aria-live="polite">{message}</p><p className="instruction">{path.length}/{target} visited</p><button className="subtle-button" onClick={undo} disabled={path.length<=1||path.length===target}>UNDO LAST MOVE</button></>;
+}
+function TheHeist({seed,difficulty=6,onWin,onLose}:{seed:number;difficulty?:number;onWin:()=>void;onLose?:()=>void}) {
+ const side=7,start=42,exit=6,keyCells=[8,40],switchCell=38,moveLimit=difficulty>=10?34:40,alarmLimit=3;
+ const patrols=useMemo(()=>{const shift=seed%7,rotate=(route:number[])=>route.map((_,i)=>route[(i+shift)%route.length]);const routes=[rotate([16,17,18,25,32,31,30,23]),rotate([10,11,12,19,26,33,32,25])];if(difficulty>=10)routes.push(rotate([11,12,19,26,33,32,25,18]));return routes;},[seed,difficulty]);
+ const [player,setPlayer]=useState(start),[guards,setGuards]=useState<number[]>(()=>patrols.map(route=>route[0])),[turn,setTurn]=useState(0),[keys,setKeys]=useState<number[]>([]),[securityOff,setSecurityOff]=useState(false),[alarms,setAlarms]=useState(0),[message,setMessage]=useState('Start at A1. Tap one square next to YOU to move. Collect both blue keycards.'),[finished,setFinished]=useState(false);
+ const label=(cell:number)=>String.fromCharCode(65+cell%side)+(side-Math.floor(cell/side)),wallCells=new Set([1,3,15,29,45,47]);
+ function advance(nextPlayer:number,action:'move'|'disable'='move'){const nextTurn=turn+1,nextGuards=patrols.map(route=>route[nextTurn%route.length]),caught=nextGuards.includes(nextPlayer)||guards.includes(nextPlayer);setTurn(nextTurn);setGuards(nextGuards);if(caught){const count=alarms+1;setAlarms(count);setPlayer(start);setMessage(count>=alarmLimit?'Three alarms: the heist has failed.':'A guard caught you. You return to A1; keycards stay collected. Study the red guard squares and choose another route.');if(count>=alarmLimit){setFinished(true);onLose?.();}return;}setPlayer(nextPlayer);if(action==='disable'){setSecurityOff(true);if(nextTurn>=moveLimit){setMessage('Security disabled, but you used your final move. Heist failed.');setFinished(true);onLose?.();}else setMessage('Security disabled! Now reach the EXIT at G7.');return;}if(keyCells.includes(nextPlayer)&&!keys.includes(nextPlayer)){const next=[...keys,nextPlayer];setKeys(next);setMessage(next.length===2?'Both keycards collected. Go to the purple console at D2 and press DISABLE SECURITY.':'Keycard collected at '+label(nextPlayer)+'. Now collect the other one at '+label(keyCells.find(k=>!next.includes(k))!)+'.');}else setMessage('Move '+nextTurn+'/'+moveLimit+'. Guards moved too. Check their red squares.');if(nextPlayer===exit){if(keys.length===2&&securityOff){setMessage('You escaped with both keycards and security disabled. Heist complete.');setFinished(true);onWin();return;}setMessage('Exit locked. Collect both keycards and disable security at D2 first.');}if(nextTurn>=moveLimit){setMessage('Move limit reached. Heist failed.');setFinished(true);onLose?.();}}
+ function move(cell:number){if(finished||turn>=moveLimit)return;const r=Math.floor(player/side),c=player%side,nr=Math.floor(cell/side),nc=cell%side;if(Math.abs(r-nr)+Math.abs(c-nc)!==1){setMessage('Move exactly one square: up, down, left or right. Tap a square directly beside YOU.');return;}if(wallCells.has(cell)){setMessage('That square is a wall (■). Move around it.');return;}if(cell===24&&keys.length<2){setMessage('The checkpoint at D4 is locked. Collect both keycards first.');return;}if(guards.includes(cell)){setMessage('A guard is standing there. Do not move onto a red G square.');return;}advance(cell);}
+ function disableSecurity(){if(finished||securityOff)return;if(player!==switchCell){setMessage('The purple console is at D2. Move YOU onto D2 first.');return;}if(keys.length<2){setMessage('The console needs both keycards. Collect B6 and E2 first.');return;}advance(player,'disable');}
+ function reset(){setPlayer(start);setGuards(patrols.map(route=>route[0]));setTurn(0);setKeys([]);setSecurityOff(false);setAlarms(0);setFinished(false);setMessage('Restarted. You begin at A1. Collect the blue keycards at B6 and E2.');}
+ return <>
+ <div className="panel-intro"><strong>THE HEIST</strong><span> · {difficulty>=10?'ADVANCED SECURITY':'SECURITY FACILITY'}</span></div>
+ <p className="instruction">You are the gold YOU marker, starting at A1. Collect the two blue keycards at B6 and E2, stand on the purple console at D2 and press DISABLE SECURITY, then escape at G7. Tap a square directly next to YOU to move one step. Guards also move after every step.</p>
+ <div style={{display:'grid',gridTemplateColumns:'repeat(4,minmax(0,1fr))',gap:5,margin:'12px 0',fontSize:11,textAlign:'center'}}><div>KEYCARDS<br/><b>{keys.length}/2</b></div><div>ALARMS<br/><b>{alarms}/{alarmLimit}</b></div><div>MOVES<br/><b>{turn}/{moveLimit}</b></div><div>SECURITY<br/><b>{securityOff?'OFF':'ON'}</b></div></div>
+ <div style={{display:'grid',gridTemplateColumns:'repeat(8,minmax(0,1fr))',gap:3,width:'min(100%,420px)',margin:'12px auto',textAlign:'center'}}>
+ <span/>{Array.from({length:7},(_,c)=><b key={'c'+c} style={{fontSize:12,color:'#d5c7a6'}}>{String.fromCharCode(65+c)}</b>)}
+ {Array.from({length:49},(_,cell)=>{const r=Math.floor(cell/7),c=cell%7,isPlayer=player===cell,isGuard=guards.includes(cell),ki=keyCells.indexOf(cell),isExit=cell===exit,isConsole=cell===switchCell,isDoor=cell===24,isWall=wallCells.has(cell),bg=isPlayer?'#d1b36d':isGuard?'#a94d48':isExit?'#c9ad68':ki>=0?'#477f9a':isConsole?'#8065a7':isDoor?'#687e70':isWall?'#111713':'#34463d';return <React.Fragment key={cell}>{c===0&&<b style={{display:'grid',placeItems:'center',fontSize:12,color:'#d5c7a6'}}>{7-r}</b>}<button onClick={()=>move(cell)} disabled={finished||turn>=moveLimit||isPlayer||isWall} aria-label={label(cell)} style={{aspectRatio:'1',minWidth:0,padding:1,borderRadius:5,border:'1px solid #75877a',background:bg,color:'#fff',fontWeight:900,fontSize:cell===start||isExit?8:13}}>{isPlayer?'YOU':isGuard?'G':isExit?'EXIT':ki>=0?(keys.includes(cell)?'✓':'KEY'):isConsole?(securityOff?'OFF':'SYS'):isDoor?(keys.length===2?'OPEN':'LOCK'):isWall?'■':''}</button></React.Fragment>;})}
+ </div>
+ <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:6,fontSize:11,margin:'8px 0 12px'}}><span>GOLD YOU = your position</span><span>RED G = guard</span><span>BLUE KEY = keycard</span><span>PURPLE SYS = console</span><span>GOLD EXIT = escape</span><span>BLACK ■ = wall</span></div>
+ <div style={{padding:12,border:'1px solid #74634a',borderRadius:8,margin:'10px 0',background:'#211d18'}}><strong style={{fontSize:12}}>YOUR OBJECTIVE — IN ORDER</strong><ol style={{margin:'8px 0 0',paddingLeft:20,fontSize:13,lineHeight:1.7}}><li>{keys.includes(keyCells[0])?'✓':'○'} Collect keycard at B6.</li><li>{keys.includes(keyCells[1])?'✓':'○'} Collect keycard at E2.</li><li>{securityOff?'✓':'○'} Stand on D2 and press DISABLE SECURITY.</li><li>{player===exit&&securityOff?'✓':'○'} Reach EXIT at G7.</li></ol></div>
+ <p className="instruction" aria-live="polite">{message}</p>
+ <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}><button className="primary-button" onClick={disableSecurity} disabled={finished||securityOff||player!==switchCell||keys.length<2}>DISABLE SECURITY</button><button className="subtle-button" onClick={reset}>RESTART HEIST</button></div>
+ <p className="instruction">GUARDS: {guards.map((g,i)=>'Guard '+(i+1)+' at '+label(g)).join(' · ')}. They move after every step. Avoid red G squares.</p>
+ </>;
+}
+function CountCubes({seed,difficulty=7,advanced=false,onWin,onLose}:{seed:number;difficulty?:number;advanced?:boolean;onWin:()=>void;onLose?:()=>void}) {
+ // The advanced variant expands the field and increases the range of stack heights.
+ // The full volume exists, but perspective hides many cubes; rotation helps inspection.
+ const side=advanced?6:(difficulty>=7?5:4);
+ const heights=useMemo(()=>{
+  if(advanced){
+   // Four identical 3×3 chunks. Each chunk repeats the same simple 1–3 stack pattern.
+   const pattern=[1,2,3,2,3,1,3,1,2];
+   return Array.from({length:side*side},(_,i)=>{
+    const x=i%side,y=Math.floor(i/side);
+    return pattern[(y%3)*3+(x%3)];
+   });
+  }
+  const r=rngFor(seed);
+  return Array.from({length:side*side},(_,i)=>{
+   const x=i%side,y=Math.floor(i/side);
+   const centre=(side-1)/2;
+   const ridge=Math.max(0,Math.ceil(3-Math.abs(x-centre)-Math.abs(y-centre)));
+   return 3+Math.floor(r()*3)+Math.floor(ridge/2);
+  });
+ },[seed,side,advanced]);
+ const total=heights.reduce((sum,h)=>sum+h,0);
+ const [answer,setAnswer]=useState('');
+ const [tries,setTries]=useState(0);
+ const timeLimit=advanced?300:90;const [secondsLeft,setSecondsLeft]=useState(timeLimit);
+ const [paused,setPaused]=useState(false);
+ const [message,setMessage]=useState('Study the sculpture as it turns. Work out the cubes hidden behind the visible faces.');
+ useEffect(()=>{if(tries>0||secondsLeft<=0)return;const timer=window.setInterval(()=>setSecondsLeft(v=>Math.max(0,v-1)),1000);return()=>window.clearInterval(timer);},[tries,secondsLeft]);
+ useEffect(()=>{if(secondsLeft===0&&tries===0){setTries(1);setMessage(`Time is up. You did not count the hidden cubes before the ${timeLimit/60}-minute limit.`);onLose?.();}},[secondsLeft,tries,onLose]);
+ const cube=advanced?25:30;
+ const cubes=useMemo(()=>heights.flatMap((height,index)=>{
+  const x=index%side,y=Math.floor(index/side);
+  return Array.from({length:height},(_,z)=>({x,y,z,key:`${x}-${y}-${z}`}));
+ }),[heights,side]);
+ function submit(){
+  const n=Number(answer);
+  if(!answer||!Number.isInteger(n)||tries>0)return;
+  if(n===total){setMessage('Correct. You reconstructed the hidden volume.');onWin();}
+  else{setTries(1);setMessage(`Incorrect. The sculpture contained ${total} cubes. The trial is over.`);onLose?.();}
+ }
+ const face=(name:string,transform:string)=> <span className={`cube-face ${name}`} style={{transform}}/>;
+ return <>
+  <div className="panel-intro"><strong>{advanced?'COUNT THE CUBES — ADVANCED':'COUNT THE CUBES'}</strong></div>
+  <p className="instruction">{advanced?'This 6 × 6 sculpture is built from four identical 3 × 3 chunks. The stack heights repeat in the same pattern in each chunk. Work out one chunk, then multiply by four. You have five minutes and one attempt.':'A solid sculpture made from unit cubes is rotating slowly. Count every cube, including those hidden behind the visible faces. You have one attempt.'}</p>
+  <style>{`
+   .cube-scene{height:410px;max-width:100%;width:100%;display:grid;place-items:center;perspective:850px;overflow:hidden;background:radial-gradient(ellipse at center,#33443b 0%,#17231e 72%);border:1px solid #596b5e;border-radius:14px;margin:14px auto}
+   .cube-rotator{position:relative;top:42px;width:1px;height:1px;transform-style:preserve-3d;animation:cube-slow-turn 26s linear infinite}
+   .cube-rotator.paused{animation-play-state:paused}
+   @keyframes cube-slow-turn{from{transform:rotateX(-22deg) rotateY(0deg)}to{transform:rotateX(-22deg) rotateY(360deg)}}
+   .cubelet{position:absolute;width:${cube}px;height:${cube}px;transform-style:preserve-3d}
+   .cube-face{position:absolute;display:block;width:${cube}px;height:${cube}px;border:1px solid #34463d;background:#9eaf9a;backface-visibility:hidden;box-shadow:inset 0 0 0 1px #ffffff18}
+   .cube-face.front{background:#aebda4}
+   .cube-face.right{background:#718b78}
+   .cube-face.left{background:#829b86}
+   .cube-face.top{background:#d0d4b5}
+   .cube-face.bottom{background:#52695b}
+   .cube-face.back{background:#657d6d}
+   @media(max-width:520px){.cube-scene{height:360px}.cube-rotator{top:34px}}
+  `}</style>
+  <div className="cube-scene" aria-label="Slowly rotating three-dimensional sculpture made of cubes">
+   <div className={`cube-rotator ${paused?'paused':''}`}>
+    {cubes.map(c=><div className="cubelet" key={c.key} style={{transform:`translate3d(${(c.x-(side-1)/2)*cube}px,${-c.z*cube}px,${(c.y-(side-1)/2)*cube}px)`}}>
+     {face('front',`translateZ(${cube/2}px)`)}
+     {face('back',`rotateY(180deg) translateZ(${cube/2}px)`)}
+     {face('right',`rotateY(90deg) translateZ(${cube/2}px)`)}
+     {face('left',`rotateY(-90deg) translateZ(${cube/2}px)`)}
+     {face('top',`rotateX(90deg) translateZ(${cube/2}px)`)}
+     {face('bottom',`rotateX(-90deg) translateZ(${cube/2}px)`)}
+    </div>)}
+   </div>
+  </div>
+  <div className="cube-timer" role="timer" aria-live="off"><span>TIME REMAINING</span><strong className={secondsLeft<=10?'urgent':''}>{String(Math.floor(secondsLeft/60)).padStart(2,'0')}:{String(secondsLeft%60).padStart(2,'0')}</strong></div>
+  <div className="timer-track"><div className="timer-fill" style={{width:`${secondsLeft/timeLimit*100}%`}}/></div>
+  <button className="subtle-button" onClick={()=>setPaused(v=>!v)}>{paused?'RESUME ROTATION':'PAUSE ROTATION'}</button>
+  <div className="number-entry"><input type="number" inputMode="numeric" value={answer} onChange={e=>setAnswer(e.target.value)} placeholder="Total number of cubes"/><button className="primary-button" disabled={!answer||tries>0||secondsLeft===0} onClick={submit}>SUBMIT</button></div>
+  <p className="instruction" aria-live="polite">{message}</p>
+  <p className="instruction">ONE ATTEMPT · {Math.floor(timeLimit/60)} MINUTES · {side*side} STACKS · INSPECT ALL ANGLES BEFORE ANSWERING</p>
+ </>;
+}
+function EquationPyramid({seed,onWin,onLose}:{seed:number;onWin:()=>void;onLose?:()=>void}) {
+ const vals=useMemo(()=>{const r=rngFor(seed);const b=Array.from({length:4},()=>2+Math.floor(r()*8));const rows=[b];while(rows[rows.length-1].length>1){const prev=rows[rows.length-1];rows.push(prev.slice(0,-1).map((v,i)=>v+prev[i+1]));}return rows;},[seed]);
+ const blanks=[{r:0,c:1},{r:0,c:3}];const [answers,setAnswers]=useState(['','']);const [tries,setTries]=useState(0);const [message,setMessage]=useState('Every brick is the sum of the two bricks directly beneath it.');
+ function submit(){if(answers.some(x=>x===''))return;const ok=answers.every((v,i)=>Number(v)===vals[0][blanks[i].c]);if(ok){onWin();setMessage('Both missing bricks are correct.');}else{const next=tries+1;setTries(next);setMessage(`Not quite. ${Math.max(0,3-next)} attempts remain. Check the two supporting bricks and work upwards.`);if(next>=3)onLose?.();}setAnswers(['','']);}
+ return <><p className="instruction">Each brick equals the sum of the two bricks directly beneath it. Find the two missing numbers in the bottom row.</p><div style={{display:'flex',flexDirection:'column',alignItems:'center',gap:7,margin:'20px auto'}}>{[...vals].reverse().map((row,ri)=>{const actualRow=3-ri;return <div key={ri} style={{display:'flex',gap:6}}>{row.map((v,c)=>{const blank=actualRow===0&&blanks.some(b=>b.c===c);return <div key={c} style={{width:54,height:43,display:'grid',placeItems:'center',border:'1px solid #829184',borderRadius:6,background:blank?'#263b32':'#a6b39e',color:blank?'#fff':'#18251d',fontWeight:800}}>{blank?'?':v}</div>;})}</div>;})}</div><div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}>{blanks.map((_,i)=><input key={i} type="number" inputMode="numeric" value={answers[i]} onChange={e=>setAnswers(a=>a.map((v,j)=>j===i?e.target.value:v))} placeholder={`Missing ${i+1}`}/>)}</div><button className="primary-button full" disabled={answers.some(x=>x==='')||tries>=3} onClick={submit}>CHECK PYRAMID</button><p className="instruction" aria-live="polite">{message} · CHECKS USED {tries}</p></>;
+}
+function MagicSquare({seed,onWin,onLose}:{seed:number;onWin:()=>void;onLose?:()=>void}) {
+ const grid=useMemo(()=>{const n=7,a=Array.from({length:n},()=>Array(n).fill(0));let r=0,c=Math.floor(n/2);for(let k=1;k<=n*n;k++){a[r][c]=k;const nr=(r-1+n)%n,nc=(c+1)%n;if(a[nr][nc])r=(r+1)%n;else{r=nr;c=nc;}}
+  // Rotations and reflections keep a magic square magic, so each attempt looks different.
+  const q=rngFor(seed+1);const flipR=q()<.5,flipC=q()<.5,swap=q()<.5;const out:number[]=[];
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){let yy=flipR?n-1-y:y,xx=flipC?n-1-x:x;if(swap)[yy,xx]=[xx,yy];out.push(a[yy][xx]);}return out;},[seed]);
+ const hidden=useMemo(()=>{const r=rngFor(seed);const lines:number[][]=[];for(let i=0;i<7;i++){lines.push(Array.from({length:7},(_,k)=>i*7+k),Array.from({length:7},(_,k)=>k*7+i));}lines.push(Array.from({length:7},(_,k)=>k*8),Array.from({length:7},(_,k)=>k*6+6));
+  // Only keep blank sets that can be recovered one line at a time, so the puzzle always has a pure-arithmetic solution.
+  for(;;){const s=new Set<number>();while(s.size<8)s.add(Math.floor(r()*49));const left=new Set(s);let moved=true;while(moved&&left.size){moved=false;for(const l of lines){const u=l.filter(i=>left.has(i));if(u.length===1){left.delete(u[0]);moved=true;}}}if(!left.size)return [...s];}},[seed]);
+ const [answers,setAnswers]=useState<Record<number,string>>({});const [tries,setTries]=useState(0);const [message,setMessage]=useState('Complete the eight missing numbers. Every row, column and long diagonal totals 175.');
+ function submit(){if(hidden.some(i=>answers[i]===undefined||answers[i]===''))return;const ok=hidden.every(i=>Number(answers[i])===grid[i]);if(ok){onWin();setMessage('Perfect — every missing number is correct.');}else{const next=tries+1;setTries(next);setMessage(`Not quite. ${Math.max(0,3-next)} attempts remain. Check the row and column totals.`);if(next>=3)onLose?.();}}
+ return <><p className="instruction">Fill the eight missing cells in this 7 × 7 magic square. Each row and column totals 175; the two main diagonals do too. Use each number from 1 to 49 once.</p><div style={{display:'grid',gridTemplateColumns:'repeat(7,minmax(0,1fr))',gap:3,maxWidth:420,margin:'16px auto'}}>{grid.map((v,i)=>hidden.includes(i)?<input key={i} aria-label={`Row ${Math.floor(i/7)+1}, column ${i%7+1}`} inputMode="numeric" type="number" value={answers[i]||''} onChange={e=>setAnswers(a=>({...a,[i]:e.target.value}))} style={{minWidth:0,width:'100%',aspectRatio:'1',padding:0,textAlign:'center',borderRadius:4}}/>:<div key={i} style={{display:'grid',placeItems:'center',aspectRatio:'1',background:'#9eae9a',color:'#17231b',borderRadius:4,fontWeight:700,fontSize:13}}>{v}</div>)}</div><button className="primary-button full" disabled={hidden.some(i=>!answers[i])||tries>=3} onClick={submit}>CHECK MAGIC SQUARE</button><p className="instruction" aria-live="polite">{message} · ATTEMPTS USED {tries}/3</p></>;
+}
+
+function BigSmallGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
+ const [choice,setChoice]=useState<'HIGH'|'LOW'|null>(null);const [tries,setTries]=useState(0);const [message,setMessage]=useState('Count the 36 equally likely dice outcomes. Which category has more combinations?');
+ const submit=()=>{if(!choice)return;if(choice==='HIGH'){setMessage('Correct. Totals of 7–12 occur in 21 of the 36 outcomes.');onWin();}else{const next=tries+1;setTries(next);setMessage(`Not quite. LOW has fewer combinations. ${Math.max(0,3-next)} attempts remain.`);setChoice(null);if(next>=3)onLose?.();}};
+ return <><p className="instruction">Two fair six-sided dice are rolled. HIGH means a total of 7 or more; LOW means a total of 6 or less. Every cell below is one equally likely outcome.</p><div style={{display:'grid',gridTemplateColumns:'repeat(7,minmax(0,1fr))',gap:3,maxWidth:380,margin:'14px auto'}}><span/>{[1,2,3,4,5,6].map(n=><strong key={n} style={{textAlign:'center',fontSize:12}}>D2 {n}</strong>)}{[1,2,3,4,5,6].flatMap(a=>[<strong key={`r${a}`} style={{display:'grid',placeItems:'center',fontSize:12}}>D1 {a}</strong>,...Array.from({length:6},(_,b)=>{const total=a+b+1;return <div key={`${a}-${b}`} style={{aspectRatio:'1',display:'grid',placeItems:'center',borderRadius:5,border:'1px solid #687b70',background:total>=7?'#405b4b':'#313b38',color:'#fff',fontWeight:800}}>{total}</div>;})])}</div><div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10,maxWidth:380,margin:'auto'}}>{(['HIGH','LOW'] as const).map(v=><button key={v} className={choice===v?'primary-button':'secondary-button'} onClick={()=>setChoice(v)} aria-pressed={choice===v}>{v} · {v==='HIGH'?'7–12':'2–6'}</button>)}</div><button className="primary-button full" disabled={!choice||tries>=3} onClick={submit}>LOCK IN CHOICE</button><p className="instruction" aria-live="polite">{message} · WRONG ANSWERS {tries}/3</p></>;
+}
+
+function GyulHapGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
+ const cards=[{id:'A',colour:'RED',shape:'OVAL',number:'1'},{id:'B',colour:'GREEN',shape:'DIAMOND',number:'2'},{id:'C',colour:'PURPLE',shape:'SQUIGGLE',number:'3'},{id:'D',colour:'RED',shape:'DIAMOND',number:'3'}];
+ const [selected,setSelected]=useState<string[]>([]);const [tries,setTries]=useState(0);const [message,setMessage]=useState('Select the three cards that form a valid set.');
+ function toggle(id:string){setSelected(v=>v.includes(id)?v.filter(x=>x!==id):v.length<3?[...v,id]:v);}
+ function submit(){if(selected.length!==3)return;const valid=['A','B','C'].every(id=>selected.includes(id));if(valid){setMessage('Correct. All three features are different across A, B and C.');onWin();}else{const next=tries+1;setTries(next);setSelected([]);setMessage(`Not a valid set. Each feature must be all the same or all different. ${Math.max(0,3-next)} attempts remain.`);if(next>=3)onLose?.();}}
+ return <><p className="instruction">For each feature — colour, shape and number — the three selected cards must be either all identical or all different. Select exactly three cards.</p><div style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:10,maxWidth:390,margin:'16px auto'}}>{cards.map(card=><button key={card.id} onClick={()=>toggle(card.id)} aria-pressed={selected.includes(card.id)} style={{padding:16,minHeight:116,borderRadius:10,border:selected.includes(card.id)?'3px solid #d8bd78':'1px solid #718277',background:selected.includes(card.id)?'#405b4b':'#222f29',color:'#fff',display:'grid',gap:6,justifyItems:'center'}}><strong style={{fontSize:22}}>CARD {card.id}</strong><span style={{fontWeight:800,color:card.colour==='RED'?'#ed9c9c':card.colour==='GREEN'?'#a7cba6':'#c1a5df'}}>{card.colour}</span><span>{card.shape}</span><strong>{card.number}</strong></button>)}</div><p className="instruction">{selected.length}/3 cards selected</p><button className="primary-button full" disabled={selected.length!==3||tries>=3} onClick={submit}>SUBMIT SET</button><p className="instruction" aria-live="polite">{message} · ATTEMPTS USED {tries}/3</p></>;
+}
+
+function KnightsRouteGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
+ const size=7,start=42,target=6,obstacles=new Set([5,7,9,11,16,23,24,29,32,35,38]);
+ const shortestMoves=useMemo(()=>{
+  const distances=Array(size*size).fill(Infinity),queue=[start];
+  distances[start]=0;
+  const jumps=[[2,1],[2,-1],[-2,1],[-2,-1],[1,2],[1,-2],[-1,2],[-1,-2]];
+  for(let head=0;head<queue.length;head++){
+   const current=queue[head],row=Math.floor(current/size),col=current%size;
+   for(const [dr,dc] of jumps){
+    const nr=row+dr,nc=col+dc;
+    if(nr<0||nr>=size||nc<0||nc>=size)continue;
+    const next=nr*size+nc;
+    if(obstacles.has(next)||distances[next]!==Infinity)continue;
+    distances[next]=distances[current]+1;queue.push(next);
+   }
+  }
+  return distances[target];
+ },[]);
+ const [answer,setAnswer]=useState('');
+ const [checked,setChecked]=useState(false);
+ const [message,setMessage]=useState('Study the blocked squares. Work out the shortest route in your head, then enter the number of moves.');
+ const submit=()=>{
+  if(!answer.trim()||checked)return;
+  setChecked(true);
+  if(Number(answer)===shortestMoves){
+   setMessage(`Correct. The shortest possible route is ${shortestMoves} knight moves.`);
+   onWin();
+  }else{
+   setMessage(`Not quite. The shortest possible route is ${shortestMoves} moves. The challenge is over.`);
+   onLose?.();
+  }
+ };
+ return <>
+  <p className="instruction">A knight moves in an L-shape: two squares in one direction, then one square sideways. It can jump over other squares, but it cannot land on a blocked square. The knight is fixed at the start — you cannot move it or test routes on the board. Mentally work out the fewest moves needed to reach the destination.</p>
+  <div style={{display:'grid',gridTemplateColumns:'repeat(7,minmax(0,1fr))',gap:3,width:'min(100%,360px)',margin:'16px auto',padding:5,borderRadius:9,background:'#17231d',border:'1px solid #718277'}}>
+   {Array.from({length:49},(_,cell)=>{
+    const row=Math.floor(cell/size),col=cell%size,isStart=start===cell,isGoal=target===cell,isBlock=obstacles.has(cell),light=(row+col)%2===0;
+    return <div key={cell} role="img" aria-label={isStart?'Knight starting square':isGoal?'Destination':isBlock?'Blocked square':'Open square'} style={{aspectRatio:'1',minWidth:0,padding:0,borderRadius:3,border:'1px solid #718277',background:isBlock?'#101512':isStart?'#d5dfc9':isGoal?'#d2b777':light?'#a9b89f':'#536b5a',color:isStart?'#17231d':'#fff',fontSize:isStart?23:17,fontWeight:900,display:'grid',placeItems:'center',userSelect:'none'}}>{isStart?'♞':isGoal?'◎':isBlock?'■':''}</div>;
+   })}
+  </div>
+  <p className="instruction" style={{textAlign:'center'}}>♞ START · ◎ DESTINATION · ■ BLOCKED SQUARE</p>
+  <p className="instruction" aria-live="polite">{message}</p>
+  <div style={{maxWidth:320,margin:'12px auto'}}><label className="instruction" htmlFor="knights-route-answer">FEWEST KNIGHT MOVES REQUIRED</label><input id="knights-route-answer" type="number" min="1" max="20" inputMode="numeric" value={answer} onChange={e=>setAnswer(e.target.value.replace(/[^0-9]/g,'').slice(0,2))} placeholder="Enter number of moves" disabled={checked} style={{width:'100%',marginTop:6,textAlign:'center'}}/><button className="primary-button full" disabled={!answer.trim()||checked} onClick={submit}>CHECK ANSWER</button></div>
+ </>;
+}
+
+function TimeAttackSudoku({seed,onWin}:{seed:number;onWin:()=>void;onLose?:()=>void}) {
+ // A fresh, unique-solution 6 x 6 sudoku with very few clues each attempt; the level timer is the pressure.
+ const [state,setState]=useState(()=>miniSudoku.generate(seed,{givens:9}));
+ const [sel,setSel]=useState<number|null>(null);
+ const clash=new Set(sudokuConflicts(state.grid));
+ const won=miniSudoku.isWon(state);
+ useEffect(()=>{if(won)onWin();},[won]); // eslint-disable-line react-hooks/exhaustive-deps
+ return <><p className="instruction">Every row, column and 2 × 3 box must contain 1–6 exactly once. Few clues are given, so look for squares with only one possible number. Clashing squares turn red.</p>
+  <div className="sudoku-grid" role="grid" aria-label="Time Attack Sudoku grid">{state.grid.map((v,i)=>{const r=Math.floor(i/SUDOKU_SIZE),c=i%SUDOKU_SIZE;return <button key={i} role="gridcell" className={`sudoku-cell ${state.given[i]?'sudoku-given':''} ${sel===i?'sudoku-selected':''} ${clash.has(i)?'sudoku-clash':''} ${c%3===2&&c<SUDOKU_SIZE-1?'box-right':''} ${r%2===1&&r<SUDOKU_SIZE-1?'box-bottom':''}`} aria-label={`Row ${r+1}, column ${c+1}, ${v?v:'empty'}`} onClick={()=>setSel(cur=>state.given[i]?null:cur===i?null:i)}>{v||''}</button>;})}</div>
+  <div className="sudoku-pad">{[1,2,3,4,5,6,0].map(n=><button key={n} className="sudoku-key" disabled={sel===null||won} onClick={()=>{if(sel!==null)setState(cur=>miniSudoku.reduce(cur,{type:'SET',cell:sel,value:n}));}}>{n===0?'ERASE':n}</button>)}</div>
+  <p className="symmetry-progress">{state.grid.filter(Boolean).length} / {state.grid.length} FILLED{clash.size?` · ${clash.size} CLASHING`:''}</p></>;
+}
+
+type GrassCell = [number, number];
+type GrassPiece = { id: number; cells: GrassCell[] };
+type GrassPlacement = { id: number; cells: number[] };
+
+function grassNormalise(cells: GrassCell[]): GrassCell[] {
+ const mr=Math.min(...cells.map(x=>x[0])), mc=Math.min(...cells.map(x=>x[1]));
+ return cells.map(([r,c])=>[r-mr,c-mc] as GrassCell).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+}
+function grassRotate(cells: GrassCell[], turns: number): GrassCell[] {
+ let out=cells;
+ for(let i=0;i<((turns%4)+4)%4;i++) out=out.map(([r,c])=>[c,-r] as GrassCell);
+ return grassNormalise(out);
+}
+function grassShapeKey(cells:GrassCell[]):string {
+ return [0,1,2,3].map(t=>grassRotate(cells,t).map(([r,c])=>`${r},${c}`).join(';')).sort()[0];
+}
+function makeGrassPuzzle(seed:number): {pieces:GrassPiece[];size:number} {
+ const rand=rngFor((seed||1)+Math.floor(Math.random()*1000000000));
+ for(let count=5;count<=7;count++) {
+  const size=count,total=size*size,edges:number[][]=[];
+  for(let r=0;r<size;r++)for(let c=0;c<size;c++){const i=r*size+c;if(c<size-1)edges.push([i,i+1]);if(r<size-1)edges.push([i,i+size]);}
+  for(let attempt=0;attempt<500;attempt++) {
+   const parent=Array.from({length:total},(_,i)=>i),weights=Array(total).fill(1);
+   const root=(x:number):number=>parent[x]===x?x:(parent[x]=root(parent[x]));
+   const pool=edges.slice();
+   for(let i=pool.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
+   let groups=total;
+   for(const [a,b] of pool) {
+    const ra=root(a),rb=root(b);
+    if(ra!==rb&&weights[ra]+weights[rb]<=size){parent[rb]=ra;weights[ra]+=weights[rb];groups--;if(groups===count)break;}
+   }
+   if(groups!==count)continue;
+   const buckets=new Map<number,GrassCell[]>();
+   for(let i=0;i<total;i++){const rt=root(i);if(!buckets.has(rt))buckets.set(rt,[]);buckets.get(rt)!.push([Math.floor(i/size),i%size]);}
+   const shapes=[...buckets.values()];
+   if(shapes.length!==count||shapes.some(s=>s.length!==size))continue;
+   const normalized=shapes.map(grassNormalise),keys=normalized.map(grassShapeKey);
+   if(new Set(keys).size!==count)continue;
+   for(let i=normalized.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[normalized[i],normalized[j]]=[normalized[j],normalized[i]];}
+    // Exactly one piece starts one quarter-turn counter-clockwise from its
+    // solution orientation. A single clockwise Rotate restores it; every
+    // other piece is already in its solution orientation.
+    const forcedIndex=normalized.findIndex(cells=>grassRotate(cells,1).map(([r,c])=>`${r},${c}`).join(';')!==cells.map(([r,c])=>`${r},${c}`).join(';'));
+    if(forcedIndex<0)continue;
+    normalized[forcedIndex]=grassRotate(normalized[forcedIndex],3);
+   return {size,pieces:normalized.map((cells,id)=>({id:id+1,cells}))};
+  }
+ }
+ // Guaranteed fallback: a valid square split into distinct connected stair-step pieces.
+ const size=5;
+ const fallback:GrassCell[][]=[
+  [[0,0],[1,0],[1,1],[1,2],[2,2]],
+  [[0,0],[0,1],[0,2],[1,2],[2,2]],
+  [[0,0],[1,0],[2,0],[2,1],[2,2]],
+  [[0,0],[0,1],[1,1],[2,1],[2,2]],
+  [[0,0],[0,1],[0,2],[1,0],[2,0]]
+ ];
+ const fallbackPieces=fallback.map(cells=>grassNormalise(cells));
+ const forcedIndex=fallbackPieces.findIndex(cells=>grassRotate(cells,1).map(([r,c])=>`${r},${c}`).join(';')!==cells.map(([r,c])=>`${r},${c}`).join(';'));
+  if(forcedIndex>=0)fallbackPieces[forcedIndex]=grassRotate(fallbackPieces[forcedIndex],3);
+ return {size,pieces:fallbackPieces.map((cells,id)=>({id:id+1,cells}))};
+}
+function LayingGrassGame({seed,onWin}:{seed:number;onWin:()=>void}) {
+ const puzzle=useMemo(()=>makeGrassPuzzle(seed),[seed]);
+ const {pieces,size}=puzzle,total=size*size;
+ const [placements,setPlacements]=useState<GrassPlacement[]>([]);
+ const [selected,setSelected]=useState<number|null>(null);
+ const [turns,setTurns]=useState<Record<number,number>>({});
+ const [flipped,setFlipped]=useState<Record<number,boolean>>({});
+ const [dragging,setDragging]=useState(false);
+ const [pointer,setPointer]=useState({x:0,y:0});
+ const [hover,setHover]=useState<number|null>(null);
+ const [flash,setFlash]=useState<{cells:number[];valid:boolean}|null>(null);
+ const rootRef=useRef<HTMLDivElement|null>(null);
+ const boardRef=useRef<HTMLDivElement|null>(null);
+ const dragOriginRef=useRef<'tray'|'board'|null>(null);
+ const flashTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
+ const occupied=new Map<number,number>();
+ placements.forEach(p=>p.cells.forEach(cell=>occupied.set(cell,p.id)));
+ const chosen=pieces.find(p=>p.id===selected);
+ const orientation=chosen?grassNormalise(grassRotate(chosen.cells,turns[chosen.id]??0).map(([r,c])=>[r,flipped[chosen.id]?-c:c] as GrassCell)):[];
+ const palette=['#8eaf83','#c5a66d','#7f9fb0','#b78c9b','#c18e68','#8c91bd','#9aab72'];
+ const placedIds=new Set(placements.map(p=>p.id));
+ function getAnchor(clientX:number,clientY:number):number|null {
+  const rect=boardRef.current?.getBoundingClientRect();
+  if(!rect||clientX<rect.left||clientY<rect.top||clientX>rect.right||clientY>rect.bottom)return null;
+  const pitchX=rect.width/size,pitchY=rect.height/size;
+  const col=Math.min(size-1,Math.floor((clientX-rect.left)/pitchX));
+  const row=Math.min(size-1,Math.floor((clientY-rect.top)/pitchY));
+  return row*size+col;
+ }
+ function previewCells(anchor:number|null) {
+  if(anchor===null||selected===null)return [];
+  const ar=Math.floor(anchor/size),ac=anchor%size;
+  return orientation.map(([r,c])=>ar+r>=size||ac+c>=size?-1:(ar+r)*size+ac+c);
+ }
+ function isLegal(cells:number[]) {
+  return cells.length>0&&cells.every(x=>x>=0&&x<total&&Math.floor(x/size)<size&&x%size<size&&!occupied.has(x));
+ }
+ function beginDrag(id:number,origin:'tray'|'board',event:React.PointerEvent) {
+  event.preventDefault();
+  if(placedIds.has(id)&&origin==='tray')return;
+  if(origin==='board')setPlacements(v=>v.filter(p=>p.id!==id));
+  setSelected(id);setDragging(true);dragOriginRef.current=origin;
+  setPointer({x:event.clientX,y:event.clientY});
+  setHover(getAnchor(event.clientX,event.clientY));
+  try{rootRef.current?.setPointerCapture(event.pointerId);}catch{}
+ }
+ function onMove(event:React.PointerEvent) {
+  if(!dragging)return;
+  setPointer({x:event.clientX,y:event.clientY});
+  setHover(getAnchor(event.clientX,event.clientY));
+ }
+ function onDrop(event:React.PointerEvent) {
+  if(!dragging||selected===null)return;
+  const anchor=getAnchor(event.clientX,event.clientY);
+  const cells=previewCells(anchor);
+  const valid=anchor!==null&&isLegal(cells);
+  setDragging(false);setHover(null);dragOriginRef.current=null;
+  if(valid) {
+   const next=[...placements,{id:selected,cells}];
+   setPlacements(next);setSelected(selected);
+   setFlash({cells,valid:true});
+   if(next.length===pieces.length)onWin();
+  } else {
+   setFlash({cells:cells.filter(x=>x>=0&&x<total),valid:false});
+  }
+  if(flashTimer.current)clearTimeout(flashTimer.current);
+  flashTimer.current=setTimeout(()=>setFlash(null),420);
+ }
+ function rotateSelected(direction:number) {
+  if(selected===null)return;
+  const nextTurn=((turns[selected]??0)+direction+4)%4;
+  const nextShape=grassNormalise(grassRotate(pieces.find(p=>p.id===selected)!.cells,nextTurn).map(([r,c])=>[r,flipped[selected]?-c:c] as GrassCell));
+  const placed=placements.find(p=>p.id===selected);
+  if(placed){
+   const anchor=Math.min(...placed.cells.map(cell=>Math.floor(cell/size)))*size+Math.min(...placed.cells.map(cell=>cell%size));
+   const ar=Math.floor(anchor/size),ac=anchor%size;
+   const rotated=nextShape.map(([r,c])=>(ar+r>=size||ac+c>=size)?-1:(ar+r)*size+ac+c);
+   const otherOccupied=new Set(placements.filter(p=>p.id!==selected).flatMap(p=>p.cells));
+   if(rotated.some(cell=>cell<0||otherOccupied.has(cell))){setFlash({cells:rotated.filter(cell=>cell>=0),valid:false});return;}
+   setPlacements(v=>v.map(p=>p.id===selected?{...p,cells:rotated}:p));
+  }
+  setTurns(v=>({...v,[selected]:nextTurn}));
+ }
+ function handleKey(event:React.KeyboardEvent) {
+  if(event.key==='Escape'){setDragging(false);setSelected(null);setHover(null);}
+  if(event.key==='r'||event.key==='R')rotateSelected(1);
+  if(event.key==='f'||event.key==='F')setFlipped(v=>selected===null?v:{...v,[selected]:!v[selected]});
+ }
+ function miniShape(cells:GrassCell[],id:number) {
+  const rows=Math.max(...cells.map(x=>x[0]))+1,cols=Math.max(...cells.map(x=>x[1]))+1;
+  return <span style={{display:'grid',gridTemplateColumns:`repeat(${cols},13px)`,gap:2,pointerEvents:'none'}}>{Array.from({length:rows*cols},(_,i)=>{const on=cells.some(([r,c])=>r*cols+c===i);return <i key={i} style={{width:13,height:13,borderRadius:2,background:on?palette[(id-1)%palette.length]:'transparent',border:on?'1px solid rgba(255,255,255,.3)':'1px solid transparent'}}/>;})}</span>;
+ }
+ const ghost=chosen&&dragging?orientation:null;
+ return <div ref={rootRef} tabIndex={0} onPointerMove={onMove} onPointerUp={onDrop} onPointerCancel={()=>{setDragging(false);setHover(null);}} onKeyDown={handleKey} style={{position:'relative',touchAction:'pan-y',outline:'none',userSelect:'none'}}>
+  <p className="instruction">Drag each shape into the square. Shapes snap to the grid. Green means the placement is valid; red means it overlaps or goes outside the board.</p>
+  <div ref={boardRef} style={{display:'grid',gridTemplateColumns:`repeat(${size},minmax(0,1fr))`,gap:2,width:'min(100%,390px)',aspectRatio:'1',margin:'14px auto',background:'#17291f',padding:3,borderRadius:9}}>
+   {Array.from({length:total},(_,cell)=>{
+    const owner=occupied.get(cell);
+    const candidate=dragging?previewCells(hover):[];
+    const inCandidate=candidate.includes(cell);
+    const valid=dragging&&hover!==null&&isLegal(candidate);
+    const flashCell=flash?.cells.includes(cell);
+    const bg=inCandidate?(valid?'#55c879':'#e15d5d'):flashCell?(flash!.valid?'#55c879':'#e15d5d'):owner!==undefined?palette[(owner-1)%palette.length]:'#30483b';
+    return <div key={cell} onPointerDown={event=>{if(owner!==undefined){if(selected!==owner){event.preventDefault();setSelected(owner);return;}beginDrag(owner,'board',event);}}} onClick={()=>{if(owner!==undefined)setSelected(owner);}} style={{minWidth:0,minHeight:0,borderRadius:3,background:bg,border:selected===owner&&owner!==undefined?'2px solid #f0d58e':'1px solid rgba(255,255,255,.13)',transition:'background 80ms ease',cursor:owner!==undefined?'grab':'default',touchAction:owner!==undefined?'none':'pan-y'}}/>;
+   })}
+  </div>
+  <div style={{display:'flex',alignItems:'center',justifyContent:'center',gap:13,flexWrap:'wrap',minHeight:76,maxWidth:430,margin:'14px auto'}}>
+   {pieces.map(p=>{const isPlaced=placedIds.has(p.id);const trayShape=grassNormalise(grassRotate(p.cells,turns[p.id]??0).map(([r,c])=>[r,flipped[p.id]?-c:c] as GrassCell));return <div key={p.id} onPointerDown={event=>{if(!isPlaced)beginDrag(p.id,'tray',event);}} style={{minWidth:58,minHeight:58,padding:6,display:'grid',placeItems:'center',gap:3,borderRadius:8,background:'#263c30',border:selected===p.id?'2px solid #e4c77d':'1px solid #607666',cursor:isPlaced?'default':'grab',opacity:isPlaced?.48:1,touchAction:isPlaced?'auto':'none'}}>{miniShape(trayShape,p.id)}<small style={{fontSize:9,color:'#d8e0d8'}}>{isPlaced?'PLACED':'PIECE '+p.id}</small></div>;})}
+  </div>
+  <div style={{display:'flex',justifyContent:'center',alignItems:'center',gap:10,margin:'8px auto 12px',minHeight:56}}>
+   <button type="button" aria-label="Rotate selected shape 90 degrees clockwise" disabled={selected===null||dragging} onPointerDown={event=>event.stopPropagation()} onClick={event=>{event.stopPropagation();rotateSelected(1);}} style={{minWidth:54,minHeight:48,borderRadius:24,border:'2px solid #e8d39b',background:selected===null?'#34463b':'#24392d',color:'#fff',fontSize:27,fontWeight:700,lineHeight:1,opacity:selected===null?.55:1,touchAction:'manipulation'}}>↻</button>
+   <span style={{alignSelf:'center',fontSize:12,color:'#d8e0d8'}}>{selected===null?'Select a piece on the board or in the tray':'Rotate selected piece 90° clockwise'}</span>
+  </div>
+  {ghost&&<>
+   <div aria-hidden="true" style={{position:'fixed',left:pointer.x,top:pointer.y,transform:'translate(-50%,-50%)',pointerEvents:'none',zIndex:9998,opacity:.88,filter:'drop-shadow(0 5px 8px rgba(0,0,0,.45))'}}>
+    <span style={{display:'grid',gridTemplateColumns:`repeat(${Math.max(...ghost.map(x=>x[1]))+1},18px)`,gap:2}}>{Array.from({length:(Math.max(...ghost.map(x=>x[0]))+1)*(Math.max(...ghost.map(x=>x[1]))+1)},(_,i)=>{const cols=Math.max(...ghost.map(x=>x[1]))+1;const on=ghost.some(([r,c])=>r*cols+c===i);return <i key={i} style={{width:18,height:18,borderRadius:3,background:on?palette[((selected??1)-1)%palette.length]:'transparent',border:on?'1px solid rgba(255,255,255,.65)':'1px solid transparent'}}/>;})}</span>
+   </div>
+  </>}
+  <p className="instruction" aria-live="polite" style={{textAlign:'center'}}> {placements.length===pieces.length?'SQUARE COMPLETE':`${placements.length} / ${pieces.length} SHAPES PLACED`} </p>
+ </div>;
+}
+
+function ColourBlockJamGame({onWin}:{onWin:()=>void;onLose?:()=>void}) {
+ type Piece={id:string;name:string;colour:string;row:number;col:number;orientation:'h'|'v';targetSide:'LEFT'|'RIGHT'|'TOP'|'BOTTOM'};
+ const initial:Piece[]=[
+  {id:'red',name:'RED',colour:'#bd625b',row:3,col:2,orientation:'h',targetSide:'LEFT'},
+  {id:'blue',name:'BLUE',colour:'#568fbd',row:2,col:0,orientation:'h',targetSide:'RIGHT'},
+  {id:'yellow',name:'GOLD',colour:'#c5a24f',row:1,col:3,orientation:'v',targetSide:'TOP'},
+  {id:'green',name:'GREEN',colour:'#639776',row:3,col:1,orientation:'v',targetSide:'BOTTOM'}
+ ];
+ const [pieces,setPieces]=useState<Piece[]>(initial);
+ const [selected,setSelected]=useState('green');
+ const [moves,setMoves]=useState(0);
+ const [message,setMessage]=useState('Drag each block along its own track. Clear the matching coloured exit.');
+ const [finished,setFinished]=useState(false);
+ const boardRef=useRef<HTMLDivElement|null>(null);
+ const drag=useRef<{id:string;pointer:number;x:number;y:number;row:number;col:number;lastRow:number;lastCol:number;steps:number}|null>(null);
+ const cells=(p:Piece,row=p.row,col=p.col)=>p.orientation==='h'?[row*6+col,row*6+col+1]:[row*6+col,(row+1)*6+col];
+ const occupied=(list:Piece[])=>new Set(list.flatMap(p=>cells(p)));
+ const canMove=(p:Piece,dr:number,dc:number,list:Piece[])=>{
+  if((p.orientation==='h'&&(dr!==0||dc===0))||(p.orientation==='v'&&(dc!==0||dr===0)))return false;
+  const row=p.row+dr,col=p.col+dc;
+  if(row<0||col<0||row+(p.orientation==='v'?1:0)>=6||col+(p.orientation==='h'?1:0)>=6)return false;
+  const own=new Set(cells(p));const taken=occupied(list);
+  return cells(p,row,col).every(cell=>!taken.has(cell)||own.has(cell));
+ };
+ const exitSide=(p:Piece)=>p.targetSide==='LEFT'?p.col===0:p.targetSide==='RIGHT'?p.col===4:p.targetSide==='TOP'?p.row===0:p.row===4;
+ const finishExit=(id:string)=>{
+  const p=pieces.find(x=>x.id===id);if(!p||!exitSide(p))return;
+  const next=pieces.filter(x=>x.id!==id);setPieces(next);setSelected(next[0]?.id||'');
+  if(!next.length){setFinished(true);setMessage('Every block has cleared its matching exit. Grid cleared!');onWin();}
+  else setMessage(p.name+' cleared the '+p.targetSide+' exit. '+next.length+' blocks remain.');
+ };
+ const pointerDown=(e:React.PointerEvent<HTMLButtonElement>,p:Piece)=>{
+  if(finished)return;e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);setSelected(p.id);
+  drag.current={id:p.id,pointer:e.pointerId,x:e.clientX,y:e.clientY,row:p.row,col:p.col,lastRow:p.row,lastCol:p.col,steps:0};
+ };
+ const pointerMove=(e:React.PointerEvent<HTMLButtonElement>)=>{
+  const d=drag.current;if(!d||d.pointer!==e.pointerId)return;
+  const rect=boardRef.current?.getBoundingClientRect();if(!rect)return;
+  const p=pieces.find(x=>x.id===d.id);if(!p)return;
+  const unit=p.orientation==='h'?rect.width/6:rect.height/6;
+  const raw=p.orientation==='h'?e.clientX-d.x:e.clientY-d.y;
+  const wanted=Math.max(-6,Math.min(6,Math.round(raw/unit)));
+  const target=p.orientation==='h'?d.col+wanted:d.row+wanted;
+  const currentPosition=p.orientation==='h'?d.lastCol:d.lastRow;
+  const remaining=target-currentPosition;
+  let next=pieces,count=0,step=Math.sign(remaining);
+  while(count<Math.abs(remaining)){
+   const current=next.find(x=>x.id===d.id)!;
+   if(!canMove(current,p.orientation==='v'?step:0,p.orientation==='h'?step:0,next))break;
+   next=next.map(x=>x.id===d.id?{...x,row:x.row+(p.orientation==='v'?step:0),col:x.col+(p.orientation==='h'?step:0)}:x);count++;
+  }
+  const current=next.find(x=>x.id===d.id)!;
+  if(current.row!==d.lastRow||current.col!==d.lastCol){setPieces(next);d.lastRow=current.row;d.lastCol=current.col;}
+  d.steps=(p.orientation==='h'?current.col-d.col:current.row-d.row);
+ };
+ const pointerUp=(e:React.PointerEvent<HTMLButtonElement>)=>{
+  const d=drag.current;if(!d||d.pointer!==e.pointerId)return;
+  const id=d.id;const start=d.row,finish=d.lastRow,from=d.col,to=d.lastCol;
+  drag.current=null;
+  const distance=Math.abs(finish-start)+Math.abs(to-from);if(distance){setMoves(n=>n+distance);setMessage('Block slid '+distance+' square'+(distance===1?'':'s')+'.');}
+  const p=pieces.find(x=>x.id===id);if(p&&exitSide(p))finishExit(id);
+ };
+ const reset=()=>{setPieces(initial);setSelected('green');setMoves(0);setFinished(false);setMessage('Puzzle reset. Slide the green block down first to free the red block.');};
+ const selectedPiece=pieces.find(p=>p.id===selected);
+ const exits=[{side:'LEFT',colour:'#bd625b',pos:{left:0,top:'50%',height:'33.333%',width:5}},{side:'RIGHT',colour:'#568fbd',pos:{right:0,top:'33.333%',height:'33.333%',width:5}},{side:'TOP',colour:'#c5a24f',pos:{top:0,left:'50%',width:'16.667%',height:5}},{side:'BOTTOM',colour:'#639776',pos:{bottom:0,left:'16.667%',width:'16.667%',height:5}}];
+ return <>
+  <p className="instruction"><strong>MISSION:</strong> Slide all four coloured blocks out through their matching coloured exits. Each block moves only along its long side. Drag it smoothly; it stops automatically when another block or the edge blocks its path. No rotating, jumping or pushing.</p>
+  <div className="cbj-status"><span><b>{pieces.length}</b> BLOCKS LEFT</span><span><b>{moves}</b> MOVES</span><span>{selectedPiece?<><i style={{background:selectedPiece.colour}}/>{selectedPiece.name} SELECTED</>:'SELECT A BLOCK'}</span></div>
+  <div className="cbj-board-wrap">
+   <div ref={boardRef} className="cbj-board" role="group" aria-label="Six by six sliding block puzzle">
+    {Array.from({length:36},(_,i)=><div key={i} className="cbj-cell" aria-hidden="true"/>)}
+    {exits.map(exit=><div key={exit.side} className="cbj-exit" style={{...exit.pos,background:exit.colour}} aria-label={exit.side+' exit'}/>)}
+    {pieces.map(p=><button key={p.id} type="button" className={'cbj-piece '+(selected===p.id?'is-selected':'')} style={{left:(p.col/6*100)+'%',top:(p.row/6*100)+'%',width:(p.orientation==='h'?33.333:16.667)+'%',height:(p.orientation==='v'?33.333:16.667)+'%',background:p.colour,touchAction:'none'}} onPointerDown={e=>pointerDown(e,p)} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={()=>{drag.current=null;}} aria-label={p.name+' block, '+(p.orientation==='h'?'horizontal':'vertical')+', row '+(p.row+1)+', column '+String.fromCharCode(65+p.col)} aria-pressed={selected===p.id}><span>{p.name}</span></button>)}
+   </div>
+  </div>
+  <p className="cbj-help" aria-live="polite">{message}</p>
+  <div className="cbj-controls"><span>DRAG ALONG THE BLOCK’S LENGTH</span><button type="button" className="subtle-button" onClick={reset} disabled={moves===0&&pieces.length===initial.length}>RESET</button></div>
+  <p className="instruction">Try moving the green vertical block down to open a route for the red block. Once a block reaches its matching edge, it slides out automatically.</p>
+ </>;
+}
+function CursedGridGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
+ const cells=[2,9,4,5,6,3,8,1,7];const cursed=[0,4,8];
+ const [selected,setSelected]=useState<number[]>([]);const [tries,setTries]=useState(0);
+ const [message,setMessage]=useState('Use the safe row and column totals to identify the three cursed cells. Select exactly three.');
+ function submit(){if(selected.length!==3||tries>=3)return;if(cursed.every(i=>selected.includes(i))){setMessage('Correct. Each cursed value is at the intersection of its matching row and column clue.');onWin();return;}const next=tries+1;setTries(next);setSelected([]);setMessage(next>=3?'Three checks used. The cursed cells remain unidentified.':'Not quite. Compare the missing value in each row with the matching column clue, then try again.');if(next>=3)onLose?.();}
+ return <><p className="instruction">Exactly one cell in each row and column is cursed. Safe row totals: A=13, B=8, C=9. Safe column totals: 1=13, 2=10, 3=7. Select the three cursed cells.</p><div style={{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:6,width:'min(100%,300px)',margin:'18px auto'}}>{cells.map((value,i)=><button key={i} onClick={()=>setSelected(v=>v.includes(i)?v.filter(x=>x!==i):v.length<3?[...v,i]:v)} aria-pressed={selected.includes(i)} style={{aspectRatio:'1',borderRadius:8,border:selected.includes(i)?'3px solid #e0c98f':'1px solid #829184',background:selected.includes(i)?'#657e69':'#293a32',color:'#fff',fontSize:26,fontWeight:800,display:'grid',placeItems:'center'}}><small style={{fontSize:11,opacity:.8}}>{String.fromCharCode(65+Math.floor(i/3))}{i%3+1}</small>{value}</button>)}</div><p className="instruction">SELECTED {selected.length}/3 · ROW SAFE TOTALS 13 / 8 / 9 · COLUMN SAFE TOTALS 13 / 10 / 7</p><button className="primary-button full" disabled={selected.length!==3||tries>=3} onClick={submit}>CHECK CURSED CELLS</button><p className="instruction" aria-live="polite">{message} · CHECKS {tries}/3</p></>;
+}
+
+function HalloweenMonsterGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
+ const recipes=[{id:'cure',name:'Cures',formula:'1 herb + 1 silver'},{id:'shield',name:'Shields',formula:'1 silver + 1 ember'},{id:'fire',name:'Fire potions',formula:'2 embers + 1 frost'},{id:'ward',name:'Frost wards',formula:'1 herb + 1 frost'}];
+ const [counts,setCounts]=useState(['','','','']);const [tries,setTries]=useState(0);const [message,setMessage]=useState('Plan a mix of recipes that makes nine potions without exceeding any ingredient supply.');
+ function submit(){if(counts.some(x=>x.trim()==='')||tries>=3)return;const [c,s,f,w]=counts.map(Number);const used={herbs:c+w,silver:c+s,embers:s+2*f,frost:f+w};const limits={herbs:4,silver:4,embers:6,frost:5};const invalid=Object.entries(used).filter(([k,v])=>v>limits[k as keyof typeof limits]);if(!invalid.length&&c+s+f+w===9){setMessage('Excellent. Your recipe mix makes nine potions and uses no ingredient twice.');onWin();return;}const next=tries+1;setTries(next);const reason=invalid.length?'Too many '+invalid.map(([k])=>k).join(', ')+'.':c+s+f+w<9?'That mix makes fewer than nine potions. Find a better allocation.':'The total is not a valid maximum plan.';setMessage(next>=3?'Three plans checked. '+reason:reason+' Rebalance the four recipe counts.');if(next>=3)onLose?.();}
+ return <><p className="instruction">Inventory: 4 moon herbs, 4 silver drops, 6 ember seeds and 5 frost crystals. Choose how many of each potion to brew. Ingredients cannot be reused.</p><div style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:8,maxWidth:420,margin:'14px auto'}}>{recipes.map((r,i)=><label key={r.id} style={{display:'grid',gap:5,padding:10,border:'1px solid #718277',borderRadius:8,background:'#202d27',color:'#fff'}}><strong>{r.name}</strong><small>{r.formula}</small><input type="number" min="0" max="9" inputMode="numeric" value={counts[i]} onChange={e=>setCounts(v=>v.map((x,j)=>j===i?e.target.value.replace(/[^0-9]/g,'').slice(0,1):x))} placeholder="0"/></label>)}</div><p className="instruction">HERBS 4 · SILVER 4 · EMBERS 6 · FROST 5</p><button className="primary-button full" disabled={counts.some(x=>x.trim()==='')||tries>=3} onClick={submit}>BREW POTION PLAN</button><p className="instruction" aria-live="polite">{message} · PLANS CHECKED {tries}/3</p></>;
+}
+
+function ZombieVirusGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
+ const expected=[5,14,41,122];const [answers,setAnswers]=useState(['','','','']);const [tries,setTries]=useState(0);const [message,setMessage]=useState('Calculate the infected total after each round, not just the new infections.');
+ function submit(){if(answers.some(x=>x.trim()==='')||tries>=3)return;if(expected.every((v,i)=>Number(answers[i])===v)){setMessage('Containment model solved. All four rounds are correct.');onWin();return;}const next=tries+1;setTries(next);setMessage(next>=3?'Three simulations checked. The outbreak model remains unsolved.':'One or more rounds are incorrect. Remember: triple the current total, then subtract one recovery.');if(next>=3)onLose?.();}
+ return <><p className="instruction">Start with 2 infected people. Each infected person infects 2 new people every round. At the end of each round, exactly 1 infected person recovers. Enter the total infected after each round.</p><div style={{display:'grid',gridTemplateColumns:'repeat(4,minmax(0,1fr))',gap:7,maxWidth:420,margin:'18px auto'}}>{answers.map((v,i)=><label key={i} style={{display:'grid',gap:6,textAlign:'center',color:'#fff'}}><strong>ROUND {i+1}</strong><input type="number" inputMode="numeric" min="0" value={v} onChange={e=>setAnswers(a=>a.map((x,j)=>j===i?e.target.value:x))} placeholder="?" style={{minWidth:0,width:'100%',textAlign:'center'}}/></label>)}</div><p className="instruction">RULE: NEXT ROUND = CURRENT × 3 − 1</p><button className="primary-button full" disabled={answers.some(x=>x.trim()==='')||tries>=3} onClick={submit}>RUN SIMULATION</button><p className="instruction" aria-live="polite">{message} · SIMULATIONS {tries}/3</p></>;
+}
+
+
+function EquationTrafficLightGame({seed,difficulty=7,onWin,onLose}:{seed:number;difficulty?:number;onWin:()=>void;onLose?:()=>void}) {
+ const hard=difficulty>=10;
+ const puzzle=useMemo(()=>generateTrafficLight(seed,hard?4:3),[seed,hard]);
+ const [values,setValues]=useState<string[]>(()=>Array(hard?4:3).fill(''));const [tries,setTries]=useState(0);const [message,setMessage]=useState('Work out each colour from the equations. Different colours have different values.');
+ function submit(){if(values.some(v=>v==='')||tries>=3)return;const entered=values.map(Number);const ok=entered.every((v,i)=>v===puzzle.answers[i])&&new Set(entered).size===entered.length;if(ok){setMessage('All signals are correct. The traffic system is solved.');onWin();}else{const n=tries+1;setTries(n);setMessage(n>=3?'The signals remain unsolved.':'At least one colour is wrong. Recheck each equation and remember that all values are different.');if(n>=3)onLose?.();}}
+ const colour=(name:string)=>name==='RED'?'#e58b83':name==='AMBER'?'#e5b76b':name==='GREEN'?'#92b99a':'#8daed0';
+ return <><p className="instruction">{hard?'Four different colours represent four different whole numbers from 1 to 9. Equations mix adding, subtracting and multiplying; only one set of values fits them all.':'Each colour is a different whole number from 1 to 9. The equations mix adding, subtracting and multiplying; only one set of values fits them all.'}</p><div className="logic-challenge-card">{puzzle.equations.map((eq,i)=><p key={i}>{eq.terms.map((t,k)=><React.Fragment key={k}>{k>0&&` ${eq.op} `}<strong style={{color:colour(puzzle.names[t])}}>{puzzle.names[t]}</strong></React.Fragment>)} = <strong>{eq.total}</strong></p>)}</div><div style={{display:'grid',gridTemplateColumns:`repeat(${puzzle.names.length},minmax(0,1fr))`,gap:8}}>{puzzle.names.map((name,i)=><label key={name} style={{display:'grid',gap:5,textAlign:'center',fontWeight:800,fontSize:12,color:colour(name)}}>{name}<input type="number" min="1" max="9" inputMode="numeric" value={values[i]} onChange={e=>setValues(v=>v.map((x,j)=>i===j?e.target.value:x))} aria-label={name}/></label>)}</div><button className="primary-button full" disabled={values.some(v=>v==='')||tries>=3} onClick={submit}>CHECK SIGNALS</button><p className="instruction" aria-live="polite">{message} · CHECKS {tries}/3</p></>;
+}
+
+function WeightOfWordsGame({difficulty=8,onWin,onLose}:{difficulty?:number;onWin:()=>void;onLose?:()=>void}) {
+ const hard=difficulty>=10;
+ const letters=hard?['B','A','S','E','L','G','M']:['S','E','N','D','M','O','R','Y'];
+ const [digits,setDigits]=useState<Record<string,string>>({});
+ const [tries,setTries]=useState(0);const [message,setMessage]=useState('Assign a different digit to every letter so the addition is mathematically correct.');
+ const words=hard?['BASE','BALL','GAMES']:['SEND','MORE','MONEY'];
+ function number(word:string){return Number(word.split('').map(ch=>digits[ch]??'').join(''));}
+ function submit(){
+  if(letters.some(ch=>digits[ch]===undefined||digits[ch]==='')||tries>=3)return;
+  const vals=letters.map(ch=>digits[ch]);
+  const unique=new Set(vals).size===vals.length;
+  const leading=digits[words[0][0]]!=='0'&&digits[words[1][0]]!=='0'&&digits[words[2][0]]!=='0';
+  const ok=unique&&leading&&number(words[0])+number(words[1])===number(words[2]);
+  if(ok){setMessage('Correct. Every letter has a unique digit and the addition balances.');onWin();return;}
+  const n=tries+1;setTries(n);setMessage(n>=3?'The cryptarithm remains unsolved.':'That assignment does not satisfy every rule. Check carries, repeated digits and leading zeroes.');if(n>=3)onLose?.();
+ }
+ return <><p className="instruction">Solve the alphametic. Every letter is a different digit from 0–9, and no word may begin with zero. Enter one digit for each letter.</p><div className="logic-challenge-card" style={{textAlign:'center'}}><strong style={{fontSize:24,letterSpacing:3}}>{words[0]}</strong><br/><strong style={{fontSize:24,letterSpacing:3}}>+ {words[1]}</strong><hr/><strong style={{fontSize:24,letterSpacing:3}}>{words[2]}</strong></div><div style={{display:'grid',gridTemplateColumns:'repeat(4,minmax(0,1fr))',gap:8,maxWidth:380,margin:'14px auto'}}>{letters.map(ch=><label key={ch} style={{display:'grid',gap:4,textAlign:'center',fontWeight:900}}>{ch}<input aria-label={`Digit for ${ch}`} type="text" inputMode="numeric" maxLength={1} value={digits[ch]??''} onChange={e=>setDigits(v=>({...v,[ch]:e.target.value.replace(/[^0-9]/g,'').slice(0,1)}))} style={{minWidth:0,textAlign:'center',fontSize:20}}/></label>)}</div><button className="primary-button full" disabled={letters.some(ch=>!digits[ch])||tries>=3} onClick={submit}>CHECK EQUATION</button><p className="instruction" aria-live="polite">{message} · CHECKS {tries}/3</p></>;
+}
+
+function PrisonBreakGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
+ const clues=[['0431','1 digit correct and in the right place; 1 correct but in the wrong place'],['2184','2 digits correct and in the right place; 1 correct but in the wrong place'],['6087','1 digit correct but in the wrong place; no other digit is correct'],['3904','1 digit correct and in the right place; 1 correct but in the wrong place'],['3861','1 digit correct and in the right place; 1 correct but in the wrong place']];
+ const [code,setCode]=useState('');const [tries,setTries]=useState(0);const [message,setMessage]=useState('Combine all five clues. The code has four different digits and no leading zero.');
+ function submit(){if(!/^\d{4}$/.test(code)||new Set(code).size!==4||tries>=6){setMessage('Enter exactly four different digits.');return;}if(code==='2834'){setMessage('The prison door unlocks. You found the only code consistent with all five clues.');onWin();return;}const n=tries+1;setTries(n);setCode('');setMessage(n>=6?'The lock remains sealed.':'Incorrect code. Recheck every clue together; each line is exact.');if(n>=6)onLose?.();}
+ return <><p className="instruction">Crack the four-digit exit code. Digits cannot repeat and the first digit cannot be zero. Each clue below is exact — there are no misleading statements.</p><div style={{display:'grid',gap:7,maxWidth:430,margin:'16px auto'}}>{clues.map(([guess,feedback])=><div key={guess} style={{display:'grid',gridTemplateColumns:'90px 1fr',gap:10,alignItems:'center',padding:10,border:'1px solid #607267',borderRadius:7,background:'#24332b'}}><strong style={{fontSize:22,letterSpacing:5,textAlign:'center'}}>{guess}</strong><span className="instruction">{feedback}</span></div>)}</div><div className="number-entry"><input type="text" inputMode="numeric" maxLength={4} value={code} onChange={e=>setCode(e.target.value.replace(/[^0-9]/g,'').slice(0,4))} placeholder="Four-digit code" aria-label="Four-digit prison code"/><button className="primary-button" disabled={code.length!==4||tries>=6} onClick={submit}>UNLOCK</button></div><p className="instruction" aria-live="polite">{message} · ATTEMPTS {tries}/6</p></>;
+}
+
+function LieDetectorGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
+ const [choice,setChoice]=useState('');const [tries,setTries]=useState(0);const [message,setMessage]=useState('Exactly one person is telling the truth. Identify them.');
+ const statements=[['A','“B is lying.”'],['B','“C is lying.”'],['C','“A and B are both lying.”']];
+ function submit(){if(!choice||tries>=3)return;if(choice==='B'){setMessage('Correct. B is the only consistent truth-teller.');onWin();return;}const n=tries+1;setTries(n);setChoice('');setMessage(n>=3?'The truth-teller escaped detection.':'Not consistent. Assume only that person is truthful and test the other two statements.');if(n>=3)onLose?.();}
+ return <><p className="instruction">Exactly one statement is true and exactly two are false. Choose the only person whose statement can be true without contradiction.</p><div style={{display:'grid',gap:8,maxWidth:420,margin:'16px auto'}}>{statements.map(([person,claim])=><button key={person} className={choice===person?'primary-button':'secondary-button'} onClick={()=>setChoice(person)} aria-pressed={choice===person} style={{padding:14,textAlign:'left'}}><strong>{person}</strong> — {claim}</button>)}</div><button className="primary-button full" disabled={!choice||tries>=3} onClick={submit}>IDENTIFY THE LIAR</button><p className="instruction" aria-live="polite">{message} · CHECKS {tries}/3</p></>;
+}
+
+
+function BaghChalGame({onWin}:{onWin:()=>void}) {
+ const tigerStart=12,escape=24,goats=new Set([2,5,8,9,10,13,17,18,19]);
+ const [path,setPath]=useState<number[]>([tigerStart]);
+ const [message,setMessage]=useState('Find a safe route from C3 to E5 in exactly four moves. The tiger may move one point in any direction.');
+ function move(cell:number){
+  if(cell===path[path.length-1]||goats.has(cell)||path.includes(cell))return;
+  const last=path[path.length-1],dr=Math.abs(Math.floor(cell/5)-Math.floor(last/5)),dc=Math.abs(cell%5-last%5);
+  if(Math.max(dr,dc)!==1){setMessage('A tiger moves one connected point at a time, horizontally, vertically or diagonally.');return;}
+  const next=[...path,cell],moves=next.length-1;setPath(next);
+  if(cell===escape){if(moves===4){setMessage('Escape complete. You reached E5 in the minimum four moves.');onWin();}else setMessage('You reached the edge, but not in the required four-move route. Undo and try again.');}
+  else if(moves===4)setMessage('Four moves used, but the tiger has not reached E5. Undo one or more moves and find a better route.');
+  else setMessage(`Move ${moves}/4. The tiger is now at ${String.fromCharCode(65+cell%5)}${Math.floor(cell/5)+1}. Keep the escape route open.`);
+ }
+ function undo(){if(path.length>1)setPath(v=>v.slice(0,-1));setMessage('Last move undone. Reconsider the route to E5.');}
+ function reset(){setPath([tigerStart]);setMessage('Route reset. Find a safe four-move escape from C3 to E5.');}
+ return <><p className="instruction">Move the tiger from C3 to E5 in exactly four moves. It can move one point horizontally, vertically or diagonally. Goats block the marked points, and the tiger cannot revisit a square. Several first moves are possible, but only one route reaches the exit in four moves.</p><div style={{display:'grid',gridTemplateColumns:'repeat(5,minmax(0,1fr))',gap:4,width:'min(100%,340px)',margin:'18px auto'}}>{Array.from({length:25},(_,i)=>{const row=4-Math.floor(i/5),col=i%5,cell=row*5+col,isTiger=path[path.length-1]===cell,isGoat=goats.has(cell),isGoal=cell===escape,visited=path.includes(cell);return <button key={cell} onClick={()=>move(cell)} disabled={isTiger||isGoat||visited||path.length-1>=4||path[path.length-1]===escape} aria-label={`${String.fromCharCode(65+col)}${row+1}${isGoat?', goat':''}`} style={{aspectRatio:'1',minWidth:0,borderRadius:5,border:visited?'1px solid #d0c17c':'1px solid #75877a',background:isTiger?'#c6a96a':isGoat?'#34483b':visited?'#66856d':isGoal?'#b99d61':'#202c26',color:'#fff',fontWeight:800,fontSize:13}}>{isTiger?'TIGER':isGoat?'GOAT':isGoal?'EXIT':visited?String(path.indexOf(cell)+1):`${String.fromCharCode(65+col)}${row+1}`}</button>;})}</div><p className="instruction" aria-live="polite">{message}</p><p className="instruction">MOVES {path.length-1}/4 · CURRENT POSITION {String.fromCharCode(65+path[path.length-1]%5)}{Math.floor(path[path.length-1]/5)+1}</p><button className="subtle-button" onClick={undo} disabled={path.length<=1}>UNDO LAST MOVE</button><button className="subtle-button" onClick={reset} disabled={path.length<=1}>RESET ROUTE</button></>;
+}
+
+function ChapterThreeGame({gameId,seed,difficulty=7,onWin,onLose}:{gameId:string;seed:number;difficulty?:number;onWin:()=>void;onLose?:()=>void}) {
+ const v=seed%7;
+ const red=2+(v%4), amber=red+2, green=9-red;
+ const challenges:Record<string,{title:string;rules:string;question:string;answer:string;hint:string}> = {
+  'laying-grass':{title:'THE RECTANGULAR LAWN',rules:'Each turf roll covers exactly 6 square metres. The lawn is rectangular. Rolls cannot be split, overlapped or wasted.',question:`A lawn is 12 metres by ${8+v} metres. Each roll covers 6m². How many whole rolls are needed to cover the lawn exactly?`,answer:String(12*(8+v)/6),hint:'Calculate the lawn area, then divide by 6. The area is designed to divide exactly.'},
+  'treasure-island':{title:'THE ISLAND CROSSING',rules:'Navigate a changing reef maze. Move one square up, down, left or right. Reefs are blocked, and you cannot revisit a square. Reach the treasure by the shortest possible route.',question:'The reef map is generated for each attempt. Study the board and find the shortest safe route from START to TREASURE.',answer:'',hint:'Look ahead before committing to a corridor. A route that reaches the treasure is not necessarily the shortest route.'},
+  'big-or-small':{title:'THE RISK TABLE',rules:'Two fair six-sided dice are rolled together. HIGH means a total of 7 or more; LOW means a total of 6 or less.',question:'Which choice has the better chance: HIGH or LOW?',answer:'high',hint:'There are 36 equally likely outcomes. Count the combinations that total 7–12, then compare them with totals 2–6.'},
+  'equation-traffic-light':{title:'TRAFFIC LIGHT EQUATIONS',rules:'Each colour represents one whole number from 1 to 9. Different colours have different values.',question:`RED + RED = ${red*2}. RED + AMBER = ${red+amber}. AMBER + GREEN = ${amber+green}. What is RED × AMBER × GREEN?`,answer:String(red*amber*green),hint:'Halve the first total to find RED. Subtract RED from the second total to find AMBER, then use the third total to find GREEN.'},
+  'knights-route':{title:"KNIGHT'S ROUTE",rules:'Move a knight using standard L-shaped chess moves. The knight can jump over pieces but cannot land on blocked squares.',question:'Move the knight on the board and work out the minimum number of legal moves needed to reach the destination.',answer:'4',hint:'A knight moves two squares in one direction and one square sideways. Look for a route that avoids the blocked squares.'},
+  'hall-of-mirrors':{title:'HALL OF MIRRORS',rules:'The laser enters from the left at A3 and travels right to a fixed slash mirror / at D3, which turns it upwards. Place one backslash mirror \\ so the beam turns left and exits at A5. A backslash mirror turns an upward-moving beam left.',question:'The board has columns A–E and rows 1–5, with row 5 at the top. At which coordinate should you place the backslash mirror so the laser exits at A5?',answer:'D5',hint:'After the fixed mirror at D3, the laser travels up column D. It must turn left along row 5 to reach the exit at A5.'},
+  'gyul-hap':{title:'FIND THE SET',rules:'A valid set of three cards has each feature either all the same or all different: colour, shape and number.',question:'Card A: red, oval, 1. Card B: green, diamond, 2. Card C: purple, squiggle, 3. Card D: red, diamond, 3. Which three cards form a valid set?',answer:'abc',hint:'Compare A, B and C feature by feature: each of the three features is different on all three cards.'},
+  'weight-of-words':{title:'WEIGHT OF WORDS',rules:'Each letter represents a different digit. The leading letters cannot be zero.',question:difficulty>=10?'Solve BASE + BALL = GAMES. Each letter is a different digit. Enter the five-digit value of GAMES.':'Solve SEND + MORE = MONEY. Enter the six-digit value of MONEY.',answer:difficulty>=10?'14938':'10652',hint:difficulty>=10?'Work from the units column and carry each total into the next column. The leading digit G is 1; keep every letter assigned a different digit.':'This classic cryptarithm has a carry in every column. Start with M=1, then use the thousands column to constrain O.'},
+  'prison-break':{title:'THE THREE-DIGIT EXIT',rules:'The three-digit code uses no repeated digits. All clues are exact.',question:'682: one digit is correct and in the right place. 614: one digit is correct but in the wrong place. 206: two digits are correct but both in the wrong places. 738: no digit is correct. 780: one digit is correct but in the wrong place. What is the code?',answer:'042',hint:'Eliminate 7, 3 and 8 first. Then use 780 and 206 to locate 0 and 2 before resolving the final digit.'},
+
+  'bagh-chal':{title:'BAGH CHAL — THE TRAP',rules:'In this simplified Bagh-Chal position, a tiger moves one square horizontally, vertically or diagonally. It cannot move onto a point occupied by a goat.',question:'The tiger is at C3. Goats occupy B2, B3, B4, C2, C4, D2 and D4. Which single adjacent square is still a legal move for the tiger? Enter its coordinate.',answer:'d3',hint:'List the eight adjacent points around C3. Cross out every coordinate occupied by a goat. Only one empty neighbour remains.'},
+  'halloween-monster':{title:'THE MONSTER’S SUPPLIES',rules:'You may make any mixture of four potion types. Ingredients cannot be reused.',question:'Inventory: 4 moon herbs, 4 silver drops, 6 ember seeds and 5 frost crystals. A cure uses 1 herb + 1 silver; a shield uses 1 silver + 1 ember; a fire potion uses 2 embers + 1 frost; a frost ward uses 1 herb + 1 frost. What is the greatest total number of potions you can make?',answer:'9',hint:'There are 19 ingredient units in total and every potion uses at least two. Check whether nine potions are actually possible: try 4 shields, 1 fire potion and 4 frost wards.'},
+  'cursed-grid':{title:'THE CURSED GRID',rules:'The grid contains 1–9 exactly once. Exactly one cell in every row and every column is cursed. The row and column clues give the sum of their safe cells.',question:'Grid A: 2, 9, 4. Grid B: 5, 6, 3. Grid C: 8, 1, 7. Safe row totals are A=13, B=8, C=9. Safe column totals are 1=13, 2=10, 3=7. Enter the three cursed cell coordinates in row order, for example A1B2C3.',answer:'a1b2c3',hint:'Subtract each safe row total from that row’s full total to find the cursed value in that row. Do the same for each column. The matching row and column identify each cursed cell.'},
+  'zombie-virus':{title:'OUTBREAK SIMULATION',rules:'The outbreak begins with two infected people. Every infected person infects two new people each round. At the end of each round, exactly one infected person recovers. There are always enough healthy people.',question:'How many people remain infected after four complete rounds?',answer:'122',hint:'Each round follows: next infected = current infected × 3 − 1. Work through four rounds, starting at 2.'},
+  'lie-detector':{title:'THE LIE DETECTOR',rules:'Exactly one statement is true and exactly two are false.',question:'A says: “B is lying.” B says: “C is lying.” C says: “A and B are both lying.” Who is telling the truth?',answer:'b',hint:'Test each person as the only truth-teller. Check whether that makes the other two statements false.'},
+  'time-attack-sudoku':{title:'TIME ATTACK SUDOKU',rules:'Complete the 4×4 Latin Sudoku. Each row, column and 2×2 box must contain 1, 2, 3 and 4 exactly once.',question:'Row 1 is 1, 2, 3, 4. Row 2 is 3, 4, 1, 2. Row 3 is 2, 1, 4, 3. What is the missing final row?',answer:'4321',hint:'Each column must contain 1, 2, 3 and 4 exactly once. Compare the values already used in each column.'},
+
+  'virus-game':{title:'THE FINAL OUTBREAK',rules:'Exactly two of six contestants are infected. Every statement is either true or false, and exactly three statements below are true.',question:'Exactly two contestants are infected. The infected pair sit next to each other in this line: Aster–Briar–Cedar–Dahlia–Ember–Flint. Briar is infected, and Cedar has tested clear. Which two contestants are infected?',answer:'aster briar',hint:'The pair must include Briar, must be adjacent, and cannot include Cedar. Check the person immediately before Briar.'},
+  'secret-number':{title:'THE FINAL SECRET NUMBER',rules:'The answer is a whole number from 1 to 100. Exactly one of the three clues is false.',question:'The number is greater than 40. It is divisible by 7. It is less than 50. What is the number?',answer:'42',hint:'Only one multiple of 7 lies between 41 and 49. Check the three clues against it.'},
+  'scale-game':{title:'THE LAST COUNTERFEIT',rules:'Nine coins look identical. One is heavier. You have two balance-scale weighings and must identify it.',question:'Label the coins 1–9. First weigh 1, 2, 3 against 4, 5, 6; they balance. Then weigh coin 7 against coin 8; they also balance. Which coin is counterfeit?',answer:'9',hint:'The first weighing eliminates coins 1–6. The second eliminates 7 and 8, leaving coin 9.'},
+  'number-wall':{title:'THE FINAL NUMBER WALL',rules:'Each brick is the sum of the two bricks directly beneath it.',question:'The bottom row is 3, 5, 2, 4. What number is at the very top of the wall?',answer:'28',hint:'Build the row above by adding neighbours: 8, 7, 6. Continue with 15 and 13, then add those two.'},
+  'balance-mancala':{title:'THE GRAND MANCALA',rules:'You have six pits containing 4 seeds each. On your move you choose one pit and sow its seeds anti-clockwise, skipping the opponent’s store.',question:'Your six pits are numbered 1–6 from left to right. You sow pit 6, which contains four seeds. In the anticlockwise order, the first seed enters your store. How many seeds from this move land in your store?',answer:'1',hint:'Only the first seed lands in your store. The next three continue into the opponent’s pits.'},
+  'gauntlet-two':{title:'THE GAUNTLET II',rules:'Three escalating stages. Clear each stage to unlock the next.',question:'Three escalating arithmetic stages. Clear each stage to unlock the next.',answer:'323',hint:'For 17 × 19, use 17 × (20 − 1). Divide before adding in stage two, and calculate each power before adding in stage three.'},
+  'devils-plan-finale':{title:'THE DEVIL’S PLAN',rules:'Four final stages combining code deduction, rates, geometry and probability. Every answer unlocks the next.',question:'Four final trials combining code deduction, rates, geometry and probability.',answer:'2871',hint:'Use the digit sum and reversal difference for the code. Subtract the leak rate from the fill rate, use n(n−3)/2 for polygon diagonals, and count same-colour pairs.'},
+  'death-room-gauntlet':{title:'THE DEATH ROOM GAUNTLET',rules:'Three consecutive trials. You must solve each stage to unlock the next. You have three attempts in total across the whole gauntlet.',question:'Three escalating logic trials. Clear each stage to unlock the next.',answer:'745',hint:'Use the reversal difference to relate the first and last digits, then apply the digit-sum and tens-digit clues.'}
+ };
+ const c=challenges[gameId];
+ const [answer,setAnswer]=useState('');const [stage,setStage]=useState(0);const [tries,setTries]=useState(0);const [message,setMessage]=useState('Read the rules carefully, then submit your answer.');
+ const gauntlet=['745','35','125']; const finalGauntlet=['323','157','59']; const finale=['2871','24/7','12','19/66'];
+ function submit(){
+  const normal=answer.trim().toLowerCase().replace(/[^a-z0-9]/g,'');
+  const expectedRaw=gameId==='death-room-gauntlet'?gauntlet[stage]:gameId==='gauntlet-two'?finalGauntlet[stage]:gameId==='devils-plan-finale'?finale[stage]:c.answer; const expected=expectedRaw.toLowerCase().replace(/[^a-z0-9]/g,'');
+  if(normal===expected){
+   if((gameId==='death-room-gauntlet'&&stage<2)||(gameId==='gauntlet-two'&&stage<2)||(gameId==='devils-plan-finale'&&stage<3)){setStage(s=>s+1);setAnswer('');setMessage(`Stage ${stage+1} cleared. The next trial is unlocked.`);return;}
+   setMessage('Correct. Trial cleared.');onWin();return;
+  }
+  const next=tries+1;setTries(next);setMessage(`Not correct. Check the rule and try again. ${3-next} attempt${3-next===1?'':'s'} remaining.`);setAnswer('');
+  if(next>=3)onLose?.();
+ }
+ return <><div className="panel-intro"><strong>{c.title}</strong></div><p className="instruction">{c.rules}</p><div className="logic-challenge-card"><strong>{(gameId==='death-room-gauntlet'||gameId==='gauntlet-two')?`STAGE ${stage+1} OF 3`:gameId==='devils-plan-finale'?`FINAL STAGE ${stage+1} OF 4`: 'YOUR CHALLENGE'}</strong><p>{gameId==='death-room-gauntlet'?['A three-digit code has distinct digits that sum to 16. Reversing it makes it 198 smaller. The tens digit is one less than the units digit. What is the code?','Find the smallest positive integer that leaves remainders 1, 2 and 3 when divided by 2, 3 and 4 respectively, and is divisible by 5.','A cube has total surface area 150 cm². What is its volume in cm³?'][stage]:gameId==='gauntlet-two'?['What is 17 × 19?','A positive integer leaves remainders 2, 3 and 4 when divided by 5, 7 and 9 respectively. Find the smallest such integer.','What is 2 to the power of 5 plus 3 to the power of 3?'][stage]:gameId==='devils-plan-finale'?['A four-digit code has four different non-zero digits. Their sum is 18. The first digit is twice the last. Reversing the code makes a number 1,089 smaller. What is the code?','A tank fills at 3/8 of its capacity per hour and leaks at 1/12 of its capacity per hour. Starting empty, how many hours will it take to fill? Give a simplified fraction.','A regular polygon has 54 diagonals. How many sides does it have?','A bag contains 5 red, 4 blue and 3 green counters. Two are drawn without replacement. What is the probability they are the same colour? Give a simplified fraction.'][stage]:c.question}</p></div><div className="number-entry"><input value={answer} onChange={e=>setAnswer(e.target.value)} placeholder="Your answer" aria-label="Your answer"/><button className="primary-button" disabled={!answer.trim()||tries>=3} onClick={submit}>SUBMIT</button></div><p className="instruction" aria-live="polite">{message}</p><p className="instruction">ATTEMPTS USED {tries}/3{(gameId==='death-room-gauntlet'||gameId==='gauntlet-two')? ` · STAGE ${stage+1}/3`:gameId==='devils-plan-finale'? ` · FINAL STAGE ${stage+1}/4`:''}</p></>;
+}
+
+export function NewCampaignGame({gameId,seed,difficulty=7,onWin,onLose}:Props) {
+ if(gameId==='laying-grass')return <LayingGrassGame seed={seed} onWin={onWin}/>;
+ if(gameId==='equation-traffic-light')return <EquationTrafficLightGame seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
+ if(gameId==='weight-of-words')return <WeightOfWordsGame difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
+ if(gameId==='prison-break')return <PrisonBreakGame onWin={onWin} onLose={onLose}/>;
+ if(gameId==='cursed-grid')return <CursedGridGame onWin={onWin} onLose={onLose}/>;
+ if(gameId==='lie-detector')return <LieDetectorGame onWin={onWin} onLose={onLose}/>;
+ if(gameId==='zombie-virus')return <ZombieVirusGame onWin={onWin} onLose={onLose}/>;
+ if(gameId==='colour-block-jam')return <ColourBlockJamGame onWin={onWin} onLose={onLose}/>;
+ if(gameId==='bagh-chal')return <BaghChalGame onWin={onWin}/>;
+ if(['death-room-gauntlet','gauntlet-two','devils-plan-finale'].includes(gameId))return <ChapterThreeGame gameId={gameId} seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>
+ if(gameId==='knights-tour')return <KnightTour seed={seed} onWin={onWin}/>;
+ if(gameId==='big-or-small')return <BigSmallGame onWin={onWin} onLose={onLose}/>;
+ if(gameId==='knights-route')return <KnightsRouteGame onWin={onWin} onLose={onLose}/>;
+ if(gameId==='gyul-hap')return <GyulHapGame onWin={onWin} onLose={onLose}/>;
+ if(gameId==='treasure-island'||gameId==='the-heist')return <TheHeist seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
+ if(gameId==='count-the-cubes')return <CountCubes seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
+ if(gameId==='count-the-cubes-hard')return <CountCubes seed={seed} difficulty={difficulty} advanced onWin={onWin} onLose={onLose}/>;
+ if(gameId==='cooperative-puzzle')return <PentominoGame seed={seed} difficulty={difficulty} onWin={onWin}/>;
+ if(gameId==='equation-pyramid')return <EquationPyramid seed={seed} onWin={onWin} onLose={onLose}/>;
+ if(gameId==='magic-square-49')return <MagicSquare seed={seed} onWin={onWin} onLose={onLose}/>;
+ if(gameId==='time-attack-sudoku')return <TimeAttackSudoku seed={seed} onWin={onWin}/>;
+ if(gameId==='halloween-monster')return <HalloweenMonsterGame onWin={onWin} onLose={onLose}/>;
+ return null;
+}
