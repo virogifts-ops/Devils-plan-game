@@ -55,7 +55,7 @@ function candidates(animals:ZooAnimal[]):Record<string,Habitat>[] {
 }
 
 export const zoo:GameModule<ZooState,ZooConfig,ZooAction>={
- id:'zoo',meta:{name:'Zoo',chapter:2,difficulty:7,skills:['logic','planning'],origin:'S1'},
+ id:'zoo',meta:{name:'Habitat Logic',chapter:2,difficulty:7,skills:['logic','planning'],origin:'S1'},
  generate(seed,_cfg){
   const rng=mulberry32(seed);
   const animals=bank.map(animal=>({...animal,allowed:[...animal.allowed]}));
