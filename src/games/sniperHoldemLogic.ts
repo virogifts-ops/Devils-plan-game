@@ -31,12 +31,11 @@ function evaluateFive(cards:number[]):HandRank {
 export function evaluate(cards:number[]):HandRank {
   if(cards.length<5||cards.length>6) throw new Error('A Sniper Hold’em hand must contain five or six cards.');
   if(cards.some(n=>!Number.isInteger(n)||n<1||n>10)) throw new Error('Card values must be whole numbers from 1 to 10.');
+  if(cards.length===5)return evaluateFive(cards);
   let best:HandRank|undefined;
-  for(let skip=-1;skip<cards.length;skip++){
-    if(cards.length===6&&skip===-1) continue;
-    const five=cards.length===5?cards:cards.filter((_,i)=>i!==skip);
-    const candidate=evaluateFive(five);
-    if(!best||compare(candidate,best)>0) best=candidate;
+  for(let skip=0;skip<cards.length;skip++){
+    const candidate=evaluateFive(cards.filter((_,i)=>i!==skip));
+    if(!best||compare(candidate,best)>0)best=candidate;
   }
   return best!;
 }
