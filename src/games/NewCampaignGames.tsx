@@ -223,61 +223,106 @@ function makeGrassPuzzle(seed:number): {pieces:GrassPiece[];size:number} {
 function LayingGrassGame({seed,onWin}:{seed:number;onWin:()=>void}) {
  const puzzle=useMemo(()=>makeGrassPuzzle(seed),[seed]);
  const {pieces,size}=puzzle,total=size*size;
+ const [placements,setPlacements]=useState<GrassPlacement[]>([]);
  const [selected,setSelected]=useState<number|null>(null);
  const [turns,setTurns]=useState<Record<number,number>>({});
  const [flipped,setFlipped]=useState<Record<number,boolean>>({});
- const dragRef=useRef(false);
- const suppressClickRef=useRef(false);
- const [placements,setPlacements]=useState<GrassPlacement[]>([]);
- const [message,setMessage]=useState(`Fit all ${pieces.length} abstract shapes into the square. Rotate pieces to make them fit.`);
- const [history,setHistory]=useState<GrassPlacement[][]>([]);
+ const [dragging,setDragging]=useState(false);
+ const [pointer,setPointer]=useState({x:0,y:0});
+ const [hover,setHover]=useState<number|null>(null);
+ const [flash,setFlash]=useState<{cells:number[];valid:boolean}|null>(null);
+ const rootRef=useRef<HTMLDivElement|null>(null);
+ const boardRef=useRef<HTMLDivElement|null>(null);
+ const dragOriginRef=useRef<'tray'|'board'|null>(null);
+ const flashTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
  const occupied=new Map<number,number>();
  placements.forEach(p=>p.cells.forEach(cell=>occupied.set(cell,p.id)));
  const chosen=pieces.find(p=>p.id===selected);
- const orientation=chosen?grassNormalise(grassRotate(chosen.cells,turns[chosen.id]??0).map(([r,col])=>[r,flipped[chosen.id]?-col:col] as GrassCell)):[];
- function selectPiece(id:number,drag=false) {setSelected(id);if(drag)dragRef.current=true;setMessage('Shape '+id+' selected. Drag it onto the grid or tap a square to place it.');}
- function rotate(dir:number) {
-  if(selected===null)return;
-  setTurns(v=>({...v,[selected]:((v[selected]??0)+dir+4)%4}));
-  setMessage(`Shape ${selected} rotated. Tap a square for its highlighted corner.`);
+ const orientation=chosen?grassNormalise(grassRotate(chosen.cells,turns[chosen.id]??0).map(([r,c])=>[r,flipped[chosen.id]?-c:c] as GrassCell)):[];
+ const palette=['#8eaf83','#c5a66d','#7f9fb0','#b78c9b','#c18e68','#8c91bd','#9aab72'];
+ const placedIds=new Set(placements.map(p=>p.id));
+ function getAnchor(clientX:number,clientY:number):number|null {
+  const rect=boardRef.current?.getBoundingClientRect();
+  if(!rect||clientX<rect.left||clientY<rect.top||clientX>rect.right||clientY>rect.bottom)return null;
+  const pitchX=rect.width/size,pitchY=rect.height/size;
+  const col=Math.min(size-1,Math.floor((clientX-rect.left)/pitchX));
+  const row=Math.min(size-1,Math.floor((clientY-rect.top)/pitchY));
+  return row*size+col;
  }
- function flip() {if(selected===null)return;setFlipped(v=>({...v,[selected]:!v[selected]}));setMessage('Shape '+selected+' flipped.');}
- function place(anchor:number) {
-  if(selected===null){const owner=occupied.get(anchor);if(owner!==undefined){setHistory(h=>[...h,placements]);setPlacements(v=>v.filter(p=>p.id!==owner));setSelected(owner);setMessage(`Shape ${owner} picked up. Rotate it or place it somewhere else.`);}else setMessage('Select one of the shapes first.');return;}
+ function previewCells(anchor:number|null) {
+  if(anchor===null||selected===null)return [];
   const ar=Math.floor(anchor/size),ac=anchor%size;
-  const cells=orientation.map(([r,c])=>(ar+r)*size+ac+c);
-  if(cells.some(x=>Math.floor(x/size)>=size||x%size>=size||occupied.has(x))) {
-   setMessage('That shape does not fit there. Rotate it or try another position.');return;
+  return orientation.map(([r,c])=>(ar+r)*size+ac+c);
+ }
+ function isLegal(cells:number[]) {
+  return cells.length>0&&cells.every(x=>x>=0&&x<total&&Math.floor(x/size)<size&&x%size<size&&!occupied.has(x));
+ }
+ function beginDrag(id:number,origin:'tray'|'board',event:React.PointerEvent) {
+  event.preventDefault();
+  if(placedIds.has(id)&&origin==='tray')return;
+  if(origin==='board')setPlacements(v=>v.filter(p=>p.id!==id));
+  setSelected(id);setDragging(true);dragOriginRef.current=origin;
+  setPointer({x:event.clientX,y:event.clientY});
+  setHover(getAnchor(event.clientX,event.clientY));
+  try{rootRef.current?.setPointerCapture(event.pointerId);}catch{}
+ }
+ function onMove(event:React.PointerEvent) {
+  if(!dragging)return;
+  setPointer({x:event.clientX,y:event.clientY});
+  setHover(getAnchor(event.clientX,event.clientY));
+ }
+ function onDrop(event:React.PointerEvent) {
+  if(!dragging||selected===null)return;
+  const anchor=getAnchor(event.clientX,event.clientY);
+  const cells=previewCells(anchor);
+  const valid=anchor!==null&&isLegal(cells);
+  setDragging(false);setHover(null);dragOriginRef.current=null;
+  if(valid) {
+   const next=[...placements,{id:selected,cells}];
+   setPlacements(next);setSelected(null);
+   setFlash({cells,valid:true});
+   if(next.length===pieces.length)onWin();
+  } else {
+   setFlash({cells:cells.filter(x=>x>=0&&x<total),valid:false});
   }
-  const next=[...placements,{id:selected,cells}];
-  setHistory(h=>[...h,placements]);setPlacements(next);setSelected(null);
-  if(next.length===pieces.length){setMessage('All the abstract shapes fit together perfectly. Square completed!');onWin();}
-  else setMessage(`Shape placed. ${next.length}/${pieces.length} placed; ${total-next.length*size} squares remain.`);
+  if(flashTimer.current)clearTimeout(flashTimer.current);
+  flashTimer.current=setTimeout(()=>setFlash(null),420);
  }
- function undo(){if(!history.length)return;setPlacements(history[history.length-1]);setHistory(h=>h.slice(0,-1));setMessage('Last move undone.');}
- function preview(cells:GrassCell[],cellSize=8) {
+ function rotateSelected(direction:number) {
+  if(selected===null)return;
+  setTurns(v=>({...v,[selected]:((v[selected]??0)+direction+4)%4}));
+ }
+ function handleKey(event:React.KeyboardEvent) {
+  if(event.key==='Escape'){setDragging(false);setSelected(null);setHover(null);}
+  if(event.key==='r'||event.key==='R')rotateSelected(1);
+  if(event.key==='f'||event.key==='F')setFlipped(v=>selected===null?v:{...v,[selected]:!v[selected]});
+ }
+ function miniShape(cells:GrassCell[],id:number) {
   const rows=Math.max(...cells.map(x=>x[0]))+1,cols=Math.max(...cells.map(x=>x[1]))+1;
-  return <span style={{display:'grid',gridTemplateColumns:`repeat(${cols},${cellSize}px)`,gridTemplateRows:`repeat(${rows},${cellSize}px)`,gap:1,justifyContent:'center'}}>{Array.from({length:rows*cols},(_,i)=><i key={i} style={{width:cellSize,height:cellSize,borderRadius:2,border:cells.some(([r,c])=>r*cols+c===i)?'1px solid #b7d0a7':'none',background:cells.some(([r,c])=>r*cols+c===i)?'#91b486':'transparent'}}/>)}</span>;
+  return <span style={{display:'grid',gridTemplateColumns:`repeat(${cols},13px)`,gap:2,pointerEvents:'none'}}>{Array.from({length:rows*cols},(_,i)=>{const on=cells.some(([r,c])=>r*cols+c===i);return <i key={i} style={{width:13,height:13,borderRadius:2,background:on?palette[(id-1)%palette.length]:'transparent',border:on?'1px solid rgba(255,255,255,.3)':'1px solid transparent'}}/>;})}</span>;
  }
- return <>
-  <p className="instruction">Fit all {pieces.length} different abstract shapes into the {size} × {size} square. Every shape is made from joined squares. Rotate each piece left or right and slot all of them together — no gaps, overlaps or squares outside the grid. The shapes are newly generated for each game.</p>
-  <div style={{display:'grid',gridTemplateColumns:`repeat(${size},minmax(0,1fr))`,gap:3,width:'min(100%,390px)',margin:'14px auto'}}>
-   {Array.from({length:total},(_,cell)=>{const owner=occupied.get(cell);return <button key={cell} onPointerUp={()=>{if(dragRef.current){dragRef.current=false;suppressClickRef.current=true;place(cell);}}} onClick={()=>{if(suppressClickRef.current){suppressClickRef.current=false;return;}place(cell);}} aria-label={owner!==undefined?`Square occupied by shape ${owner}`:`Row ${Math.floor(cell/size)+1}, column ${cell%size+1}`} style={{aspectRatio:'1',minWidth:0,padding:0,borderRadius:4,border:'1px solid #718b77',background:owner!==undefined?'#789d75':'#263d31',color:'#fff',fontSize:10,fontWeight:800}}>{owner!==undefined?owner:''}</button>;})}
+ const ghost=chosen&&dragging?orientation:null;
+ return <div ref={rootRef} tabIndex={0} onPointerMove={onMove} onPointerUp={onDrop} onPointerCancel={()=>{setDragging(false);setHover(null);}} onKeyDown={handleKey} style={{position:'relative',touchAction:'none',outline:'none',userSelect:'none'}}>
+  <p className="instruction">Drag each shape into the square. Shapes snap to the grid. Green means the placement is valid; red means it overlaps or goes outside the board.</p>
+  <div ref={boardRef} style={{display:'grid',gridTemplateColumns:`repeat(${size},minmax(0,1fr))`,gap:2,width:'min(100%,390px)',aspectRatio:'1',margin:'14px auto',background:'#17291f',padding:3,borderRadius:9}}>
+   {Array.from({length:total},(_,cell)=>{
+    const owner=occupied.get(cell);
+    const candidate=dragging?previewCells(hover):[];
+    const inCandidate=candidate.includes(cell);
+    const valid=dragging&&hover!==null&&isLegal(candidate);
+    const flashCell=flash?.cells.includes(cell);
+    const bg=inCandidate?(valid?'#55c879':'#e15d5d'):flashCell?(flash!.valid?'#55c879':'#e15d5d'):owner!==undefined?palette[(owner-1)%palette.length]:'#30483b';
+    return <div key={cell} onPointerDown={event=>{if(owner!==undefined)beginDrag(owner,'board',event);}} style={{minWidth:0,minHeight:0,borderRadius:3,background:bg,border:'1px solid rgba(255,255,255,.13)',transition:'background 80ms ease',cursor:owner!==undefined?'grab':'default'}}/>;
+   })}
   </div>
-  <div style={{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:8,maxWidth:420,margin:'14px auto'}}>
-   {pieces.map(p=>{const placed=placements.some(x=>x.id===p.id);const active=selected===p.id;return <button key={p.id} disabled={placed} onPointerDown={()=>selectPiece(p.id,true)} onClick={()=>selectPiece(p.id)} style={{touchAction:'none',minWidth:0,minHeight:72,padding:7,borderRadius:8,border:active?'2px solid #e5c67e':'1px solid #758b7b',background:placed?'#202a24':active?'#526c50':'#30483b',color:'#fff',opacity:placed ? .35 : 1,display:'grid',gap:6,justifyItems:'center',alignContent:'center'}}><small style={{fontWeight:800}}>{placed?'PLACED':`SHAPE ${p.id}`}</small>{preview(p.cells)}</button>;})}
+  <div style={{display:'flex',alignItems:'center',justifyContent:'center',gap:13,flexWrap:'wrap',minHeight:76,maxWidth:430,margin:'14px auto'}}>
+   {pieces.filter(p=>!placedIds.has(p.id)).map(p=><div key={p.id} onPointerDown={event=>beginDrag(p.id,'tray',event)} style={{minWidth:58,minHeight:58,padding:6,display:'grid',placeItems:'center',borderRadius:8,background:'#263c30',border:selected===p.id?'2px solid #e4c77d':'1px solid #607666',cursor:'grab',touchAction:'none'}}>{miniShape(p.cells,p.id)}</div>)}
   </div>
-  <div style={{display:'flex',gap:7,justifyContent:'center',flexWrap:'wrap',margin:'10px 0'}}>
-   <button className="subtle-button" disabled={selected===null} onClick={()=>rotate(-1)}>↶ ROTATE LEFT</button>
-   <button className="subtle-button" disabled={selected===null} onClick={()=>rotate(1)}>↷ ROTATE RIGHT</button>
-   <button className="subtle-button" disabled={selected===null} onClick={flip}>FLIP</button>
-   <button className="subtle-button" disabled={!history.length} onClick={undo}>UNDO</button>
-   <button className="subtle-button" disabled={selected===null} onClick={()=>setSelected(null)}>CANCEL</button>
-   <button className="subtle-button" disabled={!placements.length} onClick={()=>{setPlacements([]);setHistory([]);setSelected(null);setMessage("Board cleared. Start again with any shape.");}}>RESET BOARD</button>
-  </div>
-  <p className="instruction">SHAPES PLACED {placements.length}/{pieces.length} · SQUARES FILLED {placements.length*size}/{total}</p>
-  <p className="instruction" aria-live="polite">{message}</p>
- </>;
+  {ghost&&<div aria-hidden="true" style={{position:'fixed',left:pointer.x,top:pointer.y,transform:'translate(-50%,-50%)',pointerEvents:'none',zIndex:9999,opacity:.88,filter:'drop-shadow(0 5px 8px rgba(0,0,0,.45))'}}>
+   <span style={{display:'grid',gridTemplateColumns:`repeat(${Math.max(...ghost.map(x=>x[1]))+1},18px)`,gap:2}}>{Array.from({length:(Math.max(...ghost.map(x=>x[0]))+1)*(Math.max(...ghost.map(x=>x[1]))+1)},(_,i)=>{const cols=Math.max(...ghost.map(x=>x[1]))+1;const on=ghost.some(([r,c])=>r*cols+c===i);return <i key={i} style={{width:18,height:18,borderRadius:3,background:on?palette[((selected??1)-1)%palette.length]:'transparent',border:on?'1px solid rgba(255,255,255,.65)':'1px solid transparent'}}/>;})}</span>
+  </div>}
+  <p className="instruction" aria-live="polite" style={{textAlign:'center'}}> {placements.length===pieces.length?'SQUARE COMPLETE':`${placements.length} / ${pieces.length} SHAPES PLACED`} </p>
+ </div>;
 }
 
 function HallOfMirrorsGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
