@@ -92,7 +92,7 @@ describe('regression: gameplay bugs found in play-testing',()=>{
  });
  it('Fragments of Memory ignores a check before the memorise phase ends',()=>{const s=fragmentsOfMemory.generate(4101,{size:4,previewMs:8000});expect(fragmentsOfMemory.reduce(s,{type:'CHECK'})).toBe(s);});
  it('Color Link requires continuous paths covering the entire board',()=>{
-  const state={size:3,pairs:[[0,2],[3,5],[6,8]] as [number,number][],paths:[],phase:'play' as const};
+  const state={size:3,pairs:[[0,2],[3,5],[6,8]] as [number,number][],obstacles:[] as number[],paths:[],phase:'play' as const};
   let s=colorLink.reduce(state,{type:'SET_PATH',pair:0,cells:[0,1,2]});
   s=colorLink.reduce(s,{type:'SET_PATH',pair:1,cells:[3,4,5]});
   expect(colorLink.isWon(s)).toBe(false);
