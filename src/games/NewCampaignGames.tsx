@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react';
 
 type Props = { gameId: string; seed: number; difficulty?: number; onWin: () => void; onLose?: () => void };
 const rngFor = (seed:number) => { let x=seed>>>0; return () => { x+=0x6D2B79F5; let t=x; t=Math.imul(t^(t>>>15),t|1); t^=t+Math.imul(t^(t>>>7),t|61); return ((t^(t>>>14))>>>0)/4294967296; }; };
-const moves=[[1,2],[2,1],[2,-1],[1,-2],[-1,-2],[-2,-1],[-2,1],[-1,2]];
 function knightTour(_seed:number,target:number) {
  // A complete legal 5×5 open knight tour, beginning at the fixed start square.
  const fullTour=[0,7,4,13,24,17,20,11,2,5,16,23,14,3,6,15,22,19,8,1,10,21,12,9,18];
