@@ -293,13 +293,14 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     win: 'Clear all 20 pieces through their matching two-square exits before the level timer expires.'
   },
   'gyul-hap': {
-    objective: 'Navigate the transparent vault and guide the glowing core to the exit.',
-    controls: 'Use ROTATE and TILT VIEW to inspect the 3D vault. Tap a connected chamber to move the core. A sealed passage locks the vault.',
+    objective: 'Navigate a three-level vault, collect both access sigils, activate the security relay and reach the inner sanctum.',
+    controls: 'Tap a green connected chamber to move. Use ROTATE LEFT, ROTATE RIGHT and TILT VIEW to inspect the three-level map. You may backtrack, but every move uses part of your 22-move allowance.',
     sections: [
-      { heading: '1 · INSPECT THE VAULT', steps: ['Rotate the structure to understand the corridor layout.', 'The green node is the entrance and the gold node is the exit.'] },
-      { heading: '2 · GUIDE THE CORE', steps: ['Choose the next connected chamber along the open route.', 'Avoid sealed passages. Reach the gold exit to unlock the vault.'] }
+      { heading: '1 · SEARCH THE ENTRY WING', steps: ['Find the first access sigil on Level 1.', 'Use the connected passages to reach the lift shaft leading to Level 2.'] },
+      { heading: '2 · BREAK SECURITY', steps: ['Find the second access sigil on Level 2.', 'With both sigils, enter the security relay chamber and activate it.'] },
+      { heading: '3 · ENTER THE INNER SANCTUM', steps: ['Take the lift shaft to Level 3.', 'Navigate to the gold vault door. You have 22 moves, including backtracking.'] }
     ],
-    win: 'Guide the core through the corridors and reach the gold exit.'
+    win: 'Collect both access sigils, activate the relay and reach the Level 3 vault door within 22 moves.'
   },
   'weight-of-words': {
     objective: 'Solve the cryptarithm shown in the current trial, where each letter represents a different digit.',
