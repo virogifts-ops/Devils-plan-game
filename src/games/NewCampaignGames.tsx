@@ -294,7 +294,7 @@ function LieDetectorGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
 }
 
 
-function BaghChalGame({onWin}:{onWin:()=>void;onLose?:()=>void}) {
+function BaghChalGame({onWin}:{onWin:()=>void}) {
  const tigerStart=12,escape=24,goats=new Set([2,5,8,9,10,13,17,18,19]);
  const [path,setPath]=useState<number[]>([tigerStart]);
  const [message,setMessage]=useState('Find a safe route from C3 to E5 in exactly four moves. The tiger may move one point in any direction.');
@@ -367,7 +367,7 @@ export function NewCampaignGame({gameId,seed,difficulty=7,onWin,onLose}:Props) {
  if(gameId==='lie-detector')return <LieDetectorGame onWin={onWin} onLose={onLose}/>;
  if(gameId==='zombie-virus')return <ZombieVirusGame onWin={onWin} onLose={onLose}/>;
  if(gameId==='hall-of-mirrors')return <HallOfMirrorsGame onWin={onWin} onLose={onLose}/>;
- if(gameId==='bagh-chal')return <BaghChalGame onWin={onWin} onLose={onLose}/>;
+ if(gameId==='bagh-chal')return <BaghChalGame onWin={onWin}/>;
  if(['death-room-gauntlet','gauntlet-two','devils-plan-finale'].includes(gameId))return <ChapterThreeGame gameId={gameId} seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>
  if(gameId==='knights-tour')return <KnightTour seed={seed} onWin={onWin}/>;
  if(gameId==='big-or-small')return <BigSmallGame onWin={onWin} onLose={onLose}/>;
