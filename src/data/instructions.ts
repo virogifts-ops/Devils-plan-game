@@ -179,13 +179,14 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     win: 'Enter the exact hidden number within your available guesses. You may spend one life once to add ten more guesses.'
   },
   'zoo': {
-    objective: 'Assign every animal to its correct habitat.',
-    controls: 'For each animal, tap one of the habitat buttons: FOREST, WATER or SAVANNAH. The selected habitat is highlighted. You can change any assignment before the puzzle is complete.',
+    objective: 'Place all nine animals into ecologically suitable forest, water and savannah enclosures using the logic clues.',
+    controls: 'For each animal, tap FOREST, WATER or SAVANNAH. Unsuitable habitats are disabled. You can change any assignment before the puzzle is complete.',
     sections: [
-      { heading: '1 · EXAMINE THE ANIMALS', steps: ['Each row names an animal and offers the three possible habitats.', 'Use your knowledge of the animal and the habitat categories to decide where it belongs.'] },
-      { heading: '2 · PLACE EACH ANIMAL', steps: ['Tap FOREST, WATER or SAVANNAH on that animal’s row.', 'The highlighted button shows your current choice.', 'If you change your mind, tap a different habitat in the same row. You can revise earlier choices at any time.', 'The progress text shows how many animals have an assignment; it does not necessarily mean those assignments are correct.'] }
+      { heading: '1 · CHECK SUITABILITY', steps: ['Each animal lists the habitats in which it can realistically live.', 'A disabled habitat is not a valid option for that species.', 'Each of the three enclosures must contain exactly three animals.'] },
+      { heading: '2 · USE THE LOGIC CLUES', steps: ['Clues tell you which animals share an enclosure, which are separated, and which habitat an animal occupies or cannot occupy.', 'Combine the clues with the suitability list and the three-animal capacity limit.', 'You may revise any assignment before all nine animals are correctly placed.'] }
     ],
-    win: 'Every animal must be assigned to its correct habitat.'
+    win: 'Assign all nine animals to their correct suitable habitats.'
+  }
   },
   'rules-race': {
     objective: 'Discover the mathematical rule behind the displayed sequence and enter the missing next number.',
