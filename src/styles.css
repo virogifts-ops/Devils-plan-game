@@ -71,6 +71,8 @@
 .link-board{position:relative;width:min(100%,390px);aspect-ratio:1;gap:0;isolation:isolate;border:1px solid #7b6c62;background:#121010;touch-action:none}
 .link-cell{position:relative;z-index:1;aspect-ratio:1;min-width:0;border-radius:0;border:1px solid #514747;background:#1a1717;font-size:18px}
 .link-cell.pair-0{background:#8f493e;color:#fff0e9;border-color:#d18b70}
+.link-cell.link-obstacle,.link-cell.link-obstacle:disabled{background:repeating-linear-gradient(135deg,#292727 0 6px,#171515 6px 12px);border:2px dashed #b7a58a;color:#e4d4b7;opacity:1;cursor:not-allowed;box-shadow:inset 0 0 0 2px #0008}
+.link-obstacle-mark{font:900 26px/1 'DM Mono';text-shadow:0 1px 5px #000}
 .link-cell.pair-1{background:#45684e;color:#effff0;border-color:#a1c6a8}
 .link-cell.pair-2{background:#70537f;color:#fff0ff;border-color:#d0b5dd}
 .link-path-overlay{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;overflow:visible}
