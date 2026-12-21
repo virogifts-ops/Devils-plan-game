@@ -24,7 +24,7 @@ The campaign map contains 50 sequential trials across five chapters. Every level
 11. The Virus Game
 12. The Black Box
 13. Secret Number
-14. Zoo
+14. Habitat Logic
 15. Secret Sequence
 16. Knight's Tour
 17. Divine Test
