@@ -27,7 +27,7 @@ export const levels: LevelDef[] = [
   { id: 12, gameId: 'black-box', name: 'The Black Box', chapter: 2, difficulty: 4, skill: 'Deduction', origin: 'New', timeLimitSec: 300, seed: 4212, isBoss: false, status: 'playable' },
   { id: 13, gameId: 'secret-number', name: 'Secret Number', chapter: 2, difficulty: 5, skill: 'Deduction', origin: 'S1', timeLimitSec: 300, seed: 4213, isBoss: false, status: 'playable' },
   { id: 14, gameId: 'zoo', name: 'Zoo', chapter: 2, difficulty: 5, skill: 'Game Theory', origin: 'S1', timeLimitSec: 240, seed: 4214, isBoss: false, status: 'playable' },
-  { id: 15, gameId: 'rules-race', name: 'Rules Race', chapter: 2, difficulty: 5, skill: 'Induction', origin: 'S1', timeLimitSec: 240, seed: 4215, isBoss: false, status: 'playable' },
+  { id: 15, gameId: 'rules-race', name: 'Secret Sequence', chapter: 2, difficulty: 5, skill: 'Induction', origin: 'S1', timeLimitSec: 240, seed: 4215, isBoss: false, status: 'playable' },
   { id: 16, gameId: 'knights-tour', name: "Knight's Tour", chapter: 2, difficulty: 5, skill: 'Spatial Strategy', origin: 'S2', timeLimitSec: 420, seed: 4216, isBoss: false, status: 'playable' },
   { id: 17, gameId: 'divine-test', name: 'Divine Test', chapter: 2, difficulty: 6, skill: 'Truth/Lie', origin: 'S3', timeLimitSec: 150, seed: 4217, isBoss: false, status: 'playable' },
   { id: 18, gameId: 'balance-mancala', name: 'Balance Mancala', chapter: 2, difficulty: 6, skill: 'Strategy', origin: 'S2', timeLimitSec: 420, seed: 4218, isBoss: false, status: 'playable' },
