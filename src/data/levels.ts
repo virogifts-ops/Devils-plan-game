@@ -38,7 +38,7 @@ export const levels: LevelDef[] = [
   { id: 23, gameId: 'count-the-cubes-hard', name: 'Count the Cubes — Advanced', chapter: 3, difficulty: 9, skill: 'Spatial Perception', origin: 'New', timeLimitSec: 300, seed: 4223, isBoss: false, status: 'playable' },
   { id: 24, gameId: 'laying-grass', name: 'Laying Grass', chapter: 3, difficulty: 6, skill: 'Spatial Planning', origin: 'S1', timeLimitSec: 360, seed: 4224, isBoss: false, status: 'playable' },
   { id: 25, gameId: 'knights-route', name: "Knight's Route", chapter: 3, difficulty: 7, skill: 'Strategy', origin: 'S3', timeLimitSec: 480, seed: 4225, isBoss: false, status: 'playable' },
-  { id: 26, gameId: 'hall-of-mirrors', name: 'Hall of Mirrors', chapter: 3, difficulty: 7, skill: 'Spatial Logic', origin: 'New', timeLimitSec: 360, seed: 4226, isBoss: false, status: 'playable' },
+  { id: 26, gameId: 'colour-block-jam', name: 'Colour Block Jam', chapter: 3, difficulty: 7, skill: 'Spatial Planning', origin: 'New', timeLimitSec: 360, seed: 4226, isBoss: false, status: 'playable' },
   { id: 27, gameId: 'gyul-hap', name: 'Gyul! Hap!', chapter: 3, difficulty: 7, skill: 'Speed Matching', origin: 'S1', timeLimitSec: 240, seed: 4227, isBoss: false, status: 'playable' },
   { id: 28, gameId: 'weight-of-words', name: 'Weight of Words', chapter: 3, difficulty: 8, skill: 'Cryptarithm', origin: 'New', timeLimitSec: 540, seed: 4228, isBoss: false, status: 'playable' },
   { id: 29, gameId: 'prison-break', name: 'Prison Break', chapter: 3, difficulty: 8, skill: 'Planning', origin: 'New', timeLimitSec: 480, seed: 4229, isBoss: false, status: 'playable' },
