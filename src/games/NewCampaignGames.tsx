@@ -552,7 +552,7 @@ function EquationTrafficLightGame({seed,difficulty=7,onWin,onLose}:{seed:number;
  return <><p className="instruction">{hard?'Four different colours represent four different whole numbers from 1 to 9. Equations mix adding, subtracting and multiplying; only one set of values fits them all.':'Each colour is a different whole number from 1 to 9. The equations mix adding, subtracting and multiplying; only one set of values fits them all.'}</p><div className="logic-challenge-card">{puzzle.equations.map((eq,i)=><p key={i}>{eq.terms.map((t,k)=><React.Fragment key={k}>{k>0&&` ${eq.op} `}<strong style={{color:colour(puzzle.names[t])}}>{puzzle.names[t]}</strong></React.Fragment>)} = <strong>{eq.total}</strong></p>)}</div><div style={{display:'grid',gridTemplateColumns:`repeat(${puzzle.names.length},minmax(0,1fr))`,gap:8}}>{puzzle.names.map((name,i)=><label key={name} style={{display:'grid',gap:5,textAlign:'center',fontWeight:800,fontSize:12,color:colour(name)}}>{name}<input type="number" min="1" max="9" inputMode="numeric" value={values[i]} onChange={e=>setValues(v=>v.map((x,j)=>i===j?e.target.value:x))} aria-label={name}/></label>)}</div><button className="primary-button full" disabled={values.some(v=>v==='')||tries>=3} onClick={submit}>CHECK SIGNALS</button><p className="instruction" aria-live="polite">{message} · CHECKS {tries}/3</p></>;
 }
 
-function WeightOfWordsGame({seed=1,difficulty=8,onWin,onLose}:{seed?:number;difficulty?:number;onWin:()=>void;onLose?:()=>void}) {
+function WeightOfWordsGame({seed=1,onWin,onLose}:{seed?:number;onWin:()=>void;onLose?:()=>void}) {
  const puzzles=[
   {words:['SEND','MORE','MONEY'],solution:{S:9,E:5,N:6,D:7,M:1,O:0,R:8,Y:2},name:'THE CLASSIC'},
   {words:['BASE','BALL','GAMES'],solution:{B:7,A:4,S:8,E:3,L:5,G:1,M:9},name:'THE MATCH'},
@@ -576,7 +576,6 @@ function WeightOfWordsGame({seed=1,difficulty=8,onWin,onLose}:{seed?:number;diff
   if(ok){setMessage('Correct. Every letter has a different digit and the addition balances.');onWin();return;}
   const n=tries+1;setTries(n);setMessage(n>=3?'The equation is still unsolved. Review the column totals and carries before your next attempt.':'Not quite. Check repeated digits, leading zeroes and the carry from each column.');if(n>=3)onLose?.();
  }
- const maxLength=Math.max(...words.map(w=>w.length));
  return <div className="weight-words-game">
   <p className="instruction">Each word is a number. Every different letter stands for a different digit (0–9), and the same letter always keeps the same digit. Your job is to find the digits that make the addition true.</p>
   <div className="logic-challenge-card" style={{maxWidth:390,margin:'14px auto',padding:16}}>
@@ -758,7 +757,7 @@ function DeductionGridGame({seed,onWin}:{seed:number;onWin:()=>void}){
 export function NewCampaignGame({gameId,seed,difficulty=7,onWin,onLose}:Props) {
  if(gameId==='laying-grass')return <LayingGrassGame seed={seed} onWin={onWin}/>;
  if(gameId==='equation-traffic-light')return <EquationTrafficLightGame seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
- if(gameId==='weight-of-words')return <WeightOfWordsGame seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
+ if(gameId==='weight-of-words')return <WeightOfWordsGame seed={seed} onWin={onWin} onLose={onLose}/>;
  if(gameId==='prison-break')return <PrisonBreakGame onWin={onWin} onLose={onLose}/>;
  if(gameId==='cursed-grid')return <CursedGridGame onWin={onWin} onLose={onLose}/>;
  if(gameId==='lie-detector')return <LieDetectorGame onWin={onWin} onLose={onLose}/>;
