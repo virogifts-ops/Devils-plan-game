@@ -552,7 +552,7 @@ function EquationTrafficLightGame({seed,difficulty=7,onWin,onLose}:{seed:number;
  return <><p className="instruction">{hard?'Four different colours represent four different whole numbers from 1 to 9. Equations mix adding, subtracting and multiplying; only one set of values fits them all.':'Each colour is a different whole number from 1 to 9. The equations mix adding, subtracting and multiplying; only one set of values fits them all.'}</p><div className="logic-challenge-card">{puzzle.equations.map((eq,i)=><p key={i}>{eq.terms.map((t,k)=><React.Fragment key={k}>{k>0&&` ${eq.op} `}<strong style={{color:colour(puzzle.names[t])}}>{puzzle.names[t]}</strong></React.Fragment>)} = <strong>{eq.total}</strong></p>)}</div><div style={{display:'grid',gridTemplateColumns:`repeat(${puzzle.names.length},minmax(0,1fr))`,gap:8}}>{puzzle.names.map((name,i)=><label key={name} style={{display:'grid',gap:5,textAlign:'center',fontWeight:800,fontSize:12,color:colour(name)}}>{name}<input type="number" min="1" max="9" inputMode="numeric" value={values[i]} onChange={e=>setValues(v=>v.map((x,j)=>i===j?e.target.value:x))} aria-label={name}/></label>)}</div><button className="primary-button full" disabled={values.some(v=>v==='')||tries>=3} onClick={submit}>CHECK SIGNALS</button><p className="instruction" aria-live="polite">{message} · CHECKS {tries}/3</p></>;
 }
 
-function HexagonMemoryGame({seed=1,difficulty=8,onWin,onLose}:{seed?:number;difficulty?:number;onWin:()=>void;onLose?:()=>void}) {
+function HexagonMemoryGame({seed=1,onWin,onLose}:{seed?:number;difficulty?:number;onWin:()=>void;onLose?:()=>void}) {
  const cells=useMemo(()=>{const r=rngFor(seed+731);const coords=[[-2,0],[-2,1],[-2,2],[-1,-1],[-1,0],[-1,1],[-1,2],[0,-2],[0,-1],[0,0],[0,1],[0,2],[1,-2],[1,-1],[1,0],[1,1],[2,-2],[2,-1],[2,0]];return coords.map(([q,s],i)=>({q,s,value:1+Math.floor(r()*9),i}));},[seed]);
  const target=useMemo(()=>{const r=rngFor(seed+991);const order=Array.from({length:19},(_,i)=>i).sort(()=>r()-.5);const chosen=order.slice(0,3);return chosen.reduce((n,i)=>n+cells[i].value,0);},[cells,seed]);
  const [phase,setPhase]=useState<'memorise'|'recall'|'done'>('memorise');const [seconds,setSeconds]=useState(30);const [selected,setSelected]=useState<number[]>([]);const [message,setMessage]=useState('Memorise the numbers and their positions. The hexagon will go blank after 30 seconds.');
@@ -776,7 +776,7 @@ function DeductionGridGame({seed,onWin}:{seed:number;onWin:()=>void}){
 export function NewCampaignGame({gameId,seed,difficulty=7,onWin,onLose}:Props) {
  if(gameId==='laying-grass')return <LayingGrassGame seed={seed} onWin={onWin}/>;
  if(gameId==='equation-traffic-light')return <EquationTrafficLightGame seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
- if(gameId==='hexagon')return <HexagonMemoryGame seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
+ if(gameId==='hexagon')return <HexagonMemoryGame seed={seed} onWin={onWin} onLose={onLose}/>;
  if(gameId==='prison-break')return <PrisonBreakGame onWin={onWin} onLose={onLose}/>;
  if(gameId==='cursed-grid')return <CursedGridGame onWin={onWin} onLose={onLose}/>;
  if(gameId==='lie-detector')return <LieDetectorGame onWin={onWin} onLose={onLose}/>;
