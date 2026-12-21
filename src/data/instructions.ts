@@ -293,14 +293,15 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     win: 'Clear all 23 pieces through their matching exits before the level timer expires.'
   },
   'gyul-hap': {
-    objective: 'Explore the three-level vault map. Collect the two access sigils, activate the security relay and reach the gold vault door in no more than 22 moves.',
-    controls: 'PHONE: Put one finger on an empty part of the map and swipe left or right to rotate it. Swipe up or down to tilt it. Lift your finger, then tap a glowing green chamber connected to your current gold chamber to move there. DESKTOP: drag the map to rotate and tilt, or use the rotate buttons. You can only move along glowing connected passages. Every chamber entered costs one move; backtracking costs moves too.',
+    title: 'CIRCUIT CONNECT',
+    objective: 'Rotate the pipe tiles to create an unbroken electrical route from the power source on the left to the exit on the right.',
+    controls: 'PHONE / DESKTOP: Tap or click a pipe tile to rotate it clockwise by 90 degrees. Lit green pipes are connected to the power source. Keep rotating until the live circuit reaches the exit.',
     sections: [
-      { heading: '1 · HOW TO MOVE', steps: ['Your current chamber is the bright GOLD room marked YOU.', 'Only glowing GREEN rooms joined to your current room by a passage can be tapped. Tap one to move exactly one chamber. You cannot jump to a room elsewhere on the map.', 'Swipe the map itself (not a room button) to rotate left/right and tilt up/down. This only changes your view; it does not use a move.', 'The dotted gold lift-shaft markers connect the floors. Tap the connected lift room to travel between levels.'] },
-      { heading: '2 · FIND THE TWO SIGILS', steps: ['Explore Level 1 and find the gold SIGIL room. Entering it collects the first access sigil automatically.', 'Follow the connected lift to Level 2 and find the second SIGIL room.', 'Your counter at the top shows how many sigils you have collected. You need both before the security relay will open.'] },
-      { heading: '3 · ACTIVATE THE RELAY AND ESCAPE', steps: ['With both sigils, enter the Level 2 RELAY chamber. It activates automatically.', 'The relay unlocks the SEALED vault door on Level 3. Follow the lift and connected passages to reach it.', 'You have 22 moves in total. Plan a route and avoid unnecessary backtracking. The map can be rotated freely without spending moves.'] }
+      { heading: '1 · ROTATE THE PIPES', steps: ['Each tap turns that pipe clockwise by one quarter-turn.', 'A pipe only connects through the open ends shown on its tile. Adjacent ends must face one another.', 'Empty spaces are blocked: the current route must follow the supplied pipe pieces.'] },
+      { heading: '2 · FOLLOW THE POWER', steps: ['The source feeds the first pipe from the left side of the board.', 'Connected pipes glow green. If a pipe is not lit, the connection before it is broken.', 'Work along the route, rotating one tile at a time.'] },
+      { heading: '3 · COMPLETE THE CIRCUIT', steps: ['The final pipe must connect to the exit on the right side of the board.', 'The puzzle completes automatically when power reaches the exit.', 'Use RESET BOARD if you want to restart the same layout.'] }
     ],
-    win: 'Collect both access sigils, activate the relay and reach the Level 3 vault door within 22 moves.'
+    win: 'Connect the power source to the exit with one continuous route.'
   },
   'weight-of-words': {
     objective: 'Solve the cryptarithm shown in the current trial, where each letter represents a different digit.',
