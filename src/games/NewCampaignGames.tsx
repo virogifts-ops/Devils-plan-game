@@ -233,6 +233,7 @@ function LayingGrassGame({seed,onWin}:{seed:number;onWin:()=>void}) {
  const [flash,setFlash]=useState<{cells:number[];valid:boolean}|null>(null);
  const rootRef=useRef<HTMLDivElement|null>(null);
  const boardRef=useRef<HTMLDivElement|null>(null);
+ const rotateControlRef=useRef<HTMLButtonElement|null>(null);
  const dragOriginRef=useRef<'tray'|'board'|null>(null);
  const flashTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
  const occupied=new Map<number,number>();
@@ -273,6 +274,15 @@ function LayingGrassGame({seed,onWin}:{seed:number;onWin:()=>void}) {
  }
  function onDrop(event:React.PointerEvent) {
   if(!dragging||selected===null)return;
+  // The root captures the drag pointer, so detect a tap on the floating rotate
+  // control by its screen bounds before treating pointer-up as a board drop.
+  const rotateRect=rotateControlRef.current?.getBoundingClientRect();
+  if(rotateRect&&event.clientX>=rotateRect.left&&event.clientX<=rotateRect.right&&event.clientY>=rotateRect.top&&event.clientY<=rotateRect.bottom){
+   rotateSelected(1);
+   setPointer({x:event.clientX,y:event.clientY});
+   setHover(getAnchor(event.clientX,event.clientY));
+   return;
+  }
   const anchor=getAnchor(event.clientX,event.clientY);
   const cells=previewCells(anchor);
   const valid=anchor!==null&&isLegal(cells);
@@ -318,9 +328,12 @@ function LayingGrassGame({seed,onWin}:{seed:number;onWin:()=>void}) {
   <div style={{display:'flex',alignItems:'center',justifyContent:'center',gap:13,flexWrap:'wrap',minHeight:76,maxWidth:430,margin:'14px auto'}}>
    {pieces.filter(p=>!placedIds.has(p.id)).map(p=><div key={p.id} onPointerDown={event=>beginDrag(p.id,'tray',event)} style={{minWidth:58,minHeight:58,padding:6,display:'grid',placeItems:'center',borderRadius:8,background:'#263c30',border:selected===p.id?'2px solid #e4c77d':'1px solid #607666',cursor:'grab',touchAction:'none'}}>{miniShape(p.cells,p.id)}</div>)}
   </div>
-  {ghost&&<div aria-hidden="true" style={{position:'fixed',left:pointer.x,top:pointer.y,transform:'translate(-50%,-50%)',pointerEvents:'none',zIndex:9999,opacity:.88,filter:'drop-shadow(0 5px 8px rgba(0,0,0,.45))'}}>
-   <span style={{display:'grid',gridTemplateColumns:`repeat(${Math.max(...ghost.map(x=>x[1]))+1},18px)`,gap:2}}>{Array.from({length:(Math.max(...ghost.map(x=>x[0]))+1)*(Math.max(...ghost.map(x=>x[1]))+1)},(_,i)=>{const cols=Math.max(...ghost.map(x=>x[1]))+1;const on=ghost.some(([r,c])=>r*cols+c===i);return <i key={i} style={{width:18,height:18,borderRadius:3,background:on?palette[((selected??1)-1)%palette.length]:'transparent',border:on?'1px solid rgba(255,255,255,.65)':'1px solid transparent'}}/>;})}</span>
-  </div>}
+  {ghost&&<>
+   <div aria-hidden="true" style={{position:'fixed',left:pointer.x,top:pointer.y,transform:'translate(-50%,-50%)',pointerEvents:'none',zIndex:9998,opacity:.88,filter:'drop-shadow(0 5px 8px rgba(0,0,0,.45))'}}>
+    <span style={{display:'grid',gridTemplateColumns:`repeat(${Math.max(...ghost.map(x=>x[1]))+1},18px)`,gap:2}}>{Array.from({length:(Math.max(...ghost.map(x=>x[0]))+1)*(Math.max(...ghost.map(x=>x[1]))+1)},(_,i)=>{const cols=Math.max(...ghost.map(x=>x[1]))+1;const on=ghost.some(([r,c])=>r*cols+c===i);return <i key={i} style={{width:18,height:18,borderRadius:3,background:on?palette[((selected??1)-1)%palette.length]:'transparent',border:on?'1px solid rgba(255,255,255,.65)':'1px solid transparent'}}/>;})}</span>
+   </div>
+   <button ref={rotateControlRef} type="button" aria-label="Rotate shape 90 degrees clockwise" title="Rotate 90°" onPointerDown={event=>{event.preventDefault();event.stopPropagation();}} onPointerUp={event=>event.stopPropagation()} onClick={event=>{event.preventDefault();event.stopPropagation();rotateSelected(1);}} style={{position:'fixed',left:pointer.x+34,top:pointer.y+30,width:44,height:44,borderRadius:22,border:'2px solid #e8d39b',background:'#24392d',color:'#fff',fontSize:27,fontWeight:700,lineHeight:1,zIndex:10000,boxShadow:'0 4px 14px #0009',touchAction:'none',cursor:'pointer'}}>↻</button>
+  </>}
   <p className="instruction" aria-live="polite" style={{textAlign:'center'}}> {placements.length===pieces.length?'SQUARE COMPLETE':`${placements.length} / ${pieces.length} SHAPES PLACED`} </p>
  </div>;
 }
