@@ -41,28 +41,28 @@ function TheHeist({seed,difficulty=6,onWin,onLose}:{seed:number;difficulty?:numb
  <p className="instruction">GUARDS: {guards.map((g,i)=>'Guard '+(i+1)+' at '+label(g)).join(' · ')}. They move after every step. Avoid red G squares.</p>
  </>;
 }
-function CountCubes({seed,difficulty=7,onWin,onLose}:{seed:number;difficulty?:number;onWin:()=>void;onLose?:()=>void}) {
- // A genuine 3D block sculpture: the full volume exists, but perspective hides
- // many of its cubes. Rotation lets the player inspect the sculpture from all sides.
- const side=difficulty>=7?5:4;
+function CountCubes({seed,difficulty=7,advanced=false,onWin,onLose}:{seed:number;difficulty?:number;advanced?:boolean;onWin:()=>void;onLose?:()=>void}) {
+ // The advanced variant expands the field and increases the range of stack heights.
+ // The full volume exists, but perspective hides many cubes; rotation helps inspection.
+ const side=advanced?6:(difficulty>=7?5:4);
  const heights=useMemo(()=>{
   const r=rngFor(seed);
   return Array.from({length:side*side},(_,i)=>{
    const x=i%side,y=Math.floor(i/side);
    const centre=(side-1)/2;
-   const ridge=Math.max(0,2-Math.abs(x-centre)-Math.abs(y-centre));
-   return 3+Math.floor(r()*3)+Math.floor(ridge);
+   const ridge=Math.max(0,Math.ceil(3-Math.abs(x-centre)-Math.abs(y-centre)));
+   return advanced?2+Math.floor(r()*6)+ridge:3+Math.floor(r()*3)+Math.floor(ridge/2);
   });
- },[seed,side]);
+ },[seed,side,advanced]);
  const total=heights.reduce((sum,h)=>sum+h,0);
  const [answer,setAnswer]=useState('');
  const [tries,setTries]=useState(0);
- const timeLimit=90;const [secondsLeft,setSecondsLeft]=useState(timeLimit);
+ const timeLimit=advanced?300:90;const [secondsLeft,setSecondsLeft]=useState(timeLimit);
  const [paused,setPaused]=useState(false);
  const [message,setMessage]=useState('Study the sculpture as it turns. Work out the cubes hidden behind the visible faces.');
  useEffect(()=>{if(tries>0||secondsLeft<=0)return;const timer=window.setInterval(()=>setSecondsLeft(v=>Math.max(0,v-1)),1000);return()=>window.clearInterval(timer);},[tries,secondsLeft]);
- useEffect(()=>{if(secondsLeft===0&&tries===0){setTries(1);setMessage('Time is up. You did not count the hidden cubes before the 90-second limit.');onLose?.();}},[secondsLeft,tries,onLose]);
- const cube=30;
+ useEffect(()=>{if(secondsLeft===0&&tries===0){setTries(1);setMessage(`Time is up. You did not count the hidden cubes before the ${timeLimit/60}-minute limit.`);onLose?.();}},[secondsLeft,tries,onLose]);
+ const cube=advanced?25:30;
  const cubes=useMemo(()=>heights.flatMap((height,index)=>{
   const x=index%side,y=Math.floor(index/side);
   return Array.from({length:height},(_,z)=>({x,y,z,key:`${x}-${y}-${z}`}));
@@ -75,7 +75,8 @@ function CountCubes({seed,difficulty=7,onWin,onLose}:{seed:number;difficulty?:nu
  }
  const face=(name:string,transform:string)=> <span className={`cube-face ${name}`} style={{transform}}/>;
  return <>
-  <p className="instruction">A solid sculpture made from unit cubes is rotating slowly. Count every cube, including those hidden behind the visible faces. You have one attempt.</p>
+  <div className="panel-intro"><strong>{advanced?'COUNT THE CUBES — ADVANCED':'COUNT THE CUBES'}</strong></div>
+  <p className="instruction">{advanced?'A larger 6 × 6 sculpture has taller, less regular stacks. Count every cube, including those hidden behind the visible faces. Rotate and pause the model to inspect it. You have one attempt.':'A solid sculpture made from unit cubes is rotating slowly. Count every cube, including those hidden behind the visible faces. You have one attempt.'}</p>
   <style>{`
    .cube-scene{height:410px;max-width:100%;width:100%;display:grid;place-items:center;perspective:850px;overflow:hidden;background:radial-gradient(ellipse at center,#33443b 0%,#17231e 72%);border:1px solid #596b5e;border-radius:14px;margin:14px auto}
    .cube-rotator{position:relative;top:42px;width:1px;height:1px;transform-style:preserve-3d;animation:cube-slow-turn 26s linear infinite}
@@ -108,7 +109,7 @@ function CountCubes({seed,difficulty=7,onWin,onLose}:{seed:number;difficulty?:nu
   <button className="subtle-button" onClick={()=>setPaused(v=>!v)}>{paused?'RESUME ROTATION':'PAUSE ROTATION'}</button>
   <div className="number-entry"><input type="number" inputMode="numeric" value={answer} onChange={e=>setAnswer(e.target.value)} placeholder="Total number of cubes"/><button className="primary-button" disabled={!answer||tries>0||secondsLeft===0} onClick={submit}>SUBMIT</button></div>
   <p className="instruction" aria-live="polite">{message}</p>
-  <p className="instruction">ONE ATTEMPT · 90 SECONDS · 25 STACKS · INSPECT ALL ANGLES BEFORE ANSWERING</p>
+  <p className="instruction">ONE ATTEMPT · {Math.floor(timeLimit/60)} MINUTES · {side*side} STACKS · INSPECT ALL ANGLES BEFORE ANSWERING</p>
  </>;
 }
 function EquationPyramid({seed,onWin,onLose}:{seed:number;onWin:()=>void;onLose?:()=>void}) {
