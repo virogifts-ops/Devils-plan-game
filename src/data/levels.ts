@@ -31,7 +31,7 @@ export const levels: LevelDef[] = [
   { id: 16, gameId: 'knights-tour', name: "Knight's Tour", chapter: 2, difficulty: 5, skill: 'Spatial Strategy', origin: 'S2', timeLimitSec: 420, seed: 4216, isBoss: false, status: 'playable' },
   { id: 17, gameId: 'divine-test', name: 'Divine Test', chapter: 2, difficulty: 6, skill: 'Truth/Lie', origin: 'S3', timeLimitSec: 150, seed: 4217, isBoss: false, status: 'playable' },
   { id: 18, gameId: 'balance-mancala', name: 'Balance Mancala', chapter: 2, difficulty: 4, skill: 'Strategy', origin: 'S2', timeLimitSec: 420, seed: 4218, isBoss: false, status: 'playable' },
-  { id: 19, gameId: 'question-and-truth', name: 'Question and Truth', chapter: 2, difficulty: 6, skill: 'Speed Deduction', origin: 'S2', timeLimitSec: 300, seed: 4219, isBoss: false, status: 'planned' },
+  { id: 19, gameId: 'divine-test', name: 'Question and Truth', chapter: 2, difficulty: 6, skill: 'Truth/Lie', origin: 'S2', timeLimitSec: 300, seed: 4219, isBoss: false, status: 'playable' },
   { id: 20, gameId: 'count-the-cubes', name: 'Count the Cubes', chapter: 2, difficulty: 7, skill: 'Spatial Perception', origin: 'S3', timeLimitSec: 210, seed: 4220, isBoss: false, status: 'playable' },
   { id: 21, gameId: 'laying-grass', name: 'Laying Grass', chapter: 3, difficulty: 6, skill: 'Spatial Planning', origin: 'S1', timeLimitSec: 360, seed: 4221, isBoss: false, status: 'planned' },
   { id: 22, gameId: 'treasure-island', name: 'Treasure Island', chapter: 3, difficulty: 6, skill: 'Path Planning', origin: 'S2', timeLimitSec: 420, seed: 4222, isBoss: false, status: 'planned' },
