@@ -124,6 +124,18 @@ describe('regression: gameplay bugs found in play-testing',()=>{
    for(let mask=0;mask<8;mask++){const v=[0,1,2].map(i=>Boolean((mask>>i)&1));if(v.filter(Boolean).length===1&&s.statements.every((st,i)=>eva(st.text,v)===v[i]))answers.push(v.indexOf(true));}
    expect(answers).toHaveLength(1);expect(s.correctId).toBe(`claim-${answers[0]+1}`);}
  });
+ it('Virus Game never lets one speaker reveal both infected players in their two statements',()=>{
+  for(const [count,virusCount] of [[6,2],[8,2]] as const)for(let seed=1;seed<=300;seed++){
+   const s=virusGame.generate(seed,{npcCount:count,virusCount,statementsPerNpc:2});
+   for(const npc of s.npcs){
+    const inferredInfected=npc.statements.filter(st=>{
+     const actualRole=st.isTrue?st.claim:(st.claim==='virus'?'survivor':'virus');
+     return actualRole==='virus';
+    });
+    expect(inferredInfected.length).toBeLessThan(2);
+   }
+  }
+ });
  it('Virus Game can always be solved by deduction (unique infected pair)',()=>{
   for(let seed=1;seed<=200;seed++){const s=virusGame.generate(seed,{npcCount:6,virusCount:2,statementsPerNpc:2});let solutions=0;
    for(let a=0;a<6;a++)for(let b=a+1;b<6;b++){const virus=new Set([`npc-${a}`,`npc-${b}`]);let ok=true;
