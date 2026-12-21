@@ -552,7 +552,7 @@ function EquationTrafficLightGame({seed,difficulty=7,onWin,onLose}:{seed:number;
  return <><p className="instruction">{hard?'Four different colours represent four different whole numbers from 1 to 9. Equations mix adding, subtracting and multiplying; only one set of values fits them all.':'Each colour is a different whole number from 1 to 9. The equations mix adding, subtracting and multiplying; only one set of values fits them all.'}</p><div className="logic-challenge-card">{puzzle.equations.map((eq,i)=><p key={i}>{eq.terms.map((t,k)=><React.Fragment key={k}>{k>0&&` ${eq.op} `}<strong style={{color:colour(puzzle.names[t])}}>{puzzle.names[t]}</strong></React.Fragment>)} = <strong>{eq.total}</strong></p>)}</div><div style={{display:'grid',gridTemplateColumns:`repeat(${puzzle.names.length},minmax(0,1fr))`,gap:8}}>{puzzle.names.map((name,i)=><label key={name} style={{display:'grid',gap:5,textAlign:'center',fontWeight:800,fontSize:12,color:colour(name)}}>{name}<input type="number" min="1" max="9" inputMode="numeric" value={values[i]} onChange={e=>setValues(v=>v.map((x,j)=>i===j?e.target.value:x))} aria-label={name}/></label>)}</div><button className="primary-button full" disabled={values.some(v=>v==='')||tries>=3} onClick={submit}>CHECK SIGNALS</button><p className="instruction" aria-live="polite">{message} · CHECKS {tries}/3</p></>;
 }
 
-function WeightOfWordsGame({seed=1,onWin,onLose}:{seed?:number;onWin:()=>void;onLose?:()=>void}) {
+function WeightOfWordsGame({seed=1,difficulty=8,onWin,onLose}:{seed?:number;difficulty?:number;onWin:()=>void;onLose?:()=>void}) {
  const puzzles=[
   {words:['SEND','MORE','MONEY'],solution:{S:9,E:5,N:6,D:7,M:1,O:0,R:8,Y:2},name:'THE CLASSIC'},
   {words:['BASE','BALL','GAMES'],solution:{B:7,A:4,S:8,E:3,L:5,G:1,M:9},name:'THE MATCH'},
@@ -560,7 +560,8 @@ function WeightOfWordsGame({seed=1,onWin,onLose}:{seed?:number;onWin:()=>void;on
   {words:['DONALD','GERALD','ROBERT'],solution:{D:5,O:2,N:6,A:4,L:8,G:1,E:9,R:7,B:3,T:0},name:'THE NAME GAME'},
   {words:['TWO','TWO','FOUR'],solution:{T:7,W:3,O:4,F:1,U:6,R:8},name:'DOUBLE IT'}
  ];
- const puzzle=puzzles[Math.abs(Math.trunc(seed))%puzzles.length];
+ const puzzleIndex=difficulty>=10?(2+Math.abs(Math.trunc(seed)-4247))%puzzles.length:Math.abs(Math.trunc(seed)-4228)%puzzles.length;
+ const puzzle=puzzles[puzzleIndex];
  const words=puzzle.words;
  const letters=Array.from(new Set(words.join('')));
  const [digits,setDigits]=useState<Record<string,string>>({});
@@ -757,7 +758,7 @@ function DeductionGridGame({seed,onWin}:{seed:number;onWin:()=>void}){
 export function NewCampaignGame({gameId,seed,difficulty=7,onWin,onLose}:Props) {
  if(gameId==='laying-grass')return <LayingGrassGame seed={seed} onWin={onWin}/>;
  if(gameId==='equation-traffic-light')return <EquationTrafficLightGame seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
- if(gameId==='weight-of-words')return <WeightOfWordsGame seed={seed} onWin={onWin} onLose={onLose}/>;
+ if(gameId==='weight-of-words')return <WeightOfWordsGame seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
  if(gameId==='prison-break')return <PrisonBreakGame onWin={onWin} onLose={onLose}/>;
  if(gameId==='cursed-grid')return <CursedGridGame onWin={onWin} onLose={onLose}/>;
  if(gameId==='lie-detector')return <LieDetectorGame onWin={onWin} onLose={onLose}/>;
