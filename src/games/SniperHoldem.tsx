@@ -103,7 +103,7 @@ export function SniperHoldem({seed,onWin,onLose}:{seed:number;onWin:()=>void;onL
    const board=[...game.board];
    if(board.length<4){
     let x=(seed+game.hand*991+board.length*71)>>>0;const rand=()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};
-    const deck=shuffle(Array.from({length:40},(_,i)=>i%10+1),rand);
+    const deck=shuffle(createDeck(),rand);
     [...players.flatMap(p=>p.cards),...board].forEach(n=>{const at=deck.indexOf(n);if(at>=0)deck.splice(at,1);});
     while(board.length<4)board.push(deck.pop()!);
    }
@@ -122,7 +122,7 @@ export function SniperHoldem({seed,onWin,onLose}:{seed:number;onWin:()=>void;onL
   if(game.phase==='bet1'){
    const board=[...game.board];
    let x=(seed+game.hand*777+board.length*33)>>>0;const rand=()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};
-   const deck=shuffle(Array.from({length:40},(_,i)=>i%10+1),rand);const need=[...players.flatMap(p=>p.cards),...board];for(const n of need){const i=deck.indexOf(n);if(i>=0)deck.splice(i,1);}
+   const deck=shuffle(createDeck(),rand);const need=[...players.flatMap(p=>p.cards),...board];for(const n of need){const i=deck.indexOf(n);if(i>=0)deck.splice(i,1);}
    board.push(deck.pop()!,deck.pop()!);
    setGame({...game,players,board,pot,street:2,phase:'bet2',message:'The final two community cards are revealed. Make your second bet.'});
   }else{
