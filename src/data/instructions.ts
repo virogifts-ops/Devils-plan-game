@@ -302,6 +302,25 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     ],
     win: 'Correctly reconstruct every filled and empty square in the hidden pattern.'
   },
+  'blind-gomoku': {
+    objective: 'Win a game of five-in-a-row while remembering which identical-looking stones are yours.',
+    controls: 'Tap an empty intersection to place your stone. The opponent responds automatically. All stones look identical, so remember your own moves. Make five of your stones in an unbroken line horizontally, vertically or diagonally.',
+    sections: [
+      { heading: '1 · PLACE YOUR STONES', steps: ['You move first on the 9×9 board. Tap any empty square to place a stone.', 'The opponent then places a stone automatically.'] },
+      { heading: '2 · REMEMBER OWNERSHIP', steps: ['After placement, both players’ stones look exactly the same.', 'You must remember which positions you played. There are no colours or symbols to identify ownership.'] },
+      { heading: '3 · MAKE FIVE IN A ROW', steps: ['Connect five of your own stones horizontally, vertically or diagonally.', 'If the opponent connects five first, the trial is lost.'] }
+    ],
+    win: 'Make an unbroken line of five of your own stones before the opponent.'
+  },
+  'montage': {
+    objective: 'Memorise a montage of faces and identify the two positions containing the repeated face.',
+    controls: 'Study the nine faces for eight seconds. When they disappear, tap the two positions where the same face appeared, then press CHECK MATCH.',
+    sections: [
+      { heading: '1 · STUDY THE MONTAGE', steps: ['Nine different-looking face tiles appear in a 3×3 grid.', 'One face appears twice. Memorise the faces and their exact positions before the timer ends.'] },
+      { heading: '2 · FIND THE DUPLICATE', steps: ['All faces disappear and the tiles become numbered.', 'Tap the two positions that held the identical face. You can change your selections before checking.'] }
+    ],
+    win: 'Select both positions that contained the repeated face.'
+  },
   'hexagon': {
     objective: 'Memorise the numbers in a hexagonal layout, then select three positions whose hidden values add to the target.',
     controls: 'Study the 19 numbered hexagons for 30 seconds. When the numbers disappear, tap exactly three positions that add up to the target total, then press CHECK THREE AREAS.',
