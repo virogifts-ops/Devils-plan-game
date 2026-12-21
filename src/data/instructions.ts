@@ -341,13 +341,14 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     win: 'Reach E5 from C3 in exactly four legal moves.'
   },
   'halloween-monster': {
-    objective: 'Maximise potion production while using every ingredient no more than once.',
-    controls: 'Enter how many cures, shields, fire potions and frost wards you plan to brew, then press BREW POTION PLAN. The app checks the ingredient limits. You have three plans.',
+    objective: 'Defeat three different monsters by choosing the potion that exploits each one’s weakness.',
+    controls: 'Read the monster clue, then tap the potion that counters it. Defeat all three monsters. You can make one mistake; a second wrong potion ends the battle.',
     sections: [
-      { heading: '1 · INVENTORY', steps: ['You have 4 moon herbs, 4 silver drops, 6 ember seeds and 5 frost crystals.', 'A cure uses 1 herb + 1 silver. A shield uses 1 silver + 1 ember.', 'A fire potion uses 2 embers + 1 frost. A frost ward uses 1 herb + 1 frost.'] },
-      { heading: '2 · MAXIMISE OUTPUT', steps: ['No ingredient can be reused. You may make any mixture of the four potion types.', 'There are 19 ingredient units in total and every potion consumes at least two. Check whether the upper bound can be reached.'] }
+      { heading: '1 · READ THE MONSTER', steps: ['Each round introduces a monster and a clue describing its weakness.', 'The monster’s clue is the key. Match the weakness to the potion that counters it.'] },
+      { heading: '2 · CHOOSE YOUR POTION', steps: ['Cure purges poison. Shield blocks crushing impact. Fire melts ice. Frost Ward cools flames.', 'Tap one potion to attack. A correct choice defeats the monster and advances to the next round.', 'You have two strikes across the whole battle. Two incorrect choices end the game.'] },
+      { heading: '3 · SURVIVE ALL THREE ROUNDS', steps: ['The three monsters are selected in a different order for each attempt.', 'Defeat all three to win the battle.'] }
     ],
-    win: 'Submit a valid recipe plan that produces the maximum of nine potions.'
+    win: 'Defeat all three monsters while making fewer than two mistakes.'
   },
   'cursed-grid': {
     objective: 'Use row and column totals to locate all three cursed cells in a 3 × 3 number grid.',
