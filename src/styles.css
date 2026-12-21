@@ -623,3 +623,15 @@ input,select,textarea{font-size:16px!important}
 .leaderboard-entry .leaderboard-avatar{display:flex;align-items:center;justify-content:center;flex:0 0 22px;width:22px;height:27px;overflow:hidden}
 .leaderboard-entry .leaderboard-avatar .show-avatar{display:block;width:22px;height:27px;flex:none}
 @media(max-width:380px){.leaderboard-entry .leaderboard-avatar{flex-basis:19px;width:19px;height:24px}.leaderboard-entry .leaderboard-avatar .show-avatar{width:19px;height:24px}}
+
+
+/* Colour Block Jam: force each occupied shape cell to render its own colour. */
+.cbj-piece{background:transparent!important}
+.cbj-piece .cbj-shape-cell{
+ background-color:var(--cbj-cell-colour)!important;
+ opacity:1!important;
+ visibility:visible!important;
+ border:1px solid rgba(255,255,255,.82)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.48),inset 0 0 0 1px rgba(0,0,0,.12),0 2px 5px rgba(0,0,0,.5)!important;
+}
+.cbj-piece.is-selected .cbj-shape-cell{filter:brightness(1.12) saturate(1.15)}
