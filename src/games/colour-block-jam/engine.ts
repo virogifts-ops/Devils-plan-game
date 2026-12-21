@@ -6,7 +6,7 @@ export const COLOUR_BLOCK_INITIAL_PIECES:ColourBlockPiece[]=[
  {id:'blue-a',name:'BLUE',colour:'#42a5f5',row:0,col:5,shape:['##'],targetSide:'RIGHT'},
  {id:'yellow-a',name:'YELLOW',colour:'#ffd54f',row:1,col:3,shape:['##','##'],targetSide:'TOP'},
  {id:'green-a',name:'GREEN',colour:'#66d18a',row:5,col:2,shape:['###'],targetSide:'BOTTOM'},
- {id:'red-b',name:'RED',colour:'#ef5350',row:3,col:1,shape:['#.','##'],targetSide:'LEFT'},
+ {id:'red-b',name:'RED',colour:'#ef5350',row:3,col:1,shape:['##','##'],targetSide:'LEFT'},
  {id:'blue-b',name:'BLUE',colour:'#42a5f5',row:3,col:6,shape:['#','#'],targetSide:'RIGHT'},
  {id:'yellow-b',name:'YELLOW',colour:'#ffd54f',row:2,col:2,shape:['#'],targetSide:'TOP'},
  {id:'green-b',name:'GREEN',colour:'#66d18a',row:4,col:4,shape:['##','.#'],targetSide:'BOTTOM'},
