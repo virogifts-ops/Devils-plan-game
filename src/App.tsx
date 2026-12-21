@@ -312,7 +312,7 @@ function GameView({player,level,seedOffset,failures,lives,hintsUsed,onSpendLives
     const tierLead=tier===3?'DIRECT SOLUTION STEP':tier===2?'STRONG CLUE':'STRATEGY HINT';
     setNotice(`HINT · ${tierLead}: ${hint.text||(hint.cell?`Focus on row ${hint.cell[0]+1}, column ${hint.cell[1]+1}.`:'Use this clue to narrow the next move.')}`);
   }
-  function saveTrialResult(){if(completed)return;const stars=scoreRun({completed:true,elapsedMs:elapsed*1000,timeLimitMs:limit*1000,hintsUsed:hintsUsed+hints,failures,autoCompleted:bypassed}).stars;onComplete(stars,elapsed);setCompleted(true);setNotice(`Trial cleared — ${stars} star${stars===1?'':'s'} earned.`);}
+  function saveTrialResult(){if(completed)return;const stars=scoreRun({completed:true,elapsedMs:elapsed*1000,timeLimitMs:limit*1000,hintsUsed:Math.max(hintsUsed,hints),failures,autoCompleted:bypassed}).stars;onComplete(stars,elapsed);setCompleted(true);setNotice(`Trial cleared — ${stars} star${stars===1?'':'s'} earned.`);}
   function finish(){if(won&&!completed)saveTrialResult();}
   useEffect(()=>{if(won&&!completed)finish();},[won,completed]);
   useEffect(()=>{if(lost&&!failureRecorded.current){failureRecorded.current=true;onFail();if(failures+1<5)setFailurePopup({lives:Math.max(0,lives-1),failures:failures+1});}},[lost,onFail]);
