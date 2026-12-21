@@ -225,6 +225,11 @@ function makeGrassPuzzle(seed:number): {pieces:GrassPiece[];size:number} {
    const normalized=shapes.map(grassNormalise),keys=normalized.map(grassShapeKey);
    if(new Set(keys).size!==count)continue;
    for(let i=normalized.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[normalized[i],normalized[j]]=[normalized[j],normalized[i]];}
+   // Deliberately present at least one asymmetric piece in a quarter-turned
+   // orientation, so the board cannot be completed without using Rotate.
+   const forcedIndex=normalized.findIndex(cells=>grassRotate(cells,1).map(([r,c])=>`${r},${c}`).join(';')!==cells.map(([r,c])=>`${r},${c}`).join(';'));
+   if(forcedIndex<0)continue;
+   normalized[forcedIndex]=grassRotate(normalized[forcedIndex],1);
    return {size,pieces:normalized.map((cells,id)=>({id:id+1,cells}))};
   }
  }
@@ -237,7 +242,10 @@ function makeGrassPuzzle(seed:number): {pieces:GrassPiece[];size:number} {
   [[0,0],[0,1],[1,1],[2,1],[2,2]],
   [[0,0],[0,1],[0,2],[1,0],[2,0]]
  ];
- return {size,pieces:fallback.map((cells,id)=>({id:id+1,cells:grassNormalise(cells)}))};
+ const fallbackPieces=fallback.map(cells=>grassNormalise(cells));
+ const forcedIndex=fallbackPieces.findIndex(cells=>grassRotate(cells,1).map(([r,c])=>`${r},${c}`).join(';')!==cells.map(([r,c])=>`${r},${c}`).join(';'));
+ if(forcedIndex>=0)fallbackPieces[forcedIndex]=grassRotate(fallbackPieces[forcedIndex],1);
+ return {size,pieces:fallbackPieces.map((cells,id)=>({id:id+1,cells}))};
 }
 function LayingGrassGame({seed,onWin}:{seed:number;onWin:()=>void}) {
  const puzzle=useMemo(()=>makeGrassPuzzle(seed),[seed]);
@@ -298,7 +306,7 @@ function LayingGrassGame({seed,onWin}:{seed:number;onWin:()=>void}) {
   setDragging(false);setHover(null);dragOriginRef.current=null;
   if(valid) {
    const next=[...placements,{id:selected,cells}];
-   setPlacements(next);setSelected(null);
+   setPlacements(next);setSelected(selected);
    setFlash({cells,valid:true});
    if(next.length===pieces.length)onWin();
   } else {
@@ -309,7 +317,18 @@ function LayingGrassGame({seed,onWin}:{seed:number;onWin:()=>void}) {
  }
  function rotateSelected(direction:number) {
   if(selected===null)return;
-  setTurns(v=>({...v,[selected]:((v[selected]??0)+direction+4)%4}));
+  const nextTurn=((turns[selected]??0)+direction+4)%4;
+  const nextShape=grassNormalise(grassRotate(pieces.find(p=>p.id===selected)!.cells,nextTurn).map(([r,c])=>[r,flipped[selected]?-c:c] as GrassCell));
+  const placed=placements.find(p=>p.id===selected);
+  if(placed){
+   const anchor=Math.min(...placed.cells.map(cell=>Math.floor(cell/size)))*size+Math.min(...placed.cells.map(cell=>cell%size));
+   const ar=Math.floor(anchor/size),ac=anchor%size;
+   const rotated=nextShape.map(([r,c])=>(ar+r>=size||ac+c>=size)?-1:(ar+r)*size+ac+c);
+   const otherOccupied=new Set(placements.filter(p=>p.id!==selected).flatMap(p=>p.cells));
+   if(rotated.some(cell=>cell<0||otherOccupied.has(cell))){setFlash({cells:rotated.filter(cell=>cell>=0),valid:false});return;}
+   setPlacements(v=>v.map(p=>p.id===selected?{...p,cells:rotated}:p));
+  }
+  setTurns(v=>({...v,[selected]:nextTurn}));
  }
  function handleKey(event:React.KeyboardEvent) {
   if(event.key==='Escape'){setDragging(false);setSelected(null);setHover(null);}
@@ -331,16 +350,16 @@ function LayingGrassGame({seed,onWin}:{seed:number;onWin:()=>void}) {
     const valid=dragging&&hover!==null&&isLegal(candidate);
     const flashCell=flash?.cells.includes(cell);
     const bg=inCandidate?(valid?'#55c879':'#e15d5d'):flashCell?(flash!.valid?'#55c879':'#e15d5d'):owner!==undefined?palette[(owner-1)%palette.length]:'#30483b';
-    return <div key={cell} onPointerDown={event=>{if(owner!==undefined)beginDrag(owner,'board',event);}} style={{minWidth:0,minHeight:0,borderRadius:3,background:bg,border:'1px solid rgba(255,255,255,.13)',transition:'background 80ms ease',cursor:owner!==undefined?'grab':'default',touchAction:owner!==undefined?'none':'pan-y'}}/>;
+    return <div key={cell} onPointerDown={event=>{if(owner!==undefined){if(selected!==owner){event.preventDefault();setSelected(owner);return;}beginDrag(owner,'board',event);}}} onClick={()=>{if(owner!==undefined)setSelected(owner);}} style={{minWidth:0,minHeight:0,borderRadius:3,background:bg,border:selected===owner&&owner!==undefined?'2px solid #f0d58e':'1px solid rgba(255,255,255,.13)',transition:'background 80ms ease',cursor:owner!==undefined?'grab':'default',touchAction:owner!==undefined?'none':'pan-y'}}/>;
    })}
   </div>
   <div style={{display:'flex',alignItems:'center',justifyContent:'center',gap:13,flexWrap:'wrap',minHeight:76,maxWidth:430,margin:'14px auto'}}>
    {pieces.filter(p=>!placedIds.has(p.id)).map(p=><div key={p.id} onPointerDown={event=>beginDrag(p.id,'tray',event)} style={{minWidth:58,minHeight:58,padding:6,display:'grid',placeItems:'center',borderRadius:8,background:'#263c30',border:selected===p.id?'2px solid #e4c77d':'1px solid #607666',cursor:'grab',touchAction:'none'}}>{miniShape(p.cells,p.id)}</div>)}
   </div>
-  {selected!==null&&!dragging&&<div style={{display:'flex',justifyContent:'center',gap:10,margin:'4px auto 12px'}}>
-   <button type="button" aria-label="Rotate selected shape 90 degrees clockwise" onPointerDown={event=>event.stopPropagation()} onClick={event=>{event.stopPropagation();rotateSelected(1);}} style={{minWidth:48,minHeight:48,borderRadius:24,border:'2px solid #e8d39b',background:'#24392d',color:'#fff',fontSize:27,fontWeight:700,lineHeight:1,touchAction:'manipulation'}}>↻</button>
-   <span style={{alignSelf:'center',fontSize:12,color:'#d8e0d8'}}>Rotate selected shape, then drag it onto the board</span>
-  </div>}
+  <div style={{display:'flex',justifyContent:'center',alignItems:'center',gap:10,margin:'8px auto 12px',minHeight:56}}>
+   <button type="button" aria-label="Rotate selected shape 90 degrees clockwise" disabled={selected===null||dragging} onPointerDown={event=>event.stopPropagation()} onClick={event=>{event.stopPropagation();rotateSelected(1);}} style={{minWidth:54,minHeight:48,borderRadius:24,border:'2px solid #e8d39b',background:selected===null?'#34463b':'#24392d',color:'#fff',fontSize:27,fontWeight:700,lineHeight:1,opacity:selected===null?.55:1,touchAction:'manipulation'}}>↻</button>
+   <span style={{alignSelf:'center',fontSize:12,color:'#d8e0d8'}}>{selected===null?'Select a piece on the board or in the tray':'Rotate selected piece 90° clockwise'}</span>
+  </div>
   {ghost&&<>
    <div aria-hidden="true" style={{position:'fixed',left:pointer.x,top:pointer.y,transform:'translate(-50%,-50%)',pointerEvents:'none',zIndex:9998,opacity:.88,filter:'drop-shadow(0 5px 8px rgba(0,0,0,.45))'}}>
     <span style={{display:'grid',gridTemplateColumns:`repeat(${Math.max(...ghost.map(x=>x[1]))+1},18px)`,gap:2}}>{Array.from({length:(Math.max(...ghost.map(x=>x[0]))+1)*(Math.max(...ghost.map(x=>x[1]))+1)},(_,i)=>{const cols=Math.max(...ghost.map(x=>x[1]))+1;const on=ghost.some(([r,c])=>r*cols+c===i);return <i key={i} style={{width:18,height:18,borderRadius:3,background:on?palette[((selected??1)-1)%palette.length]:'transparent',border:on?'1px solid rgba(255,255,255,.65)':'1px solid transparent'}}/>;})}</span>
