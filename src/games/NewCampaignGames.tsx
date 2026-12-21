@@ -686,7 +686,7 @@ function DeductionGridGame({seed,onWin}:{seed:number;onWin:()=>void}){
  const colClues=useMemo(()=>Array.from({length:8},(_,c)=>deductionRuns(solution.map(row=>row[c]))),[solution]);
  const regionTotals=useMemo(()=>[0,1,2,3].map(region=>{
   const rowStart=region>=2?4:0,colStart=region%2?4:0;
-  return solution.slice(rowStart,rowStart+4).reduce((sum,row)=>sum+row.slice(colStart,colStart+4).reduce((a,v)=>a+v,0),0);
+  return solution.slice(rowStart,rowStart+4).reduce((sum,row)=>sum+row.slice(colStart,colStart+4).reduce<number>((a,v)=>a+v,0),0);
  }),[solution]);
  const marked=cells.flat().filter(v=>v!==0).length;
  const toggle=(r:number,c:number)=>{
