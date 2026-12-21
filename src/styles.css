@@ -583,3 +583,11 @@ input,select,textarea{font-size:16px!important}
 @media(max-width:520px){.cbj-board-wrap{padding:5px;border-radius:9px}.cbj-piece{font-size:9px;border-radius:6px}.cbj-status{font-size:8px}.cbj-help{font-size:10px}}
 
 .challenge-topbar{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:60;min-height:82px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px max(14px,calc((100vw - 900px)/2 + 14px));background:rgba(16,12,13,.98);backdrop-filter:blur(14px);box-shadow:0 8px 24px #0009;border-bottom:1px solid #ffffff12}.challenge-topbar .game-wordmark{flex:1;min-width:0;text-align:center}.challenge-topbar .back-button{white-space:nowrap;font-size:9px;padding:0 9px}@media(max-width:520px){.game-shell{padding-left:14px;padding-right:14px}.game-topbar{padding:10px 9px}.challenge-topbar{padding-left:9px;padding-right:9px}.challenge-topbar .game-wordmark-title{font-size:11px}.challenge-topbar .back-button{font-size:8px;padding:0 6px;gap:4px}}
+
+/* Compact single-line global leaderboard */
+.leaderboard-entry{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;gap:clamp(5px,1.4vw,12px);padding:8px 6px;min-width:0}
+.leaderboard-entry .leaderboard-player{grid-column:auto;grid-row:auto;flex:none;text-align:left;font-size:clamp(9px,2.5vw,11px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.leaderboard-entry .leaderboard-score{grid-column:auto;grid-row:auto;text-align:right;font-size:clamp(9px,2.5vw,11px);white-space:nowrap}
+.leaderboard-entry .leaderboard-trials{font:8px 'DM Mono';color:#c4b9a7;white-space:nowrap}
+.leaderboard-entry .leaderboard-bonus-stat{display:inline-block;margin:0;color:#b7a58a;font:8px 'DM Mono';letter-spacing:0;white-space:nowrap}
+@media(max-width:380px){.leaderboard-entry{gap:4px;padding-left:2px;padding-right:2px}.leaderboard-entry .leaderboard-player{font-size:9px}.leaderboard-entry .leaderboard-score,.leaderboard-entry .leaderboard-trials,.leaderboard-entry .leaderboard-bonus-stat{font-size:7px}}
