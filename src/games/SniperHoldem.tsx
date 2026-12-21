@@ -27,7 +27,7 @@ function compare(a:HandRank,b:HandRank){if(a.rank!==b.rank)return a.rank-b.rank;
 function freshRound(seed:number,hand:number,oldPlayers:Player[]):Round{
  let x=(seed+hand*2654435761)>>>0;const rand=()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};
  const deck=shuffle(Array.from({length:40},(_,i)=>i%10+1),rand);
- const players=oldPlayers.map(p=>({...p,cards:[],folded:p.chips<1,safe:p.safe}));
+ const players:Player[]=oldPlayers.map(p=>({...p,cards:[] as number[],folded:p.chips<1,safe:p.safe}));
  players.forEach(p=>{if(!p.safe&&p.chips>0){p.chips--;p.cards=[deck.pop()!,deck.pop()!];}});
  const active=players.filter(p=>!p.safe&&p.cards.length);
  const board=[deck.pop()!,deck.pop()!];
@@ -135,7 +135,7 @@ export function SniperHoldem({seed,onWin,onLose}:{seed:number;onWin:()=>void;onL
   setGame({...resolved,snipes,message:resolved.message+' Snipes fired: '+(snipes.length?snipes.map(s=>{const [rank,top]=s.split(':');return top+' '+(['','HIGH','PAIR','TWO PAIR','TRIPS','STRAIGHT','FULL HOUSE','FOUR'][Number(rank)]||'');}).join(', '):'none')+'.'});
  };
  const shown=(n:number)=> <div style={cardStyle}>{n}</div>;
- const finishRound=()=>{if(game.phase!=='result')return;const next=freshRound(seed+game.hand,game.hand+1,game.players);setHistory(h=>[...h.slice(-4),game.message]);setGame(next);};
+ const finishRound=()=>{if(game.phase!=='result')return;nextHand();};
  const liveCount=game.players.filter(p=>!p.safe&&p.chips>0).length;
  const rankLabel=currentHand?currentHand.label+' · '+currentHand.top:'';
  return <div style={{maxWidth:560,margin:'0 auto',padding:'8px 2px',color:'#f4f0df'}}>
