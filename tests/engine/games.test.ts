@@ -37,7 +37,7 @@ describe('seeded puzzle generation',()=>{
   expect(countTheRectangles.generate(4102,{rows:4,cols:4,target:8,valueMin:1,valueMax:6,minSolutions:3,maxSolutions:6,mode:'count'})).toEqual(countTheRectangles.generate(4102,{rows:4,cols:4,target:8,valueMin:1,valueMax:6,minSolutions:3,maxSolutions:6,mode:'count'}));
   expect(wordTower.generate(4103,{word:'TRIAL'})).toEqual(wordTower.generate(4103,{word:'TRIAL'}));
   expect(higherOrLower.generate(4106,{rounds:5})).toEqual(higherOrLower.generate(4106,{rounds:5}));
-  expect(lightsOut.generate(4104,{size:3})).toEqual(lightsOut.generate(4104,{size:5}));
+  expect(lightsOut.generate(4104,{size:3})).toEqual(lightsOut.generate(4104,{size:3}));
   expect(miniSudoku.generate(4107,{givens:14})).toEqual(miniSudoku.generate(4107,{givens:14}));
   expect(virusGame.generate(4211,{npcCount:6,virusCount:2,statementsPerNpc:2})).toEqual(virusGame.generate(4211,{npcCount:6,virusCount:2,statementsPerNpc:2}));
   expect(scaleGame.generate(4212,{coinCount:9,maxWeighings:3})).toEqual(scaleGame.generate(4212,{coinCount:9,maxWeighings:3}));
