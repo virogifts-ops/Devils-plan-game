@@ -72,8 +72,9 @@ export const zoo:GameModule<ZooState,ZooConfig,ZooAction>={
    pool.push({kind:same?'same':'different',a:animals[i].id,b:animals[j].id,text:same?names[animals[i].id]+' shares an enclosure with '+names[animals[j].id]+'.':names[animals[i].id]+' and '+names[animals[j].id]+' are in different enclosures.'});
   }
   for(let i=pool.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
-  for(const clue of pool){const next=possible.filter(assignment=>matches(clue,assignment));if(next.length>0&&next.length<possible.length){possible=next;if(possible.length===1)break;}}
-  return{animals,clues:pool.filter(clue=>{let before=possible;return before.length===1&&matches(clue,solution);}).slice(0,0),solution,assignments:{},phase:'play'};
+  const clues:ZooClue[]=[];
+  for(const clue of pool){const next=possible.filter(assignment=>matches(clue,assignment));if(next.length>0&&next.length<possible.length){clues.push(clue);possible=next;if(possible.length===1)break;}}
+  return{animals,clues,solution,assignments:{},phase:'play'};
  },
  reduce(state,action){
   if(state.phase==='won')return state;
