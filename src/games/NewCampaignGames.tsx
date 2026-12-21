@@ -252,7 +252,7 @@ function LayingGrassGame({seed,onWin}:{seed:number;onWin:()=>void}) {
    {Array.from({length:100},(_,cell)=>{const owner=occupied.get(cell);return <button key={cell} onClick={()=>place(cell)} aria-label={owner!==undefined?`Square occupied by piece ${owner}`:`Row ${Math.floor(cell/10)+1}, column ${cell%10+1}`} style={{aspectRatio:'1',minWidth:0,padding:0,borderRadius:3,border:selected!==null?'1px solid #839b83':'1px solid #607b68',background:owner!==undefined?'#789d75':'#263d31',color:'#fff',fontSize:8,fontWeight:800}}>{owner!==undefined?owner:''}</button>;})}
   </div>
   <div style={{display:'grid',gridTemplateColumns:'repeat(4,minmax(0,1fr))',gap:6,maxWidth:430,margin:'12px auto'}}>
-   {pieces.map(p=>{const placed=placements.some(x=>x.id===p.id);return <button key={p.id} disabled={placed} onClick={()=>{setSelected(p.id);setMessage(`Piece ${p.id} selected. Rotate it before placing if needed.`);}} style={{minWidth:0,minHeight:54,padding:5,borderRadius:7,border:selected===p.id?'2px solid #e5c67e':'1px solid #758b7b',background:placed?'#202a24':selected===p.id?'#526c50':'#30483b',color:'#fff',opacity:placed?.35:1,display:'grid',gap:4,justifyItems:'center',alignContent:'center'}}><small style={{fontWeight:800}}>PIECE {p.id}</small>{preview(p.cells)}</button>;})}
+   {pieces.map(p=>{const placed=placements.some(x=>x.id===p.id);return <button key={p.id} disabled={placed} onClick={()=>{setSelected(p.id);setMessage(`Piece ${p.id} selected. Rotate it before placing if needed.`);}} style={{minWidth:0,minHeight:54,padding:5,borderRadius:7,border:selected===p.id?'2px solid #e5c67e':'1px solid #758b7b',background:placed?'#202a24':selected===p.id?'#526c50':'#30483b',color:'#fff',opacity:placed ? .35 : 1,display:'grid',gap:4,justifyItems:'center',alignContent:'center'}}><small style={{fontWeight:800}}>PIECE {p.id}</small>{preview(p.cells)}</button>;})}
   </div>
   <div style={{display:'flex',gap:7,justifyContent:'center',flexWrap:'wrap',margin:'10px 0'}}>
    <button className="subtle-button" disabled={selected===null} onClick={()=>rotate(-1)}>↶ ROTATE LEFT</button>
@@ -413,7 +413,7 @@ function ChapterThreeGame({gameId,seed,difficulty=7,onWin,onLose}:{gameId:string
 }
 
 export function NewCampaignGame({gameId,seed,difficulty=7,onWin,onLose}:Props) {
- if(gameId==='laying-grass')return <LayingGrassGame onWin={onWin} onLose={onLose}/>;
+ if(gameId==='laying-grass')return <LayingGrassGame seed={seed} onWin={onWin}/>;
  if(gameId==='equation-traffic-light')return <EquationTrafficLightGame seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
  if(gameId==='weight-of-words')return <WeightOfWordsGame difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
  if(gameId==='prison-break')return <PrisonBreakGame onWin={onWin} onLose={onLose}/>;
