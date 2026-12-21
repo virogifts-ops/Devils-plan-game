@@ -252,7 +252,7 @@ function LayingGrassGame({seed,onWin}:{seed:number;onWin:()=>void}) {
  function previewCells(anchor:number|null) {
   if(anchor===null||selected===null)return [];
   const ar=Math.floor(anchor/size),ac=anchor%size;
-  return orientation.map(([r,c])=>(ar+r)*size+ac+c);
+  return orientation.map(([r,c])=>ar+r>=size||ac+c>=size?-1:(ar+r)*size+ac+c);
  }
  function isLegal(cells:number[]) {
   return cells.length>0&&cells.every(x=>x>=0&&x<total&&Math.floor(x/size)<size&&x%size<size&&!occupied.has(x));
