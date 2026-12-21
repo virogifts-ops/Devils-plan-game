@@ -599,3 +599,18 @@ input,select,textarea{font-size:16px!important}
 .link-path-dot.pair-3{fill:#e0c77f}
 .pair-text-3{color:#e0c77f}
 .pair-choice{min-width:calc(25% - 8px)}
+
+/* Keep every leaderboard contestant's key stats on one compact row */
+.leaderboard-list li{display:block;min-width:0;padding:4px 5px}
+.leaderboard-list .leaderboard-entry{display:flex;flex-flow:row nowrap;align-items:center;gap:clamp(4px,1.5vw,10px);width:100%;min-width:0;padding:5px 2px;white-space:nowrap}
+.leaderboard-entry .leaderboard-player{display:block;flex:1 1 auto;min-width:0;max-width:38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;grid-column:auto;grid-row:auto}
+.leaderboard-entry .leaderboard-score,.leaderboard-entry .leaderboard-trials,.leaderboard-entry .leaderboard-bonus-stat{display:block;flex:0 0 auto;margin:0;white-space:nowrap;grid-column:auto;grid-row:auto}
+.leaderboard-entry .leaderboard-score{font-size:9px}
+.leaderboard-entry .leaderboard-trials,.leaderboard-entry .leaderboard-bonus-stat{font:8px 'DM Mono';letter-spacing:0}
+.leaderboard-entry>svg{flex:0 0 12px;width:12px;height:12px}
+@media(max-width:380px){
+ .leaderboard-list li{padding-left:2px;padding-right:2px}
+ .leaderboard-list .leaderboard-entry{gap:4px;padding-left:0;padding-right:0}
+ .leaderboard-entry .leaderboard-player{max-width:34%;font-size:9px}
+ .leaderboard-entry .leaderboard-score,.leaderboard-entry .leaderboard-trials,.leaderboard-entry .leaderboard-bonus-stat{font-size:7px}
+}
