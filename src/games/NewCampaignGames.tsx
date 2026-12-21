@@ -394,8 +394,21 @@ function LayingGrassGame({seed,onWin}:{seed:number;onWin:()=>void}) {
  </div>;
 }
 
-function ColourBlockJamGame({onWin}:{onWin:()=>void;onLose?:()=>void}) {
- const [pieces,setPieces]=useState<ColourBlockPiece[]>(()=>COLOUR_BLOCK_INITIAL_PIECES.map(p=>({...p,shape:[...p.shape]})));
+function makeColourBlockLayout(seed:number):ColourBlockPiece[] {
+ const random=rngFor(seed);
+ let layout=COLOUR_BLOCK_INITIAL_PIECES.map(p=>({...p,shape:[...p.shape]}));
+ const directions:[number,number][]=[[-1,0],[1,0],[0,-1],[0,1]];
+ // Scramble with reversible legal slides from the known-solvable layout.
+ for(let i=0;i<180;i++){
+  const piece=layout[Math.floor(random()*layout.length)];
+  const [dr,dc]=directions[Math.floor(random()*directions.length)];
+  const moved=slideColourBlockPiece(layout,piece.id,dr,dc,1);
+  if(moved.moved&&!moved.cleared)layout=moved.pieces;
+ }
+ return layout;
+}
+function ColourBlockJamGame({seed,onWin}:{seed:number;onWin:()=>void;onLose?:()=>void}) {
+ const [pieces,setPieces]=useState<ColourBlockPiece[]>(()=>makeColourBlockLayout(seed));
  const [selected,setSelected]=useState('yellow-a');
  const [moves,setMoves]=useState(0);
  const [message,setMessage]=useState('Clear all 23 shapes through the matching glowing exits. Green has a wider three-square exit; the other colours have two-square exits.');
@@ -474,7 +487,7 @@ function ColourBlockJamGame({onWin}:{onWin:()=>void;onLose?:()=>void}) {
   if(result.moved){setMoves(v=>v+1);if(!result.cleared)setMessage(p.name+' moved one square.');}
  };
  const reset=()=>{
-  drag.current=null;setPieces(COLOUR_BLOCK_INITIAL_PIECES.map(p=>({...p,shape:[...p.shape]})));
+  drag.current=null;setPieces(makeColourBlockLayout(seed));
   setSelected('yellow-a');setMoves(0);setFinished(false);
   setMessage('Puzzle reset. Clear all 23 shapes; remember that the green exit is wider.');
  };
@@ -488,7 +501,7 @@ function ColourBlockJamGame({onWin}:{onWin:()=>void;onLose?:()=>void}) {
     const rows=p.shape.length,cols=Math.max(...p.shape.map(row=>row.length));
     return <button key={p.id} type="button" className={'cbj-piece '+(selected===p.id?'is-selected':'')} style={{left:(p.col/8*100)+'%',top:(p.row/8*100)+'%',width:(cols/8*100)+'%',height:(rows/8*100)+'%',touchAction:'none'}} onPointerDown={e=>pointerDown(e,p)} onPointerMove={pointerMove} onPointerUp={e=>finishDrag(e.pointerId)} onPointerCancel={e=>finishDrag(e.pointerId)} onKeyDown={e=>keyboardMove(e,p)} aria-label={p.name+' piece, '+p.shape.join('/')+' shape, row '+(p.row+1)+', column '+(p.col+1)+'. Use arrow keys to slide.'} aria-pressed={selected===p.id}>
      <svg className="cbj-piece-art" viewBox={'0 0 '+cols+' '+rows} preserveAspectRatio="none" aria-hidden="true">
-      {p.shape.flatMap((line,y)=>Array.from(line).flatMap((cell,x)=>cell==='#'?[<React.Fragment key={y+'-'+x}><rect className="cbj-shape-cell" x={x+.035} y={y+.035} width=".93" height=".93" rx=".085" fill={p.colour} stroke="#101713" strokeWidth=".13"/><rect x={x+.105} y={y+.105} width=".79" height=".79" rx=".045" fill="none" stroke="#ffffff" strokeOpacity=".48" strokeWidth=".025"/></React.Fragment>]:[]))}
+      {p.shape.flatMap((line,y)=>Array.from(line).flatMap((cell,x)=>cell==='#'?[<React.Fragment key={y+'-'+x}><rect className="cbj-shape-cell" x={x+.12} y={y+.12} width=".76" height=".76" rx=".10" fill={p.colour} stroke="#070c0a" strokeWidth=".16"/><rect x={x+.19} y={y+.19} width=".62" height=".62" rx=".06" fill="none" stroke="#ffffff" strokeOpacity=".68" strokeWidth=".035"/></React.Fragment>]:[]))}
      </svg>
     </button>;
    })}
@@ -635,7 +648,7 @@ export function NewCampaignGame({gameId,seed,difficulty=7,onWin,onLose}:Props) {
  if(gameId==='cursed-grid')return <CursedGridGame onWin={onWin} onLose={onLose}/>;
  if(gameId==='lie-detector')return <LieDetectorGame onWin={onWin} onLose={onLose}/>;
  if(gameId==='zombie-virus')return <ZombieVirusGame onWin={onWin} onLose={onLose}/>;
- if(gameId==='colour-block-jam')return <ColourBlockJamGame onWin={onWin} onLose={onLose}/>;
+ if(gameId==='colour-block-jam')return <ColourBlockJamGame seed={seed} onWin={onWin} onLose={onLose}/>;
  if(gameId==='bagh-chal')return <BaghChalGame onWin={onWin}/>;
  if(['death-room-gauntlet','gauntlet-two','devils-plan-finale'].includes(gameId))return <ChapterThreeGame gameId={gameId} seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>
  if(gameId==='knights-tour')return <KnightTour seed={seed} onWin={onWin}/>;
