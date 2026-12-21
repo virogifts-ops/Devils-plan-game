@@ -247,7 +247,7 @@ export const gameInstructions: Record<string, { objective: string; controls: str
   },
   'big-or-small': {
     objective: 'Compare the probability of rolling a high total or a low total with two fair six-sided dice.',
-    controls: 'Count the equally likely dice combinations in each category, then type HIGH or LOW and press SUBMIT.',
+    controls: 'Count the equally likely dice combinations in the matrix, select HIGH or LOW, then press LOCK IN CHOICE.',
     sections: [
       { heading: '1 · COUNT OUTCOMES', steps: ['There are 36 equally likely ordered outcomes when two fair six-sided dice are rolled.', 'HIGH means a total of 7 or more. LOW means a total of 6 or less.'] },
       { heading: '2 · COMPARE THE CHANCES', steps: ['Count the combinations for each category. Do not count totals as if they were equally likely: a total of 7 has more combinations than a total of 2.', 'Choose the category with more possible outcomes.'] }
@@ -265,12 +265,12 @@ export const gameInstructions: Record<string, { objective: string; controls: str
   },
   'card-janggi': {
     objective: 'Find the minimum number of rook moves needed to capture the opposing general.',
-    controls: 'Treat each clear straight-line movement as one move. Work out a route around the blocking friendly piece, then enter the minimum move count.',
+    controls: 'Tap a square to move the rook along a clear horizontal or vertical line. Use UNDO LAST MOVE to reverse a move. Capture the general in exactly three moves.',
     sections: [
       { heading: '1 · ROOK MOVEMENT', steps: ['A rook may move any number of clear squares horizontally or vertically.', 'It cannot jump over another piece. The friendly piece on C5 blocks the direct route along column C.'] },
       { heading: '2 · PLAN THE CAPTURE', steps: ['Move to a different column to get around the blocker.', 'Travel up that clear column, then move back across to the general.', 'Count each straight-line move as one.'] }
     ],
-    win: 'Enter the minimum number of legal rook moves.'
+    win: 'Capture the general in exactly three legal rook moves.'
   },
   'hall-of-mirrors': {
     objective: 'Work out where to place the second mirror so the beam is reflected left before it exits the top of the chamber.',
@@ -283,7 +283,7 @@ export const gameInstructions: Record<string, { objective: string; controls: str
   },
   'gyul-hap': {
     objective: 'Identify the three cards that form a valid Gyul! Hap! set.',
-    controls: 'Compare each card’s colour, shape and number. Enter the three card letters together, for example ABC, then press SUBMIT.',
+    controls: 'Tap exactly three cards to select them, then press SUBMIT SET. Tap a selected card again to deselect it.',
     sections: [
       { heading: '1 · THE SET RULE', steps: ['For each feature separately — colour, shape and number — the three cards must show either all the same value or all different values.', 'A feature with two matching values and one different value breaks the set.'] },
       { heading: '2 · TEST EACH FEATURE', steps: ['Compare the colours across the three cards.', 'Repeat for shape and number.', 'Only a trio that passes all three feature tests is valid.'] }
