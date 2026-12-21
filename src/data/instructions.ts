@@ -133,6 +133,16 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     ],
     win: 'Visit all 25 squares exactly once.'
   },
+  'count-the-cubes-hard': {
+    objective: 'Count every cube in a larger, irregular 6 × 6 field of vertical stacks.',
+    controls: 'Inspect the rotating sculpture from every angle. Pause the rotation whenever you need to study a section, add the heights of all 36 stacks, and enter the exact total within five minutes. You have one attempt.',
+    sections: [
+      { heading: '1 · INSPECT THE SCULPTURE', steps: ['The advanced board has 36 stacks arranged in a 6 × 6 field.', 'Stack heights vary more widely than in the earlier cube challenge, and some cubes are hidden behind the front faces.', 'Use the rotating view to inspect the front, sides and rear. Pause the rotation to count a section carefully.'] },
+      { heading: '2 · COUNT WITHOUT DOUBLE-COUNTING', steps: ['Count one row or column at a time and keep a written or mental subtotal.', 'Each stack contributes its full height, including cubes hidden behind other stacks.', 'Check that you have included all 36 positions exactly once before submitting.'] },
+      { heading: '3 · SUBMIT THE TOTAL', steps: ['Enter one whole-number total.', 'You have five minutes and one attempt. An incorrect answer ends the trial.'] }
+    ],
+    win: 'Submit the exact total number of cubes within five minutes.'
+  },
   'count-the-cubes': {
     objective: 'Count every individual cube across a dense field of vertical stacks.',
     controls: 'Inspect all 25 stacks as the sculpture rotates, add their heights and enter the grand total within 90 seconds. You have one attempt.',
