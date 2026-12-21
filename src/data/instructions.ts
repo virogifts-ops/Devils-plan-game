@@ -84,12 +84,12 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     mistakes: 'A wrong number may not turn red straight away. If a later square seems impossible, an earlier entry is wrong.'
   },
   'color-link': {
-    objective: 'Connect all three matching colour pairs while covering every square on the board exactly once.',
+    objective: 'Connect all three matching colour pairs, avoid the blocked obstacle, and cover every open square exactly once.',
     controls: 'Start on a coloured endpoint and drag through neighbouring squares to its matching endpoint. On touchscreens, keep your finger down while dragging. You can also tap the squares one by one.',
     sections: [
       { heading: '1 · CHOOSE A PAIR', steps: ['Each colour has two endpoint dots. A pair label below the board identifies its start and finish.', 'Press and hold the first endpoint of a pair to begin drawing its route. You can also tap the pair label and then tap its first endpoint.'] },
       { heading: '2 · DRAW A CONTINUOUS ROUTE', steps: ['Move one square at a time: horizontally or vertically to a square directly beside the current square.', 'Drag across the board, or tap each next square in sequence. The coloured line shows the route being drawn.', 'Continue until you reach the matching endpoint of that same colour.', 'You cannot jump diagonally, cross another route, use another pair’s endpoint, or revisit an earlier square in the same route.', 'To undo the most recent step while drawing, move back to the previous square. Use the pair label to clear and redraw that route.'] },
-      { heading: '3 · COVER THE WHOLE BOARD', steps: ['Connecting the three pairs is not enough: every square on the 5 × 5 board must belong to exactly one route.', 'Routes cannot overlap. Plan their bends so all 25 squares are covered without gaps.'] }
+      { heading: '3 · COVER THE WHOLE BOARD', steps: ['Connecting the three pairs is not enough: every open square on the 5 × 5 board must belong to exactly one route.', 'The dark striped square with the cross is an obstacle. It cannot be used by any route, so plan around it. Routes cannot overlap.'] }
     ],
     win: 'All three pairs must be connected and all 25 squares covered exactly once, with no gaps, overlaps or crossings.'
   },
