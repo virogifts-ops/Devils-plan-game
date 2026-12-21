@@ -54,7 +54,7 @@ function CountCubes({seed,difficulty=7,onWin,onLose}:{seed:number;difficulty?:nu
  const [paused,setPaused]=useState(false);
  const [message,setMessage]=useState('Study the sculpture as it turns. Work out the cubes hidden behind the visible faces.');
  useEffect(()=>{if(tries>0||secondsLeft<=0)return;const timer=window.setInterval(()=>setSecondsLeft(v=>Math.max(0,v-1)),1000);return()=>window.clearInterval(timer);},[tries,secondsLeft]);
- useEffect(()=>{if(secondsLeft===0&&tries===0){setTries(1);setMessage('Time is up. You did not count the hidden cubes before the 60-second limit.');onLose?.();}},[secondsLeft,tries,onLose]);
+ useEffect(()=>{if(secondsLeft===0&&tries===0){setTries(1);setMessage('Time is up. You did not count the hidden cubes before the 90-second limit.');onLose?.();}},[secondsLeft,tries,onLose]);
  const cube=30;
  const cubes=useMemo(()=>heights.flatMap((height,index)=>{
   const x=index%side,y=Math.floor(index/side);
