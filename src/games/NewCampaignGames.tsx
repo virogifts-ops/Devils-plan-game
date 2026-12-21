@@ -651,6 +651,8 @@ function makeCircuitTiles(seed:number):CircuitTile[]{
   for(const d of CIRCUIT_DIRS){
    if(CIRCUIT_PATH.some(([r,c])=>r===row+d.dr&&c===col+d.dc))mask|=d.bit;
   }
+  if(index===0)mask|=8;
+  if(index===CIRCUIT_PATH.length-1)mask|=2;
   return {row,col,mask,rotation:1+Math.floor(random()*3)};
  });
 }
