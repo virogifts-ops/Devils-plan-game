@@ -186,7 +186,6 @@ export const gameInstructions: Record<string, { objective: string; controls: str
       { heading: '2 · USE THE LOGIC CLUES', steps: ['Clues tell you which animals share an enclosure, which are separated, and which habitat an animal occupies or cannot occupy.', 'Combine the clues with the suitability list and the three-animal capacity limit.', 'You may revise any assignment before all nine animals are correctly placed.'] }
     ],
     win: 'Assign all nine animals to their correct suitable habitats.'
-  }
   },
   'rules-race': {
     objective: 'Discover the mathematical rule behind the displayed sequence and enter the missing next number.',
