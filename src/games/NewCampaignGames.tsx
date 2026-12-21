@@ -511,7 +511,7 @@ function ColourBlockJamGame({seed,onWin}:{seed:number;onWin:()=>void;onLose?:()=
     const rows=p.shape.length,cols=Math.max(...p.shape.map(row=>row.length));
     return <button key={p.id} type="button" className={'cbj-piece '+(selected===p.id?'is-selected':'')} style={{left:(p.col/8*100)+'%',top:(p.row/8*100)+'%',width:(cols/8*100)+'%',height:(rows/8*100)+'%',touchAction:'none'}} onPointerDown={e=>pointerDown(e,p)} onPointerMove={pointerMove} onPointerUp={e=>finishDrag(e.pointerId)} onPointerCancel={e=>finishDrag(e.pointerId)} onKeyDown={e=>keyboardMove(e,p)} aria-label={p.name+' piece, '+p.shape.join('/')+' shape, row '+(p.row+1)+', column '+(p.col+1)+'. Use arrow keys to slide.'} aria-pressed={selected===p.id}>
      <svg className="cbj-piece-art" viewBox={'0 0 '+cols+' '+rows} preserveAspectRatio="none" aria-hidden="true">
-      {p.shape.flatMap((line,y)=>Array.from(line).flatMap((cell,x)=>cell==='#'?[<rect key={y+'-'+x} x={x} y={y} width="1" height="1" fill={p.colour}/ >]:[]))}<path d={colourBlockOuterEdges(p.shape)} fill="none" stroke="#070c0a" strokeWidth=".12" strokeLinejoin="round" strokeLinecap="round"/>
+      {p.shape.flatMap((line,y)=>Array.from(line).flatMap((cell,x)=>cell==='#'?[<rect key={y+'-'+x} x={x} y={y} width="1" height="1" fill={p.colour}/>]:[]))}<path d={colourBlockOuterEdges(p.shape)} fill="none" stroke="#070c0a" strokeWidth=".12" strokeLinejoin="round" strokeLinecap="round"/>
      </svg>
     </button>;
    })}
