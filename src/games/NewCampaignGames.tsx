@@ -529,7 +529,7 @@ function CursedGridGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
  return <><p className="instruction">Exactly one cell in each row and column is cursed. Safe row totals: A=13, B=8, C=9. Safe column totals: 1=13, 2=10, 3=7. Select the three cursed cells.</p><div style={{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:6,width:'min(100%,300px)',margin:'18px auto'}}>{cells.map((value,i)=><button key={i} onClick={()=>setSelected(v=>v.includes(i)?v.filter(x=>x!==i):v.length<3?[...v,i]:v)} aria-pressed={selected.includes(i)} style={{aspectRatio:'1',borderRadius:8,border:selected.includes(i)?'3px solid #e0c98f':'1px solid #829184',background:selected.includes(i)?'#657e69':'#293a32',color:'#fff',fontSize:26,fontWeight:800,display:'grid',placeItems:'center'}}><small style={{fontSize:11,opacity:.8}}>{String.fromCharCode(65+Math.floor(i/3))}{i%3+1}</small>{value}</button>)}</div><p className="instruction">SELECTED {selected.length}/3 · ROW SAFE TOTALS 13 / 8 / 9 · COLUMN SAFE TOTALS 13 / 10 / 7</p><button className="primary-button full" disabled={selected.length!==3||tries>=3} onClick={submit}>CHECK CURSED CELLS</button><p className="instruction" aria-live="polite">{message} · CHECKS {tries}/3</p></>;
 }
 
-function HalloweenMonsterGame({seed=1,onWin,onLose}:{seed?:number;onWin:()=>void;onLose?:()=>void}) {
+function HalloweenMonsterGame({seed=1,difficulty=7,onWin,onLose}:{seed?:number;difficulty?:number;onWin:()=>void;onLose?:()=>void}) {
  const roster=[
   {name:'THE WITCH',hp:5,loot:'POISON'},
   {name:'THE SCARECROW',hp:7,loot:'ICE'},
@@ -541,15 +541,18 @@ function HalloweenMonsterGame({seed=1,onWin,onLose}:{seed?:number;onWin:()=>void
   {name:'THE DEMON',hp:12,loot:'GRENADE'},
   {name:'THE LAST MONSTER',hp:11,loot:'DYNAMITE'}
  ];
- const initial=useMemo(()=>{const r=rngFor(seed+1801);return roster.map((m,i)=>({...m,id:i,roll:r()})).sort((a,b)=>a.roll-b.roll).map(({roll,...m})=>m);},[seed]);
+ const hpScale=difficulty>=10?1.55:difficulty>=8?1.3:1;
+ const initial=useMemo(()=>{const r=rngFor(seed+1801);return roster.map((m,i)=>({...m,hp:Math.ceil(m.hp*hpScale),id:i,roll:r()})).sort((a,b)=>a.roll-b.roll).map(({roll,...m})=>m);},[seed,hpScale]);
  const [lanes,setLanes]=useState<(typeof roster[number]|null)[]>(()=>initial.slice(0,3));
  const [reserve,setReserve]=useState(()=>initial.slice(3));
  const [scores,setScores]=useState([5,5,5,5]);
- const [cards,setCards]=useState<string[]>(['poison','ice','dual','grenade','dynamite']);
+ const allWeapons=['dagger','poison','ice','dual','grenade','dynamite'];
+ const [cards,setCards]=useState<string[]>(()=>allWeapons.slice());
+ const [rivalCards,setRivalCards]=useState<string[][]>(()=>[allWeapons.slice(),allWeapons.slice(),allWeapons.slice()]);
  const [round,setRound]=useState(1);
  const [lane,setLane]=useState(0);
  const [weapon,setWeapon]=useState('dagger');
- const [log,setLog]=useState<string[]>(['Four contestants enter with five victory points each. Choose a battlefield and one weapon.']);
+ const [log,setLog]=useState<string[]>(['Four contestants enter with five victory points each. Every weapon is a one-use card: once played, it is discarded for that player.']);
  const [finished,setFinished]=useState(false);
  const [animating,setAnimating]=useState(false);
  const [attackFx,setAttackFx]=useState<{lane:number;weapon:string}|null>(null);
@@ -564,17 +567,23 @@ function HalloweenMonsterGame({seed=1,onWin,onLose}:{seed?:number;onWin:()=>void
   {id:'dynamite',name:'DYNAMITE',power:'10 DAMAGE NEXT ROUND'}
  ];
  function resolveAttack(){
-  if(finished||!lanes[lane]|| (weapon!=='dagger'&&!cards.includes(weapon)))return;
-  const board=lanes.slice(),queue=reserve.slice(),points=scores.slice(),hand=cards.slice();
+  if(finished||!lanes[lane]||!cards.includes(weapon))return;
+  const board=lanes.slice(),queue=reserve.slice(),points=scores.slice(),hand=cards.slice(),rivalHands=rivalCards.map(h=>h.slice());
   const events:{player:number;lane:number;weapon:string;power:number}[]=[{player:0,lane,weapon,power:weapon==='dagger'?3:weapon==='poison'?1:weapon==='ice'?3:weapon==='dual'?4:weapon==='grenade'?6:10}];
   const r=rngFor(seed+round*997+scores.reduce((a,b)=>a+b,0));
   for(let p=1;p<4;p++){
    const available=board.map((m,i)=>m?i:-1).filter(i=>i>=0);
-   if(!available.length)break;
-   const target=available[Math.floor(r()*available.length)];
-   const options=['dagger',...(['poison','ice','dual','grenade','dynamite'].filter(()=>r()>.56))];
-   const w=options[Math.floor(r()*options.length)];
-   events.push({player:p,lane:target,weapon:w,power:w==='dagger'?3:w==='poison'?1:w==='ice'?3:w==='dual'?4:w==='grenade'?6:10});
+   const handForRival=rivalHands[p-1];
+   if(!available.length||!handForRival.length)continue;
+   const options=handForRival.map(id=>({id,power:id==='dagger'?3:id==='poison'?1:id==='ice'?3:id==='dual'?4:id==='grenade'?6:10}));
+   const ranked=available.map(target=>({target,hp:board[target]!.hp})).sort((a,b)=>a.hp-b.hp);
+   const targetInfo=ranked[Math.floor(r()*Math.min(ranked.length,difficulty>=10?2:3))];
+   const target=targetInfo.target;
+   const ordered=options.slice().sort((a,b)=>Math.abs(a.power-targetInfo.hp)-Math.abs(b.power-targetInfo.hp));
+   const choice=difficulty>=8?ordered[0]:ordered[Math.floor(r()*Math.min(ordered.length,3))];
+   const w=choice.id;
+   handForRival.splice(handForRival.indexOf(w),1);
+   events.push({player:p,lane:target,weapon:w,power:choice.power});
   }
   events.sort((a,b)=>points[b.player]-points[a.player]||a.player-b.player);
   const lines:string[]=[];
@@ -599,17 +608,17 @@ function HalloweenMonsterGame({seed=1,onWin,onLose}:{seed?:number;onWin:()=>void
     if(queue.length){board[target]=queue.shift()!;lines.push(board[target]!.name+' enters battlefield '+(target+1)+'.');}
     else board[target]=null;
    }
-   if(e.player===0&&e.weapon!=='dagger')hand.splice(hand.indexOf(e.weapon),1);
+   if(e.player===0)hand.splice(hand.indexOf(e.weapon),1);
   }
   for(const d of delayed){const m=board[d.lane];if(m){m.hp-=d.power;lines.push('Dynamite detonates on '+m.name+' for '+Math.min(m.hp+d.power,d.power)+' damage.');if(m.hp<=0){points[d.player]+=m.hp+d.power;lines.push(names[d.player]+' claims the delayed final blow.');if(queue.length)board[d.lane]=queue.shift()!;else board[d.lane]=null;}}}
   for(const p of poison){const m=board[p.lane];if(m&&p.turns>0){m.hp-=p.turns;lines.push('Poison drains '+p.turns+' from '+m.name+'.');if(m.hp<=0){points[p.player]+=m.hp+p.turns;lines.push(names[p.player]+' claims the poison kill.');if(queue.length)board[p.lane]=queue.shift()!;else board[p.lane]=null;}}}
-  setLanes(board);setReserve(queue);setScores(points);setCards(hand);setLog(lines.slice(-8).reverse());
+  setLanes(board);setReserve(queue);setScores(points);setCards(hand);setRivalCards(rivalHands);setLog(lines.slice(-12).reverse());
   const remaining=board.some(Boolean)||queue.length>0;
   if(!remaining){const best=Math.max(...points);const playerWon=points[0]===best&&points.filter(x=>x===best).length===1;setFinished(true);setWon(playerWon);if(playerWon)onWin();else onLose?.();}
   else setRound(v=>v+1);
  }
  function attackRound(){
-  if(finished||animating||!lanes[lane]||(weapon!=='dagger'&&!cards.includes(weapon)))return;
+  if(finished||animating||!lanes[lane]||!cards.includes(weapon))return;
   setAnimating(true);setAttackFx({lane,weapon});
   window.setTimeout(()=>{resolveAttack();setAttackFx(null);setAnimating(false);},850);
  }
@@ -617,12 +626,12 @@ function HalloweenMonsterGame({seed=1,onWin,onLose}:{seed?:number;onWin:()=>void
  return <div>
   <style>{`@keyframes monster-breathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-5px) scale(1.035)}}@keyframes monster-glow{0%,100%{filter:drop-shadow(0 0 1px #b27a3d)}50%{filter:drop-shadow(0 0 9px #e5a34c)}}@keyframes weapon-flight{0%{transform:translate(-85px,35px) scale(.4) rotate(-25deg);opacity:0}18%{opacity:1}75%{transform:translate(0,-8px) scale(1.25) rotate(12deg);opacity:1}100%{transform:translate(28px,-24px) scale(.5);opacity:0}}@keyframes hit-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}@keyframes torch-flicker{0%,100%{opacity:.75;transform:scaleY(1)}50%{opacity:1;transform:scaleY(1.2)}}.monster-idle{animation:monster-breathe 2.4s ease-in-out infinite,monster-glow 3s ease-in-out infinite;display:inline-block}.monster-hit{animation:hit-shake .42s ease-in-out}.weapon-projectile{position:absolute;z-index:3;left:50%;top:45%;font-size:30px;pointer-events:none;animation:weapon-flight .8s ease-in forwards;text-shadow:0 0 12px #ffb347}.halloween-torch{display:inline-block;animation:torch-flicker .7s ease-in-out infinite alternate}`}</style>
   <div style={{display:'flex',justifyContent:'space-between',gap:8,margin:'8px 0 12px',padding:'10px 12px',border:'1px solid #75614a',borderRadius:10,background:'#251f1b',color:'#fff'}}><strong>ROUND {round}</strong><strong>{totalMonsters} MONSTERS REMAIN</strong><span className="halloween-torch">🔥</span></div>
-  <p className="instruction">A solo adaptation of the Season 2 match: four players attack across three battlefields. The final attacker to defeat a monster claims its victory points and weapon loot. Your dagger is reusable; special weapons are single-use.</p>
+  <p className="instruction">Four players compete across three battlefields. Every weapon — including the dagger — is a one-use card for each player. When you or a rival plays a weapon, it is discarded permanently. The final attacker to defeat a monster claims its victory points and loot. Rivals now conserve cards, target weakened monsters and use stronger weapons when they can secure a kill.</p>
   <div style={{display:'grid',gridTemplateColumns:'repeat(4,minmax(0,1fr))',gap:5,margin:'10px 0'}}>{names.map((n,i)=><div key={n} style={{padding:'8px 3px',textAlign:'center',border:'1px solid '+(i===0?'#d2ad64':'#59675d'),borderRadius:8,background:i===0?'#55442b':'#29362e',color:'#fff'}}><small>{n}</small><strong style={{display:'block',fontSize:20}}>{scores[i]}</strong><small>VP</small></div>)}</div>
   <div style={{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:7}}>
    {lanes.map((m,i)=><button key={i} onClick={()=>setLane(i)} disabled={!m||finished||animating} style={{position:'relative',overflow:'hidden',minWidth:0,padding:'10px 5px',border:'2px solid '+(lane===i?'#e0bd75':'#657367'),borderRadius:10,background:lane===i?'#4a4535':'#27372e',color:'#fff',textAlign:'center',transition:'border-color .2s,background .2s'}}><small style={{display:'block',opacity:.8}}>BATTLEFIELD {i+1}</small><strong style={{display:'block',fontSize:11,minHeight:30,marginTop:5}}>{m?.name||'CLEARED'}</strong>{m&&<><span className={attackFx?.lane===i?'monster-hit':'monster-idle'} style={{display:'block',fontSize:30,margin:'4px 0'}}>👹</span><div style={{height:6,background:'#161d19',borderRadius:8,overflow:'hidden',margin:'5px 2px'}}><div style={{height:'100%',width:Math.max(0,m.hp/(initial[i]?.hp||m.hp)*100)+'%',background:'#c76b48',transition:'width .5s ease'}}/></div><small>{m.hp} HP / {m.hp} VP</small></>}{attackFx?.lane===i&&<span key={round+'-'+attackFx.weapon} className="weapon-projectile">{({dagger:'🗡️',poison:'☠️',ice:'❄️',dual:'⚔️',grenade:'💣',dynamite:'🧨'} as Record<string,string>)[attackFx.weapon]}</span>}</button>)}
   </div>
-  {!finished&&<><p className="instruction" style={{marginTop:14}}>CHOOSE ONE WEAPON</p><div style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:7}}>{weaponInfo.map(w=><button key={w.id} onClick={()=>setWeapon(w.id)} disabled={w.id!=='dagger'&&!cards.includes(w.id)} style={{padding:'10px 8px',border:'1px solid '+(weapon===w.id?'#e0bd75':'#657367'),borderRadius:8,background:weapon===w.id?'#55442b':'#29382f',color:'#fff',opacity:w.id!=='dagger'&&!cards.includes(w.id)?0.35:1,textAlign:'left'}}><strong style={{display:'block'}}>{w.name}</strong><small>{w.power}</small></button>)}</div><button className="primary-button full" style={{marginTop:12}} disabled={animating||!lanes[lane]||(weapon!=='dagger'&&!cards.includes(weapon))} onClick={attackRound} disabled={animating||!lanes[lane]||(weapon!=='dagger'&&!cards.includes(weapon))}>{animating?'ATTACK IN MOTION…':'LOCK ATTACK' · BATTLEFIELD {lane+1}</button><p className="instruction">SPECIAL CARDS LEFT: {cards.map(c=>c.toUpperCase()).join(' · ')||'NONE'}</p></>}
+  {!finished&&<><p className="instruction" style={{marginTop:14}}>CHOOSE ONE WEAPON</p><div style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:7}}>{weaponInfo.map(w=><button key={w.id} onClick={()=>setWeapon(w.id)} disabled={!cards.includes(w.id)} style={{padding:'10px 8px',border:'1px solid '+(weapon===w.id?'#e0bd75':'#657367'),borderRadius:8,background:weapon===w.id?'#55442b':'#29382f',color:'#fff',opacity:!cards.includes(w.id)?0.35:1,textAlign:'left'}}><strong style={{display:'block'}}>{w.name}</strong><small>{w.power}</small></button>)}</div><button className="primary-button full" style={{marginTop:12}} disabled={animating||!lanes[lane]||!cards.includes(weapon)} onClick={attackRound} disabled={animating||!lanes[lane]||!cards.includes(weapon)}>{animating?'ATTACK IN MOTION…':'LOCK ATTACK' · BATTLEFIELD {lane+1}</button><p className="instruction">YOUR ONE-USE WEAPONS LEFT: {cards.map(c=>c.toUpperCase()).join(' · ')||'NONE'} · RIVALS: {rivalCards.map((h,i)=>'R'+(i+1)+' '+h.length+'/6').join(' · ')}</p></>}
   {finished&&<div style={{padding:14,marginTop:12,border:'1px solid #8c795d',borderRadius:10,background:'#26352c',color:'#fff',textAlign:'center'}}><strong>{won?'YOU WIN THE MATCH':'YOU LOSE THE MATCH'}</strong><p className="instruction">Final victory points: {scores[0]}. The top rival scored {Math.max(...scores.slice(1))}.</p></div>}
   <div style={{padding:10,marginTop:12,border:'1px solid #59675d',borderRadius:9,background:'#1e2924',color:'#fff'}}><strong>ATTACK RESOLUTION</strong>{log.map((line,i)=><p key={i} className="instruction" style={{margin:'6px 0'}}>{line}</p>)}</div>
  </div>;
@@ -862,6 +871,6 @@ export function NewCampaignGame({gameId,seed,difficulty=7,onWin,onLose}:Props) {
  if(gameId==='equation-pyramid')return <EquationPyramid seed={seed} onWin={onWin} onLose={onLose}/>;
  if(gameId==='magic-square-49')return <MagicSquare seed={seed} onWin={onWin} onLose={onLose}/>;
  if(gameId==='time-attack-sudoku')return <TimeAttackSudoku seed={seed} onWin={onWin}/>;
- if(gameId==='halloween-monster')return <HalloweenMonsterGame seed={seed} onWin={onWin} onLose={onLose}/>;
+ if(gameId==='halloween-monster')return <HalloweenMonsterGame seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
  return null;
 }
