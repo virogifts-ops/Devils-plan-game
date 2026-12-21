@@ -361,14 +361,15 @@ const PRISON_PUZZLES = [
 function SurpriseBonusGame({seed,onFinish}:{seed:number;onFinish:(won:boolean)=>void}) {
   const puzzles=[
     {question:'What number comes next? 4, 9, 19, 39, ?',answer:'79',explain:'Each number is doubled, then 1 is added.'},
-    {question:'A code uses A=1, B=2, C=3 and so on. What is the total value of PLAN?',answer:'35',explain:'P(16) + L(12) + A(1) + N(14) = 43.'},
+    {question:'A code uses A=1, B=2, C=3 and so on. What is the total value of PLAN?',answer:'43',explain:'P(16) + L(12) + A(1) + N(14) = 43.'},
     {question:'What is 17 × 6 − 28?',answer:'74',explain:'17 × 6 = 102, then 102 − 28 = 74.'},
     {question:'What number is missing? 2, 6, 12, 20, 30, ?',answer:'42',explain:'The gaps are 4, 6, 8, 10, then 12.'},
     {question:'A room has 4 corners. One corner is cut off. How many corners now?',answer:'5',explain:'Cutting off one corner creates two new corners.'}
   ];
   const puzzle=puzzles[Math.abs(seed)%puzzles.length];
   const [started,setStarted]=useState(false);const [answer,setAnswer]=useState('');const [seconds,setSeconds]=useState(20);const [result,setResult]=useState<'won'|'lost'|null>(null);
-  useEffect(()=>{if(!started||result)return;const timer=window.setInterval(()=>{if(document.visibilityState!=='hidden')setSeconds(value=>{if(value<=1){setResult('lost');return 0;}return value-1;});},1000);return()=>window.clearInterval(timer);},[started,result]);
+  useEffect(()=>{if(!started||result)return;const timer=window.setInterval(()=>{if(document.visibilityState!=='hidden')setSeconds(value=>Math.max(0,value-1));},1000);return()=>window.clearInterval(timer);},[started,result]);
+  useEffect(()=>{if(started&&seconds===0&&result===null)setResult('lost');},[started,seconds,result]);
   function submit(){if(!started||result||!answer.trim())return;setResult(answer.trim().toUpperCase()===puzzle.answer.toUpperCase()?'won':'lost');}
   return <main className="prison-screen"><div className="prison-card" role="dialog" aria-modal="true" aria-labelledby="bonus-title">
     <div className="eyebrow">UNEXPECTED OPPORTUNITY · BONUS GAME</div>
