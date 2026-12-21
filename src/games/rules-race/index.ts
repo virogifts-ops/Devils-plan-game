@@ -7,7 +7,7 @@ export const MAX_ATTEMPTS=3;
 export type RulesAction={type:'GUESS';value:number};
 const isPrime=(n:number)=>{if(n<2)return false;for(let i=2;i*i<=n;i++)if(n%i===0)return false;return true;};
 export const rulesRace:GameModule<RulesState,RulesConfig,RulesAction>={
- id:'rules-race',meta:{name:'Rules Race',chapter:2,difficulty:6,skills:['induction','logic'],origin:'S1'},
+ id:'rules-race',meta:{name:'Secret Sequence',chapter:2,difficulty:6,skills:['induction','logic'],origin:'S1'},
  generate(seed,cfg){
   const rng=mulberry32(seed);
   const kinds:RulesKind[]=['quadratic','alternating','multiplyAdd','fibonacci','squares','cubes','differences','primeGaps'];
