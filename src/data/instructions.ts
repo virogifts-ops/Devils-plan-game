@@ -293,12 +293,12 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     win: 'Clear all 23 pieces through their matching exits before the level timer expires.'
   },
   'gyul-hap': {
-    objective: 'Navigate a three-level vault, collect both access sigils, activate the security relay and reach the inner sanctum.',
-    controls: 'Tap a green connected chamber to move. Use ROTATE LEFT, ROTATE RIGHT and TILT VIEW to inspect the three-level map. You may backtrack, but every move uses part of your 22-move allowance.',
+    objective: 'Explore the three-level vault map. Collect the two access sigils, activate the security relay and reach the gold vault door in no more than 22 moves.',
+    controls: 'PHONE: Put one finger on an empty part of the map and swipe left or right to rotate it. Swipe up or down to tilt it. Lift your finger, then tap a glowing green chamber connected to your current gold chamber to move there. DESKTOP: drag the map to rotate and tilt, or use the rotate buttons. You can only move along glowing connected passages. Every chamber entered costs one move; backtracking costs moves too.',
     sections: [
-      { heading: '1 · SEARCH THE ENTRY WING', steps: ['Find the first access sigil on Level 1.', 'Use the connected passages to reach the lift shaft leading to Level 2.'] },
-      { heading: '2 · BREAK SECURITY', steps: ['Find the second access sigil on Level 2.', 'With both sigils, enter the security relay chamber and activate it.'] },
-      { heading: '3 · ENTER THE INNER SANCTUM', steps: ['Take the lift shaft to Level 3.', 'Navigate to the gold vault door. You have 22 moves, including backtracking.'] }
+      { heading: '1 · HOW TO MOVE', steps: ['Your current chamber is the bright GOLD room marked YOU.', 'Only glowing GREEN rooms joined to your current room by a passage can be tapped. Tap one to move exactly one chamber. You cannot jump to a room elsewhere on the map.', 'Swipe the map itself (not a room button) to rotate left/right and tilt up/down. This only changes your view; it does not use a move.', 'The dotted gold lift-shaft markers connect the floors. Tap the connected lift room to travel between levels.'] },
+      { heading: '2 · FIND THE TWO SIGILS', steps: ['Explore Level 1 and find the gold SIGIL room. Entering it collects the first access sigil automatically.', 'Follow the connected lift to Level 2 and find the second SIGIL room.', 'Your counter at the top shows how many sigils you have collected. You need both before the security relay will open.'] },
+      { heading: '3 · ACTIVATE THE RELAY AND ESCAPE', steps: ['With both sigils, enter the Level 2 RELAY chamber. It activates automatically.', 'The relay unlocks the SEALED vault door on Level 3. Follow the lift and connected passages to reach it.', 'You have 22 moves in total. Plan a route and avoid unnecessary backtracking. The map can be rotated freely without spending moves.'] }
     ],
     win: 'Collect both access sigils, activate the relay and reach the Level 3 vault door within 22 moves.'
   },
