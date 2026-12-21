@@ -754,24 +754,6 @@ function LieDetectorGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
 }
 
 
-function BaghChalGame({onWin}:{onWin:()=>void}) {
- const tigerStart=12,escape=24,goats=new Set([2,5,8,9,10,13,17,18,19]);
- const [path,setPath]=useState<number[]>([tigerStart]);
- const [message,setMessage]=useState('Find a safe route from C3 to E5 in exactly four moves. The tiger may move one point in any direction.');
- function move(cell:number){
-  if(cell===path[path.length-1]||goats.has(cell)||path.includes(cell))return;
-  const last=path[path.length-1],dr=Math.abs(Math.floor(cell/5)-Math.floor(last/5)),dc=Math.abs(cell%5-last%5);
-  if(Math.max(dr,dc)!==1){setMessage('A tiger moves one connected point at a time, horizontally, vertically or diagonally.');return;}
-  const next=[...path,cell],moves=next.length-1;setPath(next);
-  if(cell===escape){if(moves===4){setMessage('Escape complete. You reached E5 in the minimum four moves.');onWin();}else setMessage('You reached the edge, but not in the required four-move route. Undo and try again.');}
-  else if(moves===4)setMessage('Four moves used, but the tiger has not reached E5. Undo one or more moves and find a better route.');
-  else setMessage(`Move ${moves}/4. The tiger is now at ${String.fromCharCode(65+cell%5)}${Math.floor(cell/5)+1}. Keep the escape route open.`);
- }
- function undo(){if(path.length>1)setPath(v=>v.slice(0,-1));setMessage('Last move undone. Reconsider the route to E5.');}
- function reset(){setPath([tigerStart]);setMessage('Route reset. Find a safe four-move escape from C3 to E5.');}
- return <><p className="instruction">Move the tiger from C3 to E5 in exactly four moves. It can move one point horizontally, vertically or diagonally. Goats block the marked points, and the tiger cannot revisit a square. Several first moves are possible, but only one route reaches the exit in four moves.</p><div style={{display:'grid',gridTemplateColumns:'repeat(5,minmax(0,1fr))',gap:4,width:'min(100%,340px)',margin:'18px auto'}}>{Array.from({length:25},(_,i)=>{const row=4-Math.floor(i/5),col=i%5,cell=row*5+col,isTiger=path[path.length-1]===cell,isGoat=goats.has(cell),isGoal=cell===escape,visited=path.includes(cell);return <button key={cell} onClick={()=>move(cell)} disabled={isTiger||isGoat||visited||path.length-1>=4||path[path.length-1]===escape} aria-label={`${String.fromCharCode(65+col)}${row+1}${isGoat?', goat':''}`} style={{aspectRatio:'1',minWidth:0,borderRadius:5,border:visited?'1px solid #d0c17c':'1px solid #75877a',background:isTiger?'#c6a96a':isGoat?'#34483b':visited?'#66856d':isGoal?'#b99d61':'#202c26',color:'#fff',fontWeight:800,fontSize:13}}>{isTiger?'TIGER':isGoat?'GOAT':isGoal?'EXIT':visited?String(path.indexOf(cell)+1):`${String.fromCharCode(65+col)}${row+1}`}</button>;})}</div><p className="instruction" aria-live="polite">{message}</p><p className="instruction">MOVES {path.length-1}/4 · CURRENT POSITION {String.fromCharCode(65+path[path.length-1]%5)}{Math.floor(path[path.length-1]/5)+1}</p><button className="subtle-button" onClick={undo} disabled={path.length<=1}>UNDO LAST MOVE</button><button className="subtle-button" onClick={reset} disabled={path.length<=1}>RESET ROUTE</button></>;
-}
-
 function ChapterThreeGame({gameId,seed,difficulty:_difficulty=7,onWin,onLose}:{gameId:string;seed:number;difficulty?:number;onWin:()=>void;onLose?:()=>void}) {
  const v=seed%7;
  const red=2+(v%4), amber=red+2, green=9-red;
