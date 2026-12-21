@@ -500,9 +500,9 @@ body{touch-action:pan-y}
 .sudoku-cell.box-right{border-right:2px solid var(--stone-lo)}
 .sudoku-cell.box-bottom{border-bottom:2px solid var(--stone-lo)}
 .sudoku-cell.sudoku-given{background:#ffffff14;color:#fff;font-weight:900}
-.sudoku-cell:not(.sudoku-given){color:#ff8a70}
-.sudoku-cell.sudoku-selected{background:#c4161c55;outline:2px solid var(--gold);outline-offset:-2px}
-.sudoku-cell.sudoku-clash{background:#c4161c88;color:#fff}
+.sudoku-cell:not(.sudoku-given){color:#e6bd55}
+.sudoku-cell.sudoku-selected{background:#c49a3a22;outline:2px solid var(--gold);outline-offset:-2px}
+
 .sudoku-pad{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;max-width:340px;margin:0 auto}
 .sudoku-key{padding:12px 0;border-radius:6px;border:1px solid #5a5757;background:#171414d9;font:700 15px 'DM Mono',monospace}
 .sudoku-key:last-child{font-size:9px}
@@ -565,3 +565,16 @@ body{touch-action:pan-y}
 input,select,textarea{font-size:16px!important}
 
 .leaderboard-entry{display:flex;width:100%;align-items:center;gap:12px;padding:10px 8px;background:transparent;border:0;color:inherit;text-align:left;cursor:pointer;font:inherit}.leaderboard-entry:hover,.leaderboard-entry:focus-visible{background:#fffced0b;outline:1px solid #b98d6333}.leaderboard-entry .leaderboard-player{flex:1;min-width:0}.leaderboard-entry>svg{color:var(--gold);flex:none}.player-profile-panel{margin-top:18px;padding:18px;background:#110d0d;border:1px solid #6d3734;border-radius:5px}.player-profile-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:16px}.player-profile-heading h3{display:flex;align-items:center;gap:10px;margin:8px 0;font:700 20px 'Cinzel',serif;color:var(--stone)}.player-profile-heading h3 svg{width:34px;height:34px}.player-profile-heading p{margin:0;color:#c4b9a7;font:11px 'DM Mono'}.profile-close{background:transparent;border:1px solid #8d5149;color:#e6c9b2;padding:8px 11px;font:10px 'DM Mono';letter-spacing:1px}.player-level-records{display:grid;gap:5px}.player-level-record{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 8px;border-bottom:1px solid #ffffff0b;color:#77716a}.player-level-record.played{color:#e7dccb;background:#ffffff05}.profile-level-number{font:10px 'DM Mono';color:#b78c5b}.profile-level-name{font:12px 'Cinzel',serif}.profile-level-name small{display:block;margin-top:3px;font:8px 'DM Mono';letter-spacing:1px;color:#8c8378}.profile-level-stats{font:9px 'DM Mono';text-align:right;color:#cbbda8;white-space:nowrap}.profile-level-stats i{color:#8d5149;font-style:normal}.profile-legend{margin:14px 0 0;color:#92877a;font-size:10px;line-height:1.6}@media(max-width:520px){.player-profile-panel{padding:12px 9px}.player-level-record{grid-template-columns:22px minmax(0,1fr);gap:6px}.profile-level-stats{grid-column:2;text-align:left;font-size:8px}.profile-level-name{font-size:11px}}
+
+/* Colour Block Jam: continuous, touch-first sliding blocks with exits cut into the board edge. */
+.cbj-status{display:flex;justify-content:space-between;align-items:center;gap:8px;max-width:420px;margin:14px auto 10px;color:#c9c0ae;font:9px 'DM Mono';letter-spacing:.7px}.cbj-status b{color:#f0d8a1;font-size:13px}.cbj-status i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.cbj-board-wrap{width:min(100%,420px);margin:0 auto;padding:8px;border-radius:12px;background:#111313;border:1px solid #4c514b}
+.cbj-board{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr));aspect-ratio:1;width:100%;overflow:hidden;border-radius:6px;background:#1a201e;touch-action:none;user-select:none}
+.cbj-cell{border:1px solid #39433e;background:linear-gradient(145deg,#242d29,#1c2421)}
+.cbj-exit{position:absolute;z-index:2;pointer-events:none;box-shadow:0 0 10px currentColor}
+.cbj-piece{position:absolute;z-index:3;display:flex;align-items:center;justify-content:center;border:2px solid #ffffff55;border-radius:8px;color:#fff;font:800 10px 'DM Mono';letter-spacing:1px;box-shadow:inset 0 1px 0 #ffffff55,0 3px 7px #0008;transition:left .11s ease-out,top .11s ease-out,filter .12s,box-shadow .12s;cursor:grab;padding:0}
+.cbj-piece:active{cursor:grabbing;transition:none}
+.cbj-piece.is-selected{z-index:4;filter:brightness(1.13);box-shadow:0 0 0 2px #f3e5c5,0 0 18px #fff5,0 4px 10px #0009}
+.cbj-help{max-width:420px;min-height:36px;margin:12px auto 5px;text-align:center;color:#e4d8c2;font:11px/1.5 'DM Mono'}
+.cbj-controls{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:420px;margin:8px auto;color:#a9a397;font:9px 'DM Mono';letter-spacing:.6px}
+@media(max-width:520px){.cbj-board-wrap{padding:5px;border-radius:9px}.cbj-piece{font-size:9px;border-radius:6px}.cbj-status{font-size:8px}.cbj-help{font-size:10px}}
