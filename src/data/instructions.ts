@@ -255,13 +255,13 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     win: 'Submit the category with the higher probability.'
   },
   'equation-traffic-light': {
-    objective: 'Deduce the three different whole-number values represented by the traffic-light colours.',
-    controls: 'Use the three equations to solve RED, AMBER and GREEN. Enter one digit for each colour, then press CHECK SIGNALS.',
+    objective: 'Deduce the different whole-number values represented by the three or four traffic-light colours shown.',
+    controls: 'Use the displayed equations to solve every colour shown. The harder final-table version includes BLUE. Enter one digit for each colour, then press CHECK SIGNALS.',
     sections: [
       { heading: '1 · SOLVE THE EQUATIONS', steps: ['The same colour always represents the same number.', 'All three values are whole numbers from 1 to 9, and no two colours have the same value.', 'The first equation contains RED twice, so halve its total to find RED.'] },
       { heading: '2 · FIND THE REMAINING COLOURS', steps: ['Substitute RED into the second equation to find AMBER.', 'Use the third equation to find GREEN.', 'In the harder final-table version, use the fourth equation to find BLUE.', 'Enter each colour value separately in its matching field.'] }
     ],
-    win: 'Submit the correct value for RED, AMBER and GREEN.'
+    win: 'Submit the correct value for every colour shown.'
   },
   'card-janggi': {
     objective: 'Find the minimum number of rook moves needed to capture the opposing general.',
