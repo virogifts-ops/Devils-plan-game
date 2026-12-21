@@ -530,20 +530,95 @@ function CursedGridGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
 }
 
 function HalloweenMonsterGame({seed=1,onWin,onLose}:{seed?:number;onWin:()=>void;onLose?:()=>void}) {
- const rounds=useMemo(()=>{const pool=[
-  {monster:'THE FROST WRAITH',clue:'Its icy shell grows stronger in the cold. Melt it before it freezes the arena.',answer:'fire',reason:'Fire melts the Frost Wraith.'},
-  {monster:'THE EMBER BEAST',clue:'Its body burns fiercely. It can only be contained by draining its heat.',answer:'ward',reason:'A frost ward cools the Ember Beast.'},
-  {monster:'THE POISON HAG',clue:'A poisonous mist surrounds it. You need something that purges toxins.',answer:'cure',reason:'A cure neutralises the Poison Hag.'},
-  {monster:'THE IRON BRUTE',clue:'It charges with crushing force. You must withstand the impact and turn its attack aside.',answer:'shield',reason:'A shield withstands the Iron Brute.'}
- ];const r=rngFor(seed+1801);return pool.map(x=>({x,k:r()})).sort((a,b)=>a.k-b.k).slice(0,3).map(v=>v.x);},[seed]);
- const potions=[{id:'cure',name:'CURE',symbol:'✚',desc:'Purges poison'},{id:'shield',name:'SHIELD',symbol:'⬟',desc:'Blocks heavy impact'},{id:'fire',name:'FIRE',symbol:'♨',desc:'Melts ice'},{id:'ward',name:'FROST WARD',symbol:'❄',desc:'Cools flames'}];
- const [round,setRound]=useState(0);const [strikes,setStrikes]=useState(0);const [message,setMessage]=useState('Read the monster’s clue and choose the potion that defeats it. Clear all three rounds.');
- const [locked,setLocked]=useState(false);
- function choose(id:string){if(locked||round>=3||strikes>=2)return;const current=rounds[round];if(id===current.answer){setMessage(current.reason+' The monster is defeated.');if(round===2){setLocked(true);onWin();}else setRound(v=>v+1);}else{const next=strikes+1;setStrikes(next);setMessage(next>=2?'The monster breaks through. You have used both mistakes.':'That potion will not work. Choose again carefully.');if(next>=2){setLocked(true);onLose?.();}}}
- const current=rounds[round];
- return <><div style={{display:'flex',justifyContent:'space-between',gap:8,margin:'8px 0 14px',padding:'10px 12px',border:'1px solid #75614a',borderRadius:10,background:'#251f1b',color:'#fff'}}><strong>ROUND {Math.min(round+1,3)} / 3</strong><strong>STRIKES {strikes} / 2</strong></div>{!locked&&current&&<><div style={{padding:16,border:'1px solid #9a7653',borderRadius:12,background:'linear-gradient(145deg,#392a27,#1e2925)',textAlign:'center',color:'#fff'}}><div style={{fontSize:38,marginBottom:6}}>☠</div><strong style={{letterSpacing:1,fontSize:17}}>{current.monster}</strong><p className="instruction" style={{margin:'12px 0 0'}}>{current.clue}</p></div><p className="instruction" style={{textAlign:'center',marginTop:14}}>CHOOSE YOUR POTION</p><div style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:8,maxWidth:420,margin:'10px auto'}}>{potions.map(p=><button key={p.id} onClick={()=>choose(p.id)} style={{padding:'14px 8px',border:'1px solid #806d55',borderRadius:10,background:'#2c3931',color:'#fff',display:'grid',gap:5,justifyItems:'center'}}><span style={{fontSize:26}}>{p.symbol}</span><strong>{p.name}</strong><small>{p.desc}</small></button>)}</div></>}{locked&&<div style={{textAlign:'center',padding:18,border:'1px solid #8c795d',borderRadius:10,background:'#26352c',color:'#fff'}}><strong>{strikes>=2?'THE MONSTERS WIN':'ALL THREE MONSTERS DEFEATED'}</strong></div>}<p className="instruction" aria-live="polite">{message}</p></>;
+ const roster=[
+  {name:'THE WITCH',hp:5,loot:'POISON'},
+  {name:'THE SCARECROW',hp:7,loot:'ICE'},
+  {name:'THE PUMPKIN KING',hp:9,loot:'DUAL SWORDS'},
+  {name:'THE GRAVEKEEPER',hp:6,loot:'GRENADE'},
+  {name:'THE HEADLESS RIDER',hp:10,loot:'DYNAMITE'},
+  {name:'THE WEREWOLF',hp:8,loot:'POISON'},
+  {name:'THE WRAITH',hp:4,loot:'ICE'},
+  {name:'THE DEMON',hp:12,loot:'GRENADE'},
+  {name:'THE LAST MONSTER',hp:11,loot:'DYNAMITE'}
+ ];
+ const initial=useMemo(()=>{const r=rngFor(seed+1801);return roster.map((m,i)=>({...m,id:i,roll:r()})).sort((a,b)=>a.roll-b.roll).map(({roll,...m})=>m);},[seed]);
+ const [lanes,setLanes]=useState<(typeof roster[number]|null)[]>(()=>initial.slice(0,3));
+ const [reserve,setReserve]=useState(()=>initial.slice(3));
+ const [scores,setScores]=useState([5,5,5,5]);
+ const [cards,setCards]=useState<string[]>(['poison','ice','dual','grenade','dynamite']);
+ const [round,setRound]=useState(1);
+ const [lane,setLane]=useState(0);
+ const [weapon,setWeapon]=useState('dagger');
+ const [log,setLog]=useState<string[]>(['Four contestants enter with five victory points each. Choose a battlefield and one weapon.']);
+ const [finished,setFinished]=useState(false);
+ const [won,setWon]=useState(false);
+ const names=['YOU','RIVAL A','RIVAL B','RIVAL C'];
+ const weaponInfo=[
+  {id:'dagger',name:'DAGGER',power:'3 DAMAGE · REUSABLE'},
+  {id:'poison',name:'POISON',power:'1 DAMAGE NOW + 1 FOR TWO ROUNDS'},
+  {id:'ice',name:'ICE',power:'3 DAMAGE · FREEZES THIS BATTLEFIELD'},
+  {id:'dual',name:'DUAL SWORDS',power:'4 DAMAGE TO ONE OR 2 TO TWO'},
+  {id:'grenade',name:'GRENADE',power:'6 DAMAGE'},
+  {id:'dynamite',name:'DYNAMITE',power:'10 DAMAGE NEXT ROUND'}
+ ];
+ function attackRound(){
+  if(finished||!lanes[lane]|| (weapon!=='dagger'&&!cards.includes(weapon)))return;
+  const board=lanes.slice(),queue=reserve.slice(),points=scores.slice(),hand=cards.slice();
+  const events:{player:number;lane:number;weapon:string;power:number}[]=[{player:0,lane,weapon,power:weapon==='dagger'?3:weapon==='poison'?1:weapon==='ice'?3:weapon==='dual'?4:weapon==='grenade'?6:10}];
+  const r=rngFor(seed+round*997+scores.reduce((a,b)=>a+b,0));
+  for(let p=1;p<4;p++){
+   const available=board.map((m,i)=>m?i:-1).filter(i=>i>=0);
+   if(!available.length)break;
+   const target=available[Math.floor(r()*available.length)];
+   const options=['dagger',...(['poison','ice','dual','grenade','dynamite'].filter(c=>r()>.56))];
+   const w=options[Math.floor(r()*options.length)];
+   events.push({player:p,lane:target,weapon:w,power:w==='dagger'?3:w==='poison'?1:w==='ice'?3:w==='dual'?4:w==='grenade'?6:10});
+  }
+  events.sort((a,b)=>points[b.player]-points[a.player]||a.player-b.player);
+  const lines:string[]=[];
+  const frozen=new Set<number>();
+  const delayed:{player:number;lane:number;power:number}[]=[];
+  const poison:{player:number;lane:number;turns:number}[]=[];
+  for(const e of events){
+   let target=e.lane;
+   if(!board[target]){target=board.findIndex(Boolean);if(target<0)continue;}
+   if(frozen.has(target)){lines.push(names[e.player]+' attack blocked: battlefield frozen.');continue;}
+   let damage=e.power;
+   if(e.weapon==='dynamite'){delayed.push({player:e.player,lane:target,power:10});lines.push(names[e.player]+' plants dynamite on battlefield '+(target+1)+'.');continue;}
+   if(e.weapon==='ice')frozen.add(target);
+   if(e.weapon==='poison')poison.push({player:e.player,lane:target,turns:2});
+   const monster=board[target]!;
+   const dealt=Math.min(monster.hp,damage);
+   monster.hp-=damage;
+   lines.push(names[e.player]+' uses '+e.weapon.toUpperCase()+' on '+monster.name+' ('+dealt+' damage).');
+   if(monster.hp<=0){
+    points[e.player]+=monster.hp+damage;
+    lines.push(names[e.player]+' lands the final blow and claims '+monster.hp+damage+' victory points + '+monster.loot+'.');
+    if(queue.length){board[target]=queue.shift()!;lines.push(board[target]!.name+' enters battlefield '+(target+1)+'.');}
+    else board[target]=null;
+   }
+   if(e.player===0&&e.weapon!=='dagger')hand.splice(hand.indexOf(e.weapon),1);
+  }
+  for(const d of delayed){const m=board[d.lane];if(m){m.hp-=d.power;lines.push('Dynamite detonates on '+m.name+' for '+Math.min(m.hp+d.power,d.power)+' damage.');if(m.hp<=0){points[d.player]+=m.hp+d.power;lines.push(names[d.player]+' claims the delayed final blow.');if(queue.length)board[d.lane]=queue.shift()!;else board[d.lane]=null;}}}
+  for(const p of poison){const m=board[p.lane];if(m&&p.turns>0){m.hp-=p.turns;lines.push('Poison drains '+p.turns+' from '+m.name+'.');if(m.hp<=0){points[p.player]+=m.hp+p.turns;lines.push(names[p.player]+' claims the poison kill.');if(queue.length)board[p.lane]=queue.shift()!;else board[p.lane]=null;}}}
+  setLanes(board);setReserve(queue);setScores(points);setCards(hand);setLog(lines.slice(-8).reverse());
+  const remaining=board.some(Boolean)||queue.length>0;
+  if(!remaining){const best=Math.max(...points);const playerWon=points[0]===best&&points.filter(x=>x===best).length===1;setFinished(true);setWon(playerWon);if(playerWon)onWin();else onLose?.();}
+  else setRound(v=>v+1);
+ }
+ const totalMonsters=lanes.filter(Boolean).length+reserve.length;
+ return <div>
+  <div style={{display:'flex',justifyContent:'space-between',gap:8,margin:'8px 0 12px',padding:'10px 12px',border:'1px solid #75614a',borderRadius:10,background:'#251f1b',color:'#fff'}}><strong>ROUND {round}</strong><strong>{totalMonsters} MONSTERS REMAIN</strong></div>
+  <p className="instruction">A solo adaptation of the Season 2 match: four players attack across three battlefields. The final attacker to defeat a monster claims its victory points and weapon loot. Your dagger is reusable; special weapons are single-use.</p>
+  <div style={{display:'grid',gridTemplateColumns:'repeat(4,minmax(0,1fr))',gap:5,margin:'10px 0'}}>{names.map((n,i)=><div key={n} style={{padding:'8px 3px',textAlign:'center',border:'1px solid '+(i===0?'#d2ad64':'#59675d'),borderRadius:8,background:i===0?'#55442b':'#29362e',color:'#fff'}}><small>{n}</small><strong style={{display:'block',fontSize:20}}>{scores[i]}</strong><small>VP</small></div>)}</div>
+  <div style={{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:7}}>
+   {lanes.map((m,i)=><button key={i} onClick={()=>setLane(i)} disabled={!m||finished} style={{minWidth:0,padding:'10px 5px',border:'2px solid '+(lane===i?'#e0bd75':'#657367'),borderRadius:10,background:lane===i?'#4a4535':'#27372e',color:'#fff',textAlign:'center'}}><small style={{display:'block',opacity:.8}}>BATTLEFIELD {i+1}</small><strong style={{display:'block',fontSize:11,minHeight:30,marginTop:5}}>{m?.name||'CLEARED'}</strong>{m&&<><span style={{display:'block',fontSize:22,margin:'4px 0'}}>☠</span><small>{m.hp} HP / {m.hp} VP</small></>}</button>)}
+  </div>
+  {!finished&&<><p className="instruction" style={{marginTop:14}}>CHOOSE ONE WEAPON</p><div style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:7}}>{weaponInfo.map(w=><button key={w.id} onClick={()=>setWeapon(w.id)} disabled={w.id!=='dagger'&&!cards.includes(w.id)} style={{padding:'10px 8px',border:'1px solid '+(weapon===w.id?'#e0bd75':'#657367'),borderRadius:8,background:weapon===w.id?'#55442b':'#29382f',color:'#fff',opacity:w.id!=='dagger'&&!cards.includes(w.id)?.35:1,textAlign:'left'}}><strong style={{display:'block'}}>{w.name}</strong><small>{w.power}</small></button>)}</div><button className="primary-button full" style={{marginTop:12}} disabled={!lanes[lane]||(weapon!=='dagger'&&!cards.includes(weapon))} onClick={attackRound}>LOCK ATTACK · BATTLEFIELD {lane+1}</button><p className="instruction">SPECIAL CARDS LEFT: {cards.map(c=>c.toUpperCase()).join(' · ')||'NONE'}</p></>}
+  {finished&&<div style={{padding:14,marginTop:12,border:'1px solid #8c795d',borderRadius:10,background:'#26352c',color:'#fff',textAlign:'center'}}><strong>{won?'YOU WIN THE MATCH':'YOU LOSE THE MATCH'}</strong><p className="instruction">Final victory points: {scores[0]}. The top rival scored {Math.max(...scores.slice(1))}.</p></div>}
+  <div style={{padding:10,marginTop:12,border:'1px solid #59675d',borderRadius:9,background:'#1e2924',color:'#fff'}}><strong>ATTACK RESOLUTION</strong>{log.map((line,i)=><p key={i} className="instruction" style={{margin:'6px 0'}}>{line}</p>)}</div>
+ </div>;
 }
-
 function ZombieVirusGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
  const expected=[5,14,41,122];const [answers,setAnswers]=useState(['','','','']);const [tries,setTries]=useState(0);const [message,setMessage]=useState('Calculate the infected total after each round, not just the new infections.');
  function submit(){if(answers.some(x=>x.trim()==='')||tries>=3)return;if(expected.every((v,i)=>Number(answers[i])===v)){setMessage('Containment model solved. All four rounds are correct.');onWin();return;}const next=tries+1;setTries(next);setMessage(next>=3?'Three simulations checked. The outbreak model remains unsolved.':'One or more rounds are incorrect. Remember: triple the current total, then subtract one recovery.');if(next>=3)onLose?.();}
