@@ -34,14 +34,31 @@ function freshRound(seed:number,hand:number,oldPlayers:Player[]):Round{
  return {players,board,pot:active.length,street:1,hand,first:(hand-1)%4,phase:'bet1',userSnipe:'',snipes:[],message:'Two community cards are up. Choose how to play the first betting round.'};
 }
 function keyOf(h:HandRank){return h.rank+':'+h.top;}
-function aiStrength(p:Player,board:number[]){return evaluate([...p.cards,...board]).rank*2+evaluate([...p.cards,...board]).top/10;}
+function aiStrength(p:Player,board:number[]){
+ const cards=[...p.cards,...board];
+ if(cards.length<5){
+  const counts=new Map<number,number>();cards.forEach(n=>counts.set(n,(counts.get(n)||0)+1));
+  const pair=[...counts.entries()].filter(([,count])=>count>=2).sort((a,b)=>b[1]-a[1]||b[0]-a[0])[0];
+  return pair?4+pair[0]/10:2+Math.max(...cards)/10;
+ }
+ const hand=evaluate(cards);return hand.rank*2+hand.top/10;
+}
+function aiSnipesFor(players:Player[],board:number[]){
+ const active=players.filter(p=>!p.safe&&!p.folded&&p.cards.length);
+ return active.filter(ai=>ai.id!==0).flatMap(ai=>{
+  const target=active.filter(p=>p.id!==ai.id)
+   .map(p=>evaluate([...p.cards,...board]))
+   .sort((a,b)=>compare(b,a))[0];
+  return target?[keyOf(target)]:[];
+ });
+}
 function resolveRound(round:Round,players:Player[],pot:number,snipes:string[]):Round{
  const ranked=players.filter(p=>!p.safe&&!p.folded&&p.cards.length).map(p=>({p,h:evaluate([...p.cards,...round.board])}));
  const unsniped=ranked.filter(x=>!snipes.includes(keyOf(x.h)));
  const pool=unsniped.length?unsniped:ranked;
  pool.sort((a,b)=>compare(b.h,a.h)||(Math.max(...b.p.cards)-Math.max(...a.p.cards))||(b.p.cards.reduce((s,n)=>s+n,0)-a.p.cards.reduce((s,n)=>s+n,0)));
  if(!pool.length)return {...round,players,pot,phase:'result',message:'No active hands. The pot carries into the next deal.'};
- const best=pool[0],winners=pool.filter(x=>compare(x.h,best.h)===0&&Math.max(...x.p.cards)===Math.max(...best.p.cards)&&x.p.cards.reduce((s,n)=>s+n,0)===best.p.cards.reduce((s,n)=>s+n,0));
+ const best=pool[0],winners=pool.filter(x=>compare(x.h,best.h)===0);
  const share=Math.floor(pot/winners.length),remainder=pot%winners.length;
  players=players.map(p=>{const index=winners.findIndex(w=>w.p.id===p.id);return index<0?p:{...p,chips:p.chips+share+(index===0?remainder:0)};});
  const winnerNames=winners.map(w=>w.p.name).join(' & ');
@@ -57,7 +74,7 @@ export function SniperHoldem({seed,onWin,onLose}:{seed:number;onWin:()=>void;onL
  const [finished,setFinished]=useState(false);
  const [history,setHistory]=useState<string[]>([]);
  const me=game.players[0];
- const currentHand=me.cards.length?evaluate([...me.cards,...game.board]):null;
+ const currentHand=me.cards.length&&game.board.length===4?evaluate([...me.cards,...game.board]):null;
  const nextHand=()=>{
   if(finished)return;
   const reached=game.players.some(p=>p.chips>=75);
@@ -107,8 +124,12 @@ export function SniperHoldem({seed,onWin,onLose}:{seed:number;onWin:()=>void;onL
     [...players.flatMap(p=>p.cards),...board].forEach(n=>{const at=deck.indexOf(n);if(at>=0)deck.splice(at,1);});
     while(board.length<4)board.push(deck.pop()!);
    }
-   const boardHand=evaluate(board);
-   const aiSnipes=players.filter(p=>p.id!==0&&!p.safe&&!p.folded&&p.cards.length&&aiStrength(p,board)>7.5&&boardHand.rank>=2).map(()=>keyOf(boardHand));
+   const activeAfterFold=players.filter(p=>p.id!==0&&!p.safe&&!p.folded&&p.cards.length);
+   if(activeAfterFold.length===0){
+    const strongest=players.filter(p=>p.id!==0&&!p.safe&&p.cards.length).sort((a,b)=>aiStrength(b,board)-aiStrength(a,board))[0];
+    if(strongest)strongest.folded=false;
+   }
+   const aiSnipes=aiSnipesFor(players,board);
    const resolved=resolveRound({...game,players,board,pot,phase:'snipe'},players,pot,aiSnipes);
    setGame({...resolved,snipes:aiSnipes,message:'You folded. The rivals play out the hand. '+resolved.message});
    return;
@@ -128,8 +149,7 @@ export function SniperHoldem({seed,onWin,onLose}:{seed:number;onWin:()=>void;onL
  const chooseSnipe=(value:string)=>{
   if(game.phase!=='snipe')return;
   const players=game.players.map(p=>({...p}));
-  const boardThreat=evaluate(game.board);
-  const aiSnipes=players.filter(p=>p.id!==0&&!p.folded&&!p.safe&&p.cards.length).filter(p=>aiStrength(p,game.board)>7.5&&boardThreat.rank>=2).map(()=>keyOf(boardThreat));
+  const aiSnipes=aiSnipesFor(players,game.board);
   const snipes=[...(value?[value]:[]),...aiSnipes];
   const resolved=resolveRound(game,players,game.pot,snipes);
   setGame({...resolved,snipes,message:resolved.message+' Snipes fired: '+(snipes.length?snipes.map(s=>{const [rank,top]=s.split(':');return top+' '+(['','HIGH','PAIR','TWO PAIR','TRIPS','STRAIGHT','FULL HOUSE','FOUR'][Number(rank)]||'');}).join(', '):'none')+'.'});
