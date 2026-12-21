@@ -50,7 +50,7 @@ function TheHeist({seed,difficulty=6,onWin,onLose}:{seed:number;difficulty?:numb
    return false;
   }
   setPlayer(nextPlayer);
-  if(action==='disable'){setSecurityOff(true);setMessage('Security disabled. Now reach the exit without being caught.');return true;}
+  if(action==='disable'){setSecurityOff(true);if(nextTurn>=moveLimit){setMessage('Security disabled, but the move limit has been reached. The heist has failed.');setFinished(true);onLose?.();}else setMessage('Security disabled. Now reach the exit without being caught.');return true;}
   if(keyCells.includes(nextPlayer)&&!keys.includes(nextPlayer)){
    const nextKeys=[...keys,nextPlayer];setKeys(nextKeys);
    setMessage(`Keycard ${nextKeys.length}/2 secured. ${nextKeys.length===2?'Both cards collected — find the security console.':'Find the second keycard.'}`);
@@ -97,7 +97,7 @@ function TheHeist({seed,difficulty=6,onWin,onLose}:{seed:number;difficulty?:numb
    })}
   </div>
   <div style={{display:'flex',gap:12,justifyContent:'center',flexWrap:'wrap',fontSize:11,margin:'8px 0 12px'}}>
-   <span>🟨 YOU</span><span>🟥 GUARD</span><span>🟦 KEYCARD</span><span>🟪 CONSOLE</span><span>⬛ WALL</span>
+   <span>YOU · GOLD</span><span>GUARD · RED</span><span>KEYCARD · BLUE</span><span>CONSOLE · PURPLE</span><span>WALL · DARK</span>
   </div>
   <p className="instruction" aria-live="polite">{message}</p>
   <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}>
