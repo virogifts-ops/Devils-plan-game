@@ -1,44 +1,91 @@
 # The Devil's Plan — Solo
 
-A single-player strategy and deduction campaign inspired by the games and tension of Netflix's *The Devil's Plan*. This is an unofficial fan project and is not affiliated with Netflix or JTBC.
+A mobile-first solo campaign of memory, deduction, probability and strategy inspired by the games and tension of Netflix's *The Devil's Plan*. This is an unofficial fan project and is not affiliated with Netflix or JTBC.
 
-## Current build
+## Campaign catalogue
 
-The full 50-level campaign map is in place, with **18 playable trials** so far. It is a React + TypeScript + Vite PWA with a shared game-module contract, deterministic puzzle generation, reusable timer/scoring engines and an NPC testimony engine.
+The campaign map contains 50 sequential trials across five chapters. Every level is connected to a playable game module; the later chapters mix dedicated interactive puzzles, strategy challenges and multi-stage gauntlets. New and revised modules remain subject to gameplay balancing and regression testing before being considered fully polished.
 
-**Chapter 1 (levels 1–10)**
+### Chapter 1 — The Anteroom (1–10)
 
 1. Fragments of Memory
 2. Word Tower
 3. Secret Code
-4. Lights Out
+4. Number Wall
 5. Higher or Lower
 6. Color Link
 7. Mini Sudoku
-8. Number Wall
+8. Question and Truth
 9. The Scale Game
-10. Count the Rectangles
+10. Lights Out
 
-**Chapter 2 (levels 11–18 playable)**
+### Chapter 2 — The Contestants' Table (11–20)
 
 11. The Virus Game
 12. The Black Box
 13. Secret Number
 14. Zoo
-15. Rules Race
-16. Number Wall II
+15. Secret Sequence
+16. Knight's Tour
 17. Divine Test
-18. Balance Mancala (against a minimax AI)
+18. Count the Cubes
+19. Count the Rectangles
+20. Balance Mancala
 
-Levels 19–50 are mapped and visible but still under development.
+### Chapter 3 — The Prison (21–30)
 
-## How the campaign works
+21. Laying Grass
+22. Treasure Island
+23. Big or Small
+24. Equation Traffic Light
+25. Card Janggi
+26. Hall of Mirrors
+27. Gyul! Hap!
+28. Weight of Words
+29. Prison Break
+30. The Death Room — Gauntlet
 
-- Trials unlock in order. You have a 60-minute campaign clock (it pauses while the app is in the background), 10 lives, and a time limit on each trial.
-- Hints cost 1 life. Auto-clearing a trial costs 5 lives. Clearing a whole chapter earns 5 lives.
-- Five failures on one trial send you to the Secret Prison; a wrong answer there, or running out the campaign clock, resets the campaign.
-- Replaying a trial always deals a different puzzle.
-- Progress is stored on the device (localStorage, mirrored to IndexedDB). Choosing a contestant and a player name joins the global leaderboard; the game stays playable offline and syncs scores when a connection returns.
+### Chapter 4 — The Death Room (31–40)
+
+31. Bagh Chal
+32. Halloween Monster
+33. Cursed Grid
+34. Zombie Virus
+35. Equation Pyramid
+36. Lie Detector
+37. Cooperative Puzzle
+38. Time Attack Sudoku
+39. Magic Square 49
+40. Equation Traffic Light II
+
+### Chapter 5 — The Final Table (41–50)
+
+41. Memory Poker
+42. The Virus Game — Full Table
+43. Secret Number Hard
+44. Treasure Island II
+45. The Scale Game Hard
+46. Number Wall Extreme
+47. Weight of Words Hard
+48. Balance Mancala Hard
+49. The Gauntlet II
+50. The Devil's Plan — Finale
+
+## Campaign rules
+
+- Trials unlock in order. The campaign has a 60-minute clock that pauses while the app is in the background.
+- Hints cost 1 life and require confirmation. Auto-clearing a trial costs 5 lives. Clearing a whole chapter earns 5 lives.
+- Five failures on one trial can send you to the Secret Prison. A failed prison attempt or an expired campaign clock resets the campaign.
+- Replaying a trial deals a fresh puzzle where the game supports seeded variation.
+- Progress is saved on the device (localStorage, mirrored to IndexedDB). Choosing a contestant and player name joins the global leaderboard; the game remains playable offline and syncs scores when a connection returns.
+
+## Star scoring
+
+- 5 stars: clear within half the level time, without hints or failures.
+- 4 stars: clear without hints, but not within the fast-clear threshold.
+- 3 stars: clear after using a hint.
+- Each failure deducts one star, with a minimum of 1 star for a successful manual clear.
+- Paid life auto-completion awards 0 stars. An expired timer or an uncleared trial is not a successful clear.
 
 ## Run locally
 
@@ -49,20 +96,12 @@ npm test
 npm run build
 ```
 
-GitHub Actions runs the unit tests and a production build on every push, then deploys to GitHub Pages.
+GitHub Actions runs unit tests and a production build on every push, then deploys to GitHub Pages.
 
-## Architecture principles
+## Architecture
 
-- Puzzle generation is deterministic: the same seed and config produce the same puzzle.
-- Game logic lives behind the shared `GameModule` contract (`generate`, `reduce`, `isWon`, `isLost`, `hint`, `progress`).
-- The campaign shell does not need to know each game's internal state.
-- Progress is stored locally on the device.
-- One-star completion always permits progression; stars are for mastery, not access.
-
-## Roadmap
-
-1. Finish the remaining Chapter 2 deduction and strategy games.
-2. Add replay history, achievements, and progress export/import.
-3. Implement the planning, minimax AI, and gauntlet games in Chapters 3–4.
-4. Build the three-stage finale and validate the full 50-level campaign.
-5. Harden offline installation, accessibility, and mobile gameplay.
+- React + TypeScript + Vite progressive web app.
+- Puzzle logic is separated from the campaign shell where practical.
+- Seeded puzzle generation keeps a trial reproducible while replay seeds can produce a fresh challenge.
+- The campaign shell handles lives, hints, timers, progression, scoring and saved progress.
+- One-star completion permits progression; stars reward mastery rather than acting as a gate.
