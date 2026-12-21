@@ -552,25 +552,56 @@ function EquationTrafficLightGame({seed,difficulty=7,onWin,onLose}:{seed:number;
  return <><p className="instruction">{hard?'Four different colours represent four different whole numbers from 1 to 9. Equations mix adding, subtracting and multiplying; only one set of values fits them all.':'Each colour is a different whole number from 1 to 9. The equations mix adding, subtracting and multiplying; only one set of values fits them all.'}</p><div className="logic-challenge-card">{puzzle.equations.map((eq,i)=><p key={i}>{eq.terms.map((t,k)=><React.Fragment key={k}>{k>0&&` ${eq.op} `}<strong style={{color:colour(puzzle.names[t])}}>{puzzle.names[t]}</strong></React.Fragment>)} = <strong>{eq.total}</strong></p>)}</div><div style={{display:'grid',gridTemplateColumns:`repeat(${puzzle.names.length},minmax(0,1fr))`,gap:8}}>{puzzle.names.map((name,i)=><label key={name} style={{display:'grid',gap:5,textAlign:'center',fontWeight:800,fontSize:12,color:colour(name)}}>{name}<input type="number" min="1" max="9" inputMode="numeric" value={values[i]} onChange={e=>setValues(v=>v.map((x,j)=>i===j?e.target.value:x))} aria-label={name}/></label>)}</div><button className="primary-button full" disabled={values.some(v=>v==='')||tries>=3} onClick={submit}>CHECK SIGNALS</button><p className="instruction" aria-live="polite">{message} · CHECKS {tries}/3</p></>;
 }
 
-function WeightOfWordsGame({difficulty=8,onWin,onLose}:{difficulty?:number;onWin:()=>void;onLose?:()=>void}) {
- const hard=difficulty>=10;
- const letters=hard?['B','A','S','E','L','G','M']:['S','E','N','D','M','O','R','Y'];
+function WeightOfWordsGame({seed=1,difficulty=8,onWin,onLose}:{seed?:number;difficulty?:number;onWin:()=>void;onLose?:()=>void}) {
+ const puzzles=[
+  {words:['SEND','MORE','MONEY'],solution:{S:9,E:5,N:6,D:7,M:1,O:0,R:8,Y:2},name:'THE CLASSIC'},
+  {words:['BASE','BALL','GAMES'],solution:{B:7,A:4,S:8,E:3,L:5,G:1,M:9},name:'THE MATCH'},
+  {words:['CROSS','ROADS','DANGER'],solution:{C:9,R:6,O:2,S:3,A:5,D:1,N:8,G:7,E:4},name:'THE LONG ROAD'},
+  {words:['DONALD','GERALD','ROBERT'],solution:{D:5,O:2,N:6,A:4,L:8,G:1,E:9,R:7,B:3,T:0},name:'THE NAME GAME'},
+  {words:['TWO','TWO','FOUR'],solution:{T:7,W:3,O:4,F:1,U:6,R:8},name:'DOUBLE IT'}
+ ];
+ const puzzle=puzzles[Math.abs(Math.trunc(seed))%puzzles.length];
+ const words=puzzle.words;
+ const letters=Array.from(new Set(words.join('')));
  const [digits,setDigits]=useState<Record<string,string>>({});
- const [tries,setTries]=useState(0);const [message,setMessage]=useState('Assign a different digit to every letter so the addition is mathematically correct.');
- const words=hard?['BASE','BALL','GAMES']:['SEND','MORE','MONEY'];
+ const [tries,setTries]=useState(0);
+ const [message,setMessage]=useState('Start with the right-hand column. Work left, carrying any tens into the next column.');
  function number(word:string){return Number(word.split('').map(ch=>digits[ch]??'').join(''));}
  function submit(){
   if(letters.some(ch=>digits[ch]===undefined||digits[ch]==='')||tries>=3)return;
   const vals=letters.map(ch=>digits[ch]);
   const unique=new Set(vals).size===vals.length;
-  const leading=digits[words[0][0]]!=='0'&&digits[words[1][0]]!=='0'&&digits[words[2][0]]!=='0';
+  const leading=words.every(word=>digits[word[0]]!=='0');
   const ok=unique&&leading&&number(words[0])+number(words[1])===number(words[2]);
-  if(ok){setMessage('Correct. Every letter has a unique digit and the addition balances.');onWin();return;}
-  const n=tries+1;setTries(n);setMessage(n>=3?'The cryptarithm remains unsolved.':'That assignment does not satisfy every rule. Check carries, repeated digits and leading zeroes.');if(n>=3)onLose?.();
+  if(ok){setMessage('Correct. Every letter has a different digit and the addition balances.');onWin();return;}
+  const n=tries+1;setTries(n);setMessage(n>=3?'The equation is still unsolved. Review the column totals and carries before your next attempt.':'Not quite. Check repeated digits, leading zeroes and the carry from each column.');if(n>=3)onLose?.();
  }
- return <><p className="instruction">Solve the alphametic. Every letter is a different digit from 0–9, and no word may begin with zero. Enter one digit for each letter.</p><div className="logic-challenge-card" style={{textAlign:'center'}}><strong style={{fontSize:24,letterSpacing:3}}>{words[0]}</strong><br/><strong style={{fontSize:24,letterSpacing:3}}>+ {words[1]}</strong><hr/><strong style={{fontSize:24,letterSpacing:3}}>{words[2]}</strong></div><div style={{display:'grid',gridTemplateColumns:'repeat(4,minmax(0,1fr))',gap:8,maxWidth:380,margin:'14px auto'}}>{letters.map(ch=><label key={ch} style={{display:'grid',gap:4,textAlign:'center',fontWeight:900}}>{ch}<input aria-label={`Digit for ${ch}`} type="text" inputMode="numeric" maxLength={1} value={digits[ch]??''} onChange={e=>setDigits(v=>({...v,[ch]:e.target.value.replace(/[^0-9]/g,'').slice(0,1)}))} style={{minWidth:0,textAlign:'center',fontSize:20}}/></label>)}</div><button className="primary-button full" disabled={letters.some(ch=>!digits[ch])||tries>=3} onClick={submit}>CHECK EQUATION</button><p className="instruction" aria-live="polite">{message} · CHECKS {tries}/3</p></>;
+ const maxLength=Math.max(...words.map(w=>w.length));
+ return <div className="weight-words-game">
+  <p className="instruction">Each word is a number. Every different letter stands for a different digit (0–9), and the same letter always keeps the same digit. Your job is to find the digits that make the addition true.</p>
+  <div className="logic-challenge-card" style={{maxWidth:390,margin:'14px auto',padding:16}}>
+   <div style={{display:'grid',gridTemplateColumns:'1fr auto',gap:4,alignItems:'center',fontFamily:'monospace',fontSize:'clamp(22px,6vw,30px)',fontWeight:900,letterSpacing:3}}>
+    <span style={{textAlign:'right'}}>{words[0]}</span><span/>
+    <span style={{textAlign:'right'}}>+ {words[1]}</span><span/>
+    <span style={{borderTop:'2px solid currentColor',textAlign:'right',paddingTop:5}}>{words[2]}</span><span/>
+   </div>
+   <p style={{fontSize:12,opacity:.8,textAlign:'center',margin:'12px 0 0'}}>Every column must add up correctly — including its carry.</p>
+  </div>
+  <div style={{display:'grid',gridTemplateColumns:`repeat(${Math.min(letters.length,5)},minmax(0,1fr))`,gap:7,maxWidth:430,margin:'12px auto'}}>
+   {letters.map(ch=><label key={ch} style={{display:'grid',gap:4,textAlign:'center',fontWeight:900,fontSize:14}}><span>{ch}</span><input aria-label={`Digit for letter ${ch}`} type="text" inputMode="numeric" maxLength={1} value={digits[ch]??''} onChange={e=>setDigits(v=>({...v,[ch]:e.target.value.replace(/[^0-9]/g,'').slice(0,1)}))} style={{minWidth:0,textAlign:'center',fontSize:20,padding:'8px 2px'}}/></label>)}
+  </div>
+  <div style={{display:'grid',gap:6,background:'#26382e',border:'1px solid #607568',borderRadius:8,padding:11,margin:'12px 0'}}>
+   <strong style={{fontSize:12,letterSpacing:1}}>HOW TO SOLVE IT</strong>
+   <span style={{fontSize:13}}>1. Start at the far right (the units column).</span>
+   <span style={{fontSize:13}}>2. Add the two digits in that column. The last digit of the total goes below; carry any tens one column left.</span>
+   <span style={{fontSize:13}}>3. Repeat for every column. A letter must keep the same digit wherever it appears.</span>
+   <span style={{fontSize:13}}>4. No two letters can share a digit, and the first letter of a word cannot be zero.</span>
+   <div style={{fontSize:12,opacity:.85,borderTop:'1px solid #607568',paddingTop:7}}>Example: 8 + 7 = 15. Write 5 in the answer column and carry 1 into the next column.</div>
+  </div>
+  <button className="primary-button full" disabled={letters.some(ch=>!digits[ch])||tries>=3} onClick={submit}>CHECK MY ADDITION</button>
+  <p className="instruction" aria-live="polite">{message} · CHECKS {tries}/3</p>
+ </div>;
 }
-
 function PrisonBreakGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
  const clues=[['0431','1 digit correct and in the right place; 1 correct but in the wrong place'],['2184','2 digits correct and in the right place; 1 correct but in the wrong place'],['6087','1 digit correct but in the wrong place; no other digit is correct'],['3904','1 digit correct and in the right place; 1 correct but in the wrong place'],['3861','1 digit correct and in the right place; 1 correct but in the wrong place']];
  const [code,setCode]=useState('');const [tries,setTries]=useState(0);const [message,setMessage]=useState('Combine all five clues. The code has four different digits and no leading zero.');
@@ -727,7 +758,7 @@ function DeductionGridGame({seed,onWin}:{seed:number;onWin:()=>void}){
 export function NewCampaignGame({gameId,seed,difficulty=7,onWin,onLose}:Props) {
  if(gameId==='laying-grass')return <LayingGrassGame seed={seed} onWin={onWin}/>;
  if(gameId==='equation-traffic-light')return <EquationTrafficLightGame seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
- if(gameId==='weight-of-words')return <WeightOfWordsGame difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
+ if(gameId==='weight-of-words')return <WeightOfWordsGame seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
  if(gameId==='prison-break')return <PrisonBreakGame onWin={onWin} onLose={onLose}/>;
  if(gameId==='cursed-grid')return <CursedGridGame onWin={onWin} onLose={onLose}/>;
  if(gameId==='lie-detector')return <LieDetectorGame onWin={onWin} onLose={onLose}/>;
