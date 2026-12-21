@@ -1,14 +1,13 @@
 import React, { useMemo, useState } from 'react';
 import { compare, createDeck, evaluate, type HandRank } from './sniperHoldemLogic';
 
-type Player = { id:number; name:string; chips:number };
 type Deal = { hand:number; players:[{cards:number[]},{cards:number[]}]; board:number[]; pot:number; result?:string; winner?:number|null; phase:'call'|'result'|'over'; message:string };
 const labels:Record<number,string>={7:'Four of a kind',6:'Full house',5:'Straight',4:'Three of a kind',3:'Two pair',2:'One pair',1:'High card'};
 const card:React.CSSProperties={width:46,height:62,borderRadius:8,background:'linear-gradient(145deg,#fffdf4,#e6dfc9)',color:'#17231d',display:'grid',placeItems:'center',fontWeight:900,fontSize:25,border:'1px solid #c6bda7',boxShadow:'0 3px 8px #0005'};
 const button:React.CSSProperties={border:'1px solid #718579',borderRadius:9,padding:'11px 14px',background:'#2b4035',color:'#f4f0df',fontWeight:850,cursor:'pointer'};
 const muted:React.CSSProperties={fontSize:12,color:'#bdc9bf',lineHeight:1.5};
 function shuffled<T>(items:T[],rand:()=>number){const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
-function deal(seed:number,hand:number,user:number,rival:number):Deal{
+function deal(seed:number,hand:number):Deal{
  let x=(seed+hand*2654435761)>>>0;const rand=()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};
  const deck=shuffled(createDeck(),rand);
  const userCards=[deck.pop()!,deck.pop()!],rivalCards=[deck.pop()!,deck.pop()!],board=[deck.pop()!,deck.pop()!,deck.pop()!];
@@ -19,7 +18,7 @@ function winnerOf(a:HandRank,b:HandRank):number|null{const c=compare(a,b);return
 export function SniperHoldem({seed,onWin,onLose}:{seed:number;onWin:()=>void;onLose?:()=>void}){
  const [chips,setChips]=useState<[number,number]>([20,20]);
  const [shots,setShots]=useState(3);
- const [game,setGame]=useState<Deal>(()=>deal(seed,1,20,20));
+ const [game,setGame]=useState<Deal>(()=>deal(seed,1));
  const [guess,setGuess]=useState('2');
  const [help,setHelp]=useState(false);
  const [finished,setFinished]=useState(false);
@@ -47,7 +46,7 @@ export function SniperHoldem({seed,onWin,onLose}:{seed:number;onWin:()=>void;onL
    const won=chips[0]>chips[1];setFinished(true);setGame(g=>({...g,phase:'over',message:won?'Ten hands complete. You finish with more chips — victory!':'The rival finishes ahead. You lose the match.'}));
    if(won)onWin();else onLose?.();return;
   }
-  setGame(deal(seed,game.hand+1,chips[0],chips[1]));
+  setGame(deal(seed,game.hand+1));
  };
  const callShot=()=>{if(shots<=0)return;setShots(v=>v-1);conclude(true);};
  const liveLabel=game.phase==='call'?'MAKE YOUR CALL':game.phase==='result'?'SHOWDOWN':'MATCH COMPLETE';
