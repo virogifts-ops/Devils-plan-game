@@ -210,3 +210,22 @@ describe('Pentomino cooperative puzzle',()=>{
  it('always generates a silhouette that its stored solution fills exactly',()=>{for(let seed=1;seed<=40;seed++){const s=pentominoPuzzle.generate(seed*977,{pieces:6});expect(s.board.filter(Boolean).length).toBe(30);let x=s;for(const p of s.solution){expect(canPlace(x,p)).toBe(true);x=pentominoPuzzle.reduce(x,{type:'PLACE',...p});}expect(pentominoPuzzle.isWon(x)).toBe(true);}});
  it('rejects overlaps, supports removal and gives a solving hint',()=>{const s=pentominoPuzzle.generate(4237,{pieces:6});const a=s.solution[0];let x=pentominoPuzzle.reduce(s,{type:'PLACE',...a});expect(pentominoPuzzle.progress(x)).toBeGreaterThan(0);const same=pentominoPuzzle.reduce(x,{type:'PLACE',...s.solution[1],row:99,col:99});expect(same.placements[s.solution[1].piece]).toBeNull();x=pentominoPuzzle.reduce(x,{type:'REMOVE',piece:a.piece});expect(pentominoPuzzle.progress(x)).toBe(0);const h=pentominoPuzzle.hint(s,3);expect(h.action).toBeDefined();expect(pentominoPuzzle.isLost(s)).toBe(false);});
 });
+
+describe('Secret Number guess allowance',()=>{
+ it('allows all twelve guesses in standard chapters and only ends on the twelfth incorrect guess',()=>{
+  const initial=secretNumber.generate(4213,{min:1,max:50,maxGuesses:12});
+  expect(initial.maxGuesses).toBe(12);
+  let state=initial;
+  const wrongValues=Array.from({length:50},(_,i)=>i+1).filter(n=>n!==initial.target).slice(0,12);
+  wrongValues.forEach((value,index)=>{
+   state=secretNumber.reduce(state,{type:'GUESS',value});
+   if(index<11)expect(state.phase).toBe('play');
+  });
+  expect(state.guesses).toHaveLength(12);
+  expect(secretNumber.isLost(state)).toBe(true);
+ });
+ it('allows ten guesses for the harder Chapter 5 version',()=>{
+  const state=secretNumber.generate(4243,{min:1,max:100,maxGuesses:10});
+  expect(state.maxGuesses).toBe(10);
+ });
+});
