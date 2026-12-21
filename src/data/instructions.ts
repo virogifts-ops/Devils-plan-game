@@ -326,7 +326,7 @@ export const gameInstructions: Record<string, { objective: string; controls: str
       { heading: '2 · ESCAPE TO THE EDGE', steps: ['After the first move, the tiger is at D3.', 'Goats also block E2 and E4. Find the open adjacent point on the board edge.', 'Do not move back to the previous square.'] }
     ],
     win: 'Move from C3 to D3, then from D3 to the edge at E3.'
-  }
+  },
   'halloween-monster': {
     objective: 'Maximise potion production while using every ingredient no more than once.',
     controls: 'Enter how many cures, shields, fire potions and frost wards you plan to brew, then press BREW POTION PLAN. The app checks the ingredient limits. You have three plans.',
