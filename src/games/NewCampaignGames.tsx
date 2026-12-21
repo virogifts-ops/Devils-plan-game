@@ -401,7 +401,7 @@ function ColourBlockJamGame({onWin}:{onWin:()=>void;onLose?:()=>void}) {
  const [message,setMessage]=useState('Clear all 23 shapes through the matching glowing exits. Green has a wider three-square exit; the other colours have two-square exits.');
  const [finished,setFinished]=useState(false);
  const boardRef=useRef<HTMLDivElement|null>(null);
- const drag=useRef<{id:string;pointer:number;x:number;y:number;row:number;col:number;lastRow:number;lastCol:number;axis:'x'|'y'|null;moved:number}|null>(null);
+ const drag=useRef<{id:string;pointer:number;lastX:number;lastY:number;row:number;col:number;lastRow:number;lastCol:number;pendingX:number;pendingY:number;moved:number}|null>(null);
  const selectedPiece=pieces.find(p=>p.id===selected);
  const exits:{id:string;colour:string;side:ColourBlockSide;style:React.CSSProperties}[]=[
   {id:'red-exit',colour:'#ef5350',side:'LEFT',style:{left:'-9px',top:'37.5%',height:'25%',width:'9px'}},
@@ -427,27 +427,39 @@ function ColourBlockJamGame({onWin}:{onWin:()=>void;onLose?:()=>void}) {
   e.preventDefault();e.currentTarget.focus();
   try{e.currentTarget.setPointerCapture(e.pointerId);}catch{}
   setSelected(p.id);
-  drag.current={id:p.id,pointer:e.pointerId,x:e.clientX,y:e.clientY,row:p.row,col:p.col,lastRow:p.row,lastCol:p.col,axis:null,moved:0};
+  drag.current={id:p.id,pointer:e.pointerId,lastX:e.clientX,lastY:e.clientY,row:p.row,col:p.col,lastRow:p.row,lastCol:p.col,pendingX:0,pendingY:0,moved:0};
  };
  const pointerMove=(e:React.PointerEvent<HTMLButtonElement>)=>{
   const d=drag.current;
   if(!d||d.pointer!==e.pointerId||finished)return;
   const rect=boardRef.current?.getBoundingClientRect();if(!rect)return;
-  const dx=e.clientX-d.x,dy=e.clientY-d.y,unitX=rect.width/8,unitY=rect.height/8;
-  if(!d.axis&&Math.max(Math.abs(dx)/unitX,Math.abs(dy)/unitY)>=0.32)d.axis=Math.abs(dx)/unitX>=Math.abs(dy)/unitY?'x':'y';
-  if(!d.axis)return;
-  const raw=d.axis==='x'?dx:dy,unit=d.axis==='x'?unitX:unitY;
-  const wanted=Math.max(-8,Math.min(8,Math.round(raw/unit)));
-  const current=d.axis==='x'?d.lastCol-d.col:d.lastRow-d.row,remaining=wanted-current;
-  if(!remaining)return;
-  const direction=Math.sign(remaining);
-  const result=applySlide(d.id,d.axis==='y'?direction:0,d.axis==='x'?direction:0,Math.abs(remaining));
+  const dx=e.clientX-d.lastX,dy=e.clientY-d.lastY;
+  d.lastX=e.clientX;d.lastY=e.clientY;
+  // Resolve each part of the gesture independently. This lets a player change
+  // from horizontal to vertical (or back) without lifting their finger.
+  if(Math.max(Math.abs(dx),Math.abs(dy))<2)return;
+  const axis=Math.abs(dx)>=Math.abs(dy)?'x':'y';
+  const delta=axis==='x'?dx:dy;
+  const unit=axis==='x'?rect.width/8:rect.height/8;
+  let pending=axis==='x'?d.pendingX:d.pendingY;
+  if(pending!==0&&Math.sign(pending)!==Math.sign(delta))pending=0;
+  pending+=delta;
+  if(axis==='x'){d.pendingX=pending;d.pendingY=0;}else{d.pendingY=pending;d.pendingX=0;}
+  const steps=Math.floor(Math.abs(pending)/unit);
+  if(!steps)return;
+  const direction=Math.sign(pending);
+  const result=applySlide(d.id,axis==='y'?direction:0,axis==='x'?direction:0,steps);
   if(result.moved){
    d.moved+=result.moved;
    if(result.cleared){setMoves(v=>v+1);drag.current=null;return;}
-   const updated=pieces.find(p=>p.id===d.id);
-   if(updated){d.lastRow=updated.row+(d.axis==='y'?direction*result.moved:0);d.lastCol=updated.col+(d.axis==='x'?direction*result.moved:0);}
+   if(axis==='x')d.lastCol+=direction*result.moved;else d.lastRow+=direction*result.moved;
+   pending-=direction*result.moved*unit;
+  } else {
+   // Do not accumulate pressure against a wall: the next finger movement
+   // should feel free and immediate in either direction.
+   pending=0;
   }
+  if(axis==='x')d.pendingX=pending;else d.pendingY=pending;
  };
  const finishDrag=(pointerId:number)=>{
   const d=drag.current;if(!d||d.pointer!==pointerId)return;
