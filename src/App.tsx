@@ -164,13 +164,8 @@ export default function App() {
     setCampaignSecondsLeft(CAMPAIGN_TIME_SEC);campaignExpired.current=false;setShowGameOver(false);setConfirmNewCampaign(false);
   }
   const clockTaps=useRef<number[]>([]);
-  // Five quick taps on the campaign clock reset the clock and the campaign.
-  function tapClock(){const now=Date.now();clockTaps.current=[...clockTaps.current.filter(t=>now-t<2500),now];if(clockTaps.current.length>=5){clockTaps.current=[];resetCampaignClockForTest();}}
-  function resetCampaignClockForTest(){
-    // Resetting the clock restarts the whole campaign, then tells the player so.
-    startNewCampaign();
-    setGameOverReason('manual');setShowGameOver(true);
-  }
+  // Five quick taps on the campaign clock open the new-campaign confirmation (never resets directly).
+  function tapClock(){const now=Date.now();clockTaps.current=[...clockTaps.current.filter(t=>now-t<2500),now];if(clockTaps.current.length>=5){clockTaps.current=[];setConfirmNewCampaign(true);}}
   function spendLives(amount:number){const previous=progressRef.current;if(previous.lives<amount)return false;const next={...previous,lives:previous.lives-amount};progressRef.current=next;setProgress(next);safeSet('devils-plan-progress',JSON.stringify(next));void writeCampaign(next);return true;}
   function enterLevel(id:number){if(!progress.campaignDeadline){const started={...progress,campaignDeadline:Date.now()+CAMPAIGN_TIME_SEC*1000};setProgress(started);safeSet('devils-plan-progress',JSON.stringify(started));void writeCampaign(started);}setActiveLevel(id);}
   const current = levels.find(level => level.id === activeLevel);
