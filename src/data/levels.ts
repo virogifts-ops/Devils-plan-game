@@ -40,7 +40,7 @@ export const levels: LevelDef[] = [
   { id: 25, gameId: 'knights-route', name: "Knight's Route", chapter: 3, difficulty: 7, skill: 'Strategy', origin: 'S3', timeLimitSec: 480, seed: 4225, isBoss: false, status: 'playable' },
   { id: 26, gameId: 'colour-block-jam', name: 'Colour Block Jam', chapter: 3, difficulty: 7, skill: 'Spatial Planning', origin: 'New', timeLimitSec: 360, seed: 4226, isBoss: false, status: 'playable' },
   { id: 27, gameId: 'count-the-rectangles', name: 'Count the Rectangles — Advanced', chapter: 3, difficulty: 8, skill: 'Arithmetic & Spatial Logic', origin: 'S3', timeLimitSec: 540, seed: 4227, isBoss: false, status: 'playable' },
-  { id: 28, gameId: 'weight-of-words', name: 'Weight of Words', chapter: 3, difficulty: 8, skill: 'Cryptarithm', origin: 'New', timeLimitSec: 540, seed: 4228, isBoss: false, status: 'playable' },
+  { id: 28, gameId: 'hexagon', name: 'Hexagon', chapter: 3, difficulty: 8, skill: 'Memory & Spatial Recall', origin: 'S1', timeLimitSec: 180, seed: 4228, isBoss: false, status: 'playable' },
   { id: 29, gameId: 'prison-break', name: 'Prison Break', chapter: 3, difficulty: 8, skill: 'Planning', origin: 'New', timeLimitSec: 480, seed: 4229, isBoss: false, status: 'playable' },
   { id: 30, gameId: 'death-room-gauntlet', name: 'The Death Room — Gauntlet', chapter: 3, difficulty: 8, skill: 'Mixed', origin: 'S2/S3', timeLimitSec: 600, seed: 4230, isBoss: true, status: 'playable' },
   { id: 31, gameId: 'bagh-chal', name: 'Bagh Chal', chapter: 4, difficulty: 8, skill: 'Strategy', origin: 'S2', timeLimitSec: 600, seed: 4231, isBoss: false, status: 'playable' },
@@ -59,7 +59,7 @@ export const levels: LevelDef[] = [
   { id: 44, gameId: 'the-heist', name: 'The Heist — High Security', chapter: 5, difficulty: 10, skill: 'Tactical Planning', origin: 'New', timeLimitSec: 720, seed: 4244, isBoss: false, status: 'playable' },
   { id: 45, gameId: 'scale-game', name: 'The Scale Game Hard', chapter: 5, difficulty: 10, skill: 'Logic', origin: 'S1', timeLimitSec: 600, seed: 4245, isBoss: false, status: 'playable' },
   { id: 46, gameId: 'number-wall', name: 'Number Wall Extreme', chapter: 5, difficulty: 10, skill: 'Arithmetic', origin: 'New', timeLimitSec: 720, seed: 4246, isBoss: false, status: 'playable' },
-  { id: 47, gameId: 'weight-of-words', name: 'Weight of Words Hard', chapter: 5, difficulty: 10, skill: 'Cryptarithm', origin: 'New', timeLimitSec: 840, seed: 4247, isBoss: false, status: 'playable' },
+  { id: 47, gameId: 'hexagon', name: 'Hexagon — Advanced', chapter: 5, difficulty: 10, skill: 'Memory & Spatial Recall', origin: 'S1', timeLimitSec: 180, seed: 4247, isBoss: false, status: 'playable' },
   { id: 48, gameId: 'balance-mancala', name: 'Balance Mancala Hard', chapter: 5, difficulty: 10, skill: 'Strategy', origin: 'S2', timeLimitSec: 720, seed: 4248, isBoss: false, status: 'playable' },
   { id: 49, gameId: 'gauntlet-two', name: 'The Gauntlet II', chapter: 5, difficulty: 10, skill: 'Mixed', origin: 'S2/S3', timeLimitSec: 540, seed: 4249, isBoss: true, status: 'playable' },
   { id: 50, gameId: 'devils-plan-finale', name: "The Devil's Plan", chapter: 5, difficulty: 10, skill: 'All', origin: 'Meta', timeLimitSec: 1200, seed: 4250, isBoss: true, status: 'playable' }
