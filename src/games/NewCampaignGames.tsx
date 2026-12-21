@@ -166,6 +166,28 @@ function CardJanggiGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
  return <><p className="instruction">Your rook starts at C3. The enemy general is at C7. A friendly piece blocks C5. Move like a chess rook: any distance horizontally or vertically, but never through a piece. Capture the general in exactly three moves.</p><div style={{display:'grid',gridTemplateColumns:'repeat(5,minmax(0,1fr))',gap:4,maxWidth:340,margin:'16px auto'}}>{Array.from({length:35},(_,i)=>{const row=6-Math.floor(i/5),col=i%5,cell=row*5+col,isRook=path[path.length-1]===cell,isGoal=cell===target,isBlock=cell===block,visited=path.includes(cell);return <button key={cell} onClick={()=>move(cell)} disabled={isBlock||isRook||isGoal&&path[path.length-1]===target} style={{aspectRatio:'1',borderRadius:5,border:'1px solid #718277',background:isBlock?'#171a19':isRook?'#b6c5a9':visited?'#506d59':isGoal?'#b99d61':'#293a32',color:isRook||isGoal?'#18231c':'#fff',fontWeight:800,fontSize:12}}>{isBlock?'BLOCK':isRook?'ROOK':isGoal?'GENERAL':visited?'·':`${String.fromCharCode(65+col)}${row+1}`}</button>;})}</div><p className="instruction" aria-live="polite">{message}</p><p className="instruction">MOVES {path.length-1}/3</p><button className="subtle-button" onClick={undo} disabled={path.length<=1}>UNDO LAST MOVE</button></>;
 }
 
+function TimeAttackSudoku({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
+ const solution=[[1,2,3,4,5,6],[4,5,6,1,2,3],[2,3,4,5,6,1],[5,6,1,2,3,4],[3,4,5,6,1,2],[6,1,2,3,4,5]];
+ const blanks=[1,2,7,8,13,15,18,19,24,27,33,35];
+ const [answers,setAnswers]=useState<Record<number,string>>({});
+ const [tries,setTries]=useState(0);
+ const [message,setMessage]=useState('Complete all twelve missing cells. Every row, column and 2 × 3 box must contain 1–6 exactly once.');
+ function submit(){
+  if(blanks.some(i=>!answers[i]?.trim())||tries>=3)return;
+  const correct=blanks.every(i=>Number(answers[i])===solution[Math.floor(i/6)][i%6]);
+  if(correct){setMessage('Perfect. Every row, column and 2 × 3 box is valid.');onWin();return;}
+  const next=tries+1;setTries(next);setMessage(next>=3?'Three checks used. The Sudoku remains incomplete.':'Not quite. Check both the row and 2 × 3 box for each missing digit, then try again.');
+  if(next>=3)onLose?.();
+ }
+ return <><p className="instruction">Complete this 6 × 6 Sudoku. Use digits 1–6. Each row, each column and each 2 × 3 box must contain every digit exactly once. Fill all twelve blanks in the grid.</p>
+  <div style={{display:'grid',gridTemplateColumns:'repeat(6,minmax(0,1fr))',gap:3,width:'min(100%,360px)',margin:'18px auto',padding:5,background:'#18251f',border:'1px solid #829184',borderRadius:8}}>
+   {solution.flatMap((row,r)=>row.map((value,c)=>{const index=r*6+c,blank=blanks.includes(index);return blank?<input key={index} aria-label={`Row ${r+1}, column ${c+1}`} inputMode="numeric" type="text" maxLength={1} value={answers[index]||''} disabled={tries>=3} onChange={e=>setAnswers(a=>({...a,[index]:e.target.value.replace(/[^1-6]/g,'').slice(0,1)}))} style={{minWidth:0,width:'100%',aspectRatio:'1',padding:0,textAlign:'center',fontSize:20,fontWeight:800,borderRadius:4,border:'1px solid #b9c9b7',background:'#e3e9dc',color:'#17231b'}}/>:<div key={index} style={{display:'grid',placeItems:'center',aspectRatio:'1',background:'#a8b69f',color:'#17231b',fontSize:19,fontWeight:800,borderRadius:4}}>{value}</div>;}))}
+  </div>
+  <button className="primary-button full" disabled={blanks.some(i=>!answers[i]?.trim())||tries>=3} onClick={submit}>CHECK SUDOKU</button>
+  <p className="instruction" aria-live="polite">{message}</p><p className="instruction">12 MISSING CELLS · CHECKS USED {tries}/3</p>
+ </>;
+}
+
 function ChapterThreeGame({gameId,seed,difficulty=7,onWin,onLose}:{gameId:string;seed:number;difficulty?:number;onWin:()=>void;onLose?:()=>void}) {
  const v=seed%7;
  const red=2+(v%4), amber=red+2, green=9-red;
@@ -213,7 +235,7 @@ function ChapterThreeGame({gameId,seed,difficulty=7,onWin,onLose}:{gameId:string
 }
 
 export function NewCampaignGame({gameId,seed,difficulty=7,onWin,onLose}:Props) {
- if(['laying-grass','equation-traffic-light','hall-of-mirrors','weight-of-words','prison-break','death-room-gauntlet','bagh-chal','halloween-monster','cursed-grid','zombie-virus','lie-detector','time-attack-sudoku','gauntlet-two','devils-plan-finale'].includes(gameId))return <ChapterThreeGame gameId={gameId} seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>
+ if(['laying-grass','equation-traffic-light','hall-of-mirrors','weight-of-words','prison-break','death-room-gauntlet','bagh-chal','halloween-monster','cursed-grid','zombie-virus','lie-detector','gauntlet-two','devils-plan-finale'].includes(gameId))return <ChapterThreeGame gameId={gameId} seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>
  if(gameId==='knights-tour')return <KnightTour seed={seed} onWin={onWin}/>;
  if(gameId==='big-or-small')return <BigSmallGame onWin={onWin} onLose={onLose}/>;
  if(gameId==='card-janggi')return <CardJanggiGame onWin={onWin} onLose={onLose}/>;
@@ -223,5 +245,6 @@ export function NewCampaignGame({gameId,seed,difficulty=7,onWin,onLose}:Props) {
  if(gameId==='cooperative-puzzle')return <CooperativePuzzle seed={seed} onWin={onWin} onLose={onLose}/>;
  if(gameId==='equation-pyramid')return <EquationPyramid seed={seed} onWin={onWin} onLose={onLose}/>;
  if(gameId==='magic-square-49')return <MagicSquare seed={seed} onWin={onWin} onLose={onLose}/>;
+ if(gameId==='time-attack-sudoku')return <TimeAttackSudoku onWin={onWin} onLose={onLose}/>;
  return null;
 }
