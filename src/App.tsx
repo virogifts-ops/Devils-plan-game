@@ -163,7 +163,7 @@ export default function App() {
     void writeCampaign(reset);setProgress(reset);setLevelVisits({});setReplaySequence(0);setReplaySalt(0);setActiveLevelRaw(null);
     setCampaignSecondsLeft(CAMPAIGN_TIME_SEC);campaignExpired.current=false;setShowGameOver(false);setConfirmNewCampaign(false);
   }
-  function resetClockOnly(){const previous=progressRef.current;const next:SavedProgress={...previous,campaignDeadline:null,campaignPausedAt:null,campaignWarnings:[]};progressRef.current=next;setProgress(next);safeSet('devils-plan-progress',JSON.stringify(next));void writeCampaign(next);setCampaignSecondsLeft(CAMPAIGN_TIME_SEC);campaignExpired.current=false;}
+  function resetClockOnly(){const previous=progressRef.current;const next:SavedProgress={...previous,campaignDeadline:Date.now()+CAMPAIGN_TIME_SEC*1000,campaignPausedAt:null,campaignWarnings:[]};progressRef.current=next;setProgress(next);safeSet('devils-plan-progress',JSON.stringify(next));void writeCampaign(next);setCampaignSecondsLeft(CAMPAIGN_TIME_SEC);campaignExpired.current=false;}
   const clockTaps=useRef<number[]>([]);
   // Secret: five quick taps on the campaign clock restore the 60:00 clock only. Progress, stars and lives are untouched.
   function tapClock(){const now=Date.now();clockTaps.current=[...clockTaps.current.filter(t=>now-t<2500),now];if(clockTaps.current.length>=5){clockTaps.current=[];resetClockOnly();}}
