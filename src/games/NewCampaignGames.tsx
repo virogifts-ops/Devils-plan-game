@@ -566,7 +566,7 @@ function HalloweenMonsterGame({seed=1,difficulty=7,onWin,onLose}:{seed?:number;d
  const names=['YOU','RIVAL A','RIVAL B','RIVAL C'];
  const weaponInfo=[
   {id:'dagger',name:'DAGGER',power:'3 DAMAGE · UNLIMITED USE'},
-  {id:'dual',name:'DUAL SWORDS',power:'SELECT TWO BATTLEFIELDS · 2 DAMAGE EACH'}
+  {id:'dual',name:'DUAL SWORDS',power:'SELECT TWO BATTLEFIELDS · 2 DAMAGE EACH'},
   {id:'poison',name:'POISON',power:'1 DAMAGE NOW + 1 FOR TWO ROUNDS'},
   {id:'ice',name:'ICE',power:'3 DAMAGE · FREEZES THIS BATTLEFIELD'},
 
