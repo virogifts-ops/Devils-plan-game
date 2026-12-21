@@ -60,7 +60,7 @@ describe('seeded puzzle generation',()=>{
   expect(balanceMancala.generate(4218,{stonesPerPit:4,aiDepth:4})).toEqual(balanceMancala.generate(4218,{stonesPerPit:4,aiDepth:4}));
   expect(divineTest.generate(4217,{})).toEqual(divineTest.generate(4217,{}));
  });
- it('creates three distant, disjoint Color Link pairs on a 5x5 board',()=>{for(let seed=0;seed<100;seed++){const s=colorLink.generate(seed,{size:5});expect(s.size).toBe(5);expect(s.pairs).toHaveLength(3);const cells=s.pairs.flat();expect(new Set(cells).size).toBe(cells.length);for(const [a,b] of s.pairs)expect(Math.abs(Math.floor(a/5)-Math.floor(b/5))+Math.abs(a%5-b%5)).toBeGreaterThan(1);}});
+ it('creates four distant, disjoint Color Link pairs and two obstacles on a 6x6 board',()=>{for(let seed=0;seed<100;seed++){const s=colorLink.generate(seed,{size:6});expect(s.size).toBe(6);expect(s.pairs).toHaveLength(4);expect(s.obstacles).toHaveLength(2);const cells=s.pairs.flat();expect(new Set([...cells,...s.obstacles]).size).toBe(cells.length+s.obstacles.length);for(const [a,b] of s.pairs)expect(Math.abs(Math.floor(a/6)-Math.floor(b/6))+Math.abs(a%6-b%6)).toBeGreaterThan(1);}});
  it('never creates equal adjacent Higher or Lower values',()=>{for(let seed=0;seed<100;seed++){const s=higherOrLower.generate(seed,{rounds:8});for(let i=1;i<s.values.length;i++)expect(s.values[i]).not.toBe(s.values[i-1]);}});
 });
 
