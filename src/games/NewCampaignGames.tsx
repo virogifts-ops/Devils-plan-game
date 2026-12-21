@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { PentominoGame } from './pentomino/PentominoGame';
 import { generateTrafficLight } from './traffic-light';
 import { miniSudoku, conflicts as sudokuConflicts, SUDOKU_SIZE } from './mini-sudoku';
+import { SecretVaultGame } from './secret-vault/SecretVaultGame';
 import { COLOUR_BLOCK_INITIAL_PIECES, slideColourBlockPiece, type ColourBlockPiece, type ColourBlockSide } from './colour-block-jam/engine';
 
 type Props = { gameId: string; seed: number; difficulty?: number; onWin: () => void; onLose?: () => void };
@@ -149,35 +150,6 @@ function BigSmallGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
  return <><p className="instruction">Two fair six-sided dice are rolled. HIGH means a total of 7 or more; LOW means a total of 6 or less. Every cell below is one equally likely outcome.</p><div style={{display:'grid',gridTemplateColumns:'repeat(7,minmax(0,1fr))',gap:3,maxWidth:380,margin:'14px auto'}}><span/>{[1,2,3,4,5,6].map(n=><strong key={n} style={{textAlign:'center',fontSize:12}}>D2 {n}</strong>)}{[1,2,3,4,5,6].flatMap(a=>[<strong key={`r${a}`} style={{display:'grid',placeItems:'center',fontSize:12}}>D1 {a}</strong>,...Array.from({length:6},(_,b)=>{const total=a+b+1;return <div key={`${a}-${b}`} style={{aspectRatio:'1',display:'grid',placeItems:'center',borderRadius:5,border:'1px solid #687b70',background:total>=7?'#405b4b':'#313b38',color:'#fff',fontWeight:800}}>{total}</div>;})])}</div><div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10,maxWidth:380,margin:'auto'}}>{(['HIGH','LOW'] as const).map(v=><button key={v} className={choice===v?'primary-button':'secondary-button'} onClick={()=>setChoice(v)} aria-pressed={choice===v}>{v} · {v==='HIGH'?'7–12':'2–6'}</button>)}</div><button className="primary-button full" disabled={!choice||tries>=3} onClick={submit}>LOCK IN CHOICE</button><p className="instruction" aria-live="polite">{message} · WRONG ANSWERS {tries}/3</p></>;
 }
 
-function SecretVaultGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
- const route=[0,1,5,4,8,9,10,14,15];
- const pts=[[36,36],[94,36],[152,36],[210,36],[36,94],[94,94],[152,94],[210,94],[36,152],[94,152],[152,152],[210,152],[36,210],[94,210],[152,210],[210,210]];
- const edges=[[0,1],[1,2],[2,3],[0,4],[1,5],[2,6],[3,7],[4,5],[5,6],[6,7],[4,8],[5,9],[6,10],[7,11],[8,9],[9,10],[10,11],[8,12],[9,13],[10,14],[11,15],[12,13],[13,14],[14,15]];
- const [step,setStep]=useState(0),[rot,setRot]=useState(0),[tilt,setTilt]=useState(-24),[moves,setMoves]=useState(0),[locked,setLocked]=useState(false),[message,setMessage]=useState('Rotate the vault. Find the corridor that leads to the next chamber.');
- const neighbours=(n:number)=>edges.filter(([a,b])=>a===n||b===n).map(([a,b])=>a===n?b:a);
- const move=(n:number)=>{if(locked||step===route.length-1)return;setMoves(v=>v+1);if(n===route[step+1]){setStep(v=>v+1);setMessage(n===15?'Vault unlocked.':'The core moves deeper into the vault.');if(n===15)onWin();}else{setLocked(true);setMessage('A sealed wall blocks that passage. The vault locks.');onLose?.();}};
- return <div style={{color:'#e7f3ee'}}>
- <p className="instruction">Guide the glowing core from the green entrance to the gold vault door. Rotate the transparent structure to inspect the corridors. Choose a connected chamber; a sealed route locks the vault.</p>
- <div style={{height:280,display:'grid',placeItems:'center',perspective:850,overflow:'hidden',borderRadius:16,background:'radial-gradient(ellipse,#194a40,#0b1515 72%)',border:'1px solid #4b9b85',touchAction:'pan-y'}}>
- <div style={{width:248,height:248,position:'relative',transformStyle:'preserve-3d',transform:'rotateX('+tilt+'deg) rotateZ('+rot+'deg)',transition:'transform .25s'}}>
- <div style={{position:'absolute',inset:0,transform:'translateZ(0px)',border:'2px solid #7ef6d2',background:'#153e3666',boxShadow:'0 0 24px #3fffc455,inset 0 0 25px #3fffc422'}}>
- <svg viewBox="0 0 246 246" width="100%" height="100%">
- {edges.map(([a,b],i)=><line key={i} x1={pts[a][0]} y1={pts[a][1]} x2={pts[b][0]} y2={pts[b][1]} stroke="#42675f" strokeWidth="5" strokeLinecap="round"/>)}
- {route.slice(0,step+1).map((n,i)=>i? <line key={i} x1={pts[route[i-1]][0]} y1={pts[route[i-1]][1]} x2={pts[n][0]} y2={pts[n][1]} stroke="#64f5d0" strokeWidth="8" strokeLinecap="round" style={{filter:'drop-shadow(0 0 5px #42ffe0)'}}/>:null)}
- {pts.map(([x,y],n)=><circle key={n} cx={x} cy={y} r="7" fill={n===0?'#69f4a9':n===15?'#ffd16b':'#16352f'} stroke="#b4ffeb" strokeWidth="2"/>)}
- <circle cx={pts[route[step]][0]} cy={pts[route[step]][1]} r="6" fill="white" style={{filter:'drop-shadow(0 0 8px white)'}}/>
- </svg></div>
- <div style={{position:'absolute',inset:0,transform:'translateZ(-95px)',border:'2px solid #53cdb0aa',background:'#1c554a44'}}/>
- <div style={{position:'absolute',left:0,top:0,width:246,height:95,transformOrigin:'top',transform:'rotateX(90deg)',background:'#2a796955',border:'1px solid #72eac5'}}/>
- <div style={{position:'absolute',left:0,bottom:0,width:246,height:95,transformOrigin:'bottom',transform:'rotateX(-90deg)',background:'#17483f88',border:'1px solid #72eac5'}}/>
- </div></div>
- <div style={{display:'flex',justifyContent:'center',gap:8,margin:'12px 0'}}><button className="secondary-button" onClick={()=>setRot(v=>v-25)}>↶ ROTATE</button><button className="secondary-button" onClick={()=>setRot(v=>v+25)}>ROTATE ↷</button><button className="secondary-button" onClick={()=>setTilt(v=>v===-24?-48:-24)}>TILT VIEW</button></div>
- <p className="instruction" style={{textAlign:'center'}}>CORE {step+1}/9 · MOVES {moves}</p>
- <div style={{display:'flex',flexWrap:'wrap',justifyContent:'center',gap:7}}>{neighbours(route[step]).map(n=><button key={n} className="primary-button" disabled={locked||step===8} onClick={()=>move(n)}>CHAMBER {n+1}</button>)}</div>
- <p className="instruction" aria-live="polite" style={{textAlign:'center'}}>{message}</p>
- {locked&&<button className="primary-button full" onClick={()=>{setStep(0);setMoves(0);setLocked(false);setMessage('Vault reset. Inspect the corridors and try again.');}}>RESTART VAULT</button>}
- </div>;
-}
 
 function KnightsRouteGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
  const size=7,start=42,target=6,obstacles=new Set([5,7,9,11,16,23,24,29,32,35,38]);
