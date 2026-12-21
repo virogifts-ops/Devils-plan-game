@@ -653,14 +653,12 @@ function ChapterThreeGame({gameId,seed,difficulty=7,onWin,onLose}:{gameId:string
 
 type DeductionCell = 0 | 1 | 2;
 const DEDUCTION_PATTERN = [
- [1,0,1,1,0,0,0,0],
- [1,1,0,0,0,1,0,0],
- [1,0,1,0,1,1,1,1],
- [1,0,0,0,0,0,1,1],
- [1,1,0,0,0,1,1,1],
- [1,1,1,0,1,1,1,1],
- [1,0,0,0,1,0,1,1],
- [1,0,1,0,0,0,1,0],
+ [1,1,0,0,1,0],
+ [0,1,1,1,0,0],
+ [1,0,0,1,1,1],
+ [1,1,1,0,0,0],
+ [0,0,1,1,1,0],
+ [0,1,0,0,1,1],
 ] as const;
 function deductionRuns(line:number[]){
  const result:number[]=[];let count=0;
@@ -671,61 +669,58 @@ function deductionRuns(line:number[]){
 function makeDeductionGrid(seed:number){
  const random=rngFor(seed);
  const flipRows=random()<.5,flipCols=random()<.5,transpose=random()<.5;
- return Array.from({length:8},(_,r)=>Array.from({length:8},(_,c)=>{
-  let rr=flipRows?7-r:r,cc=flipCols?7-c:c;
+ return Array.from({length:6},(_,r)=>Array.from({length:6},(_,c)=>{
+  let rr=flipRows?5-r:r,cc=flipCols?5-c:c;
   if(transpose)[rr,cc]=[cc,rr];
   return DEDUCTION_PATTERN[rr][cc];
  }));
 }
 function DeductionGridGame({seed,onWin}:{seed:number;onWin:()=>void}){
  const solution=useMemo(()=>makeDeductionGrid(seed),[seed]);
- const [cells,setCells]=useState<DeductionCell[][]>(()=>Array.from({length:8},()=>Array<DeductionCell>(8).fill(0)));
- const [message,setMessage]=useState('Use the row and column clues together. Mark every square as filled or empty; the four region totals provide an extra cross-check.');
+ const [cells,setCells]=useState<DeductionCell[][]>(()=>Array.from({length:6},()=>Array<DeductionCell>(6).fill(0)));
+ const [message,setMessage]=useState('Start with the longest clues. Mark each square filled, empty or unknown. The four region totals are extra hints.');
  const [checked,setChecked]=useState(false);
  const rowClues=useMemo(()=>solution.map(row=>deductionRuns([...row])),[solution]);
- const colClues=useMemo(()=>Array.from({length:8},(_,c)=>deductionRuns(solution.map(row=>row[c]))),[solution]);
+ const colClues=useMemo(()=>Array.from({length:6},(_,c)=>deductionRuns(solution.map(row=>row[c]))),[solution]);
  const regionTotals=useMemo(()=>[0,1,2,3].map(region=>{
-  const rowStart=region>=2?4:0,colStart=region%2?4:0;
-  return solution.slice(rowStart,rowStart+4).reduce((sum,row)=>sum+row.slice(colStart,colStart+4).reduce<number>((a,v)=>a+v,0),0);
+  const rowStart=region>=2?3:0,colStart=region%2?3:0;
+  return solution.slice(rowStart,rowStart+3).reduce((sum,row)=>sum+row.slice(colStart,colStart+3).reduce<number>((a,v)=>a+v,0),0);
  }),[solution]);
  const marked=cells.flat().filter(v=>v!==0).length;
  const toggle=(r:number,c:number)=>{
   if(checked)return;
   setCells(old=>old.map((row,ri)=>row.map((v,ci)=>ri===r&&ci===c?(v===0?1:v===1?2:0):v)));
-  setMessage('Filled → empty → unknown. Use the clues to confirm each deduction.');
+  setMessage('Filled → empty → unknown. You can change any square until you check the grid.');
  };
  const verify=()=>{
-  if(marked!==64){setMessage(`You have classified ${marked}/64 squares. Every square must be marked filled or empty before checking.`);return;}
+  if(marked!==36){setMessage(`You have classified ${marked}/36 squares. Mark every square filled or empty before checking.`);return;}
   const correct=cells.every((row,r)=>row.every((v,c)=>v===(solution[r][c]?1:2)));
-  if(correct){setChecked(true);setMessage('Every row, column and region agrees. The hidden pattern is solved.');onWin();}
-  else setMessage('The grid does not satisfy the complete pattern yet. Recheck the row runs, column runs and four region totals; you can still change any square.');
+  if(correct){setChecked(true);setMessage('Correct! Every row and column clue matches.');onWin();}
+  else setMessage('Not quite. Recheck the row and column runs, then try again. Your current marks are not locked.');
  };
- return <div style={{maxWidth:520,margin:'0 auto',padding:'6px 2px'}}>
-  <div className="panel-intro"><strong>THE DEDUCTION GRID</strong><span> · FINAL LOGIC TRIAL</span></div>
-  <p className="instruction">Reconstruct the hidden 8×8 pattern. Each row and column has a run clue: the numbers tell you the lengths of consecutive filled squares, in order. A gap of at least one empty square separates runs. The four 4×4 region totals add a second layer of constraints.</p>
-  <div style={{display:'grid',gridTemplateColumns:'repeat(4,minmax(0,1fr))',gap:5,margin:'12px 0'}}>
-   {regionTotals.map((total,i)=><div key={i} style={{border:'1px solid #718579',borderRadius:7,padding:'7px 3px',background:'#263a31',textAlign:'center',fontSize:11}}><strong>REGION {['A','B','C','D'][i]}</strong><div style={{fontSize:16,fontWeight:900}}>{total}<span style={{fontSize:10,opacity:.7}}> / 16</span></div></div>)}
+ return <div style={{maxWidth:460,margin:'0 auto',padding:'6px 2px'}}>
+  <div className="panel-intro"><strong>THE DEDUCTION GRID</strong><span> · LOGIC TRIAL</span></div>
+  <p className="instruction">Reconstruct the hidden 6×6 pattern. The numbers beside each row and above each column show the lengths of consecutive filled squares, in order. A gap of at least one empty square separates runs. Four small region totals give you extra help.</p>
+  <div style={{display:'grid',gridTemplateColumns:'repeat(4,minmax(0,1fr))',gap:5,margin:'10px 0'}}>
+   {regionTotals.map((total,i)=><div key={i} style={{border:'1px solid #718579',borderRadius:7,padding:'6px 2px',background:'#263a31',textAlign:'center',fontSize:10}}><strong>REGION {['A','B','C','D'][i]}</strong><div style={{fontSize:15,fontWeight:900}}>{total}<span style={{fontSize:9,opacity:.7}}> / 9</span></div></div>)}
   </div>
-  <div style={{display:'grid',gridTemplateColumns:'42px repeat(8, minmax(0,1fr))',gap:3,alignItems:'stretch',width:'100%'}}>
+  <div style={{display:'grid',gridTemplateColumns:'34px repeat(6, minmax(0,1fr))',gap:4,alignItems:'stretch',width:'100%'}}>
    <div style={{display:'grid',placeItems:'end center',fontSize:9,opacity:.65,paddingBottom:4}}>ROW</div>
-   {colClues.map((clue,c)=><div key={c} style={{minHeight:49,display:'flex',flexDirection:'column',justifyContent:'flex-end',alignItems:'center',gap:1,fontSize:10,fontWeight:800,color:'#e4d8b8',lineHeight:1.1}} aria-label={`Column ${c+1}: ${clue.join(', ')}`}>{clue.map((n,i)=><span key={i}>{n}</span>)}</div>)}
+   {colClues.map((clue,c)=><div key={c} style={{minHeight:42,display:'flex',flexDirection:'column',justifyContent:'flex-end',alignItems:'center',gap:1,fontSize:11,fontWeight:800,color:'#e4d8b8',lineHeight:1.1}} aria-label={`Column ${c+1}: ${clue.join(', ')}`}>{clue.map((n,i)=><span key={i}>{n}</span>)}</div>)}
    {cells.map((row,r)=><React.Fragment key={r}>
-    <div style={{display:'flex',flexDirection:'column',justifyContent:'center',alignItems:'center',fontSize:10,fontWeight:800,color:'#e4d8b8',lineHeight:1.15}}>{rowClues[r].map((n,i)=><span key={i}>{n}</span>)}</div>
-    {row.map((value,c)=>{
-     const regionBorder=(c===3?'2px solid #c4a96e':'1px solid #63766b');
-     return <button key={c} onClick={()=>toggle(r,c)} disabled={checked} aria-label={`Row ${r+1}, column ${c+1}: ${value===0?'unknown':value===1?'filled':'empty'}`} style={{aspectRatio:'1',minWidth:0,padding:0,borderTop:r===3?'2px solid #c4a96e':'1px solid #63766b',borderBottom:'1px solid #63766b',borderLeft:c===0?'1px solid #63766b':regionBorder,borderRight:c===7?'1px solid #63766b':'1px solid #63766b',borderRadius:3,background:value===1?'#b8c9a7':value===2?'#26332d':'#53665a',color:value===1?'#1b2a21':'#d5dfd5',fontSize:14,fontWeight:900,boxShadow:value===1?'inset 0 0 0 1px #e7f2d9':'none'}}>{value===1?'●':value===2?'×':''}</button>;
-    })}
+    <div style={{display:'flex',flexDirection:'column',justifyContent:'center',alignItems:'center',fontSize:11,fontWeight:800,color:'#e4d8b8',lineHeight:1.15}}>{rowClues[r].map((n,i)=><span key={i}>{n}</span>)}</div>
+    {row.map((value,c)=><button key={c} onClick={()=>toggle(r,c)} disabled={checked} aria-label={`Row ${r+1}, column ${c+1}: ${value===0?'unknown':value===1?'filled':'empty'}`} style={{aspectRatio:'1',minWidth:0,padding:0,borderTop:r===2?'2px solid #c4a96e':'1px solid #63766b',borderBottom:'1px solid #63766b',borderLeft:c===2?'2px solid #c4a96e':'1px solid #63766b',borderRight:'1px solid #63766b',borderRadius:3,background:value===1?'#b8c9a7':value===2?'#26332d':'#53665a',color:value===1?'#1b2a21':'#d5dfd5',fontSize:14,fontWeight:900,boxShadow:value===1?'inset 0 0 0 1px #e7f2d9':'none'}}>{value===1?'●':value===2?'×':''}</button>)}
    </React.Fragment>)}
   </div>
   <div style={{display:'flex',gap:12,justifyContent:'center',flexWrap:'wrap',fontSize:11,margin:'10px 0'}}><span>● FILLED</span><span>× EMPTY</span><span>BLANK UNKNOWN</span></div>
-  <div style={{display:'flex',justifyContent:'space-between',fontSize:12,margin:'10px 2px'}}><span>CLASSIFIED</span><strong>{marked}/64</strong></div>
-  <div style={{height:5,borderRadius:8,background:'#26372e',overflow:'hidden',marginBottom:12}}><div style={{height:'100%',width:`${marked/64*100}%`,background:'#b8c9a7',transition:'width .15s'}}/></div>
+  <div style={{display:'flex',justifyContent:'space-between',fontSize:12,margin:'10px 2px'}}><span>CLASSIFIED</span><strong>{marked}/36</strong></div>
+  <div style={{height:5,borderRadius:8,background:'#26372e',overflow:'hidden',marginBottom:12}}><div style={{height:'100%',width:`${marked/36*100}%`,background:'#b8c9a7',transition:'width .15s'}}/></div>
   <p className="instruction" aria-live="polite">{message}</p>
   <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}>
-   <button className="secondary-button" onClick={()=>{setCells(Array.from({length:8},()=>Array<DeductionCell>(8).fill(0)));setChecked(false);setMessage('Grid cleared. Start again using the row, column and region clues.');}}>CLEAR GRID</button>
+   <button className="secondary-button" onClick={()=>{setCells(Array.from({length:6},()=>Array<DeductionCell>(6).fill(0)));setChecked(false);setMessage('Grid cleared. Start again using the row, column and region clues.');}}>CLEAR GRID</button>
    <button className="primary-button" onClick={verify} disabled={checked}>CHECK GRID</button>
   </div>
-  <p className="instruction">The row and column numbers are run lengths, not totals. For example, 3 · 1 · 2 means three filled, a gap, one filled, a gap, then two filled. The region totals count filled squares in each 4×4 quadrant.</p>
+  <p className="instruction">Example: 3 · 1 means three filled squares, a gap, then one filled square. The four region totals count filled squares in each 3×3 quadrant.</p>
  </div>;
 }
 
