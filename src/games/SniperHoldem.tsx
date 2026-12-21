@@ -64,7 +64,7 @@ export function SniperHoldem({seed,onWin,onLose}:{seed:number;onWin:()=>void;onL
   const reached=game.players.some(p=>p.chips>=75);
   if(reached){
    const safePlayers=game.players.filter(p=>p.chips>=75);
-   let updated=game.players.map(p=>p.chips>=75?{...p,chips:p.chips-75,safe:true}:p);
+   let updated=game.players.map(p=>p.chips>=75?{...p,chips:0,safe:true}:p);
    const recipients=updated.filter(p=>!p.safe);
    safePlayers.forEach(s=>{let surplus=s.chips-75;if(surplus>0&&recipients.length){const each=Math.floor(surplus/recipients.length),extra=surplus%recipients.length;updated=updated.map(p=>recipients.some(r=>r.id===p.id)?{...p,chips:p.chips+each+(recipients.findIndex(r=>r.id===p.id)<extra?1:0)}:p);}});
    if(updated[0].safe){setFinished(true);setGame(g=>({...g,players:updated,phase:'over',message:'You reached 75 chips and secured your survival.'}));onWin();return;}
@@ -99,6 +99,20 @@ export function SniperHoldem({seed,onWin,onLose}:{seed:number;onWin:()=>void;onL
    return {...p,chips:p.chips-contribution};
   });
   const pot=game.pot+userPut+aiContrib;
+  if(choice==='fold'){
+   const board=[...game.board];
+   if(board.length<4){
+    let x=(seed+game.hand*991+board.length*71)>>>0;const rand=()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};
+    const deck=shuffle(Array.from({length:40},(_,i)=>i%10+1),rand);
+    [...players.flatMap(p=>p.cards),...board].forEach(n=>{const at=deck.indexOf(n);if(at>=0)deck.splice(at,1);});
+    while(board.length<4)board.push(deck.pop()!);
+   }
+   const boardHand=evaluate(board);
+   const aiSnipes=players.filter(p=>p.id!==0&&!p.safe&&!p.folded&&p.cards.length&&aiStrength(p,board)>7.5&&boardHand.rank>=2).map(()=>keyOf(boardHand));
+   const resolved=resolveRound({...game,players,board,pot,phase:'snipe'},players,pot,aiSnipes);
+   setGame({...resolved,snipes:aiSnipes,message:'You folded. The rivals play out the hand. '+resolved.message});
+   return;
+  }
   const survivors=players.filter(p=>!p.safe&&!p.folded&&p.cards.length);
   if(survivors.length===1){const winner=survivors[0];players=players.map(p=>p.id===winner.id?{...p,chips:p.chips+pot}:p);setGame(g=>({...g,players,pot:0,phase:'result',lastWinner:winner.name,message:winner.name+' takes the pot — everyone else folded.'}));return;}
   if(game.phase==='bet1'){
