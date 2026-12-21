@@ -400,17 +400,17 @@ function LayingGrassGame({seed,onWin}:{seed:number;onWin:()=>void}) {
 }
 
 function ColourBlockJamGame({onWin}:{onWin:()=>void;onLose?:()=>void}) {
- type Piece={id:string;name:string;colour:string;row:number;col:number;orientation:'h'|'v';targetSide:'LEFT'|'RIGHT'|'TOP'|'BOTTOM'};
+ type Piece={id:string;name:string;colour:string;row:number;col:number;orientation:'h'|'v';length:1|2|3;targetSide:'LEFT'|'RIGHT'|'TOP'|'BOTTOM'};
  const initial:Piece[]=[
-  {id:'red',name:'RED',colour:'#bd625b',row:3,col:0,orientation:'h',targetSide:'RIGHT'},
-  {id:'blue',name:'BLUE',colour:'#568fbd',row:0,col:1,orientation:'h',targetSide:'RIGHT'},
+  {id:'red',name:'RED',colour:'#bd625b',row:3,col:0,orientation:'h',length:2,targetSide:'RIGHT'},
+  {id:'blue',name:'BLUE',colour:'#568fbd',row:0,col:1,orientation:'h',length:3,targetSide:'RIGHT'},
   {id:'yellow',name:'GOLD',colour:'#c5a24f',row:2,col:2,orientation:'v',targetSide:'TOP'},
-  {id:'green',name:'GREEN',colour:'#639776',row:0,col:0,orientation:'v',targetSide:'BOTTOM'},
+  {id:'green',name:'GREEN',colour:'#639776',row:0,col:0,orientation:'v',length:3,targetSide:'BOTTOM'},
   {id:'orange',name:'AMBER',colour:'#c77c48',row:2,col:3,orientation:'v',targetSide:'TOP'},
   {id:'cyan',name:'CYAN',colour:'#559e9c',row:4,col:3,orientation:'h',targetSide:'RIGHT'},
-  {id:'pink',name:'PINK',colour:'#b8799a',row:3,col:5,orientation:'v',targetSide:'BOTTOM'},
+  {id:'pink',name:'PINK',colour:'#b8799a',row:3,col:5,orientation:'v',length:1,targetSide:'BOTTOM'},
   {id:'teal',name:'TEAL',colour:'#668caa',row:4,col:1,orientation:'h',targetSide:'LEFT'},
-  {id:'brown',name:'BROWN',colour:'#92765b',row:5,col:0,orientation:'h',targetSide:'RIGHT'},
+  {id:'brown',name:'BROWN',colour:'#92765b',row:5,col:0,orientation:'h',length:3,targetSide:'RIGHT'},
   {id:'purple',name:'PURPLE',colour:'#8874ad',row:1,col:5,orientation:'v',targetSide:'TOP'}
  ];
  const [pieces,setPieces]=useState<Piece[]>(initial);
@@ -420,16 +420,16 @@ function ColourBlockJamGame({onWin}:{onWin:()=>void;onLose?:()=>void}) {
  const [finished,setFinished]=useState(false);
  const boardRef=useRef<HTMLDivElement|null>(null);
  const drag=useRef<{id:string;pointer:number;x:number;y:number;row:number;col:number;lastRow:number;lastCol:number;steps:number}|null>(null);
- const cells=(p:Piece,row=p.row,col=p.col)=>p.orientation==='h'?[row*6+col,row*6+col+1]:[row*6+col,(row+1)*6+col];
+ const cells=(p:Piece,row=p.row,col=p.col)=>Array.from({length:p.length},(_,i)=>p.orientation==='h'?row*6+col+i:(row+i)*6+col);
  const occupied=(list:Piece[])=>new Set(list.flatMap(p=>cells(p)));
  const canMove=(p:Piece,dr:number,dc:number,list:Piece[])=>{
   if((p.orientation==='h'&&(dr!==0||dc===0))||(p.orientation==='v'&&(dc!==0||dr===0)))return false;
   const row=p.row+dr,col=p.col+dc;
-  if(row<0||col<0||row+(p.orientation==='v'?1:0)>=6||col+(p.orientation==='h'?1:0)>=6)return false;
+  if(row<0||col<0||row+(p.orientation==='v'?p.length-1:0)>=6||col+(p.orientation==='h'?p.length-1:0)>=6)return false;
   const own=new Set(cells(p));const taken=occupied(list);
   return cells(p,row,col).every(cell=>!taken.has(cell)||own.has(cell));
  };
- const exitSide=(p:Piece)=>p.targetSide==='LEFT'?p.col===0:p.targetSide==='RIGHT'?p.col===4:p.targetSide==='TOP'?p.row===0:p.row===4;
+ const exitSide=(p:Piece)=>p.targetSide==='LEFT'?p.col===0:p.targetSide==='RIGHT'?p.col+p.length===6:p.targetSide==='TOP'?p.row===0:p.row+p.length===6;
  const finishExit=(id:string)=>{
   const p=pieces.find(x=>x.id===id);if(!p||!exitSide(p))return;
   const next=pieces.filter(x=>x.id!==id);setPieces(next);setSelected(next[0]?.id||'');
@@ -469,15 +469,15 @@ function ColourBlockJamGame({onWin}:{onWin:()=>void;onLose?:()=>void}) {
  };
  const reset=()=>{setPieces(initial);setSelected('yellow');setMoves(0);setFinished(false);setMessage('Puzzle reset. Ten blocks now crowd the grid. Find the first clear exit, then work out what it unlocks.');};
  const selectedPiece=pieces.find(p=>p.id===selected);
- const exits=[{side:'LEFT',colour:'#bd625b',pos:{left:0,top:'50%',height:'33.333%',width:5}},{side:'RIGHT',colour:'#568fbd',pos:{right:0,top:'33.333%',height:'33.333%',width:5}},{side:'TOP',colour:'#c5a24f',pos:{top:0,left:'50%',width:'16.667%',height:5}},{side:'BOTTOM',colour:'#639776',pos:{bottom:0,left:'16.667%',width:'16.667%',height:5}}];
+ const exits=initial.map(p=>({id:p.id,colour:p.colour,pos:p.targetSide==='LEFT'?{left:0,top:(p.row/6*100)+'%',height:(p.length/6*100)+'%',width:5}:p.targetSide==='RIGHT'?{right:0,top:(p.row/6*100)+'%',height:(p.length/6*100)+'%',width:5}:p.targetSide==='TOP'?{top:0,left:(p.col/6*100)+'%',width:(p.length/6*100)+'%',height:5}:{bottom:0,left:(p.col/6*100)+'%',width:(p.length/6*100)+'%',height:5}}));
  return <>
   <p className="instruction"><strong>MISSION:</strong> Slide all ten coloured blocks out through their matching coloured exits. Each block moves only along its long side. Drag it smoothly; it stops automatically when another block or the edge blocks its path. No rotating, jumping or pushing.</p>
   <div className="cbj-status"><span><b>{pieces.length}</b> BLOCKS LEFT</span><span><b>{moves}</b> MOVES</span><span>{selectedPiece?<><i style={{background:selectedPiece.colour}}/>{selectedPiece.name} SELECTED</>:'SELECT A BLOCK'}</span></div>
   <div className="cbj-board-wrap">
    <div ref={boardRef} className="cbj-board" role="group" aria-label="Six by six sliding block puzzle">
     {Array.from({length:36},(_,i)=><div key={i} className="cbj-cell" aria-hidden="true"/>)}
-    {exits.map(exit=><div key={exit.side} className="cbj-exit" style={{...exit.pos,background:exit.colour}} aria-label={exit.side+' exit'}/>)}
-    {pieces.map(p=><button key={p.id} type="button" className={'cbj-piece '+(selected===p.id?'is-selected':'')} style={{left:(p.col/6*100)+'%',top:(p.row/6*100)+'%',width:(p.orientation==='h'?33.333:16.667)+'%',height:(p.orientation==='v'?33.333:16.667)+'%',background:p.colour,touchAction:'none'}} onPointerDown={e=>pointerDown(e,p)} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={()=>{drag.current=null;}} aria-label={p.name+' block, '+(p.orientation==='h'?'horizontal':'vertical')+', row '+(p.row+1)+', column '+String.fromCharCode(65+p.col)} aria-pressed={selected===p.id}><span>{p.name}</span></button>)}
+    {exits.map(exit=><div key={exit.id} className="cbj-exit" style={{...exit.pos,background:exit.colour}} aria-label={exit.side+' exit'}/>)}
+    {pieces.map(p=><button key={p.id} type="button" className={'cbj-piece '+(selected===p.id?'is-selected':'')} style={{left:(p.col/6*100)+'%',top:(p.row/6*100)+'%',width:(p.orientation==='h'?p.length/6*100:16.667)+'%',height:(p.orientation==='v'?p.length/6*100:16.667)+'%',background:p.colour,touchAction:'none'}} onPointerDown={e=>pointerDown(e,p)} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={()=>{drag.current=null;}} aria-label={p.name+' block, '+(p.orientation==='h'?'horizontal':'vertical')+', row '+(p.row+1)+', column '+String.fromCharCode(65+p.col)} aria-pressed={selected===p.id}><span>{p.name}</span></button>)}
    </div>
   </div>
   <p className="cbj-help" aria-live="polite">{message}</p>
