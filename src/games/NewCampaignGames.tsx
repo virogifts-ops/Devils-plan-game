@@ -286,7 +286,7 @@ function LieDetectorGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
 }
 
 
-function BaghChalGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
+function BaghChalGame({onWin}:{onWin:()=>void;onLose?:()=>void}) {
  const tigerStart=12,escape=24,goats=new Set([2,5,8,9,10,13,17,18,19]);
  const [path,setPath]=useState<number[]>([tigerStart]);
  const [message,setMessage]=useState('Find a safe route from C3 to E5 in exactly four moves. The tiger may move one point in any direction.');
