@@ -206,12 +206,13 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     win: 'Submit both correct missing values before your attempts run out.'
   },
   'balance-mancala': {
-    objective: 'Play Mancala against the computer and finish with more seeds in your store.',
-    controls: 'Tap one of the six pits on your bottom row that contains seeds. The computer takes its turn automatically.',
+    objective: 'Collect more seeds in YOUR STORE than the computer collects in its store.',
+    controls: 'Tap one of the six numbered pits along the bottom. You can only choose a pit that contains seeds. The computer takes its turn automatically.',
     sections: [
-      { heading: '1 · KNOW THE BOARD', steps: ['The six pits along the bottom are yours. The six pits along the top belong to the AI.', 'The large store at the bottom-right is YOUR STORE. The store at the top-left is the AI STORE.', 'The numbers in the pits show how many seeds are currently in each pit.'] },
-      { heading: '2 · TAKE A TURN', steps: ['Tap one of your non-empty bottom pits. All seeds from that pit are picked up and distributed one at a time into following pits around the board.', 'Seeds are placed in your store when the route passes it. Your opponent’s store is skipped.', 'If your last seed lands in your own store, you earn another turn.', 'If your last seed lands in an empty pit on your side, you capture that seed and the seeds in the directly opposite AI pit.'] },
-      { heading: '3 · FINISH THE MATCH', steps: ['The AI responds automatically after your move. Wait for its move to finish before choosing again.', 'The match ends when one side has no seeds left in its six pits. Remaining seeds are collected into the appropriate store.', 'Compare the two store totals to see who won.'] }
+      { heading: '1 · THE BOARD', steps: ['The six pits along the bottom are YOUR pits. The six along the top belong to the AI.', 'The large bowl at the bottom-right is YOUR STORE. The large bowl at the top-left is the AI STORE.', 'The number in each pit tells you how many seeds are inside it. Your stores show each player’s score.'] },
+      { heading: '2 · HOW TO MOVE THE SEEDS', steps: ['Tap one of your pits. Pick up ALL the seeds in it — that pit becomes empty.', 'Drop one seed into each next pit, moving along the bottom row from LEFT to RIGHT. Then continue along the top row from RIGHT to LEFT. Keep going around the board until your hand is empty.', 'When you reach YOUR STORE, put one seed in it. Skip the AI STORE completely.', 'Example: at the start, each pit has 4 seeds. Tap your PIT 3: put one seed in PIT 4, one in PIT 5, one in PIT 6, and the last one in YOUR STORE.'] },
+      { heading: '3 · TWO SPECIAL RULES', steps: ['EXTRA TURN: if the very last seed you drop lands in YOUR STORE, you immediately take another turn. The AI does not go yet.', 'CAPTURE: if your very last seed lands in an EMPTY pit on your own side, and the pit directly opposite has seeds, you collect both your last seed and ALL the seeds opposite into YOUR STORE.', 'If the opposite pit is empty, there is no capture.'] },
+      { heading: '4 · HOW TO WIN', steps: ['After your turn, the AI takes its turn automatically. Wait for it to finish.', 'The game ends when either player has no seeds left in their six pits. Any seeds left on the other side are swept into that player’s store.', 'The player with the most seeds in their store wins.'] }
     ],
     win: 'Finish with more seeds in YOUR STORE than the AI has in its store.'
   },
