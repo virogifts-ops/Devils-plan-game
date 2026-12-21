@@ -508,3 +508,5 @@ body{touch-action:pan-y}
 .sudoku-key:disabled{opacity:.4}
 
 .zoo-clues{max-width:680px;margin:16px auto 20px;padding:14px 18px;background:#171b19;border:1px solid #647368;border-radius:8px;text-align:left}.zoo-clues h3{margin:0 0 10px;color:var(--gold);font:10px 'DM Mono';letter-spacing:1.5px}.zoo-clues ol{margin:0;padding-left:22px;display:grid;gap:7px}.zoo-clues li{color:#e1e5dc;font:13px/1.5 'DM Mono',monospace}.zoo-animal{background:#161c19;border-color:#43564b}.zoo-animal button{background:#252f29;border-color:#52685a;color:#c9d2c8}.zoo-animal button.habitat-active{border-color:var(--gold);color:var(--gold);background:#38311f}@media(max-width:520px){.zoo-clues{padding:12px 14px}.zoo-clues li{font-size:12px}.zoo-animal div{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.zoo-animal button{padding:9px 4px;font-size:8px}}
+/* Keep iOS Safari from auto-zooming the page when the bonus answer field is used. */
+.bonus-answer-input{font-size:16px!important;line-height:1.4;}
