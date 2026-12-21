@@ -700,7 +700,6 @@ function DeductionGridGame({seed,onWin}:{seed:number;onWin:()=>void}){
   if(correct){setChecked(true);setMessage('Every row, column and region agrees. The hidden pattern is solved.');onWin();}
   else setMessage('The grid does not satisfy the complete pattern yet. Recheck the row runs, column runs and four region totals; you can still change any square.');
  };
- const cellSize='minmax(0,1fr)';
  return <div style={{maxWidth:520,margin:'0 auto',padding:'6px 2px'}}>
   <div className="panel-intro"><strong>THE DEDUCTION GRID</strong><span> · FINAL LOGIC TRIAL</span></div>
   <p className="instruction">Reconstruct the hidden 8×8 pattern. Each row and column has a run clue: the numbers tell you the lengths of consecutive filled squares, in order. A gap of at least one empty square separates runs. The four 4×4 region totals add a second layer of constraints.</p>
