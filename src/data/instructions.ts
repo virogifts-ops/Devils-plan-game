@@ -327,7 +327,6 @@ export const gameInstructions: Record<string, { objective: string; controls: str
       { heading: '3 · PLAN THE ROUTE', steps: ['Avoid moving into a dead end. You can undo a move or reset the route while planning.', 'Count each square-to-square move, including diagonal moves.'] }
     ],
     win: 'Reach E5 from C3 in exactly four legal moves.'
-  }
   },
   'halloween-monster': {
     objective: 'Maximise potion production while using every ingredient no more than once.',
