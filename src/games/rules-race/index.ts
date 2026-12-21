@@ -25,7 +25,7 @@ export const rulesRace:GameModule<RulesState,RulesConfig,RulesAction>={
   }else if(rule==='alternating'){
    const x=a,y=b+4;
    for(let i=0;i<length;i++)sequence.push(i===0?start:sequence[i-1]+(i%2===1?x:y));
-   answer=sequence[length-1]+(length%2===0?x:y);
+   answer=sequence[length-1]+(length%2===0?y:x);
   }else if(rule==='multiplyAdd'){
    const multiplier=2+(Math.floor(rng()*2));
    const add=b;
