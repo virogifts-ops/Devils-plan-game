@@ -349,15 +349,16 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     ],
     win: 'Clear all three stages before using all three attempts or running out of time.'
   },
-  'sniper-holdem': {
-    objective: 'Beat one rival in a head-to-head poker match. Use three sniper shots wisely to call the rival’s hidden hand and win the pot.',
-    controls: 'Study your two private cards and the three shared cards. Choose the hand type you think your rival has and take a sniper shot, or skip the shot and let the normal showdown decide the winner.',
+  'nine-mens-morris': {
+    objective: 'Outmanoeuvre the rival in Nine Men’s Morris. Form mills to capture pieces, then reduce the rival to two pieces or leave them with no legal move.',
+    controls: 'During placement, tap any empty point to place a gold piece. After both sides have placed nine, tap one of your gold pieces, then tap a connected empty point. When you form a mill, tap a highlighted red piece to capture it.',
     sections: [
-      { heading: '1 · BUILD YOUR HAND', steps: ['You receive two private cards. Three shared cards are dealt face-up.', 'Your five cards together make your poker hand. The rival’s two private cards stay hidden until the showdown.'] },
-      { heading: '2 · TAKE A SNIPER SHOT', steps: ['You have three shots for the entire match. Choose the type of hand you think your rival has.', 'If your call is correct, the rival’s hand is disqualified and you win the pot. If it is wrong, the normal showdown decides the winner.', 'You do not have to shoot every hand. You can skip and save your remaining shots.'] },
-      { heading: '3 · WIN THE MATCH', steps: ['Both players start with 20 chips. Each hand has a two-chip pot.', 'Reach 26 chips to win immediately. If neither player reaches 30, the player with more chips after 10 hands wins.', 'Hand order: four of a kind, full house, straight, three of a kind, two pair, one pair, high card.'] }
+      { heading: '1 · PLACE NINE PIECES EACH', steps: ['You and the rival alternate placing nine pieces on the 24 points of the board.', 'A mill is any three of your pieces on one connected straight line. Form one to capture a rival piece immediately.', 'A rival piece inside a mill is protected while the rival has any piece outside a mill.'] },
+      { heading: '2 · MOVE ALONG THE LINES', steps: ['After all 18 pieces are placed, move one piece per turn along a line to a neighbouring empty point.', 'Tap your gold piece first, then its destination. You cannot move through an occupied point.', 'When you have exactly three pieces left, you may fly to any empty point instead of moving only to a neighbour.', 'The rival will form mills, block threats and capture your exposed pieces.'] },
+      { heading: '3 · WIN THE GAME', steps: ['Every new mill lets you remove one unprotected red piece.', 'Reduce the rival from nine pieces to two, or block every legal rival move, to win.', 'If your own pieces fall to two or you have no legal move, the rival wins.'] }
     ],
-    win: 'Reach 26 chips first, or finish 10 hands with more chips than the rival.'
+    win: 'Capture seven rival pieces or leave the rival with fewer than three pieces or no legal move.',
+    mistakes: 'Only connected points are legal destinations until you have exactly three pieces. You cannot capture a protected piece while another rival piece is outside a mill.'
   },
   'halloween-monster': {
     objective: 'Outscore three rival attackers by choosing the right weapon and battlefield, then landing the final blow on monsters to claim their victory points and loot.',
