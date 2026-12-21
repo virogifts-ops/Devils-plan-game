@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 type Props = { gameId: string; seed: number; difficulty?: number; onWin: () => void; onLose?: () => void };
 const rngFor = (seed:number) => { let x=seed>>>0; return () => { x+=0x6D2B79F5; let t=x; t=Math.imul(t^(t>>>15),t|1); t^=t+Math.imul(t^(t>>>7),t|61); return ((t^(t>>>14))>>>0)/4294967296; }; };
@@ -31,8 +31,11 @@ function CountCubes({seed,difficulty=7,onWin,onLose}:{seed:number;difficulty?:nu
  const total=heights.reduce((sum,h)=>sum+h,0);
  const [answer,setAnswer]=useState('');
  const [tries,setTries]=useState(0);
+ const [secondsLeft,setSecondsLeft]=useState(60);
  const [paused,setPaused]=useState(false);
  const [message,setMessage]=useState('Study the sculpture as it turns. Work out the cubes hidden behind the visible faces.');
+ useEffect(()=>{if(tries>0||secondsLeft<=0)return;const timer=window.setInterval(()=>setSecondsLeft(v=>Math.max(0,v-1)),1000);return()=>window.clearInterval(timer);},[tries,secondsLeft]);
+ useEffect(()=>{if(secondsLeft===0&&tries===0){setTries(1);setMessage('Time is up. You did not count the hidden cubes before the 60-second limit.');onLose?.();}},[secondsLeft,tries,onLose]);
  const cube=30;
  const cubes=useMemo(()=>heights.flatMap((height,index)=>{
   const x=index%side,y=Math.floor(index/side);
@@ -74,10 +77,12 @@ function CountCubes({seed,difficulty=7,onWin,onLose}:{seed:number;difficulty?:nu
     </div>)}
    </div>
   </div>
+  <div className="cube-timer" role="timer" aria-live="off"><span>TIME REMAINING</span><strong className={secondsLeft<=10?'urgent':''}>{String(Math.floor(secondsLeft/60)).padStart(2,'0')}:{String(secondsLeft%60).padStart(2,'0')}</strong></div>
+  <div className="timer-track"><div className="timer-fill" style={{width:`${secondsLeft/60*100}%`}}/></div>
   <button className="subtle-button" onClick={()=>setPaused(v=>!v)}>{paused?'RESUME ROTATION':'PAUSE ROTATION'}</button>
-  <div className="number-entry"><input type="number" inputMode="numeric" value={answer} onChange={e=>setAnswer(e.target.value)} placeholder="Total number of cubes"/><button className="primary-button" disabled={!answer||tries>0} onClick={submit}>SUBMIT</button></div>
+  <div className="number-entry"><input type="number" inputMode="numeric" value={answer} onChange={e=>setAnswer(e.target.value)} placeholder="Total number of cubes"/><button className="primary-button" disabled={!answer||tries>0||secondsLeft===0} onClick={submit}>SUBMIT</button></div>
   <p className="instruction" aria-live="polite">{message}</p>
-  <p className="instruction">ONE ATTEMPT · INSPECT ALL ANGLES BEFORE ANSWERING</p>
+  <p className="instruction">ONE ATTEMPT · 60 SECONDS · INSPECT ALL ANGLES BEFORE ANSWERING</p>
  </>;
 }
 function CooperativePuzzle({seed,onWin}:{seed:number;onWin:()=>void}) {
