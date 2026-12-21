@@ -284,6 +284,14 @@ function LieDetectorGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
  return <><p className="instruction">Exactly one statement is true and exactly two are false. Choose the only person whose statement can be true without contradiction.</p><div style={{display:'grid',gap:8,maxWidth:420,margin:'16px auto'}}>{statements.map(([person,claim])=><button key={person} className={choice===person?'primary-button':'secondary-button'} onClick={()=>setChoice(person)} aria-pressed={choice===person} style={{padding:14,textAlign:'left'}}><strong>{person}</strong> — {claim}</button>)}</div><button className="primary-button full" disabled={!choice||tries>=3} onClick={submit}>IDENTIFY THE LIAR</button><p className="instruction" aria-live="polite">{message} · CHECKS {tries}/3</p></>;
 }
 
+
+function BaghChalGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
+ const tiger=12,goal=13,goats=new Set([6,11,16,7,17,8,18]);
+ const [mistakes,setMistakes]=useState(0);const [message,setMessage]=useState('The tiger is surrounded. Find its only legal neighbouring point.');
+ function choose(cell:number){if(cell===goal){setMessage('The tiger escapes through D3. Correct move.');onWin();return;}if(cell===tiger)return;const n=mistakes+1;setMistakes(n);setMessage(n>=3?'The goats have trapped the tiger.':'That point is occupied or not a legal escape. Check all eight neighbouring points.');if(n>=3)onLose?.();}
+ return <><p className="instruction">The tiger stands at C3. It may move one point horizontally, vertically or diagonally, but cannot move onto a point occupied by a goat. Find its only legal move. You have three attempts.</p><div style={{display:'grid',gridTemplateColumns:'repeat(5,minmax(0,1fr))',gap:4,width:'min(100%,340px)',margin:'18px auto'}}>{Array.from({length:25},(_,i)=>{const row=4-Math.floor(i/5),col=i%5,cell=row*5+col,isTiger=cell===tiger,isGoat=goats.has(cell),isGoal=cell===goal;return <button key={cell} onClick={()=>choose(cell)} disabled={isTiger||mistakes>=3} aria-label={`${String.fromCharCode(65+col)}${row+1}${isGoat?', goat':''}`} style={{aspectRatio:'1',minWidth:0,borderRadius:5,border:'1px solid #75877a',background:isTiger?'#c6a96a':isGoat?'#34483b':isGoal?'#6f9675':'#202c26',color:'#fff',fontWeight:800,fontSize:13}}>{isTiger?'TIGER':isGoat?'GOAT':isGoal?'D3':`${String.fromCharCode(65+col)}${row+1}`}</button>;})}</div><p className="instruction" aria-live="polite">{message} · WRONG MOVES {mistakes}/3</p></>;
+}
+
 function ChapterThreeGame({gameId,seed,difficulty=7,onWin,onLose}:{gameId:string;seed:number;difficulty?:number;onWin:()=>void;onLose?:()=>void}) {
  const v=seed%7;
  const red=2+(v%4), amber=red+2, green=9-red;
@@ -339,7 +347,8 @@ export function NewCampaignGame({gameId,seed,difficulty=7,onWin,onLose}:Props) {
  if(gameId==='lie-detector')return <LieDetectorGame onWin={onWin} onLose={onLose}/>;
  if(gameId==='zombie-virus')return <ZombieVirusGame onWin={onWin} onLose={onLose}/>;
  if(gameId==='hall-of-mirrors')return <HallOfMirrorsGame onWin={onWin} onLose={onLose}/>;
- if(['death-room-gauntlet','bagh-chal','gauntlet-two','devils-plan-finale'].includes(gameId))return <ChapterThreeGame gameId={gameId} seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>
+ if(gameId==='bagh-chal')return <BaghChalGame onWin={onWin} onLose={onLose}/>;
+ if(['death-room-gauntlet','gauntlet-two','devils-plan-finale'].includes(gameId))return <ChapterThreeGame gameId={gameId} seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>
  if(gameId==='knights-tour')return <KnightTour seed={seed} onWin={onWin}/>;
  if(gameId==='big-or-small')return <BigSmallGame onWin={onWin} onLose={onLose}/>;
  if(gameId==='card-janggi')return <CardJanggiGame onWin={onWin} onLose={onLose}/>;
