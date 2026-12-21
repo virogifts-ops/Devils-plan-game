@@ -55,11 +55,13 @@ function canStep(piece:ColourBlockPiece,dr:number,dc:number,pieces:ColourBlockPi
 }
 function reachesMatchingExit(piece:ColourBlockPiece,dr:number,dc:number):boolean{
  const cells=pieceCells(piece),opening=getColourBlockExit(piece.targetSide);
+ // Every occupied square must fit inside the opening, not just the
+ // subset of squares that happens to touch the board edge.
  const fits=(values:number[])=>values.length>0&&values.every(value=>value>=opening.start&&value<=opening.end);
- if(piece.targetSide==='LEFT'&&dc<0)return fits(cells.filter(cell=>cell.col===0).map(cell=>cell.row));
- if(piece.targetSide==='RIGHT'&&dc>0)return fits(cells.filter(cell=>cell.col===COLOUR_BLOCK_SIZE-1).map(cell=>cell.row));
- if(piece.targetSide==='TOP'&&dr<0)return fits(cells.filter(cell=>cell.row===0).map(cell=>cell.col));
- if(piece.targetSide==='BOTTOM'&&dr>0)return fits(cells.filter(cell=>cell.row===COLOUR_BLOCK_SIZE-1).map(cell=>cell.col));
+ if(piece.targetSide==='LEFT'&&dc<0)return cells.some(cell=>cell.col===0)&&fits(cells.map(cell=>cell.row));
+ if(piece.targetSide==='RIGHT'&&dc>0)return cells.some(cell=>cell.col===COLOUR_BLOCK_SIZE-1)&&fits(cells.map(cell=>cell.row));
+ if(piece.targetSide==='TOP'&&dr<0)return cells.some(cell=>cell.row===0)&&fits(cells.map(cell=>cell.col));
+ if(piece.targetSide==='BOTTOM'&&dr>0)return cells.some(cell=>cell.row===COLOUR_BLOCK_SIZE-1)&&fits(cells.map(cell=>cell.col));
  return false;
 }
 export function slideColourBlockPiece(pieces:ColourBlockPiece[],id:string,dr:number,dc:number,steps=1):ColourBlockMoveResult{
