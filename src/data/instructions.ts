@@ -283,14 +283,14 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     win: 'Enter the correct minimum number of legal knight moves.'
   },
   'colour-block-jam': {
-    objective: 'Clear all 20 coloured shapes from the eight-by-eight grid. Every piece must leave through the narrow exit that matches its colour.',
+    objective: 'Clear all 23 coloured shapes from the congested eight-by-eight grid. Match each piece to its colour exit; green has a wider three-square opening.',
     controls: 'Drag any shape horizontally or vertically, or focus it and use the arrow keys. A shape slides as far as the clear path allows. Shapes cannot rotate, jump, push, overlap or leave through a different colour exit. A shape clears automatically when it enters its matching exit from the correct direction.',
     sections: [
-      { heading: '1 · READ THE GRID', steps: ['The board is eight squares wide and eight squares high. It contains 20 pieces: single squares, bars and connected abstract shapes.', 'Each colour has one exit: RED leaves through the LEFT edge, BLUE through the RIGHT edge, YELLOW through the TOP and GREEN through the BOTTOM.', 'Every exit is exactly two squares wide. The shape must fit through that opening; a piece that is too wide at the edge cannot escape.'] },
-      { heading: '2 · SLIDE THE SHAPES', steps: ['Drag a piece in the direction you want it to travel. You can also focus a piece and use the arrow keys.', 'Pieces can slide up, down, left or right. They stop when another piece or the board edge blocks the way.', 'Pieces never rotate, jump over one another or push other pieces. You may move a piece back and forth to make room for another route.'] },
-      { heading: '3 · CLEAR THE MATCHING EXIT', steps: ['A piece only leaves when it moves outwards into its own colour exit: red left, blue right, yellow up or green down.', 'A piece touching an edge is not enough. Sliding along the edge or reaching the wrong exit will not clear it.', 'When a piece fits and enters its matching exit, it disappears automatically and its squares become free. Plan the order so the remaining shapes can reach their exits.'] }
+      { heading: '1 · READ THE GRID', steps: ['The board is eight squares wide and eight squares high. It now contains 23 pieces, including larger bars and multi-square shapes.', 'RED leaves through the LEFT edge, BLUE through the RIGHT edge, YELLOW through the TOP and GREEN through the BOTTOM.', 'Red, blue and yellow exits are two squares wide. The GREEN exit is three squares wide, allowing the larger green pieces to escape.'] },
+      { heading: '2 · SLIDE THE SHAPES', steps: ['Drag a piece in the direction you want it to travel. You can also focus a piece and use the arrow keys.', 'Pieces can slide up, down, left or right. They stop when another piece or the board edge blocks the way.', 'Pieces never rotate, jump over one another or push other pieces. The board is more congested, so clearances and move order matter.'] },
+      { heading: '3 · CLEAR THE MATCHING EXIT', steps: ['A piece only leaves when it moves outwards into its own colour exit: red left, blue right, yellow up or green down.', 'A piece touching an edge is not enough. Sliding along the edge or reaching the wrong exit will not clear it.', 'The whole edge of a shape that meets the exit must fit inside that colour opening. Plan the order so larger shapes have room to manoeuvre.'] }
     ],
-    win: 'Clear all 20 pieces through their matching two-square exits before the level timer expires.'
+    win: 'Clear all 23 pieces through their matching exits before the level timer expires.'
   },
   'gyul-hap': {
     objective: 'Navigate a three-level vault, collect both access sigils, activate the security relay and reach the inner sanctum.',
