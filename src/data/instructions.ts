@@ -153,10 +153,10 @@ export const gameInstructions: Record<string, { objective: string; controls: str
   },
   'cooperative-puzzle': {
     objective: 'Fit four five-square pentominoes into the 4 × 5 board without overlap.',
-    controls: 'Select a piece, then tap the board square where its top-left corner should go. Pieces cannot be rotated or reused.',
+    controls: 'Select a piece, then tap the board square matching its top-left occupied square. Pieces cannot be rotated or reused.',
     sections: [
       { heading: '1 · STUDY THE PIECES', steps: ['There are four different five-square pieces: I, P, F and U.', 'The target is a 4 × 5 rectangle containing 20 squares, so every square must be covered exactly once.'] },
-      { heading: '2 · FIT THE SILHOUETTE', steps: ['Select one piece from the piece rack.', 'Tap the top-left placement square. A placement is rejected if it goes outside the board or overlaps a piece already placed. You have three incorrect placements.', 'You may place the pieces in any order.'] }
+      { heading: '2 · FIT THE SILHOUETTE', steps: ['Select one piece from the piece rack.', 'Tap the square matching the piece’s top-left occupied square. A placement is rejected if it goes outside the board or overlaps a piece already placed. You have three incorrect placements.', 'You may place the pieces in any order.'] }
     ],
     win: 'Place all four pentominoes so they cover all 20 board squares exactly once.'
   },
