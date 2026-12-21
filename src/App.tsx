@@ -43,8 +43,8 @@ const RIVALS = ['Aster', 'Briar', 'Cedar', 'Dahlia', 'Ember', 'Flint', 'Hollis',
 type SavedProgress = { completed: number[]; stars: Record<number, number>; bestTimes: Record<number, number>; failedAttempts: Record<number, number>; campaignDeadline: number | null; campaignPausedAt?: number | null; campaignWarnings?: number[]; lives: number; chaptersRewarded: number[]; inPrison: boolean; prisonAttempted: boolean };
 const CAMPAIGN_TIME_SEC = 60 * 60;
 const LEADERBOARD_API = 'https://devils-plan-leaderboard.virogifts.workers.dev/api';
-// Temporary, private compensation claim. Remove after the player confirms redemption.
-const COMPENSATION_CODE = 'MALAGA-REPLAY-10-7KQ4-N9VX';
+// Temporary one-time compensation claim. Only the SHA-256 digest is shipped to clients.
+const COMPENSATION_CODE_SHA256 = '5fb1d510bd3116a8f0fa7e2f31dbe761bb337e196c37d6bc3a37616c3080f699';
 const getPlayerId = () => { try { let id=safeGet('devils-plan-player-id'); if(!id){id=crypto.randomUUID();safeSet('devils-plan-player-id',id);} return id; } catch { return crypto.randomUUID(); } };
 const formatClock = (seconds: number) => `${String(Math.floor(Math.max(0,seconds)/60)).padStart(2,'0')}:${String(Math.max(0,seconds)%60).padStart(2,'0')}`;
 const normaliseCampaignClock = (deadline: number | null) => typeof deadline === 'number' && Number.isFinite(deadline) ? deadline : null;
@@ -175,9 +175,11 @@ export default function App() {
     startNewCampaign();
     setGameOverReason('manual');setShowGameOver(true);
   }
-  function claimCompensation(){
+  async function claimCompensation(){
     if(safeGet(compensationFlag)===playerId){setCompensationClaimed(true);setCompensationMessage('Your 10 bonus lives have already been claimed.');return;}
-    if(compensationCode.trim().toUpperCase()!==COMPENSATION_CODE){setCompensationMessage('That claim code is not recognised.');return;}
+    const bytes=new TextEncoder().encode(compensationCode.trim().toUpperCase());
+    const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))).map(value=>value.toString(16).padStart(2,'0')).join('');
+    if(digest!==COMPENSATION_CODE_SHA256){setCompensationMessage('That claim code is not recognised.');return;}
     const previous=progressRef.current;
     const next={...previous,lives:previous.lives+10};
     progressRef.current=next;setProgress(next);safeSet('devils-plan-progress',JSON.stringify(next));void writeCampaign(next);
