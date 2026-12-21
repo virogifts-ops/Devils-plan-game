@@ -388,7 +388,7 @@ export const gameInstructions: Record<string, { objective: string; controls: str
       { heading: 'THE FINAL FOUR', steps: ['Stage 1: solve a four-digit reversal code using the digit sum and first/last digit relationship.', 'Stage 2: calculate the net fill rate after accounting for a constant leak, then find the total fill time.', 'Stage 3: use the polygon diagonal formula to find the number of sides.', 'Stage 4: count same-colour pairs and divide by all possible pairs.', 'You have three attempts in total across all four stages.'] }
     ],
     win: 'Clear all four stages to complete The Devil’s Plan.'
-  },,
+  },
   'the-heist': {
     objective: 'Steal both keycards, disable the security system and escape without being caught three times or running out of moves.',
     controls: 'Tap an adjacent square to move one step. Every move advances all guards along their patrol routes. Tap DISABLE SECURITY when you are standing on the console and have both keycards. Use RESTART HEIST to start again.',
