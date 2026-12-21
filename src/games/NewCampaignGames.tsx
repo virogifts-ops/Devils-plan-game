@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { SniperHoldem } from './SniperHoldem';
+import { MorrisGame } from './MorrisGame';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { PentominoGame } from './pentomino/PentominoGame';
 import { generateTrafficLight } from './traffic-light';
@@ -875,6 +876,7 @@ function DeductionGridGame({seed,onWin}:{seed:number;onWin:()=>void}){
 }
 
 export function NewCampaignGame({gameId,seed,difficulty=7,onWin,onLose}:Props) {
+ if(gameId==='nine-mens-morris')return <MorrisGame seed={seed} onWin={onWin} onLose={onLose}/>;
  if(gameId==='laying-grass')return <LayingGrassGame seed={seed} onWin={onWin}/>;
  if(gameId==='equation-traffic-light')return <EquationTrafficLightGame seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
  if(gameId==='hexagon')return <HexagonMemoryGame seed={seed} onWin={onWin} onLose={onLose}/>;
