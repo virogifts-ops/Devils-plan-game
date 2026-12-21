@@ -406,6 +406,17 @@ function makeColourBlockLayout(seed:number):ColourBlockPiece[] {
  }
  return layout;
 }
+function colourBlockOuterEdges(shape:string[]):string {
+ const edges:string[]=[];
+ for(let y=0;y<shape.length;y++)for(let x=0;x<shape[y].length;x++){
+  if(shape[y][x]!=='#')continue;
+  if(y===0||shape[y-1]?.[x]!=='#')edges.push(`M${x} ${y}h1`);
+  if(x===shape[y].length-1||shape[y][x+1]!=='#')edges.push(`M${x+1} ${y}v1`);
+  if(y===shape.length-1||shape[y+1]?.[x]!=='#')edges.push(`M${x+1} ${y+1}h-1`);
+  if(x===0||shape[y][x-1]!=='#')edges.push(`M${x} ${y+1}v-1`);
+ }
+ return edges.join(' ');
+}
 function ColourBlockJamGame({seed,onWin}:{seed:number;onWin:()=>void;onLose?:()=>void}) {
  const [pieces,setPieces]=useState<ColourBlockPiece[]>(()=>makeColourBlockLayout(seed));
  const [selected,setSelected]=useState('yellow-a');
@@ -500,7 +511,7 @@ function ColourBlockJamGame({seed,onWin}:{seed:number;onWin:()=>void;onLose?:()=
     const rows=p.shape.length,cols=Math.max(...p.shape.map(row=>row.length));
     return <button key={p.id} type="button" className={'cbj-piece '+(selected===p.id?'is-selected':'')} style={{left:(p.col/8*100)+'%',top:(p.row/8*100)+'%',width:(cols/8*100)+'%',height:(rows/8*100)+'%',touchAction:'none'}} onPointerDown={e=>pointerDown(e,p)} onPointerMove={pointerMove} onPointerUp={e=>finishDrag(e.pointerId)} onPointerCancel={e=>finishDrag(e.pointerId)} onKeyDown={e=>keyboardMove(e,p)} aria-label={p.name+' piece, '+p.shape.join('/')+' shape, row '+(p.row+1)+', column '+(p.col+1)+'. Use arrow keys to slide.'} aria-pressed={selected===p.id}>
      <svg className="cbj-piece-art" viewBox={'0 0 '+cols+' '+rows} preserveAspectRatio="none" aria-hidden="true">
-      {p.shape.flatMap((line,y)=>Array.from(line).flatMap((cell,x)=>cell==='#'?[<React.Fragment key={y+'-'+x}><rect className="cbj-shape-cell" x={x+.12} y={y+.12} width=".76" height=".76" rx=".10" fill={p.colour} stroke="#070c0a" strokeWidth=".16"/><rect x={x+.19} y={y+.19} width=".62" height=".62" rx=".06" fill="none" stroke="#ffffff" strokeOpacity=".68" strokeWidth=".035"/></React.Fragment>]:[]))}
+      {p.shape.flatMap((line,y)=>Array.from(line).flatMap((cell,x)=>cell==='#'?[<rect key={y+'-'+x} x={x} y={y} width="1" height="1" fill={p.colour}/ >]:[]))}<path d={colourBlockOuterEdges(p.shape)} fill="none" stroke="#070c0a" strokeWidth=".12" strokeLinejoin="round" strokeLinecap="round"/>
      </svg>
     </button>;
    })}
