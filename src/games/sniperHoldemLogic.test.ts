@@ -48,7 +48,8 @@ describe('Sniper Hold’em hand evaluator',()=>{
       const b=evaluate(deck.slice(6,12));
       const c=evaluate(deck.slice(12,18));
       expect(compare(a,a)).toBe(0);
-      expect(Math.sign(compare(a,b))).toBe(-Math.sign(compare(b,a)));
+      const ab=compare(a,b),ba=compare(b,a);
+      expect(ab===0?ba===0:ab===-ba).toBe(true);
       if(compare(a,b)>=0&&compare(b,c)>=0) expect(compare(a,c)).toBeGreaterThanOrEqual(0);
       expect(a.rank).toBeGreaterThanOrEqual(1);
       expect(a.rank).toBeLessThanOrEqual(7);
