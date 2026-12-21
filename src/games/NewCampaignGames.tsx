@@ -402,16 +402,16 @@ function LayingGrassGame({seed,onWin}:{seed:number;onWin:()=>void}) {
 function ColourBlockJamGame({onWin}:{onWin:()=>void;onLose?:()=>void}) {
  type Piece={id:string;name:string;colour:string;row:number;col:number;orientation:'h'|'v';targetSide:'LEFT'|'RIGHT'|'TOP'|'BOTTOM'};
  const initial:Piece[]=[
-  {id:'red',name:'RED',colour:'#bd625b',row:3,col:2,orientation:'h',targetSide:'LEFT'},
+  {id:'red',name:'RED',colour:'#bd625b',row:3,col:0,orientation:'h',targetSide:'RIGHT'},
   {id:'blue',name:'BLUE',colour:'#568fbd',row:0,col:1,orientation:'h',targetSide:'RIGHT'},
-  {id:'yellow',name:'GOLD',colour:'#c5a24f',row:1,col:4,orientation:'v',targetSide:'TOP'},
-  {id:'green',name:'GREEN',colour:'#639776',row:3,col:1,orientation:'v',targetSide:'BOTTOM'},
-  {id:'orange',name:'AMBER',colour:'#c77c48',row:0,col:3,orientation:'v',targetSide:'BOTTOM'},
-  {id:'cyan',name:'CYAN',colour:'#559e9c',row:2,col:2,orientation:'h',targetSide:'RIGHT'},
-  {id:'pink',name:'PINK',colour:'#b8799a',row:2,col:5,orientation:'v',targetSide:'TOP'},
-  {id:'teal',name:'TEAL',colour:'#668caa',row:4,col:3,orientation:'h',targetSide:'LEFT'},
-  {id:'brown',name:'BROWN',colour:'#92765b',row:4,col:0,orientation:'v',targetSide:'BOTTOM'},
-  {id:'purple',name:'PURPLE',colour:'#8874ad',row:5,col:1,orientation:'h',targetSide:'RIGHT'}
+  {id:'yellow',name:'GOLD',colour:'#c5a24f',row:2,col:2,orientation:'v',targetSide:'TOP'},
+  {id:'green',name:'GREEN',colour:'#639776',row:0,col:0,orientation:'v',targetSide:'BOTTOM'},
+  {id:'orange',name:'AMBER',colour:'#c77c48',row:2,col:3,orientation:'v',targetSide:'TOP'},
+  {id:'cyan',name:'CYAN',colour:'#559e9c',row:4,col:3,orientation:'h',targetSide:'RIGHT'},
+  {id:'pink',name:'PINK',colour:'#b8799a',row:3,col:5,orientation:'v',targetSide:'BOTTOM'},
+  {id:'teal',name:'TEAL',colour:'#668caa',row:4,col:1,orientation:'h',targetSide:'LEFT'},
+  {id:'brown',name:'BROWN',colour:'#92765b',row:5,col:0,orientation:'h',targetSide:'RIGHT'},
+  {id:'purple',name:'PURPLE',colour:'#8874ad',row:1,col:5,orientation:'v',targetSide:'TOP'}
  ];
  const [pieces,setPieces]=useState<Piece[]>(initial);
  const [selected,setSelected]=useState('yellow');
