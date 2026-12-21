@@ -4,12 +4,12 @@ export const COLOUR_BLOCK_SIZE=8;
 export const COLOUR_BLOCK_INITIAL_PIECES:ColourBlockPiece[]=[
  {id:'red-a',name:'RED',colour:'#ef5350',row:0,col:1,shape:['##'],targetSide:'LEFT'},
  {id:'blue-a',name:'BLUE',colour:'#42a5f5',row:0,col:5,shape:['##'],targetSide:'RIGHT'},
- {id:'yellow-a',name:'YELLOW',colour:'#ffd54f',row:1,col:3,shape:['##','#.'],targetSide:'TOP'},
- {id:'green-a',name:'GREEN',colour:'#66d18a',row:5,col:3,shape:['##','.#'],targetSide:'BOTTOM'},
+ {id:'yellow-a',name:'YELLOW',colour:'#ffd54f',row:1,col:3,shape:['##','##'],targetSide:'TOP'},
+ {id:'green-a',name:'GREEN',colour:'#66d18a',row:5,col:2,shape:['###'],targetSide:'BOTTOM'},
  {id:'red-b',name:'RED',colour:'#ef5350',row:3,col:1,shape:['#.','##'],targetSide:'LEFT'},
  {id:'blue-b',name:'BLUE',colour:'#42a5f5',row:3,col:6,shape:['#','#'],targetSide:'RIGHT'},
  {id:'yellow-b',name:'YELLOW',colour:'#ffd54f',row:2,col:2,shape:['#'],targetSide:'TOP'},
- {id:'green-b',name:'GREEN',colour:'#66d18a',row:4,col:4,shape:['##'],targetSide:'BOTTOM'},
+ {id:'green-b',name:'GREEN',colour:'#66d18a',row:4,col:4,shape:['##','.#'],targetSide:'BOTTOM'},
  {id:'red-c',name:'RED',colour:'#ef5350',row:6,col:1,shape:['##'],targetSide:'LEFT'},
  {id:'blue-c',name:'BLUE',colour:'#42a5f5',row:6,col:5,shape:['##'],targetSide:'RIGHT'},
  {id:'yellow-c',name:'YELLOW',colour:'#ffd54f',row:5,col:0,shape:['#'],targetSide:'TOP'},
@@ -21,9 +21,16 @@ export const COLOUR_BLOCK_INITIAL_PIECES:ColourBlockPiece[]=[
  {id:'red-e',name:'RED',colour:'#ef5350',row:2,col:5,shape:['#'],targetSide:'LEFT'},
  {id:'blue-e',name:'BLUE',colour:'#42a5f5',row:2,col:6,shape:['#'],targetSide:'RIGHT'},
  {id:'yellow-e',name:'YELLOW',colour:'#ffd54f',row:7,col:2,shape:['#'],targetSide:'TOP'},
- {id:'green-e',name:'GREEN',colour:'#66d18a',row:7,col:3,shape:['#'],targetSide:'BOTTOM'}
+ {id:'green-e',name:'GREEN',colour:'#66d18a',row:7,col:3,shape:['#'],targetSide:'BOTTOM'},
+ {id:'red-f',name:'RED',colour:'#ef5350',row:2,col:0,shape:['#'],targetSide:'LEFT'},
+ {id:'blue-f',name:'BLUE',colour:'#42a5f5',row:2,col:7,shape:['#','#'],targetSide:'RIGHT'},
+ {id:'green-f',name:'GREEN',colour:'#66d18a',row:6,col:0,shape:['#'],targetSide:'BOTTOM'}
 ];
 export type ColourBlockMoveResult={pieces:ColourBlockPiece[];moved:number;cleared:boolean};
+export type ColourBlockExit={start:number;end:number};
+export function getColourBlockExit(side:ColourBlockSide):ColourBlockExit{
+ return side==='BOTTOM'?{start:2,end:4}:side==='TOP'?{start:3,end:4}:{start:3,end:4};
+}
 export function pieceCells(piece:ColourBlockPiece,row=piece.row,col=piece.col){
  return piece.shape.flatMap((line,y)=>Array.from(line).flatMap((value,x)=>value==='#'?[{row:row+y,col:col+x}]:[]));
 }
@@ -47,11 +54,12 @@ function canStep(piece:ColourBlockPiece,dr:number,dc:number,pieces:ColourBlockPi
  return pieceCells(piece,piece.row+dr,piece.col+dc).every(cell=>cell.row>=0&&cell.col>=0&&cell.row<COLOUR_BLOCK_SIZE&&cell.col<COLOUR_BLOCK_SIZE&&!occupied.has(cell.row*COLOUR_BLOCK_SIZE+cell.col));
 }
 function reachesMatchingExit(piece:ColourBlockPiece,dr:number,dc:number):boolean{
- const cells=pieceCells(piece);
- if(piece.targetSide==='LEFT'&&dc<0){const edge=cells.filter(cell=>cell.col===0);return edge.length>0&&edge.every(cell=>cell.row>=3&&cell.row<=4);}
- if(piece.targetSide==='RIGHT'&&dc>0){const edge=cells.filter(cell=>cell.col===COLOUR_BLOCK_SIZE-1);return edge.length>0&&edge.every(cell=>cell.row>=3&&cell.row<=4);}
- if(piece.targetSide==='TOP'&&dr<0){const edge=cells.filter(cell=>cell.row===0);return edge.length>0&&edge.every(cell=>cell.col>=3&&cell.col<=4);}
- if(piece.targetSide==='BOTTOM'&&dr>0){const edge=cells.filter(cell=>cell.row===COLOUR_BLOCK_SIZE-1);return edge.length>0&&edge.every(cell=>cell.col>=3&&cell.col<=4);}
+ const cells=pieceCells(piece),opening=getColourBlockExit(piece.targetSide);
+ const fits=(values:number[])=>values.length>0&&values.every(value=>value>=opening.start&&value<=opening.end);
+ if(piece.targetSide==='LEFT'&&dc<0)return fits(cells.filter(cell=>cell.col===0).map(cell=>cell.row));
+ if(piece.targetSide==='RIGHT'&&dc>0)return fits(cells.filter(cell=>cell.col===COLOUR_BLOCK_SIZE-1).map(cell=>cell.row));
+ if(piece.targetSide==='TOP'&&dr<0)return fits(cells.filter(cell=>cell.row===0).map(cell=>cell.col));
+ if(piece.targetSide==='BOTTOM'&&dr>0)return fits(cells.filter(cell=>cell.row===COLOUR_BLOCK_SIZE-1).map(cell=>cell.col));
  return false;
 }
 export function slideColourBlockPiece(pieces:ColourBlockPiece[],id:string,dr:number,dc:number,steps=1):ColourBlockMoveResult{
