@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react';
 
-const POINTS = [[0,0],[3,0],[6,0],[6,3],[6,6],[3,6],[0,6],[0,3],[1,1],[3,1],[5,1],[5,3],[5,5],[3,5],[1,5],[1,3],[2,2],[3,2],[4,2],[4,3],[4,4],[3,4],[2,4],[2,3]] as const;
-const MILLS = [[0,1,2],[2,3,4],[4,5,6],[6,7,0],[8,9,10],[10,11,12],[12,13,14],[14,15,8],[16,17,18],[18,19,20],[20,21,22],[22,23,16],[1,9,17],[3,11,19],[5,13,21],[7,15,23]] as const;
-const NEIGHBOURS = POINTS.map((_,i)=>MILLS.flatMap(line=>line.includes(i)?line.filter(n=>n!==i&&Math.abs(line.indexOf(n)-line.indexOf(i))===1):[]).filter((n,j,a)=>a.indexOf(n)===j));
+const POINTS: [number,number][] = [[0,0],[3,0],[6,0],[6,3],[6,6],[3,6],[0,6],[0,3],[1,1],[3,1],[5,1],[5,3],[5,5],[3,5],[1,5],[1,3],[2,2],[3,2],[4,2],[4,3],[4,4],[3,4],[2,4],[2,3]];
+const MILLS: number[][] = [[0,1,2],[2,3,4],[4,5,6],[6,7,0],[8,9,10],[10,11,12],[12,13,14],[14,15,8],[16,17,18],[18,19,20],[20,21,22],[22,23,16],[1,9,17],[3,11,19],[5,13,21],[7,15,23]];
+const NEIGHBOURS: number[][] = POINTS.map((_,i)=>MILLS.flatMap(line=>line.includes(i)?line.filter(n=>n!==i&&Math.abs(line.indexOf(n)-line.indexOf(i))===1):[]).filter((n,j,a)=>a.indexOf(n)===j));
 type Piece = 'p'|'a'|null;
 type Counts = {p:number;a:number};
 
