@@ -135,10 +135,10 @@ export const gameInstructions: Record<string, { objective: string; controls: str
   },
   'count-the-cubes': {
     objective: 'Count every individual cube across a dense field of vertical stacks.',
-    controls: 'Inspect all stacks, add their heights and enter the grand total. You have one attempt.',
+    controls: 'Inspect all 25 stacks as the sculpture rotates, add their heights and enter the grand total within 90 seconds. You have one attempt.',
     sections: [
-      { heading: '1 · COUNT THE FIELD', steps: ['The board contains a 5 × 5 field of separate stacks.', 'Each stack contains between two and eight cubes. The stacks are deliberately varied.', 'Count each stack from bottom to top, keep a running subtotal and make sure you have included all 25 stacks.'] },
-      { heading: '2 · SUBMIT THE TOTAL', steps: ['Enter one whole-number total.', 'You have one attempt, so check your running total before submitting.'] }
+      { heading: '1 · COUNT THE FIELD', steps: ['The board contains a 5 × 5 field of separate stacks.', 'Each stack contains between three and seven cubes. The stacks are deliberately varied.', 'Count each stack from bottom to top, keep a running subtotal and make sure you have included all 25 stacks.'] },
+      { heading: '2 · SUBMIT THE TOTAL', steps: ['Enter one whole-number total.', 'You have 90 seconds and one attempt, so check your running total before submitting.'] }
     ],
     win: 'Submit the exact total number of cubes.'
   },
