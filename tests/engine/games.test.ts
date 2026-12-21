@@ -29,6 +29,16 @@ describe('campaign catalogue',()=>{
  it('contains 50 sequentially numbered levels and the current playable slice',()=>{expect(levels).toHaveLength(50);expect(levels.map(level=>level.id)).toEqual(Array.from({length:50},(_,i)=>i+1));expect(levels.filter(level=>level.status==='playable')).toHaveLength(50);expect(levels.find(level=>level.id===16)).toMatchObject({gameId:'knights-tour',status:'playable'});expect(levels.find(level=>level.id===18)).toMatchObject({gameId:'count-the-cubes',status:'playable'});expect(levels.find(level=>level.id===20)).toMatchObject({gameId:'balance-mancala',status:'playable'});expect(levels.find(level=>level.id===35)).toMatchObject({gameId:'equation-pyramid',status:'playable'});expect(levels.find(level=>level.id===37)).toMatchObject({gameId:'cooperative-puzzle',status:'playable'});expect(levels.find(level=>level.id===39)).toMatchObject({gameId:'magic-square-49',status:'playable'});const newIds=['knights-tour','count-the-cubes','equation-pyramid','cooperative-puzzle','magic-square-49'];expect(new Set(newIds).size).toBe(5);});
 });
 
+describe('final-table game variants',()=>{
+ it('creates the larger and harder native game boards',()=>{
+  const virus=virusGame.generate(4242,{npcCount:8,virusCount:2,statementsPerNpc:2});expect(virus.npcs).toHaveLength(8);expect(virus.npcs.filter(n=>n.role==='virus')).toHaveLength(2);
+  const scale=scaleGame.generate(4245,{coinCount:12,maxWeighings:3});expect(scale.coinCount).toBe(12);expect(scale.maxWeighings).toBe(3);
+  const secret=secretNumber.generate(4243,{min:1,max:100,maxGuesses:10});expect(secret.max).toBe(100);expect(secret.maxGuesses).toBe(10);
+  const wall=numberWall.generate(4246,{width:5});expect(wall.rows[0]).toHaveLength(5);
+  const mancala=balanceMancala.generate(4248,{stonesPerPit:5,aiDepth:2});expect(mancala.pits.slice(0,6)).toEqual([5,5,5,5,5,5]);expect(mancala.pits.slice(7,13)).toEqual([5,5,5,5,5,5]);
+ });
+});
+
 describe('seeded puzzle generation',()=>{
  it('is deterministic across all Chapter 1 modules',()=>{
   expect(fragmentsOfMemory.generate(4101,{size:4,previewMs:5000})).toEqual(fragmentsOfMemory.generate(4101,{size:4,previewMs:5000}));
