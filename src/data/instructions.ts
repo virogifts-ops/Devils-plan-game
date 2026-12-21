@@ -295,7 +295,7 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     controls: 'Solve the column additions and carries, then enter the numerical value represented by the result word.',
     sections: [
       { heading: '1 · RESPECT THE DIGITS', steps: ['Each letter represents one digit from 0 to 9.', 'Different letters must have different digits. A leading letter cannot be zero.'] },
-      { heading: '2 · USE THE CARRIES', steps: ['Work from the units column towards the left, keeping track of any carry into the next column.', 'Use the carries to constrain the digits from right to left. The harder final-table version uses TWO + TWO = FOUR.', 'Enter the numerical value of the result word only.'] }
+      { heading: '2 · USE THE CARRIES', steps: ['Work from the units column towards the left, keeping track of any carry into the next column.', 'Use the carries to constrain the digits from right to left. The harder final-table version uses BASE + BALL = GAMES.', 'Enter the numerical value of the result word only.'] }
     ],
     win: 'Enter the exact numerical value of the result word.'
   },
