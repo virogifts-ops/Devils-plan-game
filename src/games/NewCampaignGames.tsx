@@ -26,7 +26,7 @@ function TheHeist({seed,difficulty=6,onWin,onLose}:{seed:number;difficulty?:numb
    rotate([16,17,18,25,32,31,30,23]),
    rotate([10,11,12,19,26,33,32,25]),
   ];
-  if(difficulty>=10)routes.push(rotate([3,4,5,12,19,18,17,10]));
+  if(difficulty>=10)routes.push(rotate([11,12,19,26,33,32,25,18]));
   return routes;
  },[seed,difficulty]);
  const [player,setPlayer]=useState(start);
@@ -56,9 +56,10 @@ function TheHeist({seed,difficulty=6,onWin,onLose}:{seed:number;difficulty?:numb
    setMessage(`Keycard ${nextKeys.length}/2 secured. ${nextKeys.length===2?'Both cards collected — find the security console.':'Find the second keycard.'}`);
   }else setMessage(`Move ${nextTurn}/${moveLimit}. Guards have advanced. Plan around their next positions.`);
   if(nextPlayer===exit){
-   if(keys.length===2&&securityOff){setMessage('You escaped with both keycards and disabled security. Heist complete.');setFinished(true);onWin();}
+   if(keys.length===2&&securityOff){setMessage('You escaped with both keycards and disabled security. Heist complete.');setFinished(true);onWin();return true;}
    else setMessage(`The exit is locked. ${keys.length<2?'You still need both keycards.':'You must disable the security system first.'}`);
   }
+  if(nextTurn>=moveLimit){setMessage('Move limit reached. The heist has failed.');setFinished(true);onLose?.();}
   return true;
  }
  function move(cell:number){
@@ -79,10 +80,10 @@ function TheHeist({seed,difficulty=6,onWin,onLose}:{seed:number;difficulty?:numb
   setPlayer(start);setGuards(patrols.map(route=>route[0]));setTurn(0);setKeys([]);setSecurityOff(false);setAlarms(0);setFinished(false);
   setMessage('Heist reset. Watch the guard patrols before making your first move.');
  }
- const wallCells=new Set([0,1,2,3,4,7,14,21,28,35, 13,20,27,34]);
+ const wallCells=new Set([1,3,15,29,45,47]);
  return <>
   <div className="panel-intro"><strong>THE HEIST</strong><span> · {difficulty>=10?'ADVANCED SECURITY':'SECURITY FACILITY'}</span></div>
-  <p className="instruction">Steal both keycards, reach the console at F2 and disable security. Then escape through the exit at G7. Every move advances every guard one step along its patrol. A guard catching you raises the alarm; three detections end the heist.</p>
+  <p className="instruction">Steal both keycards, reach the console at D2 and disable security. Then escape through the exit at G7. Every move advances every guard one step along its patrol. A guard catching you raises the alarm; three detections end the heist.</p>
   <div style={{display:'flex',justifyContent:'space-between',gap:8,flexWrap:'wrap',margin:'12px 0',fontSize:12,fontWeight:800,letterSpacing:'.04em'}}>
    <span>KEYCARDS {keys.length}/2</span><span>ALARMS {alarms}/{alarmLimit}</span><span>MOVES {turn}/{moveLimit}</span><span>{securityOff?'SECURITY OFF':'SECURITY ON'}</span>
   </div>
