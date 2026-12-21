@@ -319,14 +319,14 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     win: 'Clear all three stages before using all three attempts or running out of time.'
   },
   'bagh-chal': {
-    objective: 'Move the tiger to its only unoccupied neighbouring point in a simplified Bagh-Chal position.',
-    controls: 'Tap the one neighbouring board point that is not occupied by a goat. You have three attempts.',
+    objective: 'Guide the tiger from the centre to the board edge in two legal moves.',
+    controls: 'Tap the square where the tiger should move next. The board updates after the first correct move. You have three mistakes.',
     sections: [
-      { heading: '1 · THE TIGER', steps: ['The tiger is at C3.', 'It may move one square horizontally, vertically or diagonally.', 'It cannot move onto a point occupied by a goat.'] },
-      { heading: '2 · BLOCKED POINTS', steps: ['Goats occupy B2, B3, B4, C2, C4, D2 and D4.', 'Check all eight adjacent coordinates around C3. Exactly one is not occupied.'] }
+      { heading: '1 · THE FIRST MOVE', steps: ['The tiger starts at C3.', 'It may move one point horizontally, vertically or diagonally.', 'Goats occupy B2, B3, B4, C2, C4, D2 and D4. Find the only legal first move.'] },
+      { heading: '2 · ESCAPE TO THE EDGE', steps: ['After the first move, the tiger is at D3.', 'Goats also block E2 and E4. Find the open adjacent point on the board edge.', 'Do not move back to the previous square.'] }
     ],
-    win: 'Move the tiger to D3.'
-  },
+    win: 'Move from C3 to D3, then from D3 to the edge at E3.'
+  }
   'halloween-monster': {
     objective: 'Maximise potion production while using every ingredient no more than once.',
     controls: 'Enter how many cures, shields, fire potions and frost wards you plan to brew, then press BREW POTION PLAN. The app checks the ingredient limits. You have three plans.',
