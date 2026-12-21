@@ -255,8 +255,8 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     win: 'Submit the category with the higher probability.'
   },
   'equation-traffic-light': {
-    objective: 'Deduce the three different whole-number values represented by the traffic-light colours, then multiply them.',
-    controls: 'Use the three equations to solve RED, AMBER and GREEN. Enter their product as a whole number and press SUBMIT.',
+    objective: 'Deduce the three different whole-number values represented by the traffic-light colours.',
+    controls: 'Use the three equations to solve RED, AMBER and GREEN. Enter one digit for each colour, then press CHECK SIGNALS.',
     sections: [
       { heading: '1 · SOLVE THE EQUATIONS', steps: ['The same colour always represents the same number.', 'All three values are whole numbers from 1 to 9, and no two colours have the same value.', 'The first equation contains RED twice, so halve its total to find RED.'] },
       { heading: '2 · FIND THE PRODUCT', steps: ['Substitute RED into the second equation to find AMBER.', 'Use the third equation to find GREEN.', 'Multiply all three values. Enter the product, not the three values separately.'] }
@@ -292,7 +292,7 @@ export const gameInstructions: Record<string, { objective: string; controls: str
   },
   'weight-of-words': {
     objective: 'Solve the cryptarithm shown in the current trial, where each letter represents a different digit.',
-    controls: 'Solve the column additions and carries, then enter the numerical value represented by the result word.',
+    controls: 'Assign a different digit to every letter in the displayed addition. Enter each letter’s digit, then press CHECK EQUATION.',
     sections: [
       { heading: '1 · RESPECT THE DIGITS', steps: ['Each letter represents one digit from 0 to 9.', 'Different letters must have different digits. A leading letter cannot be zero.'] },
       { heading: '2 · USE THE CARRIES', steps: ['Work from the units column towards the left, keeping track of any carry into the next column.', 'Use the carries to constrain the digits from right to left. The harder final-table version uses BASE + BALL = GAMES.', 'Enter the numerical value of the result word only.'] }
