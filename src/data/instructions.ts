@@ -273,14 +273,14 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     ],
     win: 'Submit the correct value for every colour shown.'
   },
-  'card-janggi': {
-    objective: 'Find the minimum number of rook moves needed to capture the opposing general.',
-    controls: 'Tap a square to move the rook along a clear horizontal or vertical line. Use UNDO LAST MOVE to reverse a move. Capture the general in exactly three moves.',
+  'knights-route': {
+    objective: 'Find the minimum number of knight moves needed to reach the destination.',
+    controls: 'Tap a square to move the knight in a legal L-shape. Use UNDO MOVE to reverse your last move or RESET ROUTE to start again. Enter the minimum number of moves and press CHECK MINIMUM.',
     sections: [
-      { heading: '1 · ROOK MOVEMENT', steps: ['A rook may move any number of clear squares horizontally or vertically.', 'It cannot jump over another piece. The friendly piece on C5 blocks the direct route along column C.'] },
-      { heading: '2 · PLAN THE CAPTURE', steps: ['Move to a different column to get around the blocker.', 'Travel up that clear column, then move back across to the general.', 'Count each straight-line move as one.'] }
+      { heading: '1 · KNIGHT MOVEMENT', steps: ['A knight moves exactly two squares horizontally and one vertically, or two vertically and one horizontally.', 'The knight can jump over other pieces, but it cannot land on a blocked square.', 'Only the starting square, destination and blocked squares are marked on the board.'] },
+      { heading: '2 · FIND THE SHORTEST ROUTE', steps: ['Move the knight yourself by tapping the square where it should land.', 'You may undo moves or reset the route while exploring.', 'Work out the fewest legal moves from the start to the destination, then enter that number.'] }
     ],
-    win: 'Capture the general in exactly three legal rook moves.'
+    win: 'Enter the correct minimum number of legal knight moves.'
   },
   'hall-of-mirrors': {
     objective: 'Work out where to place the second mirror so the beam is reflected left along the top row and exits through the left side.',
