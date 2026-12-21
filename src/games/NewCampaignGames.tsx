@@ -17,24 +17,43 @@ function KnightTour({seed,onWin}:{seed:number;onWin:()=>void}) {
  function tap(i:number){if(path.length===target)return;if(path.includes(i)){setMessage('That square has already been visited.');return;}if(!valid(path[path.length-1],i)){setMessage('A knight moves two squares one way and one square sideways.');return;}const next=[...path,i];setPath(next);if(next.length===target){setMessage(`Challenge complete! You reached ${target} squares.`);onWin();}else if(stuck(next))setMessage(`${next.length} of ${target} squares visited, and the knight has no legal move left. Press UNDO to step back.`);else setMessage(`${next.length} of ${target} squares visited. Keep going.`);}
  return <><p className="instruction">Move like a chess knight: two squares in one direction, then one at a right angle. Visit all 25 squares exactly once. Each square is labelled A–Y; the small corner number shows the move order.</p><div style={{display:'grid',gridTemplateColumns:'repeat(5,minmax(0,1fr))',gap:5,maxWidth:390,margin:'18px auto'}}>{Array.from({length:25},(_,i)=><button key={i} onClick={()=>tap(i)} disabled={path.includes(i)} style={{aspectRatio:'1',borderRadius:8,border:'1px solid #68736c',background:path.includes(i)?'#829c84':(Math.floor(i/5)+i%5)%2?'#293a34':'#40534a',color:'#fff',fontWeight:700,fontSize:17,position:'relative'}}><span>{String.fromCharCode(65+i)}</span>{path.includes(i)&&<small style={{position:'absolute',top:3,right:5,fontSize:10,lineHeight:1,background:'#17251e',color:'#fff',borderRadius:8,padding:'3px 5px'}}>{path.indexOf(i)+1}</small>}</button>)}</div><p className="instruction" aria-live="polite">{message}</p><p className="instruction">{path.length}/{target} visited</p><button className="subtle-button" onClick={undo} disabled={path.length<=1||path.length===target}>UNDO LAST MOVE</button></>;
 }
-function TreasureIsland({difficulty=6,onWin}:{difficulty?:number;onWin:()=>void}) {
- const reefs=useMemo(()=>new Set((difficulty>=10?[1,9,12,13,16,23]:[1,6,8,18])),[difficulty]);
- const target=difficulty>=10?10:8;
+function TreasureIsland({seed,difficulty=6,onWin}:{seed:number;difficulty?:number;onWin:()=>void}) {
+ const side=difficulty>=10?8:7,finish=side*side-1;
+ const puzzle=useMemo(()=>{
+  const random=rngFor(seed+7919+difficulty*101);
+  const shortest=(reefs:Set<number>)=>{
+   const queue:[[number,number]]=[[0,0]],seen=new Set([0]);
+   while(queue.length){const [cell,dist]=queue.shift()!;if(cell===finish)return dist;
+    for(const next of [cell-side,cell+side,cell%side?cell-1:-1,cell%side<side-1?cell+1:-1]){
+     if(next<0||next>finish||reefs.has(next)||seen.has(next))continue;
+     seen.add(next);queue.push([next,dist+1]);
+    }
+   }return Infinity;
+  };
+  for(let attempt=0;attempt<1200;attempt++){
+   const reefs=new Set<number>();
+   for(let i=1;i<finish;i++)if(random()<(difficulty>=10?0.34:0.29))reefs.add(i);
+   const target=shortest(reefs);
+   if(target>=(difficulty>=10?18:13)&&target<=(difficulty>=10?28:22))return {reefs,target};
+  }
+  return {reefs:new Set<number>([1,2,4,5,7,9,10,12,14,15,17,19,20,22,24,26,28,30,32,34,36,38,40,42,44,46]),target:12};
+ },[seed,difficulty,finish,side]);
+ const {reefs,target}=puzzle;
  const [path,setPath]=useState<number[]>([0]);
- const [message,setMessage]=useState('Start at A1. Move one square at a time, avoid every reef, and reach E5 by the shortest route.');
+ const [message,setMessage]=useState('Find the hidden route from the start to the treasure. Reefs block your way.');
  function move(cell:number){
-  const last=path[path.length-1],r=Math.floor(last/5),c=last%5,nr=Math.floor(cell/5),nc=cell%5;
+  const last=path[path.length-1],r=Math.floor(last/side),c=last%side,nr=Math.floor(cell/side),nc=cell%side;
   if(Math.abs(r-nr)+Math.abs(c-nc)!==1){setMessage('You can move only one square up, down, left or right.');return;}
-  if(reefs.has(cell)){setMessage('That square is a reef. Find another route.');return;}
-  if(path.includes(cell)){setMessage('You cannot revisit a square. Use UNDO to change your route.');return;}
+  if(reefs.has(cell)){setMessage('Reef! That route is blocked.');return;}
+  if(path.includes(cell)){setMessage('No retracing your steps. Undo to change your route.');return;}
   const next=[...path,cell];setPath(next);
-  if(cell===24){if(next.length-1===target){setMessage(`Perfect route. You reached the treasure in exactly ${target} moves.`);onWin();}else setMessage(`You reached the treasure in ${next.length-1} moves. The shortest route is ${target}. Undo moves and find a shorter path.`);}
-  else setMessage(`${next.length-1} moves taken. ${target-(next.length-1)} moves remain on the shortest route.`);
+  if(cell===finish){if(next.length-1===target){setMessage('You found the shortest route to the treasure!');onWin();}
+   else setMessage(`You reached the treasure in ${next.length-1} moves. The shortest route is ${target}. Undo and find the more efficient route.`);}
+  else setMessage(`${next.length-1} moves used. Find the shortest route without stepping on a reef.`);
  }
- function undo(){if(path.length>1)setPath(p=>p.slice(0,-1));setMessage('Last move undone. Continue from your previous square.');}
- return <><p className="instruction">Navigate from A1 to E5. Tap only an adjacent square. Avoid the reefs and reach the treasure in exactly {target} moves — the shortest safe route.</p><div style={{display:'grid',gridTemplateColumns:'repeat(5,minmax(0,1fr))',gap:5,maxWidth:360,margin:'16px auto'}}>{Array.from({length:25},(_,i)=>{const row=4-Math.floor(i/5),col=i%5,cell=row*5+col,visited=path.includes(cell),isReef=reefs.has(cell),isStart=cell===0,isEnd=cell===24;return <button key={cell} onClick={()=>move(cell)} disabled={isReef||visited||path[path.length-1]===24} aria-label={` ${String.fromCharCode(65+col)}${row+1}`} style={{aspectRatio:'1',minWidth:0,borderRadius:6,border:'1px solid #75877a',background:isReef?'#15191a':visited?'#91a68e':isStart?'#b7c5ad':isEnd?'#c5a66d':'#34463d',color:visited||isStart||isEnd?'#17231b':'#fff',fontWeight:800,fontSize:13}}>{isReef?'✕':isStart?'START':isEnd?'TREASURE':visited?String(path.indexOf(cell)+1):`${String.fromCharCode(65+col)}${row+1}`}</button>;})}</div><p className="instruction" aria-live="polite">{message}</p><p className="instruction">MOVES {path.length-1}/{target} · CURRENT POSITION {String.fromCharCode(65+path[path.length-1]%5)}{Math.floor(path[path.length-1]/5)+1}</p><button className="subtle-button" onClick={undo} disabled={path.length<=1}>UNDO LAST MOVE</button></>;
+ function undo(){if(path.length>1)setPath(p=>p.slice(0,-1));setMessage('Last move undone. Try a different route.');}
+ return <><p className="instruction">Navigate from A1 to ${String.fromCharCode(64+side)}${side}. Move one square at a time, avoid the reefs and reach the treasure using exactly the minimum number of moves. The reef layout changes every time.</p><div style={{display:'grid',gridTemplateColumns:`repeat(${side},minmax(0,1fr))`,gap:3,maxWidth:420,margin:'14px auto'}}>{Array.from({length:side*side},(_,i)=>{const row=side-1-Math.floor(i/side),col=i%side,cell=row*side+col,visited=path.includes(cell),isReef=reefs.has(cell),isStart=cell===0,isEnd=cell===finish;return <button key={cell} onClick={()=>move(cell)} disabled={isReef||visited||path[path.length-1]===finish} aria-label={`${String.fromCharCode(65+col)}${row+1}`} style={{aspectRatio:'1',minWidth:0,padding:0,borderRadius:5,border:'1px solid #75877a',background:isReef?'#15191a':visited?'#91a68e':isStart?'#b7c5ad':isEnd?'#c5a66d':'#34463d',color:visited||isStart||isEnd?'#17231b':'#fff',fontWeight:800,fontSize:side===8?9:10}}>{isReef?'✕':isStart?'START':isEnd?'TREASURE':visited?String(path.indexOf(cell)+1):''}</button>;})}</div><p className="instruction" aria-live="polite">{message}</p><p className="instruction">MOVES {path.length-1} · CURRENT POSITION {String.fromCharCode(65+path[path.length-1]%side)}{Math.floor(path[path.length-1]/side)+1} · SHORTEST ROUTE {target}</p><button className="subtle-button" onClick={undo} disabled={path.length<=1||path[path.length-1]===finish}>UNDO LAST MOVE</button></>;
 }
-
 function CountCubes({seed,difficulty=7,onWin,onLose}:{seed:number;difficulty?:number;onWin:()=>void;onLose?:()=>void}) {
  // A genuine 3D block sculpture: the full volume exists, but perspective hides
  // many of its cubes. Rotation lets the player inspect the sculpture from all sides.
@@ -493,7 +512,7 @@ export function NewCampaignGame({gameId,seed,difficulty=7,onWin,onLose}:Props) {
  if(gameId==='big-or-small')return <BigSmallGame onWin={onWin} onLose={onLose}/>;
  if(gameId==='card-janggi')return <CardJanggiGame onWin={onWin} onLose={onLose}/>;
  if(gameId==='gyul-hap')return <GyulHapGame onWin={onWin} onLose={onLose}/>;
- if(gameId==='treasure-island')return <TreasureIsland difficulty={difficulty} onWin={onWin}/>;
+ if(gameId==='treasure-island')return <TreasureIsland seed={seed} difficulty={difficulty} onWin={onWin}/>;
  if(gameId==='count-the-cubes')return <CountCubes seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
  if(gameId==='cooperative-puzzle')return <PentominoGame seed={seed} difficulty={difficulty} onWin={onWin}/>;
  if(gameId==='equation-pyramid')return <EquationPyramid seed={seed} onWin={onWin} onLose={onLose}/>;
