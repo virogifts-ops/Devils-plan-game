@@ -287,20 +287,21 @@ function LieDetectorGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
 
 
 function BaghChalGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
- const goats=new Set([6,11,16,7,17,8,18,9,19]);
- const [tiger,setTiger]=useState(12);const [stage,setStage]=useState(0);const [mistakes,setMistakes]=useState(0);
- const [message,setMessage]=useState('Find the tiger’s first move out of C3, then guide it to the board edge.');
- function choose(cell:number){
-  if(cell===tiger||mistakes>=3||stage>=2)return;
-  const r=Math.floor(tiger/5),c=tiger%5,nr=Math.floor(cell/5),nc=cell%5;
-  const adjacent=Math.abs(r-nr)<=1&&Math.abs(c-nc)<=1&&(r!==nr||c!==nc);
-  if(!adjacent||goats.has(cell)){const n=mistakes+1;setMistakes(n);setMessage(n>=3?'The goats have trapped the tiger.':'That point is blocked or not adjacent. Check the legal neighbouring points.');if(n>=3)onLose?.();return;}
-  const expected=stage===0?13:14;
-  if(cell!==expected){const n=mistakes+1;setMistakes(n);setMessage(n>=3?'The tiger failed to find the escape route.':'That is a legal move, but it does not lead to the shortest escape. Try another route.');if(n>=3)onLose?.();return;}
-  if(stage===0){setTiger(13);setStage(1);setMessage('Good. The tiger is at D3. Now find the only open point on the board edge.');return;}
-  setTiger(14);setStage(2);setMessage('The tiger reaches E3 and escapes. Both moves are correct.');onWin();
+ const tigerStart=12,escape=24,goats=new Set([2,5,8,9,10,13,17,18,19]);
+ const [path,setPath]=useState<number[]>([tigerStart]);
+ const [message,setMessage]=useState('Find a safe route from C3 to E5 in exactly four moves. The tiger may move one point in any direction.');
+ function move(cell:number){
+  if(cell===path[path.length-1]||goats.has(cell)||path.includes(cell))return;
+  const last=path[path.length-1],dr=Math.abs(Math.floor(cell/5)-Math.floor(last/5)),dc=Math.abs(cell%5-last%5);
+  if(Math.max(dr,dc)!==1){setMessage('A tiger moves one connected point at a time, horizontally, vertically or diagonally.');return;}
+  const next=[...path,cell],moves=next.length-1;setPath(next);
+  if(cell===escape){if(moves===4){setMessage('Escape complete. You reached E5 in the minimum four moves.');onWin();}else setMessage('You reached the edge, but not in the required four-move route. Undo and try again.');}
+  else if(moves===4)setMessage('Four moves used, but the tiger has not reached E5. Undo one or more moves and find a better route.');
+  else setMessage(`Move ${moves}/4. The tiger is now at ${String.fromCharCode(65+cell%5)}${Math.floor(cell/5)+1}. Keep the escape route open.`);
  }
- return <><p className="instruction">Move the tiger from C3 to the edge in exactly two moves. It may move one point horizontally, vertically or diagonally. Goats block occupied points. You have three mistakes.</p><div style={{display:'grid',gridTemplateColumns:'repeat(5,minmax(0,1fr))',gap:4,width:'min(100%,340px)',margin:'18px auto'}}>{Array.from({length:25},(_,i)=>{const row=4-Math.floor(i/5),col=i%5,cell=row*5+col,isTiger=cell===tiger,isGoat=goats.has(cell);return <button key={cell} onClick={()=>choose(cell)} disabled={isTiger||mistakes>=3||stage>=2} aria-label={`${String.fromCharCode(65+col)}${row+1}${isGoat?', goat':''}`} style={{aspectRatio:'1',minWidth:0,borderRadius:5,border:'1px solid #75877a',background:isTiger?'#c6a96a':isGoat?'#34483b':'#202c26',color:'#fff',fontWeight:800,fontSize:13}}>{isTiger?'TIGER':isGoat?'GOAT':`${String.fromCharCode(65+col)}${row+1}`}</button>;})}</div><p className="instruction" aria-live="polite">{message} · ESCAPE MOVES {stage}/2 · WRONG MOVES {mistakes}/3</p></>;
+ function undo(){if(path.length>1)setPath(v=>v.slice(0,-1));setMessage('Last move undone. Reconsider the route to E5.');}
+ function reset(){setPath([tigerStart]);setMessage('Route reset. Find a safe four-move escape from C3 to E5.');}
+ return <><p className="instruction">Move the tiger from C3 to E5 in exactly four moves. It can move one point horizontally, vertically or diagonally. Goats block the marked points, and the tiger cannot revisit a square. Several first moves are possible, but only one route reaches the exit in four moves.</p><div style={{display:'grid',gridTemplateColumns:'repeat(5,minmax(0,1fr))',gap:4,width:'min(100%,340px)',margin:'18px auto'}}>{Array.from({length:25},(_,i)=>{const row=4-Math.floor(i/5),col=i%5,cell=row*5+col,isTiger=path[path.length-1]===cell,isGoat=goats.has(cell),isGoal=cell===escape,visited=path.includes(cell);return <button key={cell} onClick={()=>move(cell)} disabled={isTiger||isGoat||visited||path.length-1>=4||path[path.length-1]===escape} aria-label={`${String.fromCharCode(65+col)}${row+1}${isGoat?', goat':''}`} style={{aspectRatio:'1',minWidth:0,borderRadius:5,border:visited?'1px solid #d0c17c':'1px solid #75877a',background:isTiger?'#c6a96a':isGoat?'#34483b':visited?'#66856d':isGoal?'#b99d61':'#202c26',color:'#fff',fontWeight:800,fontSize:13}}>{isTiger?'TIGER':isGoat?'GOAT':isGoal?'EXIT':visited?String(path.indexOf(cell)+1):`${String.fromCharCode(65+col)}${row+1}`}</button>;})}</div><p className="instruction" aria-live="polite">{message}</p><p className="instruction">MOVES {path.length-1}/4 · CURRENT POSITION {String.fromCharCode(65+path[path.length-1]%5)}{Math.floor(path[path.length-1]/5)+1}</p><button className="subtle-button" onClick={undo} disabled={path.length<=1||path[path.length-1]===escape}>UNDO LAST MOVE</button><button className="subtle-button" onClick={reset} disabled={path.length<=1||path[path.length-1]===escape}>RESET ROUTE</button></>;
 }
 
 function ChapterThreeGame({gameId,seed,difficulty=7,onWin,onLose}:{gameId:string;seed:number;difficulty?:number;onWin:()=>void;onLose?:()=>void}) {
