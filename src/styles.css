@@ -538,3 +538,17 @@ body{touch-action:pan-y}
 .pento-mini i{width:9px;height:9px}
 .pento-mini i.on{background:#d9d2c4;border-radius:1px}
 .pento-actions{display:flex;justify-content:center;gap:24px;margin-top:10px}
+
+/* Habitat Logic: present one animal at a time to keep the puzzle readable. */
+.zoo-clues summary{color:var(--gold);font:10px 'DM Mono';letter-spacing:1px;cursor:pointer;list-style:none}
+.zoo-clues summary::-webkit-details-marker{display:none}
+.zoo-clues summary:after{content:' +';font-size:14px}
+.zoo-clues[open] summary:after{content:' −'}
+.zoo-single-animal{display:grid;gap:18px;margin:16px auto;padding:20px;max-width:520px;border-radius:10px}
+.zoo-single-animal .zoo-animal-info{min-width:0;text-align:center;justify-items:center}
+.zoo-single-animal .zoo-animal-info small{color:#a9b7a8;font:10px 'DM Mono';letter-spacing:1px}
+.zoo-single-animal .zoo-animal-info strong{font-size:24px}
+.zoo-single-options{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px!important}
+.zoo-single-options button{padding:14px 5px;font-size:10px}
+.zoo-step-controls{display:flex!important;justify-content:space-between!important;gap:10px!important}
+.zoo-step-controls button{flex:1;padding:12px 8px}
