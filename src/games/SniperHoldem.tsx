@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 
-type HandRank = { rank:number; label:string; top:number; kickers:number[]; name:string };
+import { compare, evaluate, keyOf, type HandRank } from './sniperHoldemLogic';
 type Player = { id:number; name:string; chips:number; cards:number[]; folded:boolean; safe:boolean };
 type Round = { players:Player[]; board:number[]; pot:number; street:1|2; hand:number; first:number; phase:'bet1'|'bet2'|'snipe'|'result'|'over'; userSnipe:string; snipes:string[]; message:string; lastWinner?:string; lastHand?:string };
 const names=['YOU','ASTER','BRIAR','CEDAR'];
