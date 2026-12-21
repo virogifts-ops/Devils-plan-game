@@ -60,7 +60,6 @@ export function SniperHoldem({seed,onWin,onLose}:{seed:number;onWin:()=>void;onL
  const currentHand=me.cards.length?evaluate([...me.cards,...game.board]):null;
  const nextHand=()=>{
   if(finished)return;
-  if(game.hand>=18){const sorted=[...game.players].sort((a,b)=>b.chips-a.chips);const won=sorted[0].id===0;setFinished(true);setGame(g=>({...g,phase:'over',message:won?'You finish the 18-hand match with the most chips. Victory!':'The 18 hands are over. A rival finishes with more chips.'}));if(won)onWin();else onLose?.();return;}
   const reached=game.players.some(p=>p.chips>=75);
   if(reached){
    const safePlayers=game.players.filter(p=>p.chips>=75);
@@ -71,6 +70,7 @@ export function SniperHoldem({seed,onWin,onLose}:{seed:number;onWin:()=>void;onL
    if(updated.filter(p=>!p.safe).length===1){const winner=updated.find(p=>!p.safe);if(winner?.id===0){setFinished(true);onWin();}else{setFinished(true);onLose?.();}setGame(g=>({...g,players:updated,phase:'over',message:'Only one player remains at the table.'}));return;}
    const next=freshRound(seed+game.hand,game.hand+1,updated);setHistory(h=>[...h.slice(-4),game.message]);setGame(next);return;
   }
+  if(game.hand>=18){const sorted=[...game.players].sort((a,b)=>b.chips-a.chips);const won=sorted[0].id===0;setFinished(true);setGame(g=>({...g,phase:'over',message:won?'You finish the 18-hand match with the most chips. Victory!':'The 18 hands are over. A rival finishes with more chips.'}));if(won)onWin();else onLose?.();return;}
   const live=game.players.filter(p=>!p.safe&&p.chips>0);
   if(live.length<=1){setFinished(true);setGame(g=>({...g,phase:'over',message:live[0]?.id===0?'You are the last player standing.':'You have been eliminated from the table.'}));if(live[0]?.id===0)onWin();else onLose?.();return;}
   const next=freshRound(seed+game.hand,game.hand+1,game.players);
@@ -91,7 +91,7 @@ export function SniperHoldem({seed,onWin,onLose}:{seed:number;onWin:()=>void;onL
   players=players.map(p=>{
    if(p.id===0||p.safe||!p.cards.length||p.folded)return p;
    const strength=aiStrength(p,game.board);
-   if(choice==='fold'&&strength<7.4)return {...p,folded:true};
+   if(choice==='fold'&&strength<3.4)return {...p,folded:true};
    const cap=Math.min(p.chips,Math.max(1,userPut||1));
    if(strength<4.4&&userPut>1)return {...p,folded:true};
    const contribution=Math.min(cap,Math.max(1,userPut||1));
@@ -128,7 +128,8 @@ export function SniperHoldem({seed,onWin,onLose}:{seed:number;onWin:()=>void;onL
  const chooseSnipe=(value:string)=>{
   if(game.phase!=='snipe')return;
   const players=game.players.map(p=>({...p}));
-  const aiSnipes=players.filter(p=>p.id!==0&&!p.folded&&!p.safe&&p.cards.length).filter(p=>aiStrength(p,game.board)>7.5).map(p=>{const h=evaluate([...p.cards,...game.board]);return keyOf(h);});
+  const boardThreat=evaluate(game.board);
+  const aiSnipes=players.filter(p=>p.id!==0&&!p.folded&&!p.safe&&p.cards.length).filter(p=>aiStrength(p,game.board)>7.5&&boardThreat.rank>=2).map(()=>keyOf(boardThreat));
   const snipes=[...(value?[value]:[]),...aiSnipes];
   const resolved=resolveRound(game,players,game.pot,snipes);
   setGame({...resolved,snipes,message:resolved.message+' Snipes fired: '+(snipes.length?snipes.map(s=>{const [rank,top]=s.split(':');return top+' '+(['','HIGH','PAIR','TWO PAIR','TRIPS','STRAIGHT','FULL HOUSE','FOUR'][Number(rank)]||'');}).join(', '):'none')+'.'});
