@@ -3,29 +3,19 @@ import { useMemo, useState } from 'react';
 type Props = { gameId: string; seed: number; difficulty?: number; onWin: () => void; onLose?: () => void };
 const rngFor = (seed:number) => { let x=seed>>>0; return () => { x+=0x6D2B79F5; let t=x; t=Math.imul(t^(t>>>15),t|1); t^=t+Math.imul(t^(t>>>7),t|61); return ((t^(t>>>14))>>>0)/4294967296; }; };
 const moves=[[1,2],[2,1],[2,-1],[1,-2],[-1,-2],[-2,-1],[-2,1],[-1,2]];
-function knightTour(seed:number,target:number) {
- const rand=rngFor(seed);
- for(let attempt=0;attempt<60;attempt++){
-  const path=[Math.floor(rand()*25)], seen=new Set(path);
-  while(path.length<target){
-   const p=path[path.length-1],r=Math.floor(p/5),c=p%5;
-   const next=moves.map(([dr,dc])=>[r+dr,c+dc] as [number,number]).filter(([y,x])=>y>=0&&y<5&&x>=0&&x<5&&!seen.has(y*5+x)).map(([y,x])=>y*5+x);
-   next.sort((a,b)=>{const degree=(v:number)=>{const y=Math.floor(v/5),x=v%5;return moves.filter(([dy,dx])=>y+dy>=0&&y+dy<5&&x+dx>=0&&x+dx<5&&!seen.has((y+dy)*5+x+dx)).length;};return degree(a)-degree(b)+(rand()-.5)*.01;});
-   if(!next.length)break; path.push(next[0]);seen.add(next[0]);
-  }
-  if(path.length>=target)return path.slice(0,target);
- }
- // Guaranteed legal 15-square fallback route; truncate only for shorter variants.
- return [0,7,4,13,2,9,18,11,20,17,6,3,14,23,16].slice(0,target);
+function knightTour(_seed:number,target:number) {
+ // A complete legal 5×5 open knight tour, beginning at the fixed start square.
+ const fullTour=[0,7,4,13,24,17,20,11,2,5,16,23,14,3,6,15,22,19,8,1,10,21,12,9,18];
+ return fullTour.slice(0,target);
 }
 function KnightTour({seed,onWin}:{seed:number;onWin:()=>void}) {
- const target=15;
- const tour=useMemo(()=>knightTour(seed,target),[seed,target]); const [path,setPath]=useState<number[]>([tour[0]]); const [message,setMessage]=useState(`Start is fixed. Visit ${target} different squares using legal knight moves. You do not need to fill the whole board.`);
+ const target=25;
+ const tour=useMemo(()=>knightTour(seed,target),[seed,target]); const [path,setPath]=useState<number[]>([tour[0]]); const [message,setMessage]=useState(`Start is fixed. Visit ${target} different squares using legal knight moves. Visit every square on the board exactly once.`);
  const valid=(a:number,b:number)=>{const dr=Math.abs(Math.floor(a/5)-Math.floor(b/5)),dc=Math.abs(a%5-b%5);return dr*dc===2;};
  const stuck=(visited:number[])=>visited.length<target&&!Array.from({length:25},(_,i)=>i).some(i=>!visited.includes(i)&&valid(visited[visited.length-1],i));
  function undo(){if(path.length<=1||path.length===target)return;const next=path.slice(0,-1);setPath(next);setMessage(`${next.length} of ${target} squares visited. Last move undone.`);}
  function tap(i:number){if(path.length===target)return;if(path.includes(i)){setMessage('That square has already been visited.');return;}if(!valid(path[path.length-1],i)){setMessage('A knight moves two squares one way and one square sideways.');return;}const next=[...path,i];setPath(next);if(next.length===target){setMessage(`Challenge complete! You reached ${target} squares.`);onWin();}else if(stuck(next))setMessage(`${next.length} of ${target} squares visited, and the knight has no legal move left. Press UNDO to step back.`);else setMessage(`${next.length} of ${target} squares visited. Keep going.`);}
- return <><p className="instruction">Move like a chess knight: two squares in one direction, then one at a right angle. Visit {target} different squares exactly once. You can leave the other squares empty.</p><div style={{display:'grid',gridTemplateColumns:'repeat(5,minmax(0,1fr))',gap:5,maxWidth:390,margin:'18px auto'}}>{Array.from({length:25},(_,i)=><button key={i} onClick={()=>tap(i)} disabled={path.includes(i)} style={{aspectRatio:'1',borderRadius:8,border:'1px solid #68736c',background:path.includes(i)?'#829c84':(Math.floor(i/5)+i%5)%2?'#293a34':'#40534a',color:'#fff',fontWeight:700,fontSize:17,position:'relative'}}>{path.includes(i)?path.indexOf(i)+1:'·'}</button>)}</div><p className="instruction" aria-live="polite">{message}</p><p className="instruction">{path.length}/{target} visited</p><button className="subtle-button" onClick={undo} disabled={path.length<=1||path.length===target}>UNDO LAST MOVE</button></>;
+ return <><p className="instruction">Move like a chess knight: two squares in one direction, then one at a right angle. Visit all 25 squares exactly once.</p><div style={{display:'grid',gridTemplateColumns:'repeat(5,minmax(0,1fr))',gap:5,maxWidth:390,margin:'18px auto'}}>{Array.from({length:25},(_,i)=><button key={i} onClick={()=>tap(i)} disabled={path.includes(i)} style={{aspectRatio:'1',borderRadius:8,border:'1px solid #68736c',background:path.includes(i)?'#829c84':(Math.floor(i/5)+i%5)%2?'#293a34':'#40534a',color:'#fff',fontWeight:700,fontSize:17,position:'relative'}}>{path.includes(i)?path.indexOf(i)+1:'·'}</button>)}</div><p className="instruction" aria-live="polite">{message}</p><p className="instruction">{path.length}/{target} visited</p><button className="subtle-button" onClick={undo} disabled={path.length<=1||path.length===target}>UNDO LAST MOVE</button></>;
 }
 function CountCubes({seed,difficulty=7,onWin,onLose}:{seed:number;difficulty?:number;onWin:()=>void;onLose?:()=>void}) {
  const side=difficulty>=9?5:difficulty>=7?4:3; const columns=side*side; const maxHeight=difficulty>=9?6:difficulty>=7?5:4;
