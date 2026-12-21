@@ -273,7 +273,7 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     win: 'Capture the general in exactly three legal rook moves.'
   },
   'hall-of-mirrors': {
-    objective: 'Work out where to place the second mirror so the beam is reflected left before it exits the top of the chamber.',
+    objective: 'Work out where to place the second mirror so the beam is reflected left along the top row and exits through the left side.',
     controls: 'Follow the beam direction after each reflection, then tap the correct square on the top edge to place the second mirror.',
     sections: [
       { heading: '1 · FOLLOW THE FIRST REFLECTION', steps: ['The beam enters from the left travelling right along row 3.', 'The / mirror at D3 reflects the beam upwards along column D.'] },
