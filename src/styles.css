@@ -635,3 +635,6 @@ input,select,textarea{font-size:16px!important}
 .leaderboard-entry .leaderboard-trials{font-size:9px}
 .leaderboard-entry .leaderboard-bonus-stat{font-size:9px;font-weight:700;color:#e2c99d}
 @media(max-width:380px){.leaderboard-column-labels{gap:4px;font-size:7px}.leaderboard-column-labels span:nth-child(2){width:30px}.leaderboard-column-labels span:nth-child(3){width:38px}.leaderboard-column-labels span:nth-child(4){width:55px}.leaderboard-entry .leaderboard-score,.leaderboard-entry .leaderboard-trials,.leaderboard-entry .leaderboard-bonus-stat{font-size:8px}}
+
+/* Advanced rectangle board: irregular silhouette and coloured hint overlays */
+.rectangle-cell.rectangle-empty{visibility:hidden;border:0;background:transparent}.rectangle-cell.rectangle-hint-0{background:linear-gradient(145deg,#275b78,#17384d);border-color:#78c9ef;box-shadow:inset 0 0 0 1px #78c9ef88,0 0 9px #48b8ed55}.rectangle-cell.rectangle-hint-1{background:linear-gradient(145deg,#70502b,#4b321c);border-color:#f2c46f;box-shadow:inset 0 0 0 1px #f2c46f88,0 0 9px #e6aa4e55}.rectangle-cell.rectangle-hint-2{background:linear-gradient(145deg,#563c70,#352447);border-color:#c99bf4;box-shadow:inset 0 0 0 1px #c99bf488,0 0 9px #b47be855}
