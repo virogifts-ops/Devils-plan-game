@@ -228,13 +228,13 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     win: 'Select the only claim that can be true while the other two are false.'
   },
   'laying-grass': {
-    objective: 'Calculate the exact number of turf rolls needed to cover a rectangular lawn without cutting or wasting any roll.',
-    controls: 'Calculate the area, divide by the area covered by one roll, then enter the whole-number answer and press SUBMIT.',
+    objective: 'Tile the 5 × 5 lawn with twelve two-square turf strips while leaving the centre pond uncovered.',
+    controls: 'Tap one empty lawn square, then tap an empty square directly beside it to lay a strip. Use UNDO LAST to remove the most recent strip or clear a selected square.',
     sections: [
-      { heading: '1 · WORK OUT THE AREA', steps: ['Multiply the lawn length by its width to find its area in square metres.', 'Every roll covers exactly 6 square metres.'] },
-      { heading: '2 · FIND THE ROLLS', steps: ['Divide the total lawn area by 6.', 'The dimensions are chosen so the result is a whole number. Enter the number of rolls, not the area.'] }
+      { heading: '1 · THE LAWN', steps: ['The board is 5 × 5, giving 25 squares in total.', 'The centre square is a stone pond and must remain uncovered.', 'That leaves 24 lawn squares to cover.'] },
+      { heading: '2 · LAY THE STRIPS', steps: ['Each strip covers exactly two orthogonally adjacent squares — side by side or one above the other.', 'Lay exactly twelve strips. They cannot overlap, cross the pond or extend outside the board.', 'You have four placement errors before the trial fails.'] }
     ],
-    win: 'Submit the exact number of turf rolls before the timer or attempt limit is reached.'
+    win: 'Cover all 24 lawn squares with twelve valid strips and leave the pond clear.'
   },
   'treasure-island': {
     objective: 'Find the length of the shortest safe route from the start to the treasure without stepping on a reef.',
@@ -274,12 +274,12 @@ export const gameInstructions: Record<string, { objective: string; controls: str
   },
   'hall-of-mirrors': {
     objective: 'Work out where to place the second mirror so the beam is reflected left before it exits the top of the chamber.',
-    controls: 'Follow the beam direction after each reflection, then enter the row number for the second mirror.',
+    controls: 'Follow the beam direction after each reflection, then tap the correct square on the top edge to place the second mirror.',
     sections: [
       { heading: '1 · FOLLOW THE FIRST REFLECTION', steps: ['The beam enters from the left travelling right along row 3.', 'The / mirror at D3 reflects the beam upwards along column D.'] },
       { heading: '2 · PLACE THE SECOND MIRROR', steps: ['A backslash mirror \\ turns an upward-moving beam to the left.', 'Rows are numbered from 1 at the bottom to 5 at the top. The beam must meet the second mirror on the top edge so it travels left along row 5 and exits through the left side.'] }
     ],
-    win: 'Enter the row where the second mirror must be placed.'
+    win: 'Place the second mirror in the correct top-edge column so the beam exits left along row 5.'
   },
   'gyul-hap': {
     objective: 'Identify the three cards that form a valid Gyul! Hap! set.',
