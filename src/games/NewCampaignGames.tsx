@@ -402,21 +402,21 @@ function LayingGrassGame({seed,onWin}:{seed:number;onWin:()=>void}) {
 function ColourBlockJamGame({onWin}:{onWin:()=>void;onLose?:()=>void}) {
  type Piece={id:string;name:string;colour:string;row:number;col:number;width:1|2|3;height:1|2|3;targetSide:'LEFT'|'RIGHT'|'TOP'|'BOTTOM'};
  const initial:Piece[]=[
-  {id:'red',name:'RED',colour:'#bd625b',row:3,col:0,width:2,height:1,targetSide:'RIGHT'},
-  {id:'blue',name:'BLUE',colour:'#568fbd',row:0,col:1,width:3,height:1,targetSide:'RIGHT'},
-  {id:'yellow',name:'GOLD',colour:'#c5a24f',row:2,col:2,width:1,height:2,targetSide:'TOP'},
-  {id:'green',name:'GREEN',colour:'#639776',row:0,col:0,width:1,height:3,targetSide:'BOTTOM'},
-  {id:'orange',name:'AMBER',colour:'#c77c48',row:2,col:3,width:1,height:2,targetSide:'TOP'},
-  {id:'cyan',name:'CYAN',colour:'#559e9c',row:4,col:3,width:2,height:1,targetSide:'RIGHT'},
-  {id:'pink',name:'PINK',colour:'#b8799a',row:3,col:5,width:1,height:1,targetSide:'BOTTOM'},
-  {id:'teal',name:'TEAL',colour:'#668caa',row:4,col:1,width:2,height:1,targetSide:'LEFT'},
-  {id:'brown',name:'BROWN',colour:'#92765b',row:5,col:0,width:3,height:1,targetSide:'RIGHT'},
-  {id:'purple',name:'PURPLE',colour:'#8874ad',row:1,col:5,width:1,height:2,targetSide:'TOP'}
+  {id:'red',name:'RED',colour:'#e05252',row:3,col:0,width:2,height:1,targetSide:'RIGHT'},
+  {id:'blue',name:'BLUE',colour:'#438bd4',row:0,col:1,width:3,height:1,targetSide:'RIGHT'},
+  {id:'yellow',name:'YELLOW',colour:'#e5bd35',row:2,col:2,width:1,height:2,targetSide:'TOP'},
+  {id:'green',name:'GREEN',colour:'#49a66c',row:0,col:0,width:1,height:3,targetSide:'BOTTOM'},
+  {id:'orange',name:'YELLOW',colour:'#e5bd35',row:2,col:3,width:1,height:2,targetSide:'TOP'},
+  {id:'cyan',name:'BLUE',colour:'#438bd4',row:4,col:3,width:2,height:1,targetSide:'RIGHT'},
+  {id:'pink',name:'GREEN',colour:'#49a66c',row:3,col:5,width:1,height:1,targetSide:'BOTTOM'},
+  {id:'teal',name:'RED',colour:'#e05252',row:4,col:1,width:2,height:1,targetSide:'LEFT'},
+  {id:'brown',name:'YELLOW',colour:'#e5bd35',row:5,col:0,width:3,height:1,targetSide:'RIGHT'},
+  {id:'purple',name:'GREEN',colour:'#49a66c',row:1,col:5,width:1,height:2,targetSide:'TOP'}
  ];
  const [pieces,setPieces]=useState<Piece[]>(initial);
  const [selected,setSelected]=useState('yellow');
  const [moves,setMoves]=useState(0);
- const [message,setMessage]=useState('Ten blocks crowd the grid. Find the first clear exit, then work out what it unlocks.');
+ const [message,setMessage]=useState('Ten blocks in four colours crowd the grid. Find the first clear exit, then work out what it unlocks.');
  const [finished,setFinished]=useState(false);
  const boardRef=useRef<HTMLDivElement|null>(null);
  const drag=useRef<{id:string;pointer:number;x:number;y:number;row:number;col:number;lastRow:number;lastCol:number;axis:'x'|'y'|null}|null>(null);
@@ -469,11 +469,11 @@ function ColourBlockJamGame({onWin}:{onWin:()=>void;onLose?:()=>void}) {
   const distance=Math.abs(finish-start)+Math.abs(to-from);if(distance){setMoves(n=>n+distance);setMessage('Block slid '+distance+' square'+(distance===1?'':'s')+'.');}
   const p=pieces.find(x=>x.id===id);if(p&&exitSide(p))finishExit(id);
  };
- const reset=()=>{setPieces(initial);setSelected('yellow');setMoves(0);setFinished(false);setMessage('Puzzle reset. Ten blocks now crowd the grid. Find the first clear exit, then work out what it unlocks.');};
+ const reset=()=>{setPieces(initial);setSelected('yellow');setMoves(0);setFinished(false);setMessage('Puzzle reset. Ten blocks in four colours now crowd the grid. Find the first clear exit, then work out what it unlocks.');};
  const selectedPiece=pieces.find(p=>p.id===selected);
  const exits=initial.map(p=>({id:p.id,colour:p.colour,side:p.targetSide,pos:p.targetSide==='LEFT'?{left:0,top:(p.row/6*100)+'%',height:(p.height/6*100)+'%',width:5}:p.targetSide==='RIGHT'?{right:0,top:(p.row/6*100)+'%',height:(p.height/6*100)+'%',width:5}:p.targetSide==='TOP'?{top:0,left:(p.col/6*100)+'%',width:(p.width/6*100)+'%',height:5}:{bottom:0,left:(p.col/6*100)+'%',width:(p.width/6*100)+'%',height:5}}));
  return <>
-  <p className="instruction"><strong>MISSION:</strong> Slide all ten coloured blocks out through their matching coloured exits. Every block can slide horizontally or vertically when there is space. Drag it smoothly; it stops automatically when another block or the edge blocks its path. No rotating, jumping or pushing.</p>
+  <p className="instruction"><strong>MISSION:</strong> Slide all ten blocks out through matching-colour exits. Only red, blue, yellow and green are used; multiple blocks can share a colour. Every block can slide horizontally or vertically when there is space. Drag it smoothly; it stops automatically when another block or the edge blocks its path. No rotating, jumping or pushing.</p>
   <div className="cbj-status"><span><b>{pieces.length}</b> BLOCKS LEFT</span><span><b>{moves}</b> MOVES</span><span>{selectedPiece?<><i style={{background:selectedPiece.colour}}/>{selectedPiece.name} SELECTED</>:'SELECT A BLOCK'}</span></div>
   <div className="cbj-board-wrap">
    <div ref={boardRef} className="cbj-board" role="group" aria-label="Six by six sliding block puzzle">
