@@ -591,3 +591,11 @@ input,select,textarea{font-size:16px!important}
 .leaderboard-entry .leaderboard-trials{font:8px 'DM Mono';color:#c4b9a7;white-space:nowrap}
 .leaderboard-entry .leaderboard-bonus-stat{display:inline-block;margin:0;color:#b7a58a;font:8px 'DM Mono';letter-spacing:0;white-space:nowrap}
 @media(max-width:380px){.leaderboard-entry{gap:4px;padding-left:2px;padding-right:2px}.leaderboard-entry .leaderboard-player{font-size:9px}.leaderboard-entry .leaderboard-score,.leaderboard-entry .leaderboard-trials,.leaderboard-entry .leaderboard-bonus-stat{font-size:7px}}
+
+/* Expanded four-colour, 6×6 Color Link board */
+.link-board{max-width:420px;gap:5px}
+.link-cell.pair-3{background:#a58a4e;color:#201a0e;border-color:#e0c77f}
+.link-path-line.pair-3{stroke:#e0c77f}
+.link-path-dot.pair-3{fill:#e0c77f}
+.pair-text-3{color:#e0c77f}
+.pair-choice{min-width:calc(25% - 8px)}
