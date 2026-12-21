@@ -292,7 +292,7 @@ export const gameInstructions: Record<string, { objective: string; controls: str
   },
   'weight-of-words': {
     objective: 'Solve the cryptarithm shown in the current trial, where each letter represents a different digit.',
-    controls: 'Solve the column additions and carries, then enter the six-digit value represented by MONEY.',
+    controls: 'Solve the column additions and carries, then enter the numerical value represented by the result word.',
     sections: [
       { heading: '1 · RESPECT THE DIGITS', steps: ['Each letter represents one digit from 0 to 9.', 'Different letters must have different digits. A leading letter cannot be zero.'] },
       { heading: '2 · USE THE CARRIES', steps: ['Work from the units column towards the left, keeping track of any carry into the next column.', 'Use the carries to constrain the digits from right to left. The harder final-table version uses TWO + TWO = FOUR.', 'Enter the numerical value of the result word only.'] }
@@ -303,10 +303,10 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     objective: 'Crack the three-digit prison exit code using the exact feedback from five test codes.',
     controls: 'Interpret each clue literally, then enter the three digits in order. Spaces and punctuation are ignored.',
     sections: [
-      { heading: '1 · READ THE FEEDBACK', steps: ['“Correct and in the right place” means exactly one digit is in its final position.', '“Correct but in the wrong place” means the digit belongs in the code but not in any position where it appears in that guess.', '“No digit is correct” eliminates all four digits from the code.'] },
+      { heading: '1 · READ THE FEEDBACK', steps: ['“Correct and in the right place” means exactly one digit is in its final position.', '“Correct but in the wrong place” means the digit belongs in the code but not in any position where it appears in that guess.', '“No digit is correct” eliminates every digit shown in that guess.'] },
       { heading: '2 · COMBINE ALL FIVE CLUES', steps: ['Do not solve each line in isolation. A digit identified by one clue must also obey every other clue.', 'The code has three different digits.'] }
     ],
-    win: 'Enter the exact four-digit code.'
+    win: 'Enter the exact three-digit code.'
   },
   'death-room-gauntlet': {
     objective: 'Clear three consecutive logic and arithmetic trials to escape the Death Room.',
