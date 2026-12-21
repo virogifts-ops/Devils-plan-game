@@ -71,8 +71,8 @@ function CountCubes({seed,difficulty=7,onWin,onLose}:{seed:number;difficulty?:nu
  return <>
   <p className="instruction">A solid sculpture made from unit cubes is rotating slowly. Count every cube, including those hidden behind the visible faces. You have one attempt.</p>
   <style>{`
-   .cube-scene{height:310px;max-width:100%;width:100%;display:grid;place-items:center;perspective:850px;overflow:hidden;background:radial-gradient(ellipse at center,#33443b 0%,#17231e 72%);border:1px solid #596b5e;border-radius:14px;margin:14px auto}
-   .cube-rotator{position:relative;width:1px;height:1px;transform-style:preserve-3d;animation:cube-slow-turn 26s linear infinite}
+   .cube-scene{height:410px;max-width:100%;width:100%;display:grid;place-items:center;perspective:850px;overflow:hidden;background:radial-gradient(ellipse at center,#33443b 0%,#17231e 72%);border:1px solid #596b5e;border-radius:14px;margin:14px auto}
+   .cube-rotator{position:relative;top:42px;width:1px;height:1px;transform-style:preserve-3d;animation:cube-slow-turn 26s linear infinite}
    .cube-rotator.paused{animation-play-state:paused}
    @keyframes cube-slow-turn{from{transform:rotateX(-22deg) rotateY(0deg)}to{transform:rotateX(-22deg) rotateY(360deg)}}
    .cubelet{position:absolute;width:${cube}px;height:${cube}px;transform-style:preserve-3d}
@@ -83,7 +83,7 @@ function CountCubes({seed,difficulty=7,onWin,onLose}:{seed:number;difficulty?:nu
    .cube-face.top{background:#d0d4b5}
    .cube-face.bottom{background:#52695b}
    .cube-face.back{background:#657d6d}
-   @media(max-width:520px){.cube-scene{height:270px}}
+   @media(max-width:520px){.cube-scene{height:360px}.cube-rotator{top:34px}}
   `}</style>
   <div className="cube-scene" aria-label="Slowly rotating three-dimensional sculpture made of cubes">
    <div className={`cube-rotator ${paused?'paused':''}`}>
