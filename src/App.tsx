@@ -123,12 +123,6 @@ export default function App() {
   const [profileError,setProfileError] = useState('');
   const [locked, setLockedState] = useState<boolean>(() => { try { return safeGet('devils-plan-avatar-locked') === '1' && !!safeGet('devils-plan-display-name'); } catch { return false; } });
   const refreshLeaderboard = () => fetch(LEADERBOARD_API+'/leaderboard').then(r=>r.json()).then(data=>setLeaderboard(Array.isArray(data.players)?data.players:[])).catch(()=>setLeaderboardError('Leaderboard is temporarily unavailable.'));
-  const openPlayerProfile = async (id:string) => {
-    setSelectedPlayerProfile(null);setProfileError('');setProfileLoading(true);
-    try { const response=await fetch(LEADERBOARD_API+'/player?playerId='+encodeURIComponent(id));const data=await response.json();if(!response.ok)throw new Error(data.error||'Could not load player records.');setSelectedPlayerProfile(data); }
-    catch(e) { setProfileError(e instanceof Error?e.message:'Could not load player records.'); }
-    finally { setProfileLoading(false); }
-  };
   const registerPlayer = async (name: string) => {
     const response = await fetch(LEADERBOARD_API + '/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ playerId, displayName: name, avatarVariant: player.variant, avatarSkin: player.skin }) });
     const data = await response.json().catch(() => ({}));
