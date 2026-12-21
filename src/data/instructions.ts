@@ -318,41 +318,41 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     win: 'Answer all three stages correctly before using all three attempts or running out of time.'
   },
   'bagh-chal': {
-    objective: 'Use the Bagh-Chal trapping rule to work out how many exits remain to be blocked.',
-    controls: 'Count only legal adjacent moves available to the tiger, then enter the number of remaining exits to block.',
+    objective: 'Find the only legal escape square for the tiger in a simplified Bagh-Chal position.',
+    controls: 'Read the eight coordinates surrounding the tiger, eliminate the points occupied by goats, then enter the remaining coordinate.',
     sections: [
-      { heading: '1 · TIGERS AND GOATS', steps: ['Goats occupy empty points to restrict the tiger’s movement. They do not capture the tiger.', 'A tiger can move only along a legal connected line to an unoccupied adjacent point.'] },
-      { heading: '2 · COMPLETE THE TRAP', steps: ['The question tells you that three adjacent exits are empty and that goats block two of them.', 'Count the remaining open exit. The answer is how many more exits must be blocked.'] }
+      { heading: '1 · THE TIGER', steps: ['The tiger is at C3.', 'It may move one square horizontally, vertically or diagonally.', 'It cannot move onto a point occupied by a goat.'] },
+      { heading: '2 · BLOCKED POINTS', steps: ['Goats occupy B2, B3, B4, C2, C4, D2 and D4.', 'Check all eight adjacent coordinates around C3. Exactly one is not occupied.'] }
     ],
-    win: 'Enter the number of additional exits that must be blocked.'
-  },
+    win: 'Enter the coordinate of the tiger’s only legal move.'
+  }
   'halloween-monster': {
-    objective: 'Make the greatest possible number of potions using the limited ingredients without reusing any ingredient.',
-    controls: 'Work out which ingredient limits the total number of potions, then enter the maximum number.',
+    objective: 'Maximise potion production while using every ingredient no more than once.',
+    controls: 'Work out the best combination of cures, shields, fire potions and frost wards, then enter the maximum total.',
     sections: [
-      { heading: '1 · POTION RECIPES', steps: ['A cure uses one moon herb and one silver drop.', 'A shield uses one silver drop and one ember seed.', 'Every potion consumes one silver drop, and no ingredient can be used twice.'] },
-      { heading: '2 · MAXIMISE THE TOTAL', steps: ['Compare the number of silver drops with the supplies of herbs and seeds.', 'You may make a mixture of cures and shields, but the total cannot exceed the limiting ingredient supply.'] }
+      { heading: '1 · INVENTORY', steps: ['You have 4 moon herbs, 4 silver drops, 6 ember seeds and 5 frost crystals.', 'A cure uses 1 herb + 1 silver. A shield uses 1 silver + 1 ember.', 'A fire potion uses 2 embers + 1 frost. A frost ward uses 1 herb + 1 frost.'] },
+      { heading: '2 · MAXIMISE OUTPUT', steps: ['No ingredient can be reused. You may make any mixture of the four potion types.', 'There are 19 ingredient units in total and every potion consumes at least two. Check whether the upper bound can be reached.'] }
     ],
-    win: 'Enter the maximum number of potions that can be made.'
-  },
+    win: 'Enter the greatest possible total number of potions.'
+  }
   'cursed-grid': {
-    objective: 'Find the sum of all safe numbers after identifying the three cursed values in the 3 × 3 grid.',
-    controls: 'Add the numbers 1 through 9, subtract the three cursed values, then enter the remaining total.',
+    objective: 'Use row and column totals to locate all three cursed cells in a 3 × 3 number grid.',
+    controls: 'Compare each row’s full total with its safe total, then match the cursed values against the column clues. Enter the three coordinates in row order.',
     sections: [
-      { heading: '1 · THE GRID', steps: ['The grid contains each number from 1 to 9 exactly once.', 'The cursed values are 2, 6 and 7. They occupy one cell in each row and one cell in each column.'] },
-      { heading: '2 · FIND THE SAFE TOTAL', steps: ['The sum of all numbers from 1 to 9 is 45.', 'Subtract the three cursed numbers. The result is the sum of all safe numbers.'] }
+      { heading: '1 · READ THE GRID', steps: ['The rows are A: 2, 9, 4; B: 5, 6, 3; C: 8, 1, 7.', 'Exactly one cell in each row and each column is cursed.'] },
+      { heading: '2 · USE THE SAFE TOTALS', steps: ['Safe row totals: A=13, B=8, C=9.', 'Safe column totals: 1=13, 2=10, 3=7.', 'Subtract each safe total from the full row or column total. The matching row and column identify the cursed cell.'] }
     ],
-    win: 'Enter the sum of all safe numbers.'
-  },
+    win: 'Enter the three cursed cell coordinates in row order, such as A1B2C3.'
+  }
   'zombie-virus': {
-    objective: 'Calculate the number of infected people after five rounds of an outbreak simulation.',
-    controls: 'Track the infected population round by round, then enter the final total.',
+    objective: 'Calculate the infected population after four rounds of a spreading outbreak with one recovery per round.',
+    controls: 'Apply the spread and recovery rule once per round, then enter the final infected total.',
     sections: [
-      { heading: '1 · FOLLOW THE RULE', steps: ['The outbreak begins with one infected person.', 'Each infected person infects exactly one new person in every round.', 'No one recovers, so the total infected population doubles each round.'] },
-      { heading: '2 · COUNT FIVE ROUNDS', steps: ['Apply the doubling rule five times. Do not stop at the number newly infected in the fifth round; the question asks for the total infected.'] }
+      { heading: '1 · SPREAD', steps: ['The outbreak begins with 2 infected people.', 'Every infected person infects 2 new people each round, so the infected count triples before recoveries.'] },
+      { heading: '2 · RECOVERY', steps: ['At the end of each round, exactly one infected person recovers.', 'Use next infected = current infected × 3 − 1.', 'Repeat the calculation for four complete rounds.'] }
     ],
-    win: 'Enter the total infected population after five complete rounds.'
-  },
+    win: 'Enter the number of infected people remaining after round four.'
+  }
   'lie-detector': {
     objective: 'Identify the only person whose statement can be true while the other two statements are false.',
     controls: 'Test each possible truth-teller against the other two claims, then enter the person’s letter.',
