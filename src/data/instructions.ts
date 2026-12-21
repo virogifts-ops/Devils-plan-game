@@ -282,15 +282,15 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     ],
     win: 'Enter the correct minimum number of legal knight moves.'
   },
-  'hall-of-mirrors': {
-    objective: 'Place one backslash mirror so the laser travels from the entrance at A3, reflects at the fixed slash mirror at D3, then exits through A5.',
-    controls: 'The board is labelled with columns A–E across the top and rows 1–5 down the side (row 5 is at the top). Tap one empty square to select where your backslash mirror will go, then press TEST BEAM. You have three attempts.',
+  'colour-block-jam': {
+    objective: 'Slide four coloured 1 × 2 blocks through their matching coloured exits. Clear the board by planning the order in which the blocks leave.',
+    controls: 'Tap any coloured block to select it. Use the four arrow buttons to slide it one square up, down, left or right. A move is allowed only if both squares remain on the board and do not overlap another block. Blocks cannot rotate, jump, push other blocks or move diagonally. When the selected block is lined up exactly with its matching coloured exit, press SEND THROUGH EXIT.',
     sections: [
-      { heading: '1 · READ THE BOARD', steps: ['The laser enters from the LEFT at A3 and travels RIGHT along row 3.', 'A fixed slash mirror / is already placed at D3. You cannot move it.', 'Your target is the EXIT on the LEFT side at A5.'] },
-      { heading: '2 · LEARN THE MIRROR RULES', steps: ['A slash mirror / turns a beam travelling RIGHT so it travels UP.', 'A backslash mirror \\ turns a beam travelling UP so it travels LEFT, or a beam travelling RIGHT so it travels DOWN.', 'A mirror turns the beam by 90 degrees. The beam travels in a straight line between mirrors.'] },
-      { heading: '3 · PLACE YOUR MIRROR', steps: ['You have one backslash mirror \\ to place on an empty square.', 'Follow the beam after it reflects at D3. Work out which square makes it turn left along row 5 and reach the EXIT at A5.', 'Tap your chosen square, check the selected coordinate, then press TEST BEAM.'] }
+      { heading: '1 · READ THE GRID', steps: ['The board has six columns labelled A–F and six rows labelled 1–6. Each coloured rectangle covers exactly two adjacent squares.', 'The four exits are colour-coded: RED and BLUE leave through the TOP; GOLD leaves through the RIGHT; GREEN leaves through the LEFT.', 'A block must reach the two-square position that matches its own exit. Matching the colour alone is not enough — its position and orientation must also line up.'] },
+      { heading: '2 · MOVE THE BLOCKS', steps: ['Tap a block to select it. Its border becomes bright white.', 'Use the arrow controls to slide the selected block exactly one square in that direction. You may move it horizontally or vertically, but you cannot rotate it.', 'A move is blocked if either square of the block would leave the board or overlap another block. Blocks do not push or jump over one another.', 'You may move a block back and forth as often as you need. There is no move limit.'] },
+      { heading: '3 · CLEAR THE EXITS', steps: ['When both squares of a block occupy its matching coloured exit, the SEND THROUGH EXIT button appears.', 'Send that block out of the grid. It is removed, leaving its squares free for the other blocks.', 'Clear all four blocks to complete the challenge. Think about which block is blocking another block’s route.'] }
     ],
-    win: 'The beam must leave through the marked exit at A5.'
+    win: 'Send all four blocks through their own matching exits.'
   },
   'gyul-hap': {
     objective: 'Identify the three cards that form a valid Gyul! Hap! set.',
