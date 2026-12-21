@@ -30,7 +30,7 @@ export function SniperHoldem({seed,onWin,onLose}:{seed:number;onWin:()=>void;onL
   const correct=shot&&Number(guess)===rivalHand.rank;
   const natural=winnerOf(userHand,rivalHand);
   const handWinner=correct?0:natural;
-  const next:[number,number]=[chips[0],chips[1]];
+  const next:[number,number]=[chips[0]-1,chips[1]-1];
   if(handWinner===0)next[0]+=game.pot;
   else if(handWinner===1)next[1]+=game.pot;
   else {next[0]+=1;next[1]+=1;}
@@ -41,8 +41,8 @@ export function SniperHoldem({seed,onWin,onLose}:{seed:number;onWin:()=>void;onL
  };
  const nextHand=()=>{
   if(game.phase!=='result'||finished)return;
-  if(chips[0]>=30){setFinished(true);setGame(g=>({...g,phase:'over',message:'You reached 30 chips. You win the head-to-head match!'}));onWin();return;}
-  if(chips[1]>=30||chips[0]===0||game.hand>=10){
+  if(chips[0]>=26){setFinished(true);setGame(g=>({...g,phase:'over',message:'You reached 26 chips. You win the head-to-head match!'}));onWin();return;}
+  if(chips[1]>=26||chips[0]<=0||chips[1]<=0||game.hand>=10){
    const won=chips[0]>chips[1];setFinished(true);setGame(g=>({...g,phase:'over',message:won?'Ten hands complete. You finish with more chips — victory!':'The rival finishes ahead. You lose the match.'}));
    if(won)onWin();else onLose?.();return;
   }
@@ -56,7 +56,7 @@ export function SniperHoldem({seed,onWin,onLose}:{seed:number;onWin:()=>void;onL
    <button style={button} onClick={()=>setHelp(v=>!v)}>{help?'CLOSE RULES':'HOW TO PLAY'}</button>
   </div>
   {help&&<div style={{margin:'12px 0',padding:12,border:'1px solid #718579',borderRadius:10,background:'#1e2e26'}}>
-   <b>THE AIM</b><p style={muted}>Beat one rival over up to 10 hands. You both start with 20 chips. Reach 30 chips to win immediately; otherwise the player with more chips after hand 10 wins.</p>
+   <b>THE AIM</b><p style={muted}>Beat one rival over up to 10 hands. You both start with 20 chips. Reach 26 chips to win immediately; otherwise the player with more chips after hand 10 wins.</p>
    <b>EACH HAND</b><p style={muted}>You get two private cards. Three shared cards are dealt face-up. Together, your two cards and the three shared cards make your five-card poker hand. The rival’s private cards stay hidden until the showdown.</p>
    <b>YOUR SNIPER SHOTS</b><p style={muted}>You have three shots for the whole match. Before the showdown, choose the type of hand you think the rival has. If you guess correctly, your rival’s hand is disqualified and you win the pot. If you miss, the normal poker showdown decides the winner. You can also save your shots and skip.</p>
    <b>HAND ORDER</b><p style={muted}>Four of a kind beats full house, straight, three of a kind, two pair, one pair, then high card. If both hands have the same type, the higher number wins.</p>
@@ -85,6 +85,6 @@ export function SniperHoldem({seed,onWin,onLose}:{seed:number;onWin:()=>void;onL
    {game.phase==='result'&&<button style={{...button,width:'100%',marginTop:8,background:'#a78343',color:'#1b241d'}} onClick={nextHand}>NEXT HAND</button>}
    {game.phase==='over'&&<div style={{marginTop:10,fontWeight:900,color:'#e3c77d'}}>TABLE CLOSED</div>}
   </div>
-  <div style={{borderTop:'1px solid #53685a',paddingTop:10,display:'flex',justifyContent:'space-between',fontSize:11,color:'#aebdb2'}}><span>SNIPER SHOTS: {shots} / 3</span><span>FIRST TO 30 CHIPS WINS</span></div>
+  <div style={{borderTop:'1px solid #53685a',paddingTop:10,display:'flex',justifyContent:'space-between',fontSize:11,color:'#aebdb2'}}><span>SNIPER SHOTS: {shots} / 3</span><span>FIRST TO 26 CHIPS WINS</span></div>
  </div>;
 }
