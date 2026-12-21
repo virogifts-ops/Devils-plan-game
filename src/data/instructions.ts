@@ -374,18 +374,18 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     win: 'Fill all twelve cells correctly and submit the completed Sudoku.'
   },
   'gauntlet-two': {
-    objective: 'Clear three escalating arithmetic stages in the second gauntlet.',
+    objective: 'Clear three escalating arithmetic and number-theory stages in the second gauntlet.',
     controls: 'Enter each stage answer and press SUBMIT. A correct answer reveals the next stage.',
     sections: [
-      { heading: 'THE THREE STAGES', steps: ['Stage 1: 17 × 19.', 'Stage 2: 144 ÷ 12 + 7.', 'Stage 3: 2⁵ + 3³.', 'You have three attempts in total across the gauntlet.'] }
+      { heading: 'THE THREE STAGES', steps: ['Stage 1: calculate 17 × 19.', 'Stage 2: find the smallest positive integer that leaves remainders 2, 3 and 4 when divided by 5, 7 and 9 respectively.', 'Stage 3: calculate 2⁵ + 3³.', 'You have three attempts in total across the gauntlet.'] }
     ],
     win: 'Answer all three stages correctly before the attempt limit or timer expires.'
   },
   'devils-plan-finale': {
-    objective: 'Complete the four-stage final examination, combining code reversal, arithmetic and geometry.',
-    controls: 'Enter the current stage answer and press SUBMIT. Each correct answer unlocks the next stage.',
+    objective: 'Complete the four-stage final examination, combining code deduction, rates, geometry and probability.',
+    controls: 'Enter the current stage answer and press SUBMIT. Each correct answer unlocks the next stage. Fractions may be entered with a slash.',
     sections: [
-      { heading: 'THE FINAL FOUR', steps: ['Stage 1: reverse the code 5831.', 'Stage 2: calculate 17 × 19.', 'Stage 3: calculate the number of diagonals in a decagon.', 'Stage 4: calculate 13 × 14.', 'You have three attempts in total across all four stages.'] }
+      { heading: 'THE FINAL FOUR', steps: ['Stage 1: solve a four-digit reversal code using the digit sum and first/last digit relationship.', 'Stage 2: calculate the net fill rate after accounting for a constant leak, then find the total fill time.', 'Stage 3: use the polygon diagonal formula to find the number of sides.', 'Stage 4: count same-colour pairs and divide by all possible pairs.', 'You have three attempts in total across all four stages.'] }
     ],
     win: 'Clear all four stages to complete The Devil’s Plan.'
   },
