@@ -414,9 +414,9 @@ function ColourBlockJamGame({onWin}:{onWin:()=>void;onLose?:()=>void}) {
   {id:'purple',name:'PURPLE',colour:'#8874ad',row:5,col:1,orientation:'h',targetSide:'RIGHT'}
  ];
  const [pieces,setPieces]=useState<Piece[]>(initial);
- const [selected,setSelected]=useState('green');
+ const [selected,setSelected]=useState('yellow');
  const [moves,setMoves]=useState(0);
- const [message,setMessage]=useState('Drag each block along its own track. Clear the matching coloured exit.');
+ const [message,setMessage]=useState('Ten blocks crowd the grid. Find the first clear exit, then work out what it unlocks.');
  const [finished,setFinished]=useState(false);
  const boardRef=useRef<HTMLDivElement|null>(null);
  const drag=useRef<{id:string;pointer:number;x:number;y:number;row:number;col:number;lastRow:number;lastCol:number;steps:number}|null>(null);
