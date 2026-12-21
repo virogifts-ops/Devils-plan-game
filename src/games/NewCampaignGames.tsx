@@ -154,7 +154,7 @@ function ChapterThreeGame({gameId,seed,onWin,onLose}:{gameId:string;seed:number;
  const gauntlet=['43','17','8']; const finalGauntlet=['72','24','15']; const finale=['9172','64','12','42'];
  function submit(){
   const normal=answer.trim().toLowerCase().replace(/[^a-z0-9]/g,'');
-  const expected=gameId==='death-room-gauntlet'?gauntlet[stage]:gameId==='gauntlet-two'?finalGauntlet[stage]:gameId==='devils-plan-finale'?finale[stage]:c.answer;
+  const expectedRaw=gameId==='death-room-gauntlet'?gauntlet[stage]:gameId==='gauntlet-two'?finalGauntlet[stage]:gameId==='devils-plan-finale'?finale[stage]:c.answer; const expected=expectedRaw.toLowerCase().replace(/[^a-z0-9]/g,'');
   if(normal===expected){
    if((gameId==='death-room-gauntlet'&&stage<2)||(gameId==='gauntlet-two'&&stage<2)||(gameId==='devils-plan-finale'&&stage<3)){setStage(s=>s+1);setAnswer('');setMessage(`Stage ${stage+1} cleared. The next trial is unlocked.`);return;}
    setMessage('Correct. Trial cleared.');onWin();return;
