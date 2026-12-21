@@ -154,11 +154,34 @@ function GyulHapGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
  return <><p className="instruction">For each feature — colour, shape and number — the three selected cards must be either all identical or all different. Select exactly three cards.</p><div style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:10,maxWidth:390,margin:'16px auto'}}>{cards.map(card=><button key={card.id} onClick={()=>toggle(card.id)} aria-pressed={selected.includes(card.id)} style={{padding:16,minHeight:116,borderRadius:10,border:selected.includes(card.id)?'3px solid #d8bd78':'1px solid #718277',background:selected.includes(card.id)?'#405b4b':'#222f29',color:'#fff',display:'grid',gap:6,justifyItems:'center'}}><strong style={{fontSize:22}}>CARD {card.id}</strong><span style={{fontWeight:800,color:card.colour==='RED'?'#ed9c9c':card.colour==='GREEN'?'#a7cba6':'#c1a5df'}}>{card.colour}</span><span>{card.shape}</span><strong>{card.number}</strong></button>)}</div><p className="instruction">{selected.length}/3 cards selected</p><button className="primary-button full" disabled={selected.length!==3||tries>=3} onClick={submit}>SUBMIT SET</button><p className="instruction" aria-live="polite">{message} · ATTEMPTS USED {tries}/3</p></>;
 }
 
-function CardJanggiGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
- const start=12,target=32,block=22;const [path,setPath]=useState<number[]>([start]);const [message,setMessage]=useState('Move the rook around the blocked square and capture the general in three moves.');
- const move=(cell:number)=>{const from=path[path.length-1],fr=Math.floor(from/5),fc=from%5,tr=Math.floor(cell/5),tc=cell%5;if(cell===from||fr!==tr&&fc!==tc){setMessage('A rook moves in a straight line, horizontally or vertically.');return;}const dr=Math.sign(tr-fr),dc=Math.sign(tc-fc);for(let r=fr+dr,c=fc+dc;r!==tr||c!==tc;r+=dr,c+=dc){const at=r*5+c;if(at===block){setMessage('The rook cannot jump over the friendly piece on C5.');return;}}const next=[...path,cell];if(next.length-1>3){setMessage('You used more than three moves. Undo to try another route.');onLose?.();return;}setPath(next);if(cell===target){if(next.length-1===3){setMessage('Checkmate. You captured the general in the minimum three moves.');onWin();}else{setMessage(`You captured the general in ${next.length-1} moves. The minimum is three. Restart the route and find a shorter line.`);onLose?.();}}else setMessage(`${next.length-1} moves used. Find a clear route to the general.`);};
- const undo=()=>{if(path.length>1)setPath(p=>p.slice(0,-1));setMessage('Last rook move undone.');};
- return <><p className="instruction">Your rook starts at C3. The enemy general is at C7. A friendly piece blocks C5. Move like a chess rook: any distance horizontally or vertically, but never through a piece. Capture the general in exactly three moves.</p><div style={{display:'grid',gridTemplateColumns:'repeat(5,minmax(0,1fr))',gap:4,maxWidth:340,margin:'16px auto'}}>{Array.from({length:35},(_,i)=>{const row=6-Math.floor(i/5),col=i%5,cell=row*5+col,isRook=path[path.length-1]===cell,isGoal=cell===target,isBlock=cell===block,visited=path.includes(cell);return <button key={cell} onClick={()=>move(cell)} disabled={isBlock||isRook||isGoal&&path[path.length-1]===target} style={{aspectRatio:'1',borderRadius:5,border:'1px solid #718277',background:isBlock?'#171a19':isRook?'#b6c5a9':visited?'#506d59':isGoal?'#b99d61':'#293a32',color:isRook||isGoal?'#18231c':'#fff',fontWeight:800,fontSize:12}}>{isBlock?'BLOCK':isRook?'ROOK':isGoal?'GENERAL':visited?'·':`${String.fromCharCode(65+col)}${row+1}`}</button>;})}</div><p className="instruction" aria-live="polite">{message}</p><p className="instruction">MOVES {path.length-1}/3</p><button className="subtle-button" onClick={undo} disabled={path.length<=1}>UNDO LAST MOVE</button></>;
+function KnightsRouteGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
+ const size=7,start=42,target=6,obstacles=new Set([30,25,15,12,40]);
+ const [path,setPath]=useState<number[]>([start]);
+ const [answer,setAnswer]=useState('');
+ const [checked,setChecked]=useState(false);
+ const [message,setMessage]=useState('Move the knight in an L-shape. Find the shortest route to the destination.');
+ const current=path[path.length-1];
+ const move=(cell:number)=>{
+  if(checked||obstacles.has(cell)||cell===current)return;
+  const fr=Math.floor(current/size),fc=current%size,tr=Math.floor(cell/size),tc=cell%size;
+  const dr=Math.abs(tr-fr),dc=Math.abs(tc-fc);
+  if(!((dr===2&&dc===1)||(dr===1&&dc===2))){setMessage('A knight moves exactly two squares in one direction and one square sideways.');return;}
+  if(path.length>35){setMessage('Try resetting the route to explore a different path.');return;}
+  setPath(p=>[...p,cell]);setMessage(cell===target?'You reached the destination. Now enter the minimum number of knight moves for this board.':'Legal move. Keep going, or undo to try another route.');
+ };
+ const undo=()=>{if(checked)return;if(path.length>1){setPath(p=>p.slice(0,-1));setMessage('Last move undone.');}};
+ const reset=()=>{setPath([start]);setAnswer('');setChecked(false);setMessage('Route reset. Find the shortest path to the destination.');};
+ const submit=()=>{if(!answer.trim()||checked)return;setChecked(true);if(Number(answer)===4){setMessage('Correct. The shortest possible route is four knight moves.');onWin();}else{setMessage('Not quite. The shortest route uses a different number of moves. The challenge is over.');onLose?.();}};
+ return <><p className="instruction">Move the knight from the starting square to the destination. A knight moves in an L-shape: two squares in one direction, then one square sideways. It can jump over other pieces, but cannot land on a blocked square. Find the fewest moves possible.</p>
+ <div style={{display:'grid',gridTemplateColumns:'repeat(7,minmax(0,1fr))',gap:3,width:'min(100%,360px)',margin:'16px auto',padding:5,borderRadius:9,background:'#17231d',border:'1px solid #718277'}}>
+ {Array.from({length:49},(_,cell)=>{const row=Math.floor(cell/size),col=cell%size,isKnight=current===cell,isGoal=target===cell,isBlock=obstacles.has(cell),visited=path.slice(0,-1).includes(cell),light=(row+col)%2===0;return <button key={cell} onClick={()=>move(cell)} disabled={isBlock||isKnight||checked} aria-label={isKnight?'Knight position':isGoal?'Destination':isBlock?'Blocked square':'Board square'} style={{aspectRatio:'1',minWidth:0,padding:0,borderRadius:3,border:'1px solid #718277',background:isBlock?'#101512':isKnight?'#d5dfc9':isGoal?'#d2b777':visited?'#66836d':light?'#a9b89f':'#536b5a',color:isKnight?'#17231d':'#fff',fontSize:isKnight?23:17,fontWeight:900,display:'grid',placeItems:'center'}}>{isKnight?'♞':isGoal?'◎':isBlock?'■':visited?'·':''}</button>;})}
+ </div>
+ <p className="instruction" style={{textAlign:'center'}}>♞ YOUR KNIGHT · ◎ DESTINATION · ■ BLOCKED SQUARE</p>
+ <p className="instruction" aria-live="polite">{message}</p>
+ <p className="instruction">MOVES MADE: {path.length-1}</p>
+ <div style={{display:'flex',gap:8,justifyContent:'center',flexWrap:'wrap',margin:'10px 0'}}><button className="subtle-button" onClick={undo} disabled={path.length<=1||checked}>UNDO MOVE</button><button className="subtle-button" onClick={reset} disabled={checked}>RESET ROUTE</button></div>
+ <div style={{maxWidth:320,margin:'12px auto'}}><label className="instruction" htmlFor="knights-route-answer">MINIMUM MOVES REQUIRED</label><input id="knights-route-answer" type="number" min="1" max="20" inputMode="numeric" value={answer} onChange={e=>setAnswer(e.target.value.replace(/[^0-9]/g,'').slice(0,2))} placeholder="Enter number of moves" disabled={checked} style={{width:'100%',marginTop:6,textAlign:'center'}}/><button className="primary-button full" disabled={!answer.trim()||checked} onClick={submit}>CHECK MINIMUM</button></div>
+ </>;
 }
 
 function TimeAttackSudoku({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
@@ -527,7 +550,7 @@ export function NewCampaignGame({gameId,seed,difficulty=7,onWin,onLose}:Props) {
  if(['death-room-gauntlet','gauntlet-two','devils-plan-finale'].includes(gameId))return <ChapterThreeGame gameId={gameId} seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>
  if(gameId==='knights-tour')return <KnightTour seed={seed} onWin={onWin}/>;
  if(gameId==='big-or-small')return <BigSmallGame onWin={onWin} onLose={onLose}/>;
- if(gameId==='card-janggi')return <CardJanggiGame onWin={onWin} onLose={onLose}/>;
+ if(gameId==='knights-route')return <KnightsRouteGame onWin={onWin} onLose={onLose}/>;
  if(gameId==='gyul-hap')return <GyulHapGame onWin={onWin} onLose={onLose}/>;
  if(gameId==='treasure-island'||gameId==='the-heist')return <TheHeist seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
  if(gameId==='count-the-cubes')return <CountCubes seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
