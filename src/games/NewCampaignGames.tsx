@@ -16,6 +16,24 @@ function KnightTour({seed,onWin}:{seed:number;onWin:()=>void}) {
  function tap(i:number){if(path.length===target)return;if(path.includes(i)){setMessage('That square has already been visited.');return;}if(!valid(path[path.length-1],i)){setMessage('A knight moves two squares one way and one square sideways.');return;}const next=[...path,i];setPath(next);if(next.length===target){setMessage(`Challenge complete! You reached ${target} squares.`);onWin();}else if(stuck(next))setMessage(`${next.length} of ${target} squares visited, and the knight has no legal move left. Press UNDO to step back.`);else setMessage(`${next.length} of ${target} squares visited. Keep going.`);}
  return <><p className="instruction">Move like a chess knight: two squares in one direction, then one at a right angle. Visit all 25 squares exactly once. Each square is labelled A–Y; the small corner number shows the move order.</p><div style={{display:'grid',gridTemplateColumns:'repeat(5,minmax(0,1fr))',gap:5,maxWidth:390,margin:'18px auto'}}>{Array.from({length:25},(_,i)=><button key={i} onClick={()=>tap(i)} disabled={path.includes(i)} style={{aspectRatio:'1',borderRadius:8,border:'1px solid #68736c',background:path.includes(i)?'#829c84':(Math.floor(i/5)+i%5)%2?'#293a34':'#40534a',color:'#fff',fontWeight:700,fontSize:17,position:'relative'}}><span>{String.fromCharCode(65+i)}</span>{path.includes(i)&&<small style={{position:'absolute',top:3,right:5,fontSize:10,lineHeight:1,background:'#17251e',color:'#fff',borderRadius:8,padding:'3px 5px'}}>{path.indexOf(i)+1}</small>}</button>)}</div><p className="instruction" aria-live="polite">{message}</p><p className="instruction">{path.length}/{target} visited</p><button className="subtle-button" onClick={undo} disabled={path.length<=1||path.length===target}>UNDO LAST MOVE</button></>;
 }
+function TreasureIsland({difficulty=6,onWin}:{difficulty?:number;onWin:()=>void}) {
+ const reefs=useMemo(()=>new Set((difficulty>=10?[1,9,12,13,16,23]:[1,6,8,18])),[difficulty]);
+ const target=difficulty>=10?10:8;
+ const [path,setPath]=useState<number[]>([0]);
+ const [message,setMessage]=useState('Start at A1. Move one square at a time, avoid every reef, and reach E5 by the shortest route.');
+ function move(cell:number){
+  const last=path[path.length-1],r=Math.floor(last/5),c=last%5,nr=Math.floor(cell/5),nc=cell%5;
+  if(Math.abs(r-nr)+Math.abs(c-nc)!==1){setMessage('You can move only one square up, down, left or right.');return;}
+  if(reefs.has(cell)){setMessage('That square is a reef. Find another route.');return;}
+  if(path.includes(cell)){setMessage('You cannot revisit a square. Use UNDO to change your route.');return;}
+  const next=[...path,cell];setPath(next);
+  if(cell===24){if(next.length-1===target){setMessage(`Perfect route. You reached the treasure in exactly ${target} moves.`);onWin();}else setMessage(`You reached the treasure in ${next.length-1} moves. The shortest route is ${target}. Undo moves and find a shorter path.`);}
+  else setMessage(`${next.length-1} moves taken. ${target-(next.length-1)} moves remain on the shortest route.`);
+ }
+ function undo(){if(path.length>1)setPath(p=>p.slice(0,-1));setMessage('Last move undone. Continue from your previous square.');}
+ return <><p className="instruction">Navigate from A1 to E5. Tap only an adjacent square. Avoid the reefs and reach the treasure in exactly {target} moves — the shortest safe route.</p><div style={{display:'grid',gridTemplateColumns:'repeat(5,minmax(0,1fr))',gap:5,maxWidth:360,margin:'16px auto'}}>{Array.from({length:25},(_,i)=>{const row=4-Math.floor(i/5),col=i%5,cell=row*5+col,visited=path.includes(cell),isReef=reefs.has(cell),isStart=cell===0,isEnd=cell===24;return <button key={cell} onClick={()=>move(cell)} disabled={isReef||visited||path[path.length-1]===24} aria-label={` ${String.fromCharCode(65+col)}${row+1}`} style={{aspectRatio:'1',minWidth:0,borderRadius:6,border:'1px solid #75877a',background:isReef?'#15191a':visited?'#91a68e':isStart?'#b7c5ad':isEnd?'#c5a66d':'#34463d',color:visited||isStart||isEnd?'#17231b':'#fff',fontWeight:800,fontSize:13}}>{isReef?'✕':isStart?'START':isEnd?'TREASURE':visited?String(path.indexOf(cell)+1):`${String.fromCharCode(65+col)}${row+1}`}</button>;})}</div><p className="instruction" aria-live="polite">{message}</p><p className="instruction">MOVES {path.length-1}/{target} · CURRENT POSITION {String.fromCharCode(65+path[path.length-1]%5)}{Math.floor(path[path.length-1]/5)+1}</p><button className="subtle-button" onClick={undo} disabled={path.length<=1}>UNDO LAST MOVE</button></>;
+}
+
 function CountCubes({seed,difficulty=7,onWin,onLose}:{seed:number;difficulty?:number;onWin:()=>void;onLose?:()=>void}) {
  // A genuine 3D block sculpture: the full volume exists, but perspective hides
  // many of its cubes. Rotation lets the player inspect the sculpture from all sides.
@@ -87,25 +105,31 @@ function CountCubes({seed,difficulty=7,onWin,onLose}:{seed:number;difficulty?:nu
 }
 function CooperativePuzzle({seed,onWin,onLose}:{seed:number;onWin:()=>void;onLose?:()=>void}) {
  const pieces=[
-  {id:'I',shape:[[0,0],[0,1],[0,2],[0,3],[0,4]],anchor:[0,0]},
-  {id:'P',shape:[[0,0],[0,1],[1,0],[1,1],[2,0]],anchor:[1,0]},
-  {id:'F',shape:[[0,1],[1,1],[1,2],[2,0],[2,1]],anchor:[1,1]},
-  {id:'U',shape:[[0,0],[0,1],[1,1],[2,0],[2,1]],anchor:[1,3]}
+  {id:'I',shape:[[0,0],[0,1],[0,2],[0,3],[0,4]]},
+  {id:'P',shape:[[0,0],[0,1],[1,0],[1,1],[2,0]]},
+  {id:'F',shape:[[0,1],[1,1],[1,2],[2,0],[2,1]]},
+  {id:'U',shape:[[0,0],[0,1],[1,1],[2,0],[2,1]]}
  ];
- const order=useMemo(()=>{const r=rngFor(seed);return [...pieces].sort(()=>r()-.5);},[seed]);
+ const order=useMemo(()=>{const r=rngFor(seed);const a=[...pieces];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;},[seed]);
  const [selected,setSelected]=useState<string|null>(null);
- const [placed,setPlaced]=useState<string[]>([]);const [mistakes,setMistakes]=useState(0);
- const [message,setMessage]=useState('Select a pentomino piece, then tap the top-left anchor square where it belongs.');
+ const [placed,setPlaced]=useState<{id:string;row:number;col:number}[]>([]);
+ const [mistakes,setMistakes]=useState(0);
+ const [message,setMessage]=useState('Choose a piece, then tap the square where its top-left corner should go. Fit all four pieces without overlap.');
  function place(cell:number){
   if(!selected){setMessage('Choose a piece first.');return;}
-  const piece=pieces.find(p=>p.id===selected)!;const row=Math.floor(cell/5),col=cell%5;
-  if(row!==piece.anchor[0]||col!==piece.anchor[1]){const next=mistakes+1;setMistakes(next);setMessage(`That placement does not fit the silhouette. ${Math.max(0,3-next)} incorrect placements remain.`);if(next>=3)onLose?.();return;}
-  const next=[...placed,selected];setPlaced(next);setSelected(null);
-  if(next.length===4){onWin();setMessage('All four pentominoes fit the target silhouette.');}
+  const row=Math.floor(cell/5),col=cell%5,piece=pieces.find(p=>p.id===selected)!;
+  const cells=piece.shape.map(([y,x])=>[row+y,col+x]);
+  const occupied=placed.flatMap(p=>pieces.find(x=>x.id===p.id)!.shape.map(([y,x])=>[p.row+y,p.col+x]));
+  const valid=cells.every(([r,c])=>r>=0&&r<4&&c>=0&&c<5&&!occupied.some(([or,oc])=>or===r&&oc===c));
+  if(!valid){const next=mistakes+1;setMistakes(next);setMessage(`That placement goes outside the board or overlaps another piece. ${Math.max(0,3-next)} incorrect placements remain.`);if(next>=3)onLose?.();return;}
+  const next=[...placed,{id:selected,row,col}];setPlaced(next);setSelected(null);
+  if(next.length===4){onWin();setMessage('All four pentominoes fit the 4 × 5 board exactly.');}
   else setMessage(`Piece ${selected} placed. Choose another piece.`);
  }
- return <><p className="instruction">Fit all four five-square pieces into the 4 × 5 silhouette without rotating them. Select a piece, then tap the square at the top-left of its placement.</p><div style={{display:'grid',gridTemplateColumns:'repeat(5,minmax(0,1fr))',gap:4,maxWidth:360,margin:'18px auto'}}>{Array.from({length:20},(_,i)=>{const r=Math.floor(i/5),c=i%5;const owner=pieces.find(p=>placed.includes(p.id)&&p.shape.some(([y,x])=>y+p.anchor[0]===r&&x+p.anchor[1]===c));return <button key={i} onClick={()=>place(i)} disabled={!!owner} aria-label={`Row ${r+1}, column ${c+1}`} style={{aspectRatio:'1',borderRadius:5,border:'1px solid #819087',background:owner?'#91a68e':'#34463d',color:'#fff',fontWeight:700}}>{owner?owner.id:''}</button>;})}</div><div style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:8,maxWidth:380,margin:'auto'}}>{order.map(piece=><button key={piece.id} className="secondary-button" disabled={placed.includes(piece.id)} onClick={()=>{setSelected(piece.id);setMessage(`Piece ${piece.id} selected. Tap its correct anchor square on the board.`);}} style={{padding:10,border:selected===piece.id?'2px solid #d4bd83':undefined}}><strong>PIECE {piece.id}</strong><div style={{display:'grid',gridTemplateColumns:'repeat(5,10px)',gap:2,justifyContent:'center',marginTop:6}}>{Array.from({length:15},(_,i)=>{const r=Math.floor(i/5),col=i%5;return <span key={i} style={{width:10,height:10,borderRadius:2,background:piece.shape.some(([y,x])=>y===r&&x===col)?'#b7c5ad':'transparent'}}/>;})}</div></button>)}</div><p className="instruction" aria-live="polite">{message}</p><p className="instruction">{placed.length}/4 pieces placed</p></>;
+ const ownerAt=(row:number,col:number)=>placed.find(p=>pieces.find(x=>x.id===p.id)!.shape.some(([y,x])=>p.row+y===row&&p.col+x===col));
+ return <><p className="instruction">Fit all four five-square pieces into the 4 × 5 board. Pieces cannot be rotated. Select a piece, then tap the board square where its top-left corner should go. No overlaps or squares outside the board are allowed.</p><div style={{display:'grid',gridTemplateColumns:'repeat(5,minmax(0,1fr))',gap:4,maxWidth:360,margin:'18px auto'}}>{Array.from({length:20},(_,i)=>{const row=3-Math.floor(i/5),col=i%5,owner=ownerAt(row,col);return <button key={i} onClick={()=>place(row*5+col)} disabled={!!owner||placed.length===4} aria-label={`Row ${row+1}, column ${col+1}`} style={{aspectRatio:'1',borderRadius:5,border:'1px solid #819087',background:owner?'#91a68e':'#34463d',color:'#fff',fontWeight:700}}>{owner?.id||''}</button>;})}</div><div style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:8,maxWidth:380,margin:'auto'}}>{order.map(piece=><button key={piece.id} className="secondary-button" disabled={placed.some(p=>p.id===piece.id)} onClick={()=>{setSelected(piece.id);setMessage(`Piece ${piece.id} selected. Tap its top-left placement square on the board.`);}} style={{padding:10,border:selected===piece.id?'2px solid #d4bd83':undefined}}><strong>PIECE {piece.id}</strong><div style={{display:'grid',gridTemplateColumns:'repeat(5,10px)',gap:2,justifyContent:'center',marginTop:6}}>{Array.from({length:15},(_,i)=>{const r=Math.floor(i/5),col=i%5;return <span key={i} style={{width:10,height:10,borderRadius:2,background:piece.shape.some(([y,x])=>y===r&&x===col)?'#b7c5ad':'transparent'}}/>;})}</div></button>)}</div><p className="instruction" aria-live="polite">{message}</p><p className="instruction">{placed.length}/4 pieces placed · INCORRECT PLACEMENTS {mistakes}/3</p></>;
 }
+
 function EquationPyramid({seed,onWin,onLose}:{seed:number;onWin:()=>void;onLose?:()=>void}) {
  const vals=useMemo(()=>{const r=rngFor(seed);const b=Array.from({length:4},()=>2+Math.floor(r()*8));const rows=[b];while(rows[rows.length-1].length>1){const prev=rows[rows.length-1];rows.push(prev.slice(0,-1).map((v,i)=>v+prev[i+1]));}return rows;},[seed]);
  const blanks=[{r:0,c:1},{r:0,c:3}];const [answers,setAnswers]=useState(['','']);const [tries,setTries]=useState(0);const [message,setMessage]=useState('Every brick is the sum of the two bricks directly beneath it.');
@@ -167,8 +191,9 @@ function ChapterThreeGame({gameId,seed,difficulty=7,onWin,onLose}:{gameId:string
 }
 
 export function NewCampaignGame({gameId,seed,difficulty=7,onWin,onLose}:Props) {
- if(['laying-grass','treasure-island','big-or-small','equation-traffic-light','card-janggi','hall-of-mirrors','gyul-hap','weight-of-words','prison-break','death-room-gauntlet','bagh-chal','halloween-monster','cursed-grid','zombie-virus','lie-detector','time-attack-sudoku','gauntlet-two','devils-plan-finale'].includes(gameId))return <ChapterThreeGame gameId={gameId} seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>
+ if(['laying-grass','big-or-small','equation-traffic-light','card-janggi','hall-of-mirrors','gyul-hap','weight-of-words','prison-break','death-room-gauntlet','bagh-chal','halloween-monster','cursed-grid','zombie-virus','lie-detector','time-attack-sudoku','gauntlet-two','devils-plan-finale'].includes(gameId))return <ChapterThreeGame gameId={gameId} seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>
  if(gameId==='knights-tour')return <KnightTour seed={seed} onWin={onWin}/>;
+ if(gameId==='treasure-island')return <TreasureIsland difficulty={difficulty} onWin={onWin}/>;
  if(gameId==='count-the-cubes')return <CountCubes seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
  if(gameId==='cooperative-puzzle')return <CooperativePuzzle seed={seed} onWin={onWin} onLose={onLose}/>;
  if(gameId==='equation-pyramid')return <EquationPyramid seed={seed} onWin={onWin} onLose={onLose}/>;
