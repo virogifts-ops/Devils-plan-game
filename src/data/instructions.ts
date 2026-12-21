@@ -226,8 +226,7 @@ export const gameInstructions: Record<string, { objective: string; controls: str
       { heading: '2 · LOCK IN YOUR ANSWER', steps: ['When you have identified the only claim consistent with the rule, tap that claim once.', 'This is a single-choice decision. Treat the tap as your final answer.'] }
     ],
     win: 'Select the only claim that can be true while the other two are false.'
-  }
-
+  },
   'laying-grass': {
     objective: 'Calculate the exact number of turf rolls needed to cover a rectangular lawn without cutting or wasting any roll.',
     controls: 'Calculate the area, divide by the area covered by one roll, then enter the whole-number answer and press SUBMIT.',
