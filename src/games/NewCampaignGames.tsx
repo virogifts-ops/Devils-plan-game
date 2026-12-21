@@ -416,10 +416,11 @@ function HallOfMirrorsGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
    onWin();
    return;
   }
-  let outcome='The beam never reaches your mirror. It continues up column D and leaves through the top edge.';
-  if(placement==='D4')outcome='The beam reaches your mirror at D4, turns left and exits on row 4 — not at the marked exit.';
-  else if(placement==='D5')outcome='The beam reaches the exit.';
-  else if(['A5','B5','C5'].includes(placement))outcome='The beam passes through row 5 only if it has already turned left. Your mirror is not on the beam’s route.';
+  let outcome='Your mirror is not on the beam’s route. The beam reaches D3, turns upwards, then leaves through the top edge.';
+  if(['A3','B3','C3'].includes(placement))outcome='The beam hits your backslash mirror before it reaches D3. It turns downwards and leaves through the bottom edge.';
+  else if(placement==='D4')outcome='The beam reaches your mirror at D4, turns left and exits on row 4 — one row below the target.';
+  else if(placement==='D1'||placement==='D2')outcome='The beam passes your mirror before reaching it: it leaves the board at the top of column D.';
+
   setMessage(next>=3?`That placement is incorrect. ${outcome} No attempts remain.`:`Not quite. ${outcome} Choose a new square and try again.`);
   if(next>=3){setFinished(true);onLose?.();}
  }
