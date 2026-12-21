@@ -67,6 +67,10 @@ export function slideColourBlockPiece(pieces:ColourBlockPiece[],id:string,dr:num
  const original=pieces.find(piece=>piece.id===id);if(!original)return {pieces,moved:0,cleared:false};
  let current=original,moved=0,next=pieces;
  for(let step=0;step<Math.min(steps,COLOUR_BLOCK_SIZE);step++){
+  // Pieces can start already aligned with their exit. A swipe outwards from
+  // that edge must clear them immediately; requiring an in-board step first
+  // incorrectly forces the player to move away and swipe back.
+  if(reachesMatchingExit(current,dr,dc))return {pieces:next.filter(piece=>piece.id!==id),moved:Math.max(1,moved),cleared:true};
   if(!canStep(current,dr,dc,next))break;
   current={...current,row:current.row+dr,col:current.col+dc};
   next=next.map(piece=>piece.id===id?current:piece);moved++;
