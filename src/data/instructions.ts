@@ -152,13 +152,13 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     win: 'Enter both missing numbers correctly.'
   },
   'cooperative-puzzle': {
-    objective: 'Fit four five-square pentominoes into the 4 × 5 target silhouette.',
-    controls: 'Select a piece, then tap the board square at the top-left anchor of its correct placement. Pieces cannot be rotated or reused.',
+    objective: 'Fit four five-square pentominoes into the 4 × 5 board without overlap.',
+    controls: 'Select a piece, then tap the board square where its top-left corner should go. Pieces cannot be rotated or reused.',
     sections: [
       { heading: '1 · STUDY THE PIECES', steps: ['There are four different five-square pieces: I, P, F and U.', 'The target is a 4 × 5 rectangle containing 20 squares, so every square must be covered exactly once.'] },
-      { heading: '2 · FIT THE SILHOUETTE', steps: ['Select one piece from the piece rack.', 'Tap the top-left anchor square where that piece fits. An incorrect placement is rejected so you can try another square.', 'You may place the pieces in any order.'] }
+      { heading: '2 · FIT THE SILHOUETTE', steps: ['Select one piece from the piece rack.', 'Tap the top-left placement square. A placement is rejected if it goes outside the board or overlaps a piece already placed. You have three incorrect placements.', 'You may place the pieces in any order.'] }
     ],
-    win: 'Place all four pentominoes in their correct positions to cover the 20-square silhouette.'
+    win: 'Place all four pentominoes so they cover all 20 board squares exactly once.'
   },
   'magic-square-49': {
     objective: 'Complete a 7 × 7 magic square using the numbers 1 to 49.',
@@ -197,13 +197,13 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     win: 'Enter the exact next term before you use all available attempts.'
   },
   'number-wall': {
-    objective: 'Complete the number wall by calculating the two missing bricks.',
-    controls: 'Enter a whole number for each missing brick, then press CHECK BOTH BRICKS.',
+    objective: 'Complete the number wall by calculating the missing brick or bricks shown in this trial.',
+    controls: 'Enter the missing value or values shown on the board, then press the matching CHECK or SUBMIT button.',
     sections: [
       { heading: '1 · UNDERSTAND THE WALL', steps: ['Each brick rests on two bricks directly beneath it.', 'The value of a brick is the sum of the two bricks immediately below it. The final-table version uses a wider five-brick base.', 'Work upwards from the bottom row, combining neighbouring values to calculate the row above.'] },
-      { heading: '2 · FILL THE TWO GAPS', steps: ['Find the two bricks marked with question marks.', 'For each missing brick, add the values of the two bricks directly beneath it.', 'Enter both values and press CHECK BOTH BRICKS. You must get both correct in the same attempt.', 'If either answer is wrong, use the remaining attempts to check your arithmetic and try again.'] }
+      { heading: '2 · COMPLETE THE WALL', steps: ['Some trials hide two bricks; the final-table trial hides the top brick.', 'For a missing middle brick, add the two values directly beneath it. For the top brick, keep working upwards until only one value remains.', 'Enter the value or values requested by the current board.'] }
     ],
-    win: 'Submit both correct missing values before your attempts run out.'
+    win: 'Submit the exact missing value or values before your attempts run out.'
   },
   'balance-mancala': {
     objective: 'Finish with more seeds in YOUR STORE than the AI has in its store. You do not need to empty every pit yourself.',
@@ -238,12 +238,12 @@ export const gameInstructions: Record<string, { objective: string; controls: str
   },
   'treasure-island': {
     objective: 'Find the length of the shortest safe route from the start to the treasure without stepping on a reef.',
-    controls: 'Use the grid coordinates in the question to trace a route on paper, count each move to an adjacent square, then enter the minimum number of moves.',
+    controls: 'Tap an adjacent square on the map to move your explorer. Avoid the dark reef squares. Use UNDO LAST MOVE to backtrack if needed.',
     sections: [
       { heading: '1 · READ THE MAP', steps: ['Columns run A to E from left to right. Rows run 1 to 5 from bottom to top.', 'Begin at A1 and finish at E5. The listed reef squares are blocked and cannot be entered.'] },
-      { heading: '2 · FIND THE SHORTEST ROUTE', steps: ['You may move one square up, down, left or right per move. Diagonal moves are not allowed.', 'Avoid every reef. A route that reaches the treasure is not necessarily the shortest route.', 'Enter the number of moves in the shortest possible safe route.'] }
+      { heading: '2 · FIND THE SHORTEST ROUTE', steps: ['You may move one square up, down, left or right per move. Diagonal moves are not allowed.', 'Avoid every reef. A route that reaches the treasure is not necessarily the shortest route.', 'Reach the treasure in the exact shortest number of moves. Use the on-screen move counter to track your route.'] }
     ],
-    win: 'Enter the exact minimum number of moves.'
+    win: 'Reach E5 by the shortest safe route without stepping on a reef.'
   },
   'big-or-small': {
     objective: 'Compare the probability of rolling a high total or a low total with two fair six-sided dice.',
@@ -291,17 +291,17 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     win: 'Enter the letters of the one valid three-card set.'
   },
   'weight-of-words': {
-    objective: 'Solve the SEND + MORE = MONEY cryptarithm, where each letter is a different digit.',
+    objective: 'Solve the cryptarithm shown in the current trial, where each letter represents a different digit.',
     controls: 'Solve the column additions and carries, then enter the six-digit value represented by MONEY.',
     sections: [
-      { heading: '1 · RESPECT THE DIGITS', steps: ['Each letter represents one digit from 0 to 9.', 'Different letters must have different digits. S and M cannot be zero because they begin the numbers.'] },
-      { heading: '2 · USE THE CARRIES', steps: ['Work from the units column towards the left, keeping track of any carry into the next column.', 'The total is six digits, so the leading M is constrained by the addition.', 'Enter the numerical value of MONEY only.'] }
+      { heading: '1 · RESPECT THE DIGITS', steps: ['Each letter represents one digit from 0 to 9.', 'Different letters must have different digits. A leading letter cannot be zero.'] },
+      { heading: '2 · USE THE CARRIES', steps: ['Work from the units column towards the left, keeping track of any carry into the next column.', 'Use the carries to constrain the digits from right to left. The harder final-table version uses TWO + TWO = FOUR.', 'Enter the numerical value of the result word only.'] }
     ],
-    win: 'Enter the exact six-digit value of MONEY.'
+    win: 'Enter the exact numerical value of the result word.'
   },
   'prison-break': {
     objective: 'Crack the three-digit prison exit code using the exact feedback from five test codes.',
-    controls: 'Interpret each clue literally, then enter the four digits in order. Spaces and punctuation are ignored.',
+    controls: 'Interpret each clue literally, then enter the three digits in order. Spaces and punctuation are ignored.',
     sections: [
       { heading: '1 · READ THE FEEDBACK', steps: ['“Correct and in the right place” means exactly one digit is in its final position.', '“Correct but in the wrong place” means the digit belongs in the code but not in any position where it appears in that guess.', '“No digit is correct” eliminates all four digits from the code.'] },
       { heading: '2 · COMBINE ALL FIVE CLUES', steps: ['Do not solve each line in isolation. A digit identified by one clue must also obey every other clue.', 'The code has three different digits.'] }
