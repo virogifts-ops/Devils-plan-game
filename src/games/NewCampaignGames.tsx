@@ -400,103 +400,88 @@ function LayingGrassGame({seed,onWin}:{seed:number;onWin:()=>void}) {
 }
 
 function ColourBlockJamGame({onWin}:{onWin:()=>void;onLose?:()=>void}) {
- type Piece={id:string;name:string;colour:string;row:number;col:number;orientation:'h'|'v';targetRow:number;targetCol:number;targetSide:string;exited:boolean};
+ type Piece={id:string;name:string;colour:string;row:number;col:number;orientation:'h'|'v';targetSide:'LEFT'|'RIGHT'|'TOP'|'BOTTOM'};
  const initial:Piece[]=[
-  {id:'red',name:'RED',colour:'#bd625b',row:3,col:2,orientation:'h',targetRow:0,targetCol:0,targetSide:'TOP',exited:false},
-  {id:'blue',name:'BLUE',colour:'#568fbd',row:2,col:0,orientation:'h',targetRow:0,targetCol:2,targetSide:'TOP',exited:false},
-  {id:'yellow',name:'GOLD',colour:'#c5a24f',row:1,col:3,orientation:'v',targetRow:0,targetCol:5,targetSide:'RIGHT',exited:false},
-  {id:'green',name:'GREEN',colour:'#639776',row:3,col:1,orientation:'v',targetRow:4,targetCol:0,targetSide:'LEFT',exited:false}
+  {id:'red',name:'RED',colour:'#bd625b',row:3,col:2,orientation:'h',targetSide:'LEFT'},
+  {id:'blue',name:'BLUE',colour:'#568fbd',row:2,col:0,orientation:'h',targetSide:'RIGHT'},
+  {id:'yellow',name:'GOLD',colour:'#c5a24f',row:1,col:3,orientation:'v',targetSide:'TOP'},
+  {id:'green',name:'GREEN',colour:'#639776',row:3,col:1,orientation:'v',targetSide:'BOTTOM'}
  ];
  const [pieces,setPieces]=useState<Piece[]>(initial);
  const [selected,setSelected]=useState('green');
  const [moves,setMoves]=useState(0);
- const [message,setMessage]=useState('Select a block, then use the arrows to slide it one square at a time. Clear the matching exit to send it out.');
+ const [message,setMessage]=useState('Drag each block along its own track. Clear the matching coloured exit.');
  const [finished,setFinished]=useState(false);
- const dragStart=useRef<{x:number;y:number}|null>(null);
+ const boardRef=useRef<HTMLDivElement|null>(null);
+ const drag=useRef<{id:string;pointer:number;x:number;y:number;row:number;col:number;lastRow:number;lastCol:number;steps:number}|null>(null);
  const cells=(p:Piece,row=p.row,col=p.col)=>p.orientation==='h'?[row*6+col,row*6+col+1]:[row*6+col,(row+1)*6+col];
- const occupied=(list:Piece[])=>new Set(list.filter(p=>!p.exited).flatMap(p=>cells(p)));
- const canMove=(p:Piece,dr:number,dc:number,list=pieces)=>{
-  if(p.exited)return false;
+ const occupied=(list:Piece[])=>new Set(list.flatMap(p=>cells(p)));
+ const canMove=(p:Piece,dr:number,dc:number,list:Piece[])=>{
+  if((p.orientation==='h'&&(dr!==0||dc===0))||(p.orientation==='v'&&(dc!==0||dr===0)))return false;
   const row=p.row+dr,col=p.col+dc;
-  if(row<0||col<0||row>=6||col>=6)return false;
-  if(p.orientation==='h'&&col+1>=6)return false;
-  if(p.orientation==='v'&&row+1>=6)return false;
-  if(p.orientation==='v'&&row+1>=6)return false;
-  const own=new Set(cells(p));
-  const taken=occupied(list);
+  if(row<0||col<0||row+(p.orientation==='v'?1:0)>=6||col+(p.orientation==='h'?1:0)>=6)return false;
+  const own=new Set(cells(p));const taken=occupied(list);
   return cells(p,row,col).every(cell=>!taken.has(cell)||own.has(cell));
  };
- const move=(dr:number,dc:number)=>{
-  const p=pieces.find(x=>x.id===selected);
-  if(!p||finished||!canMove(p,dr,dc))return;
-  setPieces(list=>list.map(x=>x.id===selected?{...x,row:x.row+dr,col:x.col+dc}:x));
-  setMoves(n=>n+1);
-  setMessage(p.name+' moved one square. Keep each block clear of the other blocks and line it up with its matching exit.');
+ const moveTo=(id:string,steps:number)=>{
+  const p=pieces.find(x=>x.id===id);if(!p||finished||!steps)return;
+  const dr=p.orientation==='v'?Math.sign(steps):0,dc=p.orientation==='h'?Math.sign(steps):0;
+  let next=pieces,count=0;
+  for(let i=0;i<Math.abs(steps);i++){const current=next.find(x=>x.id===id)!;if(!canMove(current,dr,dc,next))break;next=next.map(x=>x.id===id?{...x,row:x.row+dr,col:x.col+dc}:x);count++;}
+  if(count){setPieces(next);setMoves(n=>n+count);setSelected(id);}
  };
- const exit=()=>{
-  const p=pieces.find(x=>x.id===selected);
-  if(!p||p.exited||finished||p.row!==p.targetRow||p.col!==p.targetCol)return;
-  const next=pieces.map(x=>x.id===selected?{...x,exited:true}:x);
-  setPieces(next);
-  setSelected(next.find(x=>!x.exited)?.id||'');
-  if(next.every(x=>x.exited)){setFinished(true);setMessage('All four blocks have reached their matching exits. The grid is clear!');onWin();}
-  else setMessage(p.name+' cleared the '+p.targetSide+' exit. '+next.filter(x=>!x.exited).length+' blocks remain.');
+ const exitSide=(p:Piece)=>p.targetSide==='LEFT'?p.col===0:p.targetSide==='RIGHT'?p.col===4:p.targetSide==='TOP'?p.row===0:p.row===4;
+ const finishExit=(id:string)=>{
+  const p=pieces.find(x=>x.id===id);if(!p||!exitSide(p))return;
+  const next=pieces.filter(x=>x.id!==id);setPieces(next);setSelected(next[0]?.id||'');
+  if(!next.length){setFinished(true);setMessage('Every block has cleared its matching exit. Grid cleared!');onWin();}
+  else setMessage(p.name+' cleared the '+p.targetSide+' exit. '+next.length+' blocks remain.');
  };
- const dragMove=(id:string,dr:number,dc:number,steps:number)=>{
-  let next=pieces,moved=0;
-  for(let i=0;i<steps;i++){
-   const p=next.find(x=>x.id===id);
-   if(!p||!canMove(p,dr,dc,next))break;
-   next=next.map(x=>x.id===id?{...x,row:x.row+dr,col:x.col+dc}:x);
-   moved++;
+ const pointerDown=(e:React.PointerEvent<HTMLButtonElement>,p:Piece)=>{
+  if(finished)return;e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);setSelected(p.id);
+  drag.current={id:p.id,pointer:e.pointerId,x:e.clientX,y:e.clientY,row:p.row,col:p.col,lastRow:p.row,lastCol:p.col,steps:0};
+ };
+ const pointerMove=(e:React.PointerEvent<HTMLButtonElement>)=>{
+  const d=drag.current;if(!d||d.pointer!==e.pointerId)return;
+  const rect=boardRef.current?.getBoundingClientRect();if(!rect)return;
+  const p=pieces.find(x=>x.id===d.id);if(!p)return;
+  const unit=p.orientation==='h'?rect.width/6:rect.height/6;
+  const raw=p.orientation==='h'?e.clientX-d.x:e.clientY-d.y;
+  const wanted=Math.max(-6,Math.min(6,Math.round(raw/unit)));
+  const target=p.orientation==='h'?d.col+wanted:d.row+wanted;
+  let next=pieces,count=0,step=Math.sign(wanted);
+  while(count<Math.abs(wanted)){
+   const current=next.find(x=>x.id===d.id)!;
+   if(!canMove(current,p.orientation==='v'?step:0,p.orientation==='h'?step:0,next))break;
+   next=next.map(x=>x.id===d.id?{...x,row:x.row+(p.orientation==='v'?step:0),col:x.col+(p.orientation==='h'?step:0)}:x);count++;
   }
-  if(moved){setPieces(next);setMoves(n=>n+moved);setSelected(id);setMessage(next.find(x=>x.id===id)!.name+' dragged '+moved+' square'+(moved===1?'':'s')+'.');}
+  const current=next.find(x=>x.id===d.id)!;
+  if(current.row!==d.lastRow||current.col!==d.lastCol){setPieces(next);d.lastRow=current.row;d.lastCol=current.col;d.steps+=Math.abs(current.row-d.row)+Math.abs(current.col-d.col)-(Math.abs(d.lastRow-d.row)+Math.abs(d.lastCol-d.col));}
+  d.steps=(p.orientation==='h'?current.col-d.col:current.row-d.row);
  };
- const reset=()=>{setPieces(initial);setSelected('green');setMoves(0);setFinished(false);setMessage('Puzzle reset. Select a block and plan which exit needs clearing first.');};
- const selectedPiece=pieces.find(p=>p.id===selected&&!p.exited);
- const atExit=!!selectedPiece&&selectedPiece.row===selectedPiece.targetRow&&selectedPiece.col===selectedPiece.targetCol;
- const doors=[{id:'red',cells:[0,1],label:'R OUT',colour:'#bd625b'},{id:'blue',cells:[2,3],label:'B OUT',colour:'#568fbd'},{id:'yellow',cells:[5,11],label:'GOLD OUT',colour:'#c5a24f'},{id:'green',cells:[24,30],label:'G OUT',colour:'#639776'}];
- const doorAt=new Map<number,{id:string;label:string;colour:string}>();
- doors.forEach(d=>d.cells.forEach((cell,i)=>doorAt.set(cell,{id:d.id,label:i===0?d.label:'',colour:d.colour})));
- const pieceAt=new Map<number,Piece>();
- pieces.filter(p=>!p.exited).forEach(p=>cells(p).forEach(cell=>pieceAt.set(cell,p)));
- const moveButton=(label:string,dr:number,dc:number)=> <button type="button" onClick={()=>move(dr,dc)} disabled={!selectedPiece||finished||!canMove(selectedPiece,dr,dc)} aria-label={'Move '+(selectedPiece?.name||'block')+' '+label.toLowerCase()} style={{width:52,height:42,borderRadius:8,border:'1px solid #8c9b90',background:!selectedPiece||finished||!canMove(selectedPiece,dr,dc)?'#29342e':'#40584a',color:'#fff',fontSize:22,fontWeight:900}}>{label}</button>;
+ const pointerUp=(e:React.PointerEvent<HTMLButtonElement>)=>{
+  const d=drag.current;if(!d||d.pointer!==e.pointerId)return;
+  const id=d.id;const start=d.row,finish=d.lastRow,from=d.col,to=d.lastCol;
+  drag.current=null;
+  const distance=Math.abs(finish-start)+Math.abs(to-from);if(distance){setMoves(n=>n+distance);setMessage('Block slid '+distance+' square'+(distance===1?'':'s')+'.');}
+  const p=pieces.find(x=>x.id===id);if(p&&exitSide(p))finishExit(id);
+ };
+ const reset=()=>{setPieces(initial);setSelected('green');setMoves(0);setFinished(false);setMessage('Puzzle reset. Slide the green block down first to free the red block.');};
+ const selectedPiece=pieces.find(p=>p.id===selected);
+ const exits=[{side:'LEFT',colour:'#bd625b',pos:{left:0,top:'50%',height:'33.333%',width:5}},{side:'RIGHT',colour:'#568fbd',pos:{right:0,top:'33.333%',height:'33.333%',width:5}},{side:'TOP',colour:'#c5a24f',pos:{top:0,left:'50%',width:'16.667%',height:5}},{side:'BOTTOM',colour:'#639776',pos:{bottom:0,left:'16.667%',width:'16.667%',height:5}}];
  return <>
-  <p className="instruction"><strong>MISSION:</strong> Clear all four coloured blocks through their matching exits. Every block is a 1 × 2 rectangle. Blocks can slide one square at a time in any direction, but they cannot rotate, overlap, jump over another block or be pushed.</p>
-  <div style={{display:'flex',justifyContent:'center',flexWrap:'wrap',gap:7,margin:'10px auto'}}>
-   {doors.map(d=><span key={d.id} style={{padding:'5px 8px',borderRadius:6,border:'1px solid '+d.colour,background:'#202c25',color:'#fff',fontSize:11,fontWeight:800}}>{(d.id==='yellow'?'GOLD':d.id.toUpperCase())} EXIT</span>)}
-  </div>
-  <div style={{display:'grid',gridTemplateColumns:'22px repeat(6,minmax(0,1fr))',gap:3,width:'min(100%,390px)',margin:'12px auto',alignItems:'center'}}>
-   <div/>
-   {['A','B','C','D','E','F'].map(c=><div key={c} style={{textAlign:'center',fontSize:12,fontWeight:900,color:'#e6d6ad'}}>{c}</div>)}
-   {Array.from({length:6},(_,row)=><React.Fragment key={row}>
-    <div style={{textAlign:'center',fontSize:12,fontWeight:900,color:'#e6d6ad'}}>{row+1}</div>
-    {Array.from({length:6},(_,col)=>{
-     const cell=row*6+col,p=pieceAt.get(cell),door=doorAt.get(cell),first=p&&(p.orientation==='h'?p.col===col:p.row===row),isSelected=p?.id===selected;
-     return <button key={cell} type="button" onClick={()=>p&&!finished&&setSelected(p.id)} onPointerDown={e=>{if(!p||finished)return;setSelected(p.id);dragStart.current={x:e.clientX,y:e.clientY};e.currentTarget.setPointerCapture(e.pointerId);}} onPointerUp={e=>{const start=dragStart.current;dragStart.current=null;if(!p||!start||finished)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;if(Math.max(Math.abs(dx),Math.abs(dy))<12)return;const horizontal=Math.abs(dx)>Math.abs(dy);const distance=horizontal?dx:dy;dragMove(p.id,horizontal?0:(distance>0?1:-1),horizontal?(distance>0?1:-1):0,Math.min(6,Math.max(1,Math.round(Math.abs(distance)/52))));}} onPointerCancel={()=>{dragStart.current=null;}} disabled={!p||finished} aria-label={p?p.name+' block, row '+(row+1)+', column '+String.fromCharCode(65+col)+(isSelected?', selected':''):door?door.id+' exit, row '+(row+1)+', column '+String.fromCharCode(65+col):'Empty square, row '+(row+1)+', column '+String.fromCharCode(65+col)} aria-pressed={!!isSelected} style={{aspectRatio:'1',minWidth:0,padding:1,borderRadius:5,border:isSelected?'3px solid #fff':door?'2px solid '+door.colour:'1px solid #596a60',background:p?p.colour:door?'#34463b':'#202d26',color:'#fff',display:'grid',placeItems:'center',fontSize:first?10:9,fontWeight:900,boxShadow:isSelected?'0 0 0 2px #d8c58e':'none',opacity:p?1:door?.label?0.95:0.8,touchAction:'none',cursor:p?'grab':'default'}}>
-      {p?(first?p.name:''):(door?.label||'')}
-     </button>;
-    })}
-   </React.Fragment>)}
-  </div>
-  <div style={{maxWidth:390,margin:'12px auto',padding:12,border:'1px solid #65776b',borderRadius:10,background:'#202c25'}}>
-   <div style={{display:'flex',justifyContent:'space-between',gap:8,alignItems:'center',marginBottom:9}}>
-    <strong style={{color:'#f2e8cf',fontSize:13}}>{selectedPiece?selectedPiece.name+' BLOCK SELECTED':'SELECT A BLOCK'}</strong>
-    <span style={{color:'#c8d2ca',fontSize:12}}>MOVES {moves} · LEFT {pieces.filter(p=>!p.exited).length}</span>
+  <p className="instruction"><strong>MISSION:</strong> Slide all four coloured blocks out through their matching coloured exits. Each block moves only along its long side. Drag it smoothly; it stops automatically when another block or the edge blocks its path. No rotating, jumping or pushing.</p>
+  <div className="cbj-status"><span><b>{pieces.length}</b> BLOCKS LEFT</span><span><b>{moves}</b> MOVES</span><span>{selectedPiece?<><i style={{background:selectedPiece.colour}}/>{selectedPiece.name} SELECTED</>:'SELECT A BLOCK'}</span></div>
+  <div className="cbj-board-wrap">
+   <div ref={boardRef} className="cbj-board" role="group" aria-label="Six by six sliding block puzzle">
+    {Array.from({length:36},(_,i)=><div key={i} className="cbj-cell" aria-hidden="true"/>)}
+    {exits.map(exit=><div key={exit.side} className="cbj-exit" style={{...exit.pos,background:exit.colour}} aria-label={exit.side+' exit'}/>)}
+    {pieces.map(p=><button key={p.id} type="button" className={'cbj-piece '+(selected===p.id?'is-selected':'')} style={{left:(p.col/6*100)+'%',top:(p.row/6*100)+'%',width:(p.orientation==='h'?33.333:16.667)+'%',height:(p.orientation==='v'?33.333:16.667)+'%',background:p.colour,touchAction:'none'}} onPointerDown={e=>pointerDown(e,p)} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={()=>{drag.current=null;}} aria-label={p.name+' block, '+(p.orientation==='h'?'horizontal':'vertical')+', row '+(p.row+1)+', column '+String.fromCharCode(65+p.col)} aria-pressed={selected===p.id}><span>{p.name}</span></button>)}
    </div>
-   <div style={{display:'grid',gridTemplateColumns:'repeat(3,52px)',justifyContent:'center',gap:5}}>
-    <div/>
-    {moveButton('↑',-1,0)}
-    <div/>
-    {moveButton('←',0,-1)}
-    {moveButton('↓',1,0)}
-    {moveButton('→',0,1)}
-   </div>
-   {atExit&&<button type="button" className="primary-button full" onClick={exit} style={{marginTop:10}}>SEND {selectedPiece?.name} THROUGH EXIT</button>}
-   <p className="instruction" aria-live="polite" style={{marginTop:10}}>{message}</p>
-   <button type="button" className="subtle-button" onClick={reset} disabled={moves===0&&!pieces.some(p=>p.exited)}>RESET PUZZLE</button>
   </div>
-  <p className="instruction">Drag a block one or more squares to move it directly. You can also select it and use the arrow buttons for precise single-square moves. A block only leaves when both squares line up with its matching door.</p>
+  <p className="cbj-help" aria-live="polite">{message}</p>
+  <div className="cbj-controls"><span>DRAG ALONG THE BLOCK’S LENGTH</span><button type="button" className="subtle-button" onClick={reset} disabled={moves===0&&pieces.length===initial.length}>RESET</button></div>
+  <p className="instruction">Try moving the green vertical block down to open a route for the red block. Once a block reaches its matching edge, it slides out automatically.</p>
  </>;
 }
 function CursedGridGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
