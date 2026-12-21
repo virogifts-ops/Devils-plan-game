@@ -319,13 +319,15 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     win: 'Clear all three stages before using all three attempts or running out of time.'
   },
   'bagh-chal': {
-    objective: 'Guide the tiger from the centre to the board edge in two legal moves.',
-    controls: 'Tap the square where the tiger should move next. The board updates after the first correct move. You have three mistakes.',
+    objective: 'Guide the tiger from C3 to the exit at E5 in exactly four moves while avoiding the goats.',
+    controls: 'Tap one adjacent point to move the tiger. It can move horizontally, vertically or diagonally by one point. Use UNDO LAST MOVE or RESET ROUTE to rethink your path.',
     sections: [
-      { heading: '1 · THE FIRST MOVE', steps: ['The tiger starts at C3.', 'It may move one point horizontally, vertically or diagonally.', 'Goats occupy B2, B3, B4, C2, C4, D2 and D4. Find the only legal first move.'] },
-      { heading: '2 · ESCAPE TO THE EDGE', steps: ['After the first move, the tiger is at D3.', 'Goats also block E2 and E4. Find the open adjacent point on the board edge.', 'Do not move back to the previous square.'] }
+      { heading: '1 · THE TIGER', steps: ['The tiger starts at C3 and must reach E5.', 'It may move one point horizontally, vertically or diagonally.', 'The tiger cannot revisit a square.'] },
+      { heading: '2 · THE GOATS', steps: ['Goats block C1, A2, D2, E2, A3, D3, C4, D4 and E4.', 'The tiger must reach E5 in exactly four moves. Several first moves are possible, but only one route is short enough.'] },
+      { heading: '3 · PLAN THE ROUTE', steps: ['Avoid moving into a dead end. You can undo a move or reset the route while planning.', 'Count each square-to-square move, including diagonal moves.'] }
     ],
-    win: 'Move from C3 to D3, then from D3 to the edge at E3.'
+    win: 'Reach E5 from C3 in exactly four legal moves.'
+  }
   },
   'halloween-monster': {
     objective: 'Maximise potion production while using every ingredient no more than once.',
