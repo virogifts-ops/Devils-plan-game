@@ -360,14 +360,14 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     win: 'Reach E5 from C3 in exactly four legal moves.'
   },
   'halloween-monster': {
-    objective: 'Defeat three different monsters by choosing the potion that exploits each one’s weakness.',
-    controls: 'Read the monster clue, then tap the potion that counters it. Defeat all three monsters. You can make one mistake; a second wrong potion ends the battle.',
+    objective: 'Outscore three rival attackers by choosing the right weapon and battlefield, then landing the final blow on monsters to claim their victory points and loot.',
+    controls: 'Select one of the three battlefields, choose a weapon card, then lock your attack. Your rivals also attack each round. The last attack that defeats a monster claims its points and weapon loot. The dagger is reusable; special weapons are single-use.',
     sections: [
-      { heading: '1 · READ THE MONSTER', steps: ['Each round introduces a monster and a clue describing its weakness.', 'The monster’s clue is the key. Match the weakness to the potion that counters it.'] },
-      { heading: '2 · CHOOSE YOUR POTION', steps: ['Cure purges poison. Shield blocks crushing impact. Fire melts ice. Frost Ward cools flames.', 'Tap one potion to attack. A correct choice defeats the monster and advances to the next round.', 'You have two strikes across the whole battle. Two incorrect choices end the game.'] },
-      { heading: '3 · SURVIVE ALL THREE ROUNDS', steps: ['The three monsters are selected in a different order for each attempt.', 'Defeat all three to win the battle.'] }
+      { heading: '1 · KNOW YOUR WEAPONS', steps: ['Dagger deals 3 damage and returns to your hand.', 'Poison deals 1 damage now and continues draining the monster. Ice deals 3 damage and freezes that battlefield for the round.', 'Dual Swords deal 4 damage to one monster. Grenade deals 6 damage. Dynamite deals 10 delayed damage. Special weapons are discarded after use.'] },
+      { heading: '2 · CHOOSE A BATTLEFIELD', steps: ['Three battlefields are active. Choose a monster and one weapon for your attack.', 'Attack order is based on current victory points. Attacks resolve in order; if a monster is defeated, the next monster enters immediately and later attacks can hit it.', 'Overkill is wasted. Only the player who lands the final blow receives the monster’s victory points and loot.'] },
+      { heading: '3 · WIN THE MATCH', steps: ['You begin with five victory points, as do the three rival attackers.', 'Keep special weapons for the right targets and try to claim the final blow on valuable monsters.', 'When the monster reserve is exhausted, the highest victory-point total wins.'] }
     ],
-    win: 'Defeat all three monsters while making fewer than two mistakes.'
+    win: 'Finish with more victory points than every rival when all monsters have been defeated.'
   },
   'cursed-grid': {
     objective: 'Use row and column totals to locate all three cursed cells in a 3 × 3 number grid.',
