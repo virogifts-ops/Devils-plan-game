@@ -293,7 +293,6 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     win: 'Clear all 23 pieces through their matching exits before the level timer expires.'
   },
   'gyul-hap': {
-    title: 'CIRCUIT CONNECT',
     objective: 'Rotate the pipe tiles to create an unbroken electrical route from the power source on the left to the exit on the right.',
     controls: 'PHONE / DESKTOP: Tap or click a pipe tile to rotate it clockwise by 90 degrees. Lit green pipes are connected to the power source. Keep rotating until the live circuit reaches the exit.',
     sections: [
