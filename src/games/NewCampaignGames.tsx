@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { PentominoGame } from './pentomino/PentominoGame';
 
 type Props = { gameId: string; seed: number; difficulty?: number; onWin: () => void; onLose?: () => void };
 const rngFor = (seed:number) => { let x=seed>>>0; return () => { x+=0x6D2B79F5; let t=x; t=Math.imul(t^(t>>>15),t|1); t^=t+Math.imul(t^(t>>>7),t|61); return ((t^(t>>>14))>>>0)/4294967296; }; };
@@ -104,34 +105,6 @@ function CountCubes({seed,difficulty=7,onWin,onLose}:{seed:number;difficulty?:nu
   <p className="instruction">ONE ATTEMPT · 90 SECONDS · 25 STACKS · INSPECT ALL ANGLES BEFORE ANSWERING</p>
  </>;
 }
-function CooperativePuzzle({seed,onWin,onLose}:{seed:number;onWin:()=>void;onLose?:()=>void}) {
- const pieces=[
-  {id:'I',shape:[[0,0],[0,1],[0,2],[0,3],[0,4]]},
-  {id:'P',shape:[[0,0],[0,1],[1,0],[1,1],[2,0]]},
-  {id:'F',shape:[[0,1],[1,1],[1,2],[2,0],[2,1]]},
-  {id:'U',shape:[[0,0],[0,1],[1,1],[2,0],[2,1]]}
- ];
- const order=useMemo(()=>{const r=rngFor(seed);const a=[...pieces];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;},[seed]);
- const [selected,setSelected]=useState<string|null>(null);
- const [placed,setPlaced]=useState<{id:string;row:number;col:number}[]>([]);
- const [mistakes,setMistakes]=useState(0);
- const [message,setMessage]=useState('Choose a piece, then tap the square where its top-left corner should go. Fit all four pieces without overlap.');
- function place(cell:number){
-  if(!selected){setMessage('Choose a piece first.');return;}
-  const tapRow=Math.floor(cell/5),tapCol=cell%5,piece=pieces.find(p=>p.id===selected)!;
-  const anchor=[...piece.shape].sort((a,b)=>a[0]-b[0]||a[1]-b[1])[0];const row=tapRow-anchor[0],col=tapCol-anchor[1];
-  const cells=piece.shape.map(([y,x])=>[row+y,col+x]);
-  const occupied=placed.flatMap(p=>pieces.find(x=>x.id===p.id)!.shape.map(([y,x])=>[p.row+y,p.col+x]));
-  const valid=cells.every(([r,c])=>r>=0&&r<4&&c>=0&&c<5&&!occupied.some(([or,oc])=>or===r&&oc===c));
-  if(!valid){const next=mistakes+1;setMistakes(next);setMessage(`That placement goes outside the board or overlaps another piece. ${Math.max(0,3-next)} incorrect placements remain.`);if(next>=3)onLose?.();return;}
-  const next=[...placed,{id:selected,row,col}];setPlaced(next);setSelected(null);
-  if(next.length===4){onWin();setMessage('All four pentominoes fit the 4 × 5 board exactly.');}
-  else setMessage(`Piece ${selected} placed. Choose another piece.`);
- }
- const ownerAt=(row:number,col:number)=>placed.find(p=>pieces.find(x=>x.id===p.id)!.shape.some(([y,x])=>p.row+y===row&&p.col+x===col));
- return <><p className="instruction">Fit all four five-square pieces into the 4 × 5 board. Pieces cannot be rotated. Select a piece, then tap the board square matching its top-left occupied square. No overlaps or squares outside the board are allowed.</p><div style={{display:'grid',gridTemplateColumns:'repeat(5,minmax(0,1fr))',gap:4,maxWidth:360,margin:'18px auto'}}>{Array.from({length:20},(_,i)=>{const row=Math.floor(i/5),col=i%5,owner=ownerAt(row,col);return <button key={i} onClick={()=>place(row*5+col)} disabled={!!owner||placed.length===4} aria-label={`Row ${row+1}, column ${col+1}`} style={{aspectRatio:'1',borderRadius:5,border:'1px solid #819087',background:owner?'#91a68e':'#34463d',color:'#fff',fontWeight:700}}>{owner?.id||''}</button>;})}</div><div style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:8,maxWidth:380,margin:'auto'}}>{order.map(piece=><button key={piece.id} className="secondary-button" disabled={placed.some(p=>p.id===piece.id)} onClick={()=>{setSelected(piece.id);setMessage(`Piece ${piece.id} selected. Tap the board square matching its top-left occupied square.`);}} style={{padding:10,border:selected===piece.id?'2px solid #d4bd83':undefined}}><strong>PIECE {piece.id}</strong><div style={{display:'grid',gridTemplateColumns:'repeat(5,10px)',gap:2,justifyContent:'center',marginTop:6}}>{Array.from({length:15},(_,i)=>{const r=Math.floor(i/5),col=i%5;return <span key={i} style={{width:10,height:10,borderRadius:2,background:piece.shape.some(([y,x])=>y===r&&x===col)?'#b7c5ad':'transparent'}}/>;})}</div></button>)}</div><p className="instruction" aria-live="polite">{message}</p><p className="instruction">{placed.length}/4 pieces placed · INCORRECT PLACEMENTS {mistakes}/3</p></>;
-}
-
 function EquationPyramid({seed,onWin,onLose}:{seed:number;onWin:()=>void;onLose?:()=>void}) {
  const vals=useMemo(()=>{const r=rngFor(seed);const b=Array.from({length:4},()=>2+Math.floor(r()*8));const rows=[b];while(rows[rows.length-1].length>1){const prev=rows[rows.length-1];rows.push(prev.slice(0,-1).map((v,i)=>v+prev[i+1]));}return rows;},[seed]);
  const blanks=[{r:0,c:1},{r:0,c:3}];const [answers,setAnswers]=useState(['','']);const [tries,setTries]=useState(0);const [message,setMessage]=useState('Every brick is the sum of the two bricks directly beneath it.');
@@ -375,7 +348,7 @@ export function NewCampaignGame({gameId,seed,difficulty=7,onWin,onLose}:Props) {
  if(gameId==='gyul-hap')return <GyulHapGame onWin={onWin} onLose={onLose}/>;
  if(gameId==='treasure-island')return <TreasureIsland difficulty={difficulty} onWin={onWin}/>;
  if(gameId==='count-the-cubes')return <CountCubes seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
- if(gameId==='cooperative-puzzle')return <CooperativePuzzle seed={seed} onWin={onWin} onLose={onLose}/>;
+ if(gameId==='cooperative-puzzle')return <PentominoGame seed={seed} difficulty={difficulty} onWin={onWin}/>;
  if(gameId==='equation-pyramid')return <EquationPyramid seed={seed} onWin={onWin} onLose={onLose}/>;
  if(gameId==='magic-square-49')return <MagicSquare seed={seed} onWin={onWin} onLose={onLose}/>;
  if(gameId==='time-attack-sudoku')return <TimeAttackSudoku onWin={onWin} onLose={onLose}/>;

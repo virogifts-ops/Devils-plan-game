@@ -152,13 +152,13 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     win: 'Enter both missing numbers correctly.'
   },
   'cooperative-puzzle': {
-    objective: 'Fit four five-square pentominoes into the 4 × 5 board without overlap.',
-    controls: 'Select a piece, then tap the board square matching its top-left occupied square. Pieces cannot be rotated or reused.',
+    objective: 'Fill the whole silhouette with all of the pentomino pieces, with no gaps and no overlaps.',
+    controls: 'Select a piece, use ROTATE / FLIP to change its shape, then tap the board square where its first square should go. Tap a placed piece to pick it up.',
     sections: [
-      { heading: '1 · STUDY THE PIECES', steps: ['There are four different five-square pieces: I, P, F and U.', 'The target is a 4 × 5 rectangle containing 20 squares, so every square must be covered exactly once.'] },
-      { heading: '2 · FIT THE SILHOUETTE', steps: ['Select one piece from the piece rack.', 'Tap the square matching the piece’s top-left occupied square. A placement is rejected if it goes outside the board or overlaps a piece already placed. You have three incorrect placements.', 'You may place the pieces in any order.'] }
+      { heading: '1 · READ THE SILHOUETTE', steps: ['The shape is different every attempt. Its area equals the combined area of all the pieces, so every square must be covered exactly once.', 'Look for corners and narrow gaps first: only one or two pieces can fill them.'] },
+      { heading: '2 · PLACE THE PIECES', steps: ['Every piece can be turned and flipped; ROTATE / FLIP cycles through each distinct orientation.', 'The preview shows the shape. Its top-left square lands on the square you tap.', 'A placement is rejected if it leaves the silhouette or overlaps a piece. Pick pieces up and move them freely; only the timer can end the attempt.'] }
     ],
-    win: 'Place all four pentominoes so they cover all 20 board squares exactly once.'
+    win: 'Place every piece so the silhouette is completely covered.'
   },
   'magic-square-49': {
     objective: 'Complete a 7 × 7 magic square using the numbers 1 to 49.',
