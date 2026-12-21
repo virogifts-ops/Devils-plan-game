@@ -318,13 +318,13 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     win: 'Answer all three stages correctly before using all three attempts or running out of time.'
   },
   'bagh-chal': {
-    objective: 'Find the only legal escape square for the tiger in a simplified Bagh-Chal position.',
-    controls: 'Read the eight coordinates surrounding the tiger, eliminate the points occupied by goats, then enter the remaining coordinate.',
+    objective: 'Move the tiger to its only unoccupied neighbouring point in a simplified Bagh-Chal position.',
+    controls: 'Tap the one neighbouring board point that is not occupied by a goat. You have three attempts.',
     sections: [
       { heading: '1 · THE TIGER', steps: ['The tiger is at C3.', 'It may move one square horizontally, vertically or diagonally.', 'It cannot move onto a point occupied by a goat.'] },
       { heading: '2 · BLOCKED POINTS', steps: ['Goats occupy B2, B3, B4, C2, C4, D2 and D4.', 'Check all eight adjacent coordinates around C3. Exactly one is not occupied.'] }
     ],
-    win: 'Enter the coordinate of the tiger’s only legal move.'
+    win: 'Move the tiger to D3.'
   },
   'halloween-monster': {
     objective: 'Maximise potion production while using every ingredient no more than once.',
