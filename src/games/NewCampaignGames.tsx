@@ -85,7 +85,7 @@ function CountCubes({seed,difficulty=7,onWin,onLose}:{seed:number;difficulty?:nu
   <p className="instruction">ONE ATTEMPT · 60 SECONDS · INSPECT ALL ANGLES BEFORE ANSWERING</p>
  </>;
 }
-function CooperativePuzzle({seed,onWin}:{seed:number;onWin:()=>void}) {
+function CooperativePuzzle({seed,onWin,onLose}:{seed:number;onWin:()=>void;onLose?:()=>void}) {
  const pieces=[
   {id:'I',shape:[[0,0],[0,1],[0,2],[0,3],[0,4]],anchor:[0,0]},
   {id:'P',shape:[[0,0],[0,1],[1,0],[1,1],[2,0]],anchor:[1,0]},
@@ -94,30 +94,30 @@ function CooperativePuzzle({seed,onWin}:{seed:number;onWin:()=>void}) {
  ];
  const order=useMemo(()=>{const r=rngFor(seed);return [...pieces].sort(()=>r()-.5);},[seed]);
  const [selected,setSelected]=useState<string|null>(null);
- const [placed,setPlaced]=useState<string[]>([]);
+ const [placed,setPlaced]=useState<string[]>([]);const [mistakes,setMistakes]=useState(0);
  const [message,setMessage]=useState('Select a pentomino piece, then tap the top-left anchor square where it belongs.');
  function place(cell:number){
   if(!selected){setMessage('Choose a piece first.');return;}
   const piece=pieces.find(p=>p.id===selected)!;const row=Math.floor(cell/5),col=cell%5;
-  if(row!==piece.anchor[0]||col!==piece.anchor[1]){setMessage('That placement does not fit the silhouette. Try another anchor square.');return;}
+  if(row!==piece.anchor[0]||col!==piece.anchor[1]){const next=mistakes+1;setMistakes(next);setMessage(`That placement does not fit the silhouette. ${Math.max(0,3-next)} incorrect placements remain.`);if(next>=3)onLose?.();return;}
   const next=[...placed,selected];setPlaced(next);setSelected(null);
   if(next.length===4){onWin();setMessage('All four pentominoes fit the target silhouette.');}
   else setMessage(`Piece ${selected} placed. Choose another piece.`);
  }
  return <><p className="instruction">Fit all four five-square pieces into the 4 × 5 silhouette without rotating them. Select a piece, then tap the square at the top-left of its placement.</p><div style={{display:'grid',gridTemplateColumns:'repeat(5,minmax(0,1fr))',gap:4,maxWidth:360,margin:'18px auto'}}>{Array.from({length:20},(_,i)=>{const r=Math.floor(i/5),c=i%5;const owner=pieces.find(p=>placed.includes(p.id)&&p.shape.some(([y,x])=>y+p.anchor[0]===r&&x+p.anchor[1]===c));return <button key={i} onClick={()=>place(i)} disabled={!!owner} aria-label={`Row ${r+1}, column ${c+1}`} style={{aspectRatio:'1',borderRadius:5,border:'1px solid #819087',background:owner?'#91a68e':'#34463d',color:'#fff',fontWeight:700}}>{owner?owner.id:''}</button>;})}</div><div style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:8,maxWidth:380,margin:'auto'}}>{order.map(piece=><button key={piece.id} className="secondary-button" disabled={placed.includes(piece.id)} onClick={()=>{setSelected(piece.id);setMessage(`Piece ${piece.id} selected. Tap its correct anchor square on the board.`);}} style={{padding:10,border:selected===piece.id?'2px solid #d4bd83':undefined}}><strong>PIECE {piece.id}</strong><div style={{display:'grid',gridTemplateColumns:'repeat(5,10px)',gap:2,justifyContent:'center',marginTop:6}}>{Array.from({length:15},(_,i)=>{const r=Math.floor(i/5),col=i%5;return <span key={i} style={{width:10,height:10,borderRadius:2,background:piece.shape.some(([y,x])=>y===r&&x===col)?'#b7c5ad':'transparent'}}/>;})}</div></button>)}</div><p className="instruction" aria-live="polite">{message}</p><p className="instruction">{placed.length}/4 pieces placed</p></>;
 }
-function EquationPyramid({seed,onWin}:{seed:number;onWin:()=>void}) {
+function EquationPyramid({seed,onWin,onLose}:{seed:number;onWin:()=>void;onLose?:()=>void}) {
  const vals=useMemo(()=>{const r=rngFor(seed);const b=Array.from({length:4},()=>2+Math.floor(r()*8));const rows=[b];while(rows[rows.length-1].length>1){const prev=rows[rows.length-1];rows.push(prev.slice(0,-1).map((v,i)=>v+prev[i+1]));}return rows;},[seed]);
  const blanks=[{r:0,c:1},{r:0,c:3}];const [answers,setAnswers]=useState(['','']);const [tries,setTries]=useState(0);const [message,setMessage]=useState('Every brick is the sum of the two bricks directly beneath it.');
- function submit(){if(answers.some(x=>x===''))return;const ok=answers.every((v,i)=>Number(v)===vals[0][blanks[i].c]);if(ok){onWin();setMessage('Both missing bricks are correct.');}else{setTries(t=>t+1);setMessage('Not quite. Check the two supporting bricks and work upwards.');}setAnswers(['','']);}
+ function submit(){if(answers.some(x=>x===''))return;const ok=answers.every((v,i)=>Number(v)===vals[0][blanks[i].c]);if(ok){onWin();setMessage('Both missing bricks are correct.');}else{const next=tries+1;setTries(next);setMessage(`Not quite. ${Math.max(0,3-next)} attempts remain. Check the two supporting bricks and work upwards.`);if(next>=3)onLose?.();}setAnswers(['','']);}
  return <><p className="instruction">Each brick equals the sum of the two bricks directly beneath it. Find the two missing numbers in the bottom row.</p><div style={{display:'flex',flexDirection:'column',alignItems:'center',gap:7,margin:'20px auto'}}>{[...vals].reverse().map((row,ri)=>{const actualRow=3-ri;return <div key={ri} style={{display:'flex',gap:6}}>{row.map((v,c)=>{const blank=actualRow===0&&blanks.some(b=>b.c===c);return <div key={c} style={{width:54,height:43,display:'grid',placeItems:'center',border:'1px solid #829184',borderRadius:6,background:blank?'#263b32':'#a6b39e',color:blank?'#fff':'#18251d',fontWeight:800}}>{blank?'?':v}</div>;})}</div>;})}</div><div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}>{blanks.map((_,i)=><input key={i} type="number" inputMode="numeric" value={answers[i]} onChange={e=>setAnswers(a=>a.map((v,j)=>j===i?e.target.value:v))} placeholder={`Missing ${i+1}`}/>)}</div><button className="primary-button full" disabled={answers.some(x=>x==='')} onClick={submit}>CHECK PYRAMID</button><p className="instruction" aria-live="polite">{message} · CHECKS USED {tries}</p></>;
 }
-function MagicSquare({seed,onWin}:{seed:number;onWin:()=>void}) {
+function MagicSquare({seed,onWin,onLose}:{seed:number;onWin:()=>void;onLose?:()=>void}) {
  const grid=useMemo(()=>{const n=7,a=Array.from({length:n},()=>Array(n).fill(0));let r=0,c=Math.floor(n/2);for(let k=1;k<=n*n;k++){a[r][c]=k;const nr=(r-1+n)%n,nc=(c+1)%n;if(a[nr][nc])r=(r+1)%n;else{r=nr;c=nc;}}return a.flat();},[]);
  const hidden=useMemo(()=>{const r=rngFor(seed);const s=new Set<number>();while(s.size<8)s.add(Math.floor(r()*49));return [...s];},[seed]);
- const [answers,setAnswers]=useState<Record<number,string>>({});const [message,setMessage]=useState('Complete the eight missing numbers. Every row, column and long diagonal totals 175.');
- function submit(){if(hidden.some(i=>answers[i]===undefined||answers[i]===''))return;const ok=hidden.every(i=>Number(answers[i])===grid[i]);if(ok){onWin();setMessage('Perfect — every missing number is correct.');}else setMessage('Not quite. Check the row and column totals, then try again.');}
- return <><p className="instruction">Fill the eight missing cells in this 7 × 7 magic square. Each row and column totals 175; the two main diagonals do too. Use each number from 1 to 49 once.</p><div style={{display:'grid',gridTemplateColumns:'repeat(7,minmax(0,1fr))',gap:3,maxWidth:420,margin:'16px auto'}}>{grid.map((v,i)=>hidden.includes(i)?<input key={i} aria-label={`Row ${Math.floor(i/7)+1}, column ${i%7+1}`} inputMode="numeric" type="number" value={answers[i]||''} onChange={e=>setAnswers(a=>({...a,[i]:e.target.value}))} style={{minWidth:0,width:'100%',aspectRatio:'1',padding:0,textAlign:'center',borderRadius:4}}/>:<div key={i} style={{display:'grid',placeItems:'center',aspectRatio:'1',background:'#9eae9a',color:'#17231b',borderRadius:4,fontWeight:700,fontSize:13}}>{v}</div>)}</div><button className="primary-button full" disabled={hidden.some(i=>!answers[i])} onClick={submit}>CHECK MAGIC SQUARE</button><p className="instruction" aria-live="polite">{message}</p></>;
+ const [answers,setAnswers]=useState<Record<number,string>>({});const [tries,setTries]=useState(0);const [message,setMessage]=useState('Complete the eight missing numbers. Every row, column and long diagonal totals 175.');
+ function submit(){if(hidden.some(i=>answers[i]===undefined||answers[i]===''))return;const ok=hidden.every(i=>Number(answers[i])===grid[i]);if(ok){onWin();setMessage('Perfect — every missing number is correct.');}else{const next=tries+1;setTries(next);setMessage(`Not quite. ${Math.max(0,3-next)} attempts remain. Check the row and column totals.`);if(next>=3)onLose?.();}}
+ return <><p className="instruction">Fill the eight missing cells in this 7 × 7 magic square. Each row and column totals 175; the two main diagonals do too. Use each number from 1 to 49 once.</p><div style={{display:'grid',gridTemplateColumns:'repeat(7,minmax(0,1fr))',gap:3,maxWidth:420,margin:'16px auto'}}>{grid.map((v,i)=>hidden.includes(i)?<input key={i} aria-label={`Row ${Math.floor(i/7)+1}, column ${i%7+1}`} inputMode="numeric" type="number" value={answers[i]||''} onChange={e=>setAnswers(a=>({...a,[i]:e.target.value}))} style={{minWidth:0,width:'100%',aspectRatio:'1',padding:0,textAlign:'center',borderRadius:4}}/>:<div key={i} style={{display:'grid',placeItems:'center',aspectRatio:'1',background:'#9eae9a',color:'#17231b',borderRadius:4,fontWeight:700,fontSize:13}}>{v}</div>)}</div><button className="primary-button full" disabled={hidden.some(i=>!answers[i])||tries>=3} onClick={submit}>CHECK MAGIC SQUARE</button><p className="instruction" aria-live="polite">{message} · ATTEMPTS USED {tries}/3</p></>;
 }
 
 function ChapterThreeGame({gameId,seed,difficulty=7,onWin,onLose}:{gameId:string;seed:number;difficulty?:number;onWin:()=>void;onLose?:()=>void}) {
@@ -152,7 +152,7 @@ function ChapterThreeGame({gameId,seed,difficulty=7,onWin,onLose}:{gameId:string
  };
  const c=challenges[gameId];
  const [answer,setAnswer]=useState('');const [stage,setStage]=useState(0);const [tries,setTries]=useState(0);const [message,setMessage]=useState('Read the rules carefully, then submit your answer.');
- const gauntlet=['43','17','8']; const finalGauntlet=['72','24','15']; const finale=['9172','64','12','42'];
+ const gauntlet=['43','17','8']; const finalGauntlet=['323','19','59']; const finale=['1385','323','35','182'];
  function submit(){
   const normal=answer.trim().toLowerCase().replace(/[^a-z0-9]/g,'');
   const expectedRaw=gameId==='death-room-gauntlet'?gauntlet[stage]:gameId==='gauntlet-two'?finalGauntlet[stage]:gameId==='devils-plan-finale'?finale[stage]:c.answer; const expected=expectedRaw.toLowerCase().replace(/[^a-z0-9]/g,'');
@@ -163,15 +163,15 @@ function ChapterThreeGame({gameId,seed,difficulty=7,onWin,onLose}:{gameId:string
   const next=tries+1;setTries(next);setMessage(`Not correct. Check the rule and try again. ${3-next} attempt${3-next===1?'':'s'} remaining.`);setAnswer('');
   if(next>=3)onLose?.();
  }
- return <><div className="panel-intro"><strong>{c.title}</strong></div><p className="instruction">{c.rules}</p><div className="logic-challenge-card"><strong>{(gameId==='death-room-gauntlet'||gameId==='gauntlet-two')?`STAGE ${stage+1} OF 3`:gameId==='devils-plan-finale'?`FINAL STAGE ${stage+1} OF 4`: 'YOUR CHALLENGE'}</strong><p>{gameId==='death-room-gauntlet'?['Calculate 18 × 2 + 7.','A code is 5 less than twice 11.','How many vertices does a cube have?'][stage]:gameId==='gauntlet-two'?['What is 9 × 8?','What is 6 × 4?','What is 3 × 5?'][stage]:gameId==='devils-plan-finale'?['Reverse the code 2719.','What is 8 × 8?','How many sides are there on two separate hexagons?','What is 6 × 7?'][stage]:c.question}</p></div><div className="number-entry"><input value={answer} onChange={e=>setAnswer(e.target.value)} placeholder="Your answer" aria-label="Your answer"/><button className="primary-button" disabled={!answer.trim()||tries>=3} onClick={submit}>SUBMIT</button></div><p className="instruction" aria-live="polite">{message}</p><p className="instruction">ATTEMPTS USED {tries}/3{(gameId==='death-room-gauntlet'||gameId==='gauntlet-two')? ` · STAGE ${stage+1}/3`:gameId==='devils-plan-finale'? ` · FINAL STAGE ${stage+1}/4`:''}</p></>;
+ return <><div className="panel-intro"><strong>{c.title}</strong></div><p className="instruction">{c.rules}</p><div className="logic-challenge-card"><strong>{(gameId==='death-room-gauntlet'||gameId==='gauntlet-two')?`STAGE ${stage+1} OF 3`:gameId==='devils-plan-finale'?`FINAL STAGE ${stage+1} OF 4`: 'YOUR CHALLENGE'}</strong><p>{gameId==='death-room-gauntlet'?['Calculate 18 × 2 + 7.','A code is 5 less than twice 11.','How many vertices does a cube have?'][stage]:gameId==='gauntlet-two'?['What is 17 × 19?','What is 144 ÷ 12 + 7?','What is 2 to the power of 5 plus 3 to the power of 3?'][stage]:gameId==='devils-plan-finale'?['Reverse the code 5831.','What is 17 × 19?','How many diagonals does a decagon have?','What is 13 × 14?'][stage]:c.question}</p></div><div className="number-entry"><input value={answer} onChange={e=>setAnswer(e.target.value)} placeholder="Your answer" aria-label="Your answer"/><button className="primary-button" disabled={!answer.trim()||tries>=3} onClick={submit}>SUBMIT</button></div><p className="instruction" aria-live="polite">{message}</p><p className="instruction">ATTEMPTS USED {tries}/3{(gameId==='death-room-gauntlet'||gameId==='gauntlet-two')? ` · STAGE ${stage+1}/3`:gameId==='devils-plan-finale'? ` · FINAL STAGE ${stage+1}/4`:''}</p></>;
 }
 
 export function NewCampaignGame({gameId,seed,difficulty=7,onWin,onLose}:Props) {
  if(['laying-grass','treasure-island','big-or-small','equation-traffic-light','card-janggi','hall-of-mirrors','gyul-hap','weight-of-words','prison-break','death-room-gauntlet','bagh-chal','halloween-monster','cursed-grid','zombie-virus','lie-detector','time-attack-sudoku','gauntlet-two','devils-plan-finale'].includes(gameId))return <ChapterThreeGame gameId={gameId} seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>
  if(gameId==='knights-tour')return <KnightTour seed={seed} onWin={onWin}/>;
  if(gameId==='count-the-cubes')return <CountCubes seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
- if(gameId==='cooperative-puzzle')return <CooperativePuzzle seed={seed} onWin={onWin}/>;
- if(gameId==='equation-pyramid')return <EquationPyramid seed={seed} onWin={onWin}/>;
- if(gameId==='magic-square-49')return <MagicSquare seed={seed} onWin={onWin}/>;
+ if(gameId==='cooperative-puzzle')return <CooperativePuzzle seed={seed} onWin={onWin} onLose={onLose}/>;
+ if(gameId==='equation-pyramid')return <EquationPyramid seed={seed} onWin={onWin} onLose={onLose}/>;
+ if(gameId==='magic-square-49')return <MagicSquare seed={seed} onWin={onWin} onLose={onLose}/>;
  return null;
 }
