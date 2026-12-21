@@ -283,13 +283,14 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     win: 'Enter the correct minimum number of legal knight moves.'
   },
   'hall-of-mirrors': {
-    objective: 'Work out where to place the second mirror so the beam is reflected left along the top row and exits through the left side.',
-    controls: 'Follow the beam direction after each reflection, then tap the correct square on the top edge to place the second mirror.',
+    objective: 'Place one backslash mirror so the laser travels from the entrance at A3, reflects at the fixed slash mirror at D3, then exits through A5.',
+    controls: 'The board is labelled with columns A–E across the top and rows 1–5 down the side (row 5 is at the top). Tap one empty square to select where your backslash mirror will go, then press TEST BEAM. You have three attempts.',
     sections: [
-      { heading: '1 · FOLLOW THE FIRST REFLECTION', steps: ['The beam enters from the left travelling right along row 3.', 'The / mirror at D3 reflects the beam upwards along column D.'] },
-      { heading: '2 · PLACE THE SECOND MIRROR', steps: ['A backslash mirror \\ turns an upward-moving beam to the left.', 'Rows are numbered from 1 at the bottom to 5 at the top. The beam must meet the second mirror on the top edge so it travels left along row 5 and exits through the left side.'] }
+      { heading: '1 · READ THE BOARD', steps: ['The laser enters from the LEFT at A3 and travels RIGHT along row 3.', 'A fixed slash mirror / is already placed at D3. You cannot move it.', 'Your target is the EXIT on the LEFT side at A5.'] },
+      { heading: '2 · LEARN THE MIRROR RULES', steps: ['A slash mirror / turns a beam travelling RIGHT so it travels UP.', 'A backslash mirror \\ turns a beam travelling UP so it travels LEFT.', 'A mirror turns the beam by 90 degrees. The beam travels in a straight line between mirrors.'] },
+      { heading: '3 · PLACE YOUR MIRROR', steps: ['You have one backslash mirror \\ to place on an empty square.', 'Follow the beam after it reflects at D3. Work out which square makes it turn left along row 5 and reach the EXIT at A5.', 'Tap your chosen square, check the selected coordinate, then press TEST BEAM.'] }
     ],
-    win: 'Place the second mirror in the correct top-edge column so the beam exits left along row 5.'
+    win: 'The beam must leave through the marked exit at A5.'
   },
   'gyul-hap': {
     objective: 'Identify the three cards that form a valid Gyul! Hap! set.',
