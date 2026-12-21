@@ -188,6 +188,40 @@ function TimeAttackSudoku({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
  </>;
 }
 
+
+function LayingGrassGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
+ const pond=12;
+ const [selected,setSelected]=useState<number|null>(null);
+ const [strips,setStrips]=useState<number[][]>([]);
+ const [mistakes,setMistakes]=useState(0);
+ const [message,setMessage]=useState('Lay twelve two-square turf strips to cover the lawn. The stone pond in the centre must stay clear.');
+ const occupied=new Set(strips.flat());
+ function tap(cell:number){
+  if(cell===pond||occupied.has(cell)||strips.length===12)return;
+  if(selected===null){setSelected(cell);setMessage('First end selected. Choose an empty square directly beside it.');return;}
+  if(cell===selected){setSelected(null);setMessage('Selection cleared. Choose the first end of a strip.');return;}
+  const adjacent=Math.abs(Math.floor(cell/5)-Math.floor(selected/5))+Math.abs(cell%5-selected%5)===1;
+  if(!adjacent){const next=mistakes+1;setMistakes(next);setSelected(cell);setMessage(`A turf strip must cover two neighbouring squares. ${Math.max(0,4-next)} placement errors remain.`);if(next>=4)onLose?.();return;}
+  const next=[...strips,[selected,cell]];setStrips(next);setSelected(null);
+  if(next.length===12){setMessage('The lawn is completely covered. The pond is untouched — excellent work.');onWin();}
+  else setMessage(`Strip ${next.length}/12 laid. Keep every strip inside the lawn and leave the pond clear.`);
+ }
+ function undo(){if(selected!==null){setSelected(null);return;}if(strips.length){setStrips(v=>v.slice(0,-1));setMessage('Last turf strip removed. You can lay it in a different direction.');}}
+ return <><p className="instruction">The lawn is a 5 × 5 grid. Cover every square except the centre pond using exactly twelve straight turf strips. Each strip covers two orthogonally adjacent squares. Strips cannot overlap or cover the pond.</p><div style={{display:'grid',gridTemplateColumns:'repeat(5,minmax(0,1fr))',gap:4,width:'min(100%,350px)',margin:'18px auto'}}>{Array.from({length:25},(_,cell)=>{const strip=strips.findIndex(pair=>pair.includes(cell));const isPond=cell===pond;return <button key={cell} onClick={()=>tap(cell)} disabled={isPond||strip>=0||strips.length===12} aria-label={isPond?'Stone pond':`Lawn square ${cell+1}`} style={{aspectRatio:'1',minWidth:0,borderRadius:6,border:selected===cell?'3px solid #e6c77e':'1px solid #758b7b',background:isPond?'#262c2a':strip>=0?'#86a77e':'#30483b',color:'#fff',fontWeight:800,fontSize:13}}>{isPond?'POND':strip>=0?'✓':selected===cell?'START':''}</button>;})}</div><p className="instruction" aria-live="polite">{message}</p><p className="instruction">TURF STRIPS {strips.length}/12 · COVERED SQUARES {strips.length*2}/24 · ERRORS {mistakes}/4</p><button className="subtle-button" onClick={undo} disabled={strips.length===0&&selected===null}>UNDO LAST</button></>;
+}
+
+function HallOfMirrorsGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
+ const [tries,setTries]=useState(0);
+ const [message,setMessage]=useState('The beam has turned upwards at D3. Place the second mirror on the top edge to send it left.');
+ const path=new Set([10,11,12,13,3,8,18,23]);
+ function choose(col:number){
+  if(tries>=3)return;
+  if(col===3){setMessage('Correct. The backslash mirror at D5 turns the upward beam left across the top row.');onWin();return;}
+  const next=tries+1;setTries(next);setMessage(next>=3?'The beam escaped before you found the mirror position.':'That mirror sends the beam in the wrong direction. Trace the incoming ray from D3 and try again.');if(next>=3)onLose?.();
+ }
+ return <><p className="instruction">A laser enters from the left along row 3 and reaches a slash mirror at D3, which turns it upwards. Choose the top-edge square for a backslash mirror so the beam turns left and exits the board. You have three placements.</p><div style={{display:'grid',gridTemplateColumns:'repeat(5,minmax(0,1fr))',gap:4,width:'min(100%,350px)',margin:'18px auto'}}>{Array.from({length:25},(_,i)=>{const row=4-Math.floor(i/5),col=i%5,index=row*5+col,isPath=path.has(index),isFirstMirror=index===13,isExit=index===20;return <button key={i} onClick={()=>row===4&&choose(col)} disabled={row!==4||tries>=3} aria-label={`Row ${row+1}, column ${col+1}`} style={{aspectRatio:'1',minWidth:0,borderRadius:5,border:row===4?'2px solid #d2b777':'1px solid #64766b',background:isFirstMirror?'#c6aa69':isPath?'#6d8e75':'#293b32',color:'#fff',fontWeight:800,fontSize:13}}>{isFirstMirror?'/':row===4?'PLACE':isPath?'✦':''}</button>;})}</div><p className="instruction">BEAM ROUTE: A3 → B3 → C3 → D3 ↗ D4 → D5. The second mirror must redirect the beam left along row 5.</p><p className="instruction" aria-live="polite">{message} · PLACEMENTS {tries}/3</p></>;
+}
+
 function ChapterThreeGame({gameId,seed,difficulty=7,onWin,onLose}:{gameId:string;seed:number;difficulty?:number;onWin:()=>void;onLose?:()=>void}) {
  const v=seed%7;
  const red=2+(v%4), amber=red+2, green=9-red;
@@ -235,7 +269,9 @@ function ChapterThreeGame({gameId,seed,difficulty=7,onWin,onLose}:{gameId:string
 }
 
 export function NewCampaignGame({gameId,seed,difficulty=7,onWin,onLose}:Props) {
- if(['laying-grass','equation-traffic-light','hall-of-mirrors','weight-of-words','prison-break','death-room-gauntlet','bagh-chal','halloween-monster','cursed-grid','zombie-virus','lie-detector','gauntlet-two','devils-plan-finale'].includes(gameId))return <ChapterThreeGame gameId={gameId} seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>
+ if(gameId==='laying-grass')return <LayingGrassGame onWin={onWin} onLose={onLose}/>;
+ if(gameId==='hall-of-mirrors')return <HallOfMirrorsGame onWin={onWin} onLose={onLose}/>;
+ if(['equation-traffic-light','weight-of-words','prison-break','death-room-gauntlet','bagh-chal','halloween-monster','cursed-grid','zombie-virus','lie-detector','gauntlet-two','devils-plan-finale'].includes(gameId))return <ChapterThreeGame gameId={gameId} seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>
  if(gameId==='knights-tour')return <KnightTour seed={seed} onWin={onWin}/>;
  if(gameId==='big-or-small')return <BigSmallGame onWin={onWin} onLose={onLose}/>;
  if(gameId==='card-janggi')return <CardJanggiGame onWin={onWin} onLose={onLose}/>;
