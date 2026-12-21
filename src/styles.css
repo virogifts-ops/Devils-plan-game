@@ -575,12 +575,9 @@ input,select,textarea{font-size:16px!important}
 .cbj-board{position:relative;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));aspect-ratio:1;width:100%;overflow:visible;border-radius:6px;background:#1a201e;touch-action:none;user-select:none}
 .cbj-cell{border:1px solid #39433e;background:linear-gradient(145deg,#242d29,#1c2421)}
 .cbj-exit{position:absolute;z-index:5;pointer-events:none;border-radius:5px;filter:drop-shadow(0 0 3px currentColor);box-shadow:0 0 8px currentColor,0 0 18px currentColor,0 0 30px currentColor}
-.cbj-piece{position:absolute;z-index:3;display:flex;align-items:center;justify-content:center;background:transparent!important;border:2px solid #ffffff55;border-radius:8px;color:#fff;font:800 10px 'DM Mono';letter-spacing:1px;box-shadow:inset 0 1px 0 #ffffff55,0 3px 7px #0008;transition:left .11s ease-out,top .11s ease-out,filter .12s,box-shadow .12s;cursor:grab;padding:0}
-.cbj-piece:active{cursor:grabbing;transition:none}
-.cbj-shape-cell{display:block;min-width:0;min-height:0;opacity:1;border:1px solid #ffffffaa;border-radius:3px;box-shadow:inset 0 1px 0 #ffffff55,0 2px 4px #0007;z-index:1}
-.cbj-shape-empty{pointer-events:none}
-.cbj-piece-label{position:absolute;inset:0;display:grid;place-items:center;z-index:2;pointer-events:none;font:800 8px 'DM Mono';letter-spacing:.5px;text-shadow:0 1px 3px #000b}
-.cbj-piece.is-selected{z-index:4;filter:brightness(1.13);box-shadow:0 0 0 2px #f3e5c5,0 0 18px #fff5,0 4px 10px #0009}
+.cbj-piece{position:absolute;z-index:3;display:block;appearance:none;-webkit-appearance:none;margin:0;padding:0;border:0;border-radius:0;background:transparent!important;box-shadow:none;cursor:grab;transition:left .11s ease-out,top .11s ease-out,filter .12s;outline-offset:2px}
+.cbj-piece:active{cursor:grabbing;transition:none}.cbj-piece-art{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:visible;pointer-events:none;filter:drop-shadow(0 2px 3px #0009)}.cbj-piece.is-selected{z-index:6;filter:brightness(1.12) drop-shadow(0 0 5px #fff9)}.cbj-piece:focus-visible{outline:2px solid #fff2c8;outline-offset:2px}
+.cbj-shape-cell{paint-order:stroke fill}
 .cbj-help{max-width:420px;min-height:36px;margin:12px auto 5px;text-align:center;color:#e4d8c2;font:11px/1.5 'DM Mono'}
 .cbj-controls{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:420px;margin:8px auto;color:#a9a397;font:9px 'DM Mono';letter-spacing:.6px}
 @media(max-width:520px){.cbj-board-wrap{padding:5px;border-radius:9px}.cbj-piece{font-size:9px;border-radius:6px}.cbj-status{font-size:8px}.cbj-help{font-size:10px}}
@@ -625,8 +622,3 @@ input,select,textarea{font-size:16px!important}
 @media(max-width:380px){.leaderboard-entry .leaderboard-avatar{flex-basis:19px;width:19px;height:24px}.leaderboard-entry .leaderboard-avatar .show-avatar{width:19px;height:24px}}
 
 
-/* Colour Block Jam: force each occupied shape cell to render its own colour. */
-.cbj-piece{background:transparent!important}
-/* Use the piece's own colour directly for every occupied grid cell. */
-.cbj-piece .cbj-shape-cell{background:var(--cbj-piece-colour);opacity:1;visibility:visible;border:1px solid rgba(255,255,255,.82);box-shadow:inset 0 1px 0 rgba(255,255,255,.48),inset 0 0 0 1px rgba(0,0,0,.12),0 2px 5px rgba(0,0,0,.5)}
-.cbj-piece.is-selected .cbj-shape-cell{filter:brightness(1.12) saturate(1.15)}

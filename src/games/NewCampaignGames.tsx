@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { PentominoGame } from './pentomino/PentominoGame';
 import { generateTrafficLight } from './traffic-light';
 import { miniSudoku, conflicts as sudokuConflicts, SUDOKU_SIZE } from './mini-sudoku';
+import { COLOUR_BLOCK_INITIAL_PIECES, slideColourBlockPiece, type ColourBlockPiece, type ColourBlockSide } from './colour-block-jam/engine';
 
 type Props = { gameId: string; seed: number; difficulty?: number; onWin: () => void; onLose?: () => void };
 const rngFor = (seed:number) => { let x=seed>>>0; return () => { x+=0x6D2B79F5; let t=x; t=Math.imul(t^(t>>>15),t|1); t^=t+Math.imul(t^(t>>>7),t|61); return ((t^(t>>>14))>>>0)/4294967296; }; };
@@ -422,112 +423,97 @@ function LayingGrassGame({seed,onWin}:{seed:number;onWin:()=>void}) {
 }
 
 function ColourBlockJamGame({onWin}:{onWin:()=>void;onLose?:()=>void}) {
- type Side='LEFT'|'RIGHT'|'TOP'|'BOTTOM';
- type Piece={id:string;name:string;colour:string;row:number;col:number;shape:string[];targetSide:Side};
- const initial:Piece[]=[
-  {id:'red-a',name:'RED',colour:'#e05252',row:0,col:1,shape:['##'],targetSide:'LEFT'},
-  {id:'blue-a',name:'BLUE',colour:'#438bd4',row:0,col:5,shape:['##'],targetSide:'RIGHT'},
-  {id:'yellow-a',name:'YELLOW',colour:'#e5bd35',row:1,col:3,shape:['##','#.'],targetSide:'TOP'},
-  {id:'green-a',name:'GREEN',colour:'#49a66c',row:5,col:3,shape:['##','.#'],targetSide:'BOTTOM'},
-  {id:'red-b',name:'RED',colour:'#e05252',row:3,col:0,shape:['#.','##'],targetSide:'LEFT'},
-  {id:'blue-b',name:'BLUE',colour:'#438bd4',row:3,col:7,shape:['#','#'],targetSide:'RIGHT'},
-  {id:'yellow-b',name:'YELLOW',colour:'#e5bd35',row:2,col:2,shape:['#'],targetSide:'TOP'},
-  {id:'green-b',name:'GREEN',colour:'#49a66c',row:4,col:5,shape:['##'],targetSide:'BOTTOM'},
-  {id:'red-c',name:'RED',colour:'#e05252',row:6,col:1,shape:['##'],targetSide:'LEFT'},
-  {id:'blue-c',name:'BLUE',colour:'#438bd4',row:6,col:5,shape:['##'],targetSide:'RIGHT'},
-  {id:'yellow-c',name:'YELLOW',colour:'#e5bd35',row:5,col:0,shape:['#'],targetSide:'TOP'},
-  {id:'green-c',name:'GREEN',colour:'#49a66c',row:5,col:1,shape:['#'],targetSide:'BOTTOM'},
-  {id:'red-d',name:'RED',colour:'#e05252',row:7,col:4,shape:['#'],targetSide:'LEFT'},
-  {id:'blue-d',name:'BLUE',colour:'#438bd4',row:7,col:6,shape:['#'],targetSide:'RIGHT'},
-  {id:'yellow-d',name:'YELLOW',colour:'#e5bd35',row:1,col:0,shape:['#'],targetSide:'TOP'},
-  {id:'green-d',name:'GREEN',colour:'#49a66c',row:1,col:7,shape:['#'],targetSide:'BOTTOM'},
-  {id:'red-e',name:'RED',colour:'#e05252',row:2,col:5,shape:['#'],targetSide:'LEFT'},
-  {id:'blue-e',name:'BLUE',colour:'#438bd4',row:2,col:6,shape:['#'],targetSide:'RIGHT'},
-  {id:'yellow-e',name:'YELLOW',colour:'#e5bd35',row:7,col:2,shape:['#'],targetSide:'TOP'},
-  {id:'green-e',name:'GREEN',colour:'#49a66c',row:7,col:3,shape:['#'],targetSide:'BOTTOM'}
- ];
- const size=8;
- const shapeCells=(p:Piece,row=p.row,col=p.col)=>p.shape.flatMap((line,y)=>Array.from(line).flatMap((v,x)=>v==='#'?[{row:row+y,col:col+x}]:[]));
- const cells=(p:Piece,row=p.row,col=p.col)=>shapeCells(p,row,col).map(c=>c.row*size+c.col);
- const occupied=(list:Piece[])=>new Set(list.flatMap(p=>cells(p)));
- const canMove=(p:Piece,dr:number,dc:number,list:Piece[])=>{
-  if((dr!==0&&dc!==0)||(dr===0&&dc===0))return false;
-  const next=shapeCells(p,p.row+dr,p.col+dc),taken=occupied(list),own=new Set(cells(p));
-  return next.every(c=>c.row>=0&&c.col>=0&&c.row<size&&c.col<size&&(!taken.has(c.row*size+c.col)||own.has(c.row*size+c.col)));
- };
- const colourExitSide=(colour:string):Side=>colour==='#e05252'?'LEFT':colour==='#438bd4'?'RIGHT':colour==='#e5bd35'?'TOP':'BOTTOM';
- const exitSide=(p:Piece)=>{
-  const side=colourExitSide(p.colour),cs=shapeCells(p);
-  if(side==='LEFT')return cs.some(c=>c.col===0)&&cs.filter(c=>c.col===0).every(c=>c.row>=3&&c.row<=4);
-  if(side==='RIGHT')return cs.some(c=>c.col===size-1)&&cs.filter(c=>c.col===size-1).every(c=>c.row>=3&&c.row<=4);
-  if(side==='TOP')return cs.some(c=>c.row===0)&&cs.filter(c=>c.row===0).every(c=>c.col>=3&&c.col<=4);
-  return cs.some(c=>c.row===size-1)&&cs.filter(c=>c.row===size-1).every(c=>c.col>=3&&c.col<=4);
- };
- const [pieces,setPieces]=useState<Piece[]>(initial);
+ const [pieces,setPieces]=useState<ColourBlockPiece[]>(()=>COLOUR_BLOCK_INITIAL_PIECES.map(p=>({...p,shape:[...p.shape]})));
  const [selected,setSelected]=useState('yellow-a');
  const [moves,setMoves]=useState(0);
- const [message,setMessage]=useState('Twenty pieces crowd an eight-by-eight grid. Match each abstract shape to one of four narrow exits. Slide in either direction; no rotation.');
+ const [message,setMessage]=useState('Clear all 20 shapes through the matching glowing exits. Slide in four directions; pieces cannot jump, overlap or rotate.');
  const [finished,setFinished]=useState(false);
  const boardRef=useRef<HTMLDivElement|null>(null);
- const drag=useRef<{id:string;pointer:number;x:number;y:number;row:number;col:number;lastRow:number;lastCol:number;axis:'x'|'y'|null}|null>(null);
- const finishExit=(id:string)=>{
-  const p=pieces.find(x=>x.id===id);if(!p||!exitSide(p))return;
-  const next=pieces.filter(x=>x.id!==id);setPieces(next);setSelected(next[0]?.id||'');
-  if(!next.length){setFinished(true);setMessage('Every shape has cleared its matching narrow exit. Grid cleared!');onWin();}
-  else setMessage(p.name+' cleared its '+colourExitSide(p.colour).toLowerCase()+' exit. '+next.length+' pieces remain.');
+ const drag=useRef<{id:string;pointer:number;x:number;y:number;row:number;col:number;lastRow:number;lastCol:number;axis:'x'|'y'|null;moved:number}|null>(null);
+ const selectedPiece=pieces.find(p=>p.id===selected);
+ const exits:{id:string;colour:string;side:ColourBlockSide;style:React.CSSProperties}[]=[
+  {id:'red-exit',colour:'#ef5350',side:'LEFT',style:{left:'-9px',top:'37.5%',height:'25%',width:'9px'}},
+  {id:'blue-exit',colour:'#42a5f5',side:'RIGHT',style:{right:'-9px',top:'37.5%',height:'25%',width:'9px'}},
+  {id:'yellow-exit',colour:'#ffd54f',side:'TOP',style:{top:'-9px',left:'37.5%',width:'25%',height:'9px'}},
+  {id:'green-exit',colour:'#66d18a',side:'BOTTOM',style:{bottom:'-9px',left:'37.5%',width:'25%',height:'9px'}}
+ ];
+ const applySlide=(id:string,dr:number,dc:number,steps:number)=>{
+  if(finished||(!dr&&!dc))return {moved:0,cleared:false};
+  const result=slideColourBlockPiece(pieces,id,dr,dc,steps);
+  if(!result.moved)return {moved:0,cleared:false};
+  setPieces(result.pieces);
+  if(result.cleared){
+   const name=pieces.find(p=>p.id===id)?.name??'Piece';
+   setSelected(result.pieces[0]?.id??'');
+   setMessage(name+' cleared its matching exit. '+result.pieces.length+' pieces remain.');
+   if(result.pieces.length===0){setFinished(true);setMessage('All 20 shapes cleared their matching exits. Grid complete.');onWin();}
+  }
+  return {moved:result.moved,cleared:result.cleared};
  };
- const pointerDown=(e:React.PointerEvent<HTMLButtonElement>,p:Piece)=>{
-  if(finished)return;e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);setSelected(p.id);
-  drag.current={id:p.id,pointer:e.pointerId,x:e.clientX,y:e.clientY,row:p.row,col:p.col,lastRow:p.row,lastCol:p.col,axis:null};
+ const pointerDown=(e:React.PointerEvent<HTMLButtonElement>,p:ColourBlockPiece)=>{
+  if(finished)return;
+  e.preventDefault();e.currentTarget.focus();
+  try{e.currentTarget.setPointerCapture(e.pointerId);}catch{}
+  setSelected(p.id);
+  drag.current={id:p.id,pointer:e.pointerId,x:e.clientX,y:e.clientY,row:p.row,col:p.col,lastRow:p.row,lastCol:p.col,axis:null,moved:0};
  };
  const pointerMove=(e:React.PointerEvent<HTMLButtonElement>)=>{
-  const d=drag.current;if(!d||d.pointer!==e.pointerId)return;
+  const d=drag.current;
+  if(!d||d.pointer!==e.pointerId||finished)return;
   const rect=boardRef.current?.getBoundingClientRect();if(!rect)return;
-  const p=pieces.find(x=>x.id===d.id);if(!p)return;
-  const dx=e.clientX-d.x,dy=e.clientY-d.y;
-  if(!d.axis&&Math.max(Math.abs(dx)/(rect.width/size),Math.abs(dy)/(rect.height/size))>=0.35)d.axis=Math.abs(dx)/(rect.width/size)>=Math.abs(dy)/(rect.height/size)?'x':'y';
+  const dx=e.clientX-d.x,dy=e.clientY-d.y,unitX=rect.width/8,unitY=rect.height/8;
+  if(!d.axis&&Math.max(Math.abs(dx)/unitX,Math.abs(dy)/unitY)>=0.32)d.axis=Math.abs(dx)/unitX>=Math.abs(dy)/unitY?'x':'y';
   if(!d.axis)return;
-  const unit=d.axis==='x'?rect.width/size:rect.height/size,raw=d.axis==='x'?dx:dy;
-  const wanted=Math.max(-size,Math.min(size,Math.round(raw/unit)));
-  const target=(d.axis==='x'?d.col:d.row)+wanted,currentPosition=d.axis==='x'?d.lastCol:d.lastRow;
-  const remaining=target-currentPosition;let next=pieces,count=0,step=Math.sign(remaining);
-  while(count<Math.abs(remaining)){
-   const current=next.find(x=>x.id===d.id)!;
-   if(!canMove(current,d.axis==='y'?step:0,d.axis==='x'?step:0,next))break;
-   next=next.map(x=>x.id===d.id?{...x,row:x.row+(d.axis==='y'?step:0),col:x.col+(d.axis==='x'?step:0)}:x);count++;
+  const raw=d.axis==='x'?dx:dy,unit=d.axis==='x'?unitX:unitY;
+  const wanted=Math.max(-8,Math.min(8,Math.round(raw/unit)));
+  const current=d.axis==='x'?d.lastCol-d.col:d.lastRow-d.row,remaining=wanted-current;
+  if(!remaining)return;
+  const direction=Math.sign(remaining);
+  const result=applySlide(d.id,d.axis==='y'?direction:0,d.axis==='x'?direction:0,Math.abs(remaining));
+  if(result.moved){
+   d.moved+=result.moved;
+   if(result.cleared){setMoves(v=>v+1);drag.current=null;return;}
+   const updated=pieces.find(p=>p.id===d.id);
+   if(updated){d.lastRow=updated.row+(d.axis==='y'?direction*result.moved:0);d.lastCol=updated.col+(d.axis==='x'?direction*result.moved:0);}
   }
-  const current=next.find(x=>x.id===d.id)!;
-  if(current.row!==d.lastRow||current.col!==d.lastCol){setPieces(next);d.lastRow=current.row;d.lastCol=current.col;}
  };
- const pointerUp=(e:React.PointerEvent<HTMLButtonElement>)=>{
-  const d=drag.current;if(!d||d.pointer!==e.pointerId)return;
-  const id=d.id,start=d.row,finish=d.lastRow,from=d.col,to=d.lastCol;drag.current=null;
-  const distance=Math.abs(finish-start)+Math.abs(to-from);
-  if(distance){setMoves(n=>n+distance);setMessage('Shape slid '+distance+' square'+(distance===1?'':'s')+'.');}
-  const p=pieces.find(x=>x.id===id);if(distance>0&&p&&exitSide(p))finishExit(id);
+ const finishDrag=(pointerId:number)=>{
+  const d=drag.current;if(!d||d.pointer!==pointerId)return;
+  drag.current=null;
+  if(d.moved>0){setMoves(v=>v+1);setMessage('Piece slid '+d.moved+' square'+(d.moved===1?'':'s')+'. Keep clearing a path to its matching exit.');}
  };
- const reset=()=>{setPieces(initial);setSelected('yellow-a');setMoves(0);setFinished(false);setMessage('Puzzle reset. Twenty pieces and four narrow exits. Find a route for every matching shape.');};
- const selectedPiece=pieces.find(p=>p.id===selected);
- const exits=[
-  {id:'red-exit',colour:'#e05252',side:'LEFT',style:{left:'-8px',top:'37.5%',height:'25%',width:'7px'}},
-  {id:'blue-exit',colour:'#438bd4',side:'RIGHT',style:{right:'-8px',top:'37.5%',height:'25%',width:'7px'}},
-  {id:'yellow-exit',colour:'#e5bd35',side:'TOP',style:{top:'-8px',left:'37.5%',width:'25%',height:'7px'}},
-  {id:'green-exit',colour:'#49a66c',side:'BOTTOM',style:{bottom:'-8px',left:'37.5%',width:'25%',height:'7px'}}
- ];
+ const keyboardMove=(e:React.KeyboardEvent<HTMLButtonElement>,p:ColourBlockPiece)=>{
+  const directions:Record<string,[number,number]>={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]};
+  const direction=directions[e.key];if(!direction)return;
+  e.preventDefault();setSelected(p.id);
+  const result=applySlide(p.id,direction[0],direction[1],1);
+  if(result.moved){setMoves(v=>v+1);if(!result.cleared)setMessage(p.name+' moved one square.');}
+ };
+ const reset=()=>{
+  drag.current=null;setPieces(COLOUR_BLOCK_INITIAL_PIECES.map(p=>({...p,shape:[...p.shape]})));
+  setSelected('yellow-a');setMoves(0);setFinished(false);
+  setMessage('Puzzle reset. Match every shape to its own colour exit.');
+ };
  return <>
-  <p className="instruction"><strong>MISSION:</strong> Slide all twenty pieces through their matching colour exit. There are four exits — one per colour — and each opening is exactly two squares wide. Shapes can slide horizontally or vertically when space allows, but cannot rotate, jump or push. Pieces include abstract connected-square shapes as well as bars and single squares.</p>
-  <div className="cbj-status"><span><b>{pieces.length}</b> PIECES LEFT</span><span><b>{moves}</b> MOVES</span><span>{selectedPiece?<><i style={{background:selectedPiece.colour}}/>{selectedPiece.name} SELECTED</>:'SELECT A PIECE'}</span></div>
-  <div className="cbj-board-wrap"><div ref={boardRef} className="cbj-board" role="group" aria-label="Eight by eight sliding shape puzzle">
+  <p className="instruction"><strong>MISSION:</strong> Clear all 20 pieces through the matching colour exit. Red exits left, blue exits right, yellow exits at the top and green exits at the bottom. Each opening is exactly two squares wide. Pieces slide horizontally or vertically, cannot rotate, jump or overlap, and only clear when they enter their own exit from the correct direction.</p>
+  <div className="cbj-status"><span><b>{pieces.length}</b> PIECES LEFT</span><span><b>{moves}</b> MOVES</span><span>{selectedPiece?<><i style={{backgroundColor:selectedPiece.colour}}/>{selectedPiece.name} SELECTED</>:'SELECT A PIECE'}</span></div>
+  <div className="cbj-board-wrap"><div ref={boardRef} className="cbj-board" role="group" aria-label="Eight by eight Colour Block Jam sliding puzzle">
    {Array.from({length:64},(_,i)=><div key={i} className="cbj-cell" aria-hidden="true"/>)}
-   {exits.map(exit=><div key={exit.id} className="cbj-exit" style={{...exit.style,background:exit.colour,color:exit.colour}} aria-label={exit.side+' exit'}/>)}
-   {pieces.map(p=><button key={p.id} type="button" className={'cbj-piece '+(selected===p.id?'is-selected':'')} style={{left:(p.col/size*100)+'%',top:(p.row/size*100)+'%',width:(p.shape[0].length/size*100)+'%',height:(p.shape.length/size*100)+'%',gridTemplateColumns:'repeat('+p.shape[0].length+',1fr)',gridTemplateRows:'repeat('+p.shape.length+',1fr)',display:'grid',touchAction:'none','--cbj-piece-colour':p.colour} as React.CSSProperties} onPointerDown={e=>pointerDown(e,p)} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={()=>{drag.current=null;}} aria-label={p.name+' abstract block, '+p.shape.join('/')+' shape, row '+(p.row+1)+', column '+String.fromCharCode(65+p.col)} aria-pressed={selected===p.id}>{p.shape.flatMap((line,y)=>Array.from(line).map((v,x)=><span key={y+'-'+x} className={v==='#'?'cbj-shape-cell':'cbj-shape-empty'} style={{gridColumn:x+1,gridRow:y+1,background:v==='#'?p.colour:'transparent',backgroundColor:v==='#'?p.colour:'transparent','--cbj-cell-colour':p.colour,opacity:v==='#'?1:0} as React.CSSProperties}/>))}<b className="cbj-piece-label">{p.name}</b></button>)}
+   {exits.map(exit=><div key={exit.id} className="cbj-exit" style={{...exit.style,backgroundColor:exit.colour,color:exit.colour}} aria-label={exit.side+' exit'}/>)}
+   {pieces.map(p=>{
+    const rows=p.shape.length,cols=Math.max(...p.shape.map(row=>row.length));
+    return <button key={p.id} type="button" className={'cbj-piece '+(selected===p.id?'is-selected':'')} style={{left:(p.col/8*100)+'%',top:(p.row/8*100)+'%',width:(cols/8*100)+'%',height:(rows/8*100)+'%',touchAction:'none'}} onPointerDown={e=>pointerDown(e,p)} onPointerMove={pointerMove} onPointerUp={e=>finishDrag(e.pointerId)} onPointerCancel={e=>finishDrag(e.pointerId)} onKeyDown={e=>keyboardMove(e,p)} aria-label={p.name+' piece, '+p.shape.join('/')+' shape, row '+(p.row+1)+', column '+(p.col+1)+'. Use arrow keys to slide.'} aria-pressed={selected===p.id}>
+     <svg className="cbj-piece-art" viewBox={'0 0 '+cols+' '+rows} preserveAspectRatio="none" aria-hidden="true">
+      {p.shape.flatMap((line,y)=>Array.from(line).flatMap((cell,x)=>cell==='#'?[<rect key={y+'-'+x} className="cbj-shape-cell" x={x+.045} y={y+.045} width=".91" height=".91" rx=".09" fill={p.colour} stroke="#ffffff" strokeWidth=".055"/>]:[]))}
+     </svg>
+    </button>;
+   })}
   </div></div>
   <p className="cbj-help" aria-live="polite">{message}</p>
-  <div className="cbj-controls"><span>DRAG HORIZONTALLY OR VERTICALLY · NO ROTATION</span><button type="button" className="subtle-button" onClick={reset} disabled={moves===0&&pieces.length===initial.length}>RESET</button></div>
-  <p className="instruction">The exits are narrow on purpose. Clear a route, reposition the other shapes, and think about which colour should leave first.</p>
+  <div className="cbj-controls"><span>DRAG OR USE ARROW KEYS · FOUR DIRECTIONS · NO ROTATION</span><button type="button" className="subtle-button" onClick={reset} disabled={moves===0&&pieces.length===COLOUR_BLOCK_INITIAL_PIECES.length}>RESET</button></div>
+  <p className="instruction">A piece only leaves when it reaches the matching two-square exit while moving outwards. Moving along the edge or into the wrong exit will not remove it.</p>
  </>;
 }
-
 function CursedGridGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
  const cells=[2,9,4,5,6,3,8,1,7];const cursed=[0,4,8];
  const [selected,setSelected]=useState<number[]>([]);const [tries,setTries]=useState(0);
