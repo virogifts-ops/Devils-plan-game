@@ -328,30 +328,30 @@ export const gameInstructions: Record<string, { objective: string; controls: str
   },
   'halloween-monster': {
     objective: 'Maximise potion production while using every ingredient no more than once.',
-    controls: 'Work out the best combination of cures, shields, fire potions and frost wards, then enter the maximum total.',
+    controls: 'Enter how many cures, shields, fire potions and frost wards you plan to brew, then press BREW POTION PLAN. The app checks the ingredient limits. You have three plans.',
     sections: [
       { heading: '1 · INVENTORY', steps: ['You have 4 moon herbs, 4 silver drops, 6 ember seeds and 5 frost crystals.', 'A cure uses 1 herb + 1 silver. A shield uses 1 silver + 1 ember.', 'A fire potion uses 2 embers + 1 frost. A frost ward uses 1 herb + 1 frost.'] },
       { heading: '2 · MAXIMISE OUTPUT', steps: ['No ingredient can be reused. You may make any mixture of the four potion types.', 'There are 19 ingredient units in total and every potion consumes at least two. Check whether the upper bound can be reached.'] }
     ],
-    win: 'Enter the greatest possible total number of potions.'
+    win: 'Submit a valid recipe plan that produces the maximum of nine potions.'
   },
   'cursed-grid': {
     objective: 'Use row and column totals to locate all three cursed cells in a 3 × 3 number grid.',
-    controls: 'Compare each row’s full total with its safe total, then match the cursed values against the column clues. Enter the three coordinates in row order.',
+    controls: 'Tap the three cells you believe are cursed, then press CHECK CURSED CELLS. You have three checks.',
     sections: [
       { heading: '1 · READ THE GRID', steps: ['The rows are A: 2, 9, 4; B: 5, 6, 3; C: 8, 1, 7.', 'Exactly one cell in each row and each column is cursed.'] },
       { heading: '2 · USE THE SAFE TOTALS', steps: ['Safe row totals: A=13, B=8, C=9.', 'Safe column totals: 1=13, 2=10, 3=7.', 'Subtract each safe total from the full row or column total. The matching row and column identify the cursed cell.'] }
     ],
-    win: 'Enter the three cursed cell coordinates in row order, such as A1B2C3.'
+    win: 'Select the three cursed cells correctly.'
   },
   'zombie-virus': {
     objective: 'Calculate the infected population after four rounds of a spreading outbreak with one recovery per round.',
-    controls: 'Apply the spread and recovery rule once per round, then enter the final infected total.',
+    controls: 'Enter the infected total after each of the four rounds, then press RUN SIMULATION.',
     sections: [
       { heading: '1 · SPREAD', steps: ['The outbreak begins with 2 infected people.', 'Every infected person infects 2 new people each round, so the infected count triples before recoveries.'] },
       { heading: '2 · RECOVERY', steps: ['At the end of each round, exactly one infected person recovers.', 'Use next infected = current infected × 3 − 1.', 'Repeat the calculation for four complete rounds.'] }
     ],
-    win: 'Enter the number of infected people remaining after round four.'
+    win: 'Submit the correct infected totals for all four rounds.'
   },
   'lie-detector': {
     objective: 'Identify the only person whose statement can be true while the other two statements are false.',
