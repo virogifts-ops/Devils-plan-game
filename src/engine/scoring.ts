@@ -1,3 +1,11 @@
-export interface ScoreInput{completed:boolean;elapsedMs:number;timeLimitMs:number;hintsUsed:number;}
-export interface ScoreResult{stars:0|1|2|3;withinTime:boolean;perfect:boolean;}
-export function scoreRun(input:ScoreInput):ScoreResult{if(!input.completed)return{stars:0,withinTime:input.elapsedMs<=input.timeLimitMs,perfect:false};const withinTime=input.elapsedMs<=input.timeLimitMs;const perfect=withinTime&&input.hintsUsed===0;const stars:0|1|2|3=perfect?3:withinTime||input.hintsUsed<=1?2:1;return{stars,withinTime,perfect};}
+export interface ScoreInput{completed:boolean;elapsedMs:number;timeLimitMs:number;hintsUsed:number;failures?:number;autoCompleted?:boolean;}
+export interface ScoreResult{stars:0|1|2|3|4|5;withinTime:boolean;fast:boolean;perfect:boolean;}
+export function scoreRun(input:ScoreInput):ScoreResult{
+ const withinTime=input.elapsedMs<=input.timeLimitMs;
+ const fast=withinTime&&input.elapsedMs<=input.timeLimitMs*0.5;
+ if(!input.completed)return{stars:0,withinTime,fast,perfect:false};
+ if(input.autoCompleted)return{stars:0,withinTime,fast,perfect:false};
+ const base=input.hintsUsed>0?3:fast?5:4;
+ const stars=Math.max(1,base-Math.max(0,input.failures||0)) as 1|2|3|4|5;
+ return{stars,withinTime,fast,perfect:fast&&input.hintsUsed===0&&(input.failures||0)===0};
+}
