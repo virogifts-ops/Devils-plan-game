@@ -3,7 +3,7 @@ export interface ScoreResult{stars:0|1|2|3|4|5;withinTime:boolean;fast:boolean;p
 export function scoreRun(input:ScoreInput):ScoreResult{
  const withinTime=input.elapsedMs<=input.timeLimitMs;
  const fast=withinTime&&input.elapsedMs<=input.timeLimitMs*0.5;
- if(!input.completed)return{stars:0,withinTime,fast,perfect:false};
+ if(!input.completed||!withinTime)return{stars:0,withinTime,fast,perfect:false};
  if(input.autoCompleted)return{stars:0,withinTime,fast,perfect:false};
  const base=input.hintsUsed>0?3:fast?5:4;
  const stars=Math.max(1,base-Math.max(0,input.failures||0)) as 1|2|3|4|5;
