@@ -37,19 +37,20 @@ function TreasureIsland({difficulty=6,onWin}:{difficulty?:number;onWin:()=>void}
 function CountCubes({seed,difficulty=7,onWin,onLose}:{seed:number;difficulty?:number;onWin:()=>void;onLose?:()=>void}) {
  // A genuine 3D block sculpture: the full volume exists, but perspective hides
  // many of its cubes. Rotation lets the player inspect the sculpture from all sides.
- const side=difficulty>=9?5:4;
+ const side=difficulty>=7?5:4;
  const heights=useMemo(()=>{
   const r=rngFor(seed);
   return Array.from({length:side*side},(_,i)=>{
    const x=i%side,y=Math.floor(i/side);
-   const ridge=Math.max(0,2-Math.abs(x-1.5)-Math.abs(y-1.5));
-   return 2+Math.floor(r()*3)+Math.floor(ridge);
+   const centre=(side-1)/2;
+   const ridge=Math.max(0,2-Math.abs(x-centre)-Math.abs(y-centre));
+   return 3+Math.floor(r()*3)+Math.floor(ridge);
   });
  },[seed,side]);
  const total=heights.reduce((sum,h)=>sum+h,0);
  const [answer,setAnswer]=useState('');
  const [tries,setTries]=useState(0);
- const [secondsLeft,setSecondsLeft]=useState(60);
+ const timeLimit=90;const [secondsLeft,setSecondsLeft]=useState(timeLimit);
  const [paused,setPaused]=useState(false);
  const [message,setMessage]=useState('Study the sculpture as it turns. Work out the cubes hidden behind the visible faces.');
  useEffect(()=>{if(tries>0||secondsLeft<=0)return;const timer=window.setInterval(()=>setSecondsLeft(v=>Math.max(0,v-1)),1000);return()=>window.clearInterval(timer);},[tries,secondsLeft]);
@@ -96,11 +97,11 @@ function CountCubes({seed,difficulty=7,onWin,onLose}:{seed:number;difficulty?:nu
    </div>
   </div>
   <div className="cube-timer" role="timer" aria-live="off"><span>TIME REMAINING</span><strong className={secondsLeft<=10?'urgent':''}>{String(Math.floor(secondsLeft/60)).padStart(2,'0')}:{String(secondsLeft%60).padStart(2,'0')}</strong></div>
-  <div className="timer-track"><div className="timer-fill" style={{width:`${secondsLeft/60*100}%`}}/></div>
+  <div className="timer-track"><div className="timer-fill" style={{width:`${secondsLeft/timeLimit*100}%`}}/></div>
   <button className="subtle-button" onClick={()=>setPaused(v=>!v)}>{paused?'RESUME ROTATION':'PAUSE ROTATION'}</button>
   <div className="number-entry"><input type="number" inputMode="numeric" value={answer} onChange={e=>setAnswer(e.target.value)} placeholder="Total number of cubes"/><button className="primary-button" disabled={!answer||tries>0||secondsLeft===0} onClick={submit}>SUBMIT</button></div>
   <p className="instruction" aria-live="polite">{message}</p>
-  <p className="instruction">ONE ATTEMPT · 60 SECONDS · INSPECT ALL ANGLES BEFORE ANSWERING</p>
+  <p className="instruction">ONE ATTEMPT · 90 SECONDS · 25 STACKS · INSPECT ALL ANGLES BEFORE ANSWERING</p>
  </>;
 }
 function CooperativePuzzle({seed,onWin,onLose}:{seed:number;onWin:()=>void;onLose?:()=>void}) {
