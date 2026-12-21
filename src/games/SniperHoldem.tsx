@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 
-import { compare, evaluate, keyOf, type HandRank } from './sniperHoldemLogic';
+import { compare, evaluate, keyOf } from './sniperHoldemLogic';
 type Player = { id:number; name:string; chips:number; cards:number[]; folded:boolean; safe:boolean };
 type Round = { players:Player[]; board:number[]; pot:number; street:1|2; hand:number; first:number; phase:'bet1'|'bet2'|'snipe'|'result'|'over'; userSnipe:string; snipes:string[]; message:string; lastWinner?:string; lastHand?:string };
 const names=['YOU','ASTER','BRIAR','CEDAR'];
@@ -84,7 +84,7 @@ export function SniperHoldem({seed,onWin,onLose}:{seed:number;onWin:()=>void;onL
   let userPut=0,players=game.players.map(p=>({...p}));
   if(choice==='fold'){players[0].folded=true;}
   else{
-   const desired=choice==='raise'?Math.max(1,Math.min(amount,minStack)):Math.min(1,minStack);
+   const desired=choice==='raise'?Math.min(Math.max(1,amount),minStack):Math.min(1,minStack);
    userPut=desired;players[0].chips-=userPut;
   }
   let aiContrib=0;
@@ -92,9 +92,9 @@ export function SniperHoldem({seed,onWin,onLose}:{seed:number;onWin:()=>void;onL
    if(p.id===0||p.safe||!p.cards.length||p.folded)return p;
    const strength=aiStrength(p,game.board);
    if(choice==='fold'&&strength<3.4)return {...p,folded:true};
-   const cap=Math.min(p.chips,Math.max(1,userPut||1));
+   const cap=Math.min(p.chips,userPut);
    if(strength<4.4&&userPut>1)return {...p,folded:true};
-   const contribution=Math.min(cap,Math.max(1,userPut||1));
+   const contribution=cap;
    aiContrib+=contribution;
    return {...p,chips:p.chips-contribution};
   });
@@ -140,6 +140,7 @@ export function SniperHoldem({seed,onWin,onLose}:{seed:number;onWin:()=>void;onL
  const shown=(n:number)=> <div style={cardStyle}>{n}</div>;
  const finishRound=()=>{if(game.phase!=='result')return;nextHand();};
  const liveCount=game.players.filter(p=>!p.safe&&p.chips>0).length;
+ const canRaise=me.chips>0&&game.players.filter(p=>p.id!==0&&!p.safe&&!p.folded&&p.cards.length).every(p=>p.chips>0);
  const rankLabel=currentHand?currentHand.label+' · '+currentHand.top:'';
  return <div style={{maxWidth:560,margin:'0 auto',padding:'8px 2px',color:'#f4f0df'}}>
   <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:8,flexWrap:'wrap'}}><div><div style={{fontSize:11,letterSpacing:2,color:'#d5bb7a',fontWeight:900}}>THE DEVIL'S PLAN · DEATH ROOM</div><div style={{fontSize:24,fontWeight:950,letterSpacing:1}}>SNIPER HOLD'EM</div></div><button style={btn} onClick={()=>setHelp(v=>!v)}>{help?'CLOSE RULES':'HOW TO PLAY'}</button></div>
@@ -152,7 +153,7 @@ export function SniperHoldem({seed,onWin,onLose}:{seed:number;onWin:()=>void;onL
   </div>
   {currentHand&&<div style={{textAlign:'center',margin:'10px 0',fontSize:12,color:'#e2d4a6'}}>CURRENT BEST: <b>{rankLabel}</b></div>}
   <div style={{padding:'12px 0'}}><div style={{fontWeight:900,fontSize:13,marginBottom:8}}>{game.phase==='bet1'?'FIRST BETTING ROUND':game.phase==='bet2'?'SECOND BETTING ROUND':game.phase==='snipe'?'SNIPING PHASE':game.phase==='result'?'SHOWDOWN':'GAME COMPLETE'}</div><p style={{...muted,fontSize:13}}>{game.message}</p>
-   {(game.phase==='bet1'||game.phase==='bet2')&&<div style={{display:'grid',gap:8}}><div style={{display:'flex',gap:8,alignItems:'center',flexWrap:'wrap'}}><button style={btn} onClick={()=>bet('fold')}>FOLD</button><button style={btn} onClick={()=>bet('call')}>CHECK / CALL 1</button></div><div style={{display:'flex',gap:8,alignItems:'center',flexWrap:'wrap'}}><label style={muted}>Raise to:</label><input aria-label="Raise amount" type="number" min={1} max={10} value={raise} onChange={e=>setRaise(Math.max(1,Math.min(10,Number(e.target.value)||1)))} style={{width:70,padding:8,borderRadius:7}}/><button style={{...btn,background:'#a78343',color:'#1b241d'}} onClick={()=>bet('raise',raise)}>RAISE</button></div></div>}
+   {(game.phase==='bet1'||game.phase==='bet2')&&<div style={{display:'grid',gap:8}}><div style={{display:'flex',gap:8,alignItems:'center',flexWrap:'wrap'}}><button style={btn} onClick={()=>bet('fold')}>FOLD</button><button style={btn} onClick={()=>bet('call')}>CHECK / CALL 1</button></div><div style={{display:'flex',gap:8,alignItems:'center',flexWrap:'wrap'}}><label style={muted}>Raise to:</label><input aria-label="Raise amount" type="number" min={1} max={10} value={raise} disabled={!canRaise} onChange={e=>setRaise(Math.max(1,Math.min(10,Number(e.target.value)||1)))} style={{width:70,padding:8,borderRadius:7}}/><button style={{...btn,background:'#a78343',color:'#1b241d'}} disabled={!canRaise} onClick={()=>bet('raise',raise)}>RAISE</button></div></div>}
    {game.phase==='snipe'&&<div style={{display:'grid',gap:8}}><div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}><label style={muted}>HAND TYPE<select value={snipeRank} onChange={e=>setSnipeRank(e.target.value)} style={{display:'block',width:'100%',padding:9,borderRadius:7,marginTop:5}}>{[{v:'7',t:'Four of a kind'},{v:'6',t:'Full house'},{v:'5',t:'Straight'},{v:'4',t:'Three of a kind'},{v:'3',t:'Two pair'},{v:'2',t:'One pair'},{v:'1',t:'High card'}].map(o=><option key={o.v} value={o.v}>{o.t}</option>)}</select></label><label style={muted}>KEY NUMBER<select value={snipeTop} onChange={e=>setSnipeTop(e.target.value)} style={{display:'block',width:'100%',padding:9,borderRadius:7,marginTop:5}}>{Array.from({length:10},(_,i)=>i+1).filter(n=>snipeRank!=='5'||n>=5).map(n=><option key={n} value={n}>{n}</option>)}</select></label></div><button style={{...btn,background:'#a78343',color:'#1b241d'}} onClick={()=>chooseSnipe(snipeRank+':'+snipeTop)}>FIRE SNIPE</button><button style={btn} onClick={()=>chooseSnipe('')}>PASS — NO SNIPE</button></div>}
    {game.phase==='result'&&<button style={{...btn,width:'100%',marginTop:8,background:'#a78343',color:'#1b241d'}} onClick={finishRound}>DEAL NEXT HAND</button>}
    {game.phase==='over'&&<div style={{marginTop:10,fontWeight:900,color:'#e3c77d'}}>TABLE CLOSED</div>}
