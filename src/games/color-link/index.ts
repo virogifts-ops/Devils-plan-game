@@ -16,7 +16,7 @@ export const colorLink:GameModule<LinkState,LinkConfig,LinkAction>={
   const coords:number[][]=[];
   for(let row=0;row<size;row++){
    const cols=row%2===0?Array.from({length:size},(_,i)=>i):Array.from({length:size},(_,i)=>size-1-i);
-   for(const col of cols){if(row===0&&col===0)continue;coords.push([row,col]);}
+   for(const col of cols){if((row===0&&col===0)||(row===size-1&&col===size-1))continue;coords.push([row,col]);}
   }
   const rotations=Math.floor(rng()*4);
   const flip=rng()<0.5;
@@ -26,18 +26,21 @@ export const colorLink:GameModule<LinkState,LinkConfig,LinkAction>={
    return row*size+col;
   };
   const cellAt=(index:number)=>transform(coords[index][0],coords[index][1]);
-  const obstacles=[transform(0,0)];
-  // Cut the snake route into three segments of varying length so replays do not repeat the same layout.
-  // Re-cut until no pair's endpoints touch, so every pair needs a real route.
+  const obstacles=[transform(0,0),transform(size-1,size-1)];
   const total=coords.length;
   const touching=(a:number,b:number)=>Math.abs(Math.floor(a/size)-Math.floor(b/size))+Math.abs(a%size-b%size)<=1;
   let routes:number[][]=[];
-  for(let attempt=0;attempt<200;attempt++){
-    const first=5+Math.floor(rng()*Math.max(1,Math.floor(total/2)-8));
-    const second=first+5+Math.floor(rng()*Math.max(1,total-5-(first+5)+1));
-    const cuts=[0,first,second,total];
-    routes=[0,1,2].map(k=>Array.from({length:cuts[k+1]-cuts[k]},(_,i)=>cellAt(cuts[k]+i)));
-    if(routes.every(route=>!touching(route[0],route[route.length-1])))break;
+  for(let attempt=0;attempt<300;attempt++){
+   const cuts=[0];
+   for(let k=1;k<4;k++){
+    const ideal=Math.round(total*k/4);
+    const low=Math.max(cuts[k-1]+5,ideal-2);
+    const high=Math.min(total-(4-k)*5,ideal+2);
+    cuts.push(low+Math.floor(rng()*Math.max(1,high-low+1)));
+   }
+   cuts.push(total);
+   routes=[0,1,2,3].map(k=>Array.from({length:cuts[k+1]-cuts[k]},(_,i)=>cellAt(cuts[k]+i)));
+   if(routes.every(route=>route.length>=5&&!touching(route[0],route[route.length-1])))break;
   }
   const pairs=routes.map(route=>[route[0],route[route.length-1]] as [number,number]);
   return{size,pairs,obstacles,paths:[],phase:'play'};
