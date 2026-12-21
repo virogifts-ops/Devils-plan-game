@@ -39,7 +39,7 @@ The campaign map contains 50 sequential trials across five chapters. Every level
 23. Big or Small
 24. Equation Traffic Light
 25. Card Janggi
-26. Hall of Mirrors
+26. Colour Block Jam
 27. Gyul! Hap!
 28. Weight of Words
 29. Prison Break
