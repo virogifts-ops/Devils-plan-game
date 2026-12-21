@@ -539,9 +539,12 @@ function HalloweenMonsterGame({seed=1,difficulty=7,onWin,onLose}:{seed?:number;d
   {name:'THE WEREWOLF',hp:8,loot:'POISON'},
   {name:'THE WRAITH',hp:4,loot:'ICE'},
   {name:'THE DEMON',hp:12,loot:'GRENADE'},
-  {name:'THE LAST MONSTER',hp:11,loot:'DYNAMITE'}
+  {name:'THE LAST MONSTER',hp:11,loot:'DYNAMITE'},
+  {name:'THE BONE COLOSSUS',hp:13,loot:'GRENADE'},
+  {name:'THE NIGHTMARE',hp:14,loot:'ICE'},
+  {name:'THE HOLLOW KING',hp:16,loot:'DYNAMITE'}
  ];
- const hpScale=difficulty>=10?1.55:difficulty>=8?1.3:1;
+ const hpScale=(difficulty>=10?1.55:difficulty>=8?1.3:1)*1.45;
  const initial=useMemo(()=>{const r=rngFor(seed+1801);return roster.map((m,i)=>({...m,hp:Math.ceil(m.hp*hpScale),id:i,roll:r()})).sort((a,b)=>a.roll-b.roll).map(({roll,...m})=>m);},[seed,hpScale]);
  const [lanes,setLanes]=useState<(typeof roster[number]|null)[]>(()=>initial.slice(0,3));
  const [reserve,setReserve]=useState(()=>initial.slice(3));
@@ -551,25 +554,30 @@ function HalloweenMonsterGame({seed=1,difficulty=7,onWin,onLose}:{seed?:number;d
  const [rivalCards,setRivalCards]=useState<string[][]>(()=>[allWeapons.slice(),allWeapons.slice(),allWeapons.slice()]);
  const [round,setRound]=useState(1);
  const [lane,setLane]=useState(0);
+ const [secondLane,setSecondLane]=useState<number|null>(null);
+ const [hostilityActive,setHostilityActive]=useState(false);
+ const [warningOpen,setWarningOpen]=useState(false);
  const [weapon,setWeapon]=useState('dagger');
- const [log,setLog]=useState<string[]>(['Four contestants enter with five victory points each. Every weapon is a one-use card: once played, it is discarded for that player.']);
+ const [log,setLog]=useState<string[]>(['Four contestants enter with five victory points each. Dagger is unlimited; every other weapon is a one-use card.']);
  const [finished,setFinished]=useState(false);
  const [animating,setAnimating]=useState(false);
  const [attackFx,setAttackFx]=useState<{lane:number;weapon:string}|null>(null);
  const [won,setWon]=useState(false);
  const names=['YOU','RIVAL A','RIVAL B','RIVAL C'];
  const weaponInfo=[
-  {id:'dagger',name:'DAGGER',power:'3 DAMAGE · REUSABLE'},
+  {id:'dagger',name:'DAGGER',power:'3 DAMAGE · UNLIMITED USE'},
+  {id:'dual',name:'DUAL SWORDS',power:'SELECT TWO BATTLEFIELDS · 2 DAMAGE EACH'}
   {id:'poison',name:'POISON',power:'1 DAMAGE NOW + 1 FOR TWO ROUNDS'},
   {id:'ice',name:'ICE',power:'3 DAMAGE · FREEZES THIS BATTLEFIELD'},
-  {id:'dual',name:'DUAL SWORDS',power:'4 DAMAGE TO ONE OR 2 TO TWO'},
+
   {id:'grenade',name:'GRENADE',power:'6 DAMAGE'},
   {id:'dynamite',name:'DYNAMITE',power:'10 DAMAGE NEXT ROUND'}
  ];
  function resolveAttack(){
-  if(finished||!lanes[lane]||!cards.includes(weapon))return;
+  if(finished||!lanes[lane]||!cards.includes(weapon)||(weapon==='dual'&&(secondLane===null||secondLane===lane||!lanes[secondLane])))return;
   const board=lanes.slice(),queue=reserve.slice(),points=scores.slice(),hand=cards.slice(),rivalHands=rivalCards.map(h=>h.slice());
-  const events:{player:number;lane:number;weapon:string;power:number}[]=[{player:0,lane,weapon,power:weapon==='dagger'?3:weapon==='poison'?1:weapon==='ice'?3:weapon==='dual'?4:weapon==='grenade'?6:10}];
+  const events:{player:number;lane:number;weapon:string;power:number}[] = weapon==='dual' ? [{player:0,lane,weapon,power:2},{player:0,lane:secondLane!,weapon,power:2}] : [{player:0,lane,weapon,power:weapon==='dagger'?3:weapon==='poison'?1:weapon==='ice'?3:weapon==='grenade'?6:10}];
+  if(weapon!=='dagger')hand.splice(hand.indexOf(weapon),1);
   const r=rngFor(seed+round*997+scores.reduce((a,b)=>a+b,0));
   for(let p=1;p<4;p++){
    const available=board.map((m,i)=>m?i:-1).filter(i=>i>=0);
@@ -582,7 +590,7 @@ function HalloweenMonsterGame({seed=1,difficulty=7,onWin,onLose}:{seed?:number;d
    const ordered=options.slice().sort((a,b)=>Math.abs(a.power-targetInfo.hp)-Math.abs(b.power-targetInfo.hp));
    const choice=difficulty>=8?ordered[0]:ordered[Math.floor(r()*Math.min(ordered.length,3))];
    const w=choice.id;
-   handForRival.splice(handForRival.indexOf(w),1);
+   if(w!=='dagger')handForRival.splice(handForRival.indexOf(w),1);
    events.push({player:p,lane:target,weapon:w,power:choice.power});
   }
   events.sort((a,b)=>points[b.player]-points[a.player]||a.player-b.player);
@@ -608,30 +616,33 @@ function HalloweenMonsterGame({seed=1,difficulty=7,onWin,onLose}:{seed?:number;d
     if(queue.length){board[target]=queue.shift()!;lines.push(board[target]!.name+' enters battlefield '+(target+1)+'.');}
     else board[target]=null;
    }
-   if(e.player===0)hand.splice(hand.indexOf(e.weapon),1);
+
   }
   for(const d of delayed){const m=board[d.lane];if(m){m.hp-=d.power;lines.push('Dynamite detonates on '+m.name+' for '+Math.min(m.hp+d.power,d.power)+' damage.');if(m.hp<=0){points[d.player]+=m.hp+d.power;lines.push(names[d.player]+' claims the delayed final blow.');if(queue.length)board[d.lane]=queue.shift()!;else board[d.lane]=null;}}}
   for(const p of poison){const m=board[p.lane];if(m&&p.turns>0){m.hp-=p.turns;lines.push('Poison drains '+p.turns+' from '+m.name+'.');if(m.hp<=0){points[p.player]+=m.hp+p.turns;lines.push(names[p.player]+' claims the poison kill.');if(queue.length)board[p.lane]=queue.shift()!;else board[p.lane]=null;}}}
+  if(round>=4){points[0]=Math.max(0,points[0]-3);lines.push('THE RIVALS TURN ON YOU! Each rival strikes directly: you lose 3 VP.');}
   setLanes(board);setReserve(queue);setScores(points);setCards(hand);setRivalCards(rivalHands);setLog(lines.slice(-12).reverse());
   const remaining=board.some(Boolean)||queue.length>0;
-  if(!remaining){const best=Math.max(...points);const playerWon=points[0]===best&&points.filter(x=>x===best).length===1;setFinished(true);setWon(playerWon);if(playerWon)onWin();else onLose?.();}
-  else setRound(v=>v+1);
+  if(points[0]<=0){setFinished(true);setWon(false);onLose?.();}
+  else if(!remaining){const best=Math.max(...points);const playerWon=points[0]===best&&points.filter(x=>x===best).length===1;setFinished(true);setWon(playerWon);if(playerWon)onWin();else onLose?.();}
+  else {const next=round+1;setRound(next);if(next===4){setHostilityActive(true);setWarningOpen(true);}}
  }
  function attackRound(){
-  if(finished||animating||!lanes[lane]||!cards.includes(weapon))return;
+  if(finished||animating||!lanes[lane]||!cards.includes(weapon)||(weapon==='dual'&&(secondLane===null||secondLane===lane||!lanes[secondLane])))return;
   setAnimating(true);setAttackFx({lane,weapon});
   window.setTimeout(()=>{resolveAttack();setAttackFx(null);setAnimating(false);},850);
  }
  const totalMonsters=lanes.filter(Boolean).length+reserve.length;
  return <div>
   <style>{`@keyframes monster-breathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-5px) scale(1.035)}}@keyframes monster-glow{0%,100%{filter:drop-shadow(0 0 1px #b27a3d)}50%{filter:drop-shadow(0 0 9px #e5a34c)}}@keyframes weapon-flight{0%{transform:translate(-85px,35px) scale(.4) rotate(-25deg);opacity:0}18%{opacity:1}75%{transform:translate(0,-8px) scale(1.25) rotate(12deg);opacity:1}100%{transform:translate(28px,-24px) scale(.5);opacity:0}}@keyframes hit-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}@keyframes torch-flicker{0%,100%{opacity:.75;transform:scaleY(1)}50%{opacity:1;transform:scaleY(1.2)}}.monster-idle{animation:monster-breathe 2.4s ease-in-out infinite,monster-glow 3s ease-in-out infinite;display:inline-block}.monster-hit{animation:hit-shake .42s ease-in-out}.weapon-projectile{position:absolute;z-index:3;left:50%;top:45%;font-size:30px;pointer-events:none;animation:weapon-flight .8s ease-in forwards;text-shadow:0 0 12px #ffb347}.halloween-torch{display:inline-block;animation:torch-flicker .7s ease-in-out infinite alternate}`}</style>
-  <div style={{display:'flex',justifyContent:'space-between',gap:8,margin:'8px 0 12px',padding:'10px 12px',border:'1px solid #75614a',borderRadius:10,background:'#251f1b',color:'#fff'}}><strong>ROUND {round}</strong><strong>{totalMonsters} MONSTERS REMAIN</strong><span className="halloween-torch">🔥</span></div>
-  <p className="instruction">Four players compete across three battlefields. Every weapon — including the dagger — is a one-use card for each player. When you or a rival plays a weapon, it is discarded permanently. The final attacker to defeat a monster claims its victory points and loot. Rivals now conserve cards, target weakened monsters and use stronger weapons when they can secure a kill.</p>
+  <div style={{display:'flex',justifyContent:'space-between',gap:8,margin:'8px 0 12px',padding:'10px 12px',border:'1px solid #75614a',borderRadius:10,background:'#251f1b',color:'#fff'}}><strong>ROUND {round}</strong><strong>{totalMonsters} MONSTERS REMAIN</strong><span className="halloween-torch">🔥</span></div>{hostilityActive&&<p className="instruction" style={{color:'#f0a17e',fontWeight:800}}>⚠ RIVALS ARE HUNTING YOU · −3 VP EACH ROUND</p>
+  <p className="instruction">Four players compete across three battlefields. Dagger has unlimited uses; every other weapon is discarded after one use. Dual swords strike two different battlefields for 2 damage each. Defeat monsters to claim victory points and loot.</p>
   <div style={{display:'grid',gridTemplateColumns:'repeat(4,minmax(0,1fr))',gap:5,margin:'10px 0'}}>{names.map((n,i)=><div key={n} style={{padding:'8px 3px',textAlign:'center',border:'1px solid '+(i===0?'#d2ad64':'#59675d'),borderRadius:8,background:i===0?'#55442b':'#29362e',color:'#fff'}}><small>{n}</small><strong style={{display:'block',fontSize:20}}>{scores[i]}</strong><small>VP</small></div>)}</div>
   <div style={{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:7}}>
-   {lanes.map((m,i)=><button key={i} onClick={()=>setLane(i)} disabled={!m||finished||animating} style={{position:'relative',overflow:'hidden',minWidth:0,padding:'10px 5px',border:'2px solid '+(lane===i?'#e0bd75':'#657367'),borderRadius:10,background:lane===i?'#4a4535':'#27372e',color:'#fff',textAlign:'center',transition:'border-color .2s,background .2s'}}><small style={{display:'block',opacity:.8}}>BATTLEFIELD {i+1}</small><strong style={{display:'block',fontSize:11,minHeight:30,marginTop:5}}>{m?.name||'CLEARED'}</strong>{m&&<><span className={attackFx?.lane===i?'monster-hit':'monster-idle'} style={{display:'block',fontSize:30,margin:'4px 0'}}>👹</span><div style={{height:6,background:'#161d19',borderRadius:8,overflow:'hidden',margin:'5px 2px'}}><div style={{height:'100%',width:Math.max(0,m.hp/(initial[i]?.hp||m.hp)*100)+'%',background:'#c76b48',transition:'width .5s ease'}}/></div><small>{m.hp} HP / {m.hp} VP</small></>}{attackFx?.lane===i&&<span key={round+'-'+attackFx.weapon} className="weapon-projectile">{({dagger:'🗡️',poison:'☠️',ice:'❄️',dual:'⚔️',grenade:'💣',dynamite:'🧨'} as Record<string,string>)[attackFx.weapon]}</span>}</button>)}
+   {lanes.map((m,i)=><button key={i} onClick={()=>{if(weapon==='dual'){if(secondLane===i){setSecondLane(null);return;}if(lane===i)return;if(secondLane===null)setSecondLane(i);else{setLane(secondLane);setSecondLane(i);}}else setLane(i);}} disabled={!m||finished||animating} style={{position:'relative',overflow:'hidden',minWidth:0,padding:'10px 5px',border:'2px solid '+((lane===i||secondLane===i)?'#e0bd75':'#657367'),borderRadius:10,background:lane===i?'#4a4535':'#27372e',color:'#fff',textAlign:'center',transition:'border-color .2s,background .2s'}}><small style={{display:'block',opacity:.8}}>BATTLEFIELD {i+1}</small><strong style={{display:'block',fontSize:11,minHeight:30,marginTop:5}}>{m?.name||'CLEARED'}</strong>{m&&<><span className={attackFx?.lane===i?'monster-hit':'monster-idle'} style={{display:'block',fontSize:30,margin:'4px 0'}}>👹</span><div style={{height:6,background:'#161d19',borderRadius:8,overflow:'hidden',margin:'5px 2px'}}><div style={{height:'100%',width:Math.max(0,m.hp/(initial[i]?.hp||m.hp)*100)+'%',background:'#c76b48',transition:'width .5s ease'}}/></div><small>{m.hp} HP / {m.hp} VP</small></>}{attackFx?.lane===i&&<span key={round+'-'+attackFx.weapon} className="weapon-projectile">{({dagger:'🗡️',poison:'☠️',ice:'❄️',dual:'⚔️',grenade:'💣',dynamite:'🧨'} as Record<string,string>)[attackFx.weapon]}</span>}</button>)}
   </div>
-  {!finished&&<><p className="instruction" style={{marginTop:14}}>CHOOSE ONE WEAPON</p><div style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:7}}>{weaponInfo.map(w=><button key={w.id} onClick={()=>setWeapon(w.id)} disabled={!cards.includes(w.id)} style={{padding:'10px 8px',border:'1px solid '+(weapon===w.id?'#e0bd75':'#657367'),borderRadius:8,background:weapon===w.id?'#55442b':'#29382f',color:'#fff',opacity:!cards.includes(w.id)?0.35:1,textAlign:'left'}}><strong style={{display:'block'}}>{w.name}</strong><small>{w.power}</small></button>)}</div><button className="primary-button full" style={{marginTop:12}} disabled={animating||!lanes[lane]||!cards.includes(weapon)} onClick={attackRound} disabled={animating||!lanes[lane]||!cards.includes(weapon)}>{animating?'ATTACK IN MOTION…':'LOCK ATTACK' · BATTLEFIELD {lane+1}</button><p className="instruction">YOUR ONE-USE WEAPONS LEFT: {cards.map(c=>c.toUpperCase()).join(' · ')||'NONE'} · RIVALS: {rivalCards.map((h,i)=>'R'+(i+1)+' '+h.length+'/6').join(' · ')}</p></>}
+  {!finished&&<><p className="instruction" style={{marginTop:14}}>CHOOSE A WEAPON · {weapon==='dual'?'SELECT TWO DIFFERENT BATTLEFIELDS':'SELECT ONE BATTLEFIELD'}</p><div style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:7}}>{weaponInfo.map(w=><button key={w.id} onClick={()=>{setWeapon(w.id);setSecondLane(null);}} disabled={!cards.includes(w.id)} style={{padding:'10px 8px',border:'1px solid '+(weapon===w.id?'#e0bd75':'#657367'),borderRadius:8,background:weapon===w.id?'#55442b':'#29382f',color:'#fff',opacity:!cards.includes(w.id)?0.35:1,textAlign:'left'}}><strong style={{display:'block'}}>{w.name}</strong><small>{w.power}</small></button>)}</div><button className="primary-button full" style={{marginTop:12}} disabled={animating||!lanes[lane]||!cards.includes(weapon)} onClick={attackRound} disabled={animating||!lanes[lane]||!cards.includes(weapon)}>{animating?'ATTACK IN MOTION…':'LOCK ATTACK' · BATTLEFIELD {lane+1}</button><p className="instruction">DAGGER: UNLIMITED · ONE-USE WEAPONS LEFT: {cards.filter(c=>c!=='dagger').map(c=>c.toUpperCase()).join(' · ')||'NONE'} · RIVALS: {rivalCards.map((h,i)=>'R'+(i+1)+' '+h.filter(c=>c!=='dagger').length+'/5').join(' · ')}</p></>}
+  {warningOpen&&<div role="dialog" aria-modal="true" style={{position:'fixed',inset:0,zIndex:10000,display:'grid',placeItems:'center',padding:20,background:'rgba(0,0,0,.78)'}}><div style={{maxWidth:360,padding:22,border:'2px solid #d16b48',borderRadius:14,background:'#251b19',color:'#fff',textAlign:'center',boxShadow:'0 0 35px rgba(209,107,72,.4)'}}><div style={{fontSize:38}}>🩸</div><h2 style={{margin:'8px 0',color:'#f0b17a'}}>THE ALLIANCE IS OVER</h2><p className="instruction">The rivals have turned against you. From Round 4 onward, all three attack you directly every round. You lose 1 VP to each rival — 3 VP in total — so finish the monsters quickly.</p><button className="primary-button full" onClick={()=>setWarningOpen(false)}>I'LL WATCH MY BACK</button></div></div>}
   {finished&&<div style={{padding:14,marginTop:12,border:'1px solid #8c795d',borderRadius:10,background:'#26352c',color:'#fff',textAlign:'center'}}><strong>{won?'YOU WIN THE MATCH':'YOU LOSE THE MATCH'}</strong><p className="instruction">Final victory points: {scores[0]}. The top rival scored {Math.max(...scores.slice(1))}.</p></div>}
   <div style={{padding:10,marginTop:12,border:'1px solid #59675d',borderRadius:9,background:'#1e2924',color:'#fff'}}><strong>ATTACK RESOLUTION</strong>{log.map((line,i)=><p key={i} className="instruction" style={{margin:'6px 0'}}>{line}</p>)}</div>
  </div>;
