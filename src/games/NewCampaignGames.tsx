@@ -399,65 +399,94 @@ function LayingGrassGame({seed,onWin}:{seed:number;onWin:()=>void}) {
  </div>;
 }
 
-function HallOfMirrorsGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
- const [placement,setPlacement]=useState('');
- const [tries,setTries]=useState(0);
- const [message,setMessage]=useState('Select the square where the second mirror should go, then test the beam.');
+function ColourBlockJamGame({onWin}:{onWin:()=>void;onLose?:()=>void}) {
+ type Piece={id:string;name:string;colour:string;row:number;col:number;orientation:'h'|'v';targetRow:number;targetCol:number;targetSide:string;exited:boolean};
+ const initial:Piece[]=[
+  {id:'red',name:'RED',colour:'#bd625b',row:3,col:2,orientation:'h',targetRow:0,targetCol:0,targetSide:'TOP',exited:false},
+  {id:'blue',name:'BLUE',colour:'#568fbd',row:2,col:0,orientation:'h',targetRow:0,targetCol:2,targetSide:'TOP',exited:false},
+  {id:'yellow',name:'GOLD',colour:'#c5a24f',row:1,col:3,orientation:'v',targetRow:0,targetCol:5,targetSide:'RIGHT',exited:false},
+  {id:'green',name:'GREEN',colour:'#639776',row:3,col:1,orientation:'v',targetRow:4,targetCol:0,targetSide:'LEFT',exited:false}
+ ];
+ const [pieces,setPieces]=useState<Piece[]>(initial);
+ const [selected,setSelected]=useState('green');
+ const [moves,setMoves]=useState(0);
+ const [message,setMessage]=useState('Select a block, then use the arrows to slide it one square at a time. Clear the matching exit to send it out.');
  const [finished,setFinished]=useState(false);
- const columns=['A','B','C','D','E'];
- const rows=[5,4,3,2,1];
- function testBeam(){
-  if(!placement||finished)return;
-  const next=tries+1;
-  setTries(next);
-  if(placement==='D5'){
-   setFinished(true);
-   setMessage('Success! The beam reaches the mirror at D5, turns left across row 5 and exits through A5.');
-   onWin();
-   return;
-  }
-  let outcome='Your mirror is not on the beam’s route. The beam reaches D3, turns upwards, then leaves through the top edge.';
-  if(['A3','B3','C3'].includes(placement))outcome='The beam hits your backslash mirror before it reaches D3. It turns downwards and leaves through the bottom edge.';
-  else if(placement==='D4')outcome='The beam reaches your mirror at D4, turns left and exits on row 4 — one row below the target.';
-  else if(placement==='D1'||placement==='D2')outcome='The beam passes your mirror before reaching it: it leaves the board at the top of column D.';
-
-  setMessage(next>=3?`That placement is incorrect. ${outcome} No attempts remain.`:`Not quite. ${outcome} Choose a new square and try again.`);
-  if(next>=3){setFinished(true);onLose?.();}
- }
+ const cells=(p:Piece,row=p.row,col=p.col)=>p.orientation==='h'?[row*6+col,row*6+col+1]:[row*6+col,(row+1)*6+col];
+ const occupied=(list:Piece[])=>new Set(list.filter(p=>!p.exited).flatMap(p=>cells(p)));
+ const canMove=(p:Piece,dr:number,dc:number,list=pieces)=>{
+  if(p.exited)return false;
+  const row=p.row+dr,col=p.col+dc;
+  if(row<0||col<0||row>=6||col>=6)return false;
+  if(p.orientation==='h'&&col+1>=6)return false;
+  if(p.orientation==='v'&&row+1>=6)return false;
+  const own=new Set(cells(p));
+  const taken=occupied(list);
+  return cells(p,row,col).every(cell=>!taken.has(cell)||own.has(cell));
+ };
+ const move=(dr:number,dc:number)=>{
+  const p=pieces.find(x=>x.id===selected);
+  if(!p||finished||!canMove(p,dr,dc))return;
+  setPieces(list=>list.map(x=>x.id===selected?{...x,row:x.row+dr,col:x.col+dc}:x));
+  setMoves(n=>n+1);
+  setMessage(p.name+' moved one square. Keep each block clear of the other blocks and line it up with its matching exit.');
+ };
+ const exit=()=>{
+  const p=pieces.find(x=>x.id===selected);
+  if(!p||p.exited||finished||p.row!==p.targetRow||p.col!==p.targetCol)return;
+  const next=pieces.map(x=>x.id===selected?{...x,exited:true}:x);
+  setPieces(next);
+  setSelected(next.find(x=>!x.exited)?.id||'');
+  if(next.every(x=>x.exited)){setFinished(true);setMessage('All four blocks have reached their matching exits. The grid is clear!');onWin();}
+  else setMessage(p.name+' cleared the '+p.targetSide+' exit. '+next.filter(x=>!x.exited).length+' blocks remain.');
+ };
+ const reset=()=>{setPieces(initial);setSelected('green');setMoves(0);setFinished(false);setMessage('Puzzle reset. Select a block and plan which exit needs clearing first.');};
+ const selectedPiece=pieces.find(p=>p.id===selected&&!p.exited);
+ const atExit=!!selectedPiece&&selectedPiece.row===selectedPiece.targetRow&&selectedPiece.col===selectedPiece.targetCol;
+ const doors=[{id:'red',cells:[0,1],label:'R OUT',colour:'#bd625b'},{id:'blue',cells:[2,3],label:'B OUT',colour:'#568fbd'},{id:'yellow',cells:[5,11],label:'GOLD OUT',colour:'#c5a24f'},{id:'green',cells:[24,30],label:'G OUT',colour:'#639776'}];
+ const doorAt=new Map<number,{id:string;label:string;colour:string}>();
+ doors.forEach(d=>d.cells.forEach((cell,i)=>doorAt.set(cell,{id:d.id,label:i===0?d.label:'',colour:d.colour})));
+ const pieceAt=new Map<number,Piece>();
+ pieces.filter(p=>!p.exited).forEach(p=>cells(p).forEach(cell=>pieceAt.set(cell,p)));
+ const moveButton=(label:string,dr:number,dc:number)=> <button type="button" onClick={()=>move(dr,dc)} disabled={!selectedPiece||finished||!canMove(selectedPiece,dr,dc)} aria-label={'Move '+(selectedPiece?.name||'block')+' '+label.toLowerCase()} style={{width:52,height:42,borderRadius:8,border:'1px solid #8c9b90',background:!selectedPiece||finished||!canMove(selectedPiece,dr,dc)?'#29342e':'#40584a',color:'#fff',fontSize:22,fontWeight:900}}>{label}</button>;
  return <>
-  <p className="instruction"><strong>MISSION:</strong> Redirect the laser so it leaves through the EXIT at A5. The laser enters from the left at A3 and travels horizontally to the fixed mirror at D3.</p>
-  <div style={{display:'flex',flexWrap:'wrap',gap:8,justifyContent:'center',margin:'10px auto',maxWidth:440}}>
-   <span style={{padding:'6px 9px',borderRadius:6,background:'#263b30',color:'#fff',fontSize:12}}>ENTRY: A3 →</span>
-   <span style={{padding:'6px 9px',borderRadius:6,background:'#263b30',color:'#fff',fontSize:12}}>EXIT: ← A5</span>
+  <p className="instruction"><strong>MISSION:</strong> Clear all four coloured blocks through their matching exits. Every block is a 1 × 2 rectangle. Blocks can slide one square at a time in any direction, but they cannot rotate, overlap, jump over another block or be pushed.</p>
+  <div style={{display:'flex',justifyContent:'center',flexWrap:'wrap',gap:7,margin:'10px auto'}}>
+   {doors.map(d=><span key={d.id} style={{padding:'5px 8px',borderRadius:6,border:'1px solid '+d.colour,background:'#202c25',color:'#fff',fontSize:11,fontWeight:800}}>{d.id.toUpperCase()} EXIT</span>)}
   </div>
-  <div style={{maxWidth:390,width:'100%',margin:'12px auto',display:'grid',gridTemplateColumns:'26px repeat(5,minmax(0,1fr))',gap:4,alignItems:'center'}}>
+  <div style={{display:'grid',gridTemplateColumns:'22px repeat(6,minmax(0,1fr))',gap:3,width:'min(100%,390px)',margin:'12px auto',alignItems:'center'}}>
    <div/>
-   {columns.map(col=><div key={col} style={{textAlign:'center',fontWeight:900,color:'#e8d7a7',fontSize:13}}>{col}</div>)}
-   {rows.map(row=><React.Fragment key={row}>
-    <div style={{textAlign:'center',fontWeight:900,color:'#e8d7a7',fontSize:13}}>{row}</div>
-    {columns.map((col,ci)=>{
-     const coord=col+row,fixed=coord==='D3',chosen=placement===coord,isEntry=coord==='A3',isExit=coord==='A5';
-     return <button key={coord} type="button" onClick={()=>!fixed&&!finished&&setPlacement(coord)} disabled={fixed||finished} aria-label={fixed?'Fixed slash mirror at D3':`Choose square ${coord}`} aria-pressed={chosen} style={{aspectRatio:'1',minWidth:0,borderRadius:5,border:chosen?'3px solid #f3d27c':fixed?'2px solid #e0bd70':'1px solid #71877a',background:chosen?'#9a7c3d':fixed?'#b89a5b':isExit?'#405d49':(row+ci)%2?'#34483d':'#26382f',color:'#fff',fontWeight:900,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:2,cursor:fixed||finished?'default':'pointer',padding:2}}>
-      <span style={{fontSize:chosen||fixed?23:12,lineHeight:1.1}}>{fixed?'/':chosen?'\\':''}</span>
-      <span style={{fontSize:9,opacity:.9}}>{fixed?'FIXED':chosen?'YOUR MIRROR':isEntry?'ENTRY':isExit?'EXIT':coord}</span>
+   {['A','B','C','D','E','F'].map(c=><div key={c} style={{textAlign:'center',fontSize:12,fontWeight:900,color:'#e6d6ad'}}>{c}</div>)}
+   {Array.from({length:6},(_,row)=><React.Fragment key={row}>
+    <div style={{textAlign:'center',fontSize:12,fontWeight:900,color:'#e6d6ad'}}>{row+1}</div>
+    {Array.from({length:6},(_,col)=>{
+     const cell=row*6+col,p=pieceAt.get(cell),door=doorAt.get(cell),first=p&&(p.orientation==='h'?p.col===col:p.row===row),isSelected=p?.id===selected;
+     return <button key={cell} type="button" onClick={()=>p&&!finished&&setSelected(p.id)} disabled={!p||finished} aria-label={p?p.name+' block, row '+(row+1)+', column '+String.fromCharCode(65+col)+(isSelected?', selected':''):door?door.id+' exit, row '+(row+1)+', column '+String.fromCharCode(65+col):'Empty square, row '+(row+1)+', column '+String.fromCharCode(65+col)} aria-pressed={!!isSelected} style={{aspectRatio:'1',minWidth:0,padding:1,borderRadius:5,border:isSelected?'3px solid #fff':door?'2px solid '+door.colour:'1px solid #596a60',background:p?p.colour:door?'#34463b':'#202d26',color:'#fff',display:'grid',placeItems:'center',fontSize:first?10:9,fontWeight:900,boxShadow:isSelected?'0 0 0 2px #d8c58e':'none',opacity:p?1:door?.label?0.95:0.8}}>
+      {p?(first?p.name:''):(door?.label||'')}
      </button>;
     })}
    </React.Fragment>)}
   </div>
-  <div style={{maxWidth:440,margin:'12px auto',padding:12,borderRadius:8,background:'#202d27',border:'1px solid #617568',color:'#fff'}}>
-   <strong style={{display:'block',marginBottom:7}}>MIRROR RULES</strong>
-   <p style={{margin:'4px 0',fontSize:13}}><strong>/</strong> Slash mirror: a beam travelling RIGHT turns UP.</p>
-   <p style={{margin:'4px 0',fontSize:13}}><strong>\\</strong> Backslash mirror: a beam travelling UP turns LEFT; a beam travelling RIGHT turns DOWN.</p>
-   <p style={{margin:'8px 0 0',fontSize:13}}>The beam travels in a straight line until it hits a mirror. It turns 90° and continues. You may place one backslash mirror on any empty square. The fixed mirror at D3 cannot be moved.</p>
+  <div style={{maxWidth:390,margin:'12px auto',padding:12,border:'1px solid #65776b',borderRadius:10,background:'#202c25'}}>
+   <div style={{display:'flex',justifyContent:'space-between',gap:8,alignItems:'center',marginBottom:9}}>
+    <strong style={{color:'#f2e8cf',fontSize:13}}>{selectedPiece?selectedPiece.name+' BLOCK SELECTED':'SELECT A BLOCK'}</strong>
+    <span style={{color:'#c8d2ca',fontSize:12}}>MOVES {moves} · LEFT {pieces.filter(p=>!p.exited).length}</span>
+   </div>
+   <div style={{display:'grid',gridTemplateColumns:'repeat(3,52px)',justifyContent:'center',gap:5}}>
+    <div/>
+    {moveButton('↑',-1,0)}
+    <div/>
+    {moveButton('←',0,-1)}
+    {moveButton('↓',1,0)}
+    {moveButton('→',0,1)}
+   </div>
+   {atExit&&<button type="button" className="primary-button full" onClick={exit} style={{marginTop:10}}>SEND {selectedPiece?.name} THROUGH EXIT</button>}
+   <p className="instruction" aria-live="polite" style={{marginTop:10}}>{message}</p>
+   <button type="button" className="subtle-button" onClick={reset} disabled={moves===0&&!pieces.some(p=>p.exited)}>RESET PUZZLE</button>
   </div>
-  <p className="instruction" aria-live="polite">{message} · ATTEMPTS {tries}/3</p>
-  <div style={{maxWidth:390,margin:'10px auto',display:'grid',gap:8}}>
-   <p className="instruction" style={{textAlign:'center'}}>SELECTED SQUARE: <strong>{placement||'NONE — TAP A SQUARE'}</strong></p>
-   <button className="primary-button full" disabled={!placement||finished} onClick={testBeam}>TEST BEAM</button>
-  </div>
+  <p className="instruction">Tip: A block only leaves when both of its squares are lined up with its own coloured door. Look for blocks that are preventing another block from reaching its exit.</p>
  </>;
 }
-
 function CursedGridGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
  const cells=[2,9,4,5,6,3,8,1,7];const cursed=[0,4,8];
  const [selected,setSelected]=useState<number[]>([]);const [tries,setTries]=useState(0);
@@ -595,7 +624,7 @@ export function NewCampaignGame({gameId,seed,difficulty=7,onWin,onLose}:Props) {
  if(gameId==='cursed-grid')return <CursedGridGame onWin={onWin} onLose={onLose}/>;
  if(gameId==='lie-detector')return <LieDetectorGame onWin={onWin} onLose={onLose}/>;
  if(gameId==='zombie-virus')return <ZombieVirusGame onWin={onWin} onLose={onLose}/>;
- if(gameId==='hall-of-mirrors')return <HallOfMirrorsGame onWin={onWin} onLose={onLose}/>;
+ if(gameId==='colour-block-jam')return <ColourBlockJamGame onWin={onWin} onLose={onLose}/>;
  if(gameId==='bagh-chal')return <BaghChalGame onWin={onWin}/>;
  if(['death-room-gauntlet','gauntlet-two','devils-plan-finale'].includes(gameId))return <ChapterThreeGame gameId={gameId} seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>
  if(gameId==='knights-tour')return <KnightTour seed={seed} onWin={onWin}/>;
