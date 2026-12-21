@@ -59,6 +59,7 @@ export function SniperHoldem({seed,onWin,onLose}:{seed:number;onWin:()=>void;onL
  const currentHand=me.cards.length?evaluate([...me.cards,...game.board]):null;
  const nextHand=()=>{
   if(finished)return;
+  if(game.hand>=18){const sorted=[...game.players].sort((a,b)=>b.chips-a.chips);const won=sorted[0].id===0;setFinished(true);setGame(g=>({...g,phase:'over',message:won?'You finish the 18-hand match with the most chips. Victory!':'The 18 hands are over. A rival finishes with more chips.'}));if(won)onWin();else onLose?.();return;}
   const reached=game.players.some(p=>p.chips>=75);
   if(reached){
    const safePlayers=game.players.filter(p=>p.chips>=75);
@@ -80,26 +81,23 @@ export function SniperHoldem({seed,onWin,onLose}:{seed:number;onWin:()=>void;onL
   const opponents=game.players.filter(p=>p.id!==0&&!p.safe&&p.cards.length&&!p.folded);
   const minStack=Math.min(meNow.chips,...opponents.map(p=>p.chips));
   let userPut=0,players=game.players.map(p=>({...p}));
-  let pot=game.pot;
   if(choice==='fold'){players[0].folded=true;}
   else{
    const desired=choice==='raise'?Math.max(1,Math.min(amount,minStack)):Math.min(1,minStack);
-   userPut=desired;players[0].chips-=userPut;pot+=userPut;
+   userPut=desired;players[0].chips-=userPut;
   }
+  let aiContrib=0;
   players=players.map(p=>{
    if(p.id===0||p.safe||!p.cards.length||p.folded)return p;
    const strength=aiStrength(p,game.board);
-   const risk=game.phase==='bet1'?0.6:1;
    if(choice==='fold'&&strength<7.4)return {...p,folded:true};
    const cap=Math.min(p.chips,Math.max(1,userPut||1));
    if(strength<4.4&&userPut>1)return {...p,folded:true};
    const contribution=Math.min(cap,Math.max(1,userPut||1)+(strength>9?Math.min(2,cap):0));
+   aiContrib+=contribution;
    return {...p,chips:p.chips-contribution};
   });
-  pot+=players.filter((p,i)=>i>0&&!p.folded&&p.cards.length).reduce((sum,p)=>sum,0);
-  // AI contributions are tracked separately to avoid charging their remaining stacks.
-  const aiContrib=players.reduce((sum,p,i)=>sum+(i>0&&!p.safe&&p.cards.length&&!p.folded?Math.min(Math.max(1,userPut||1)+(aiStrength(p,game.board)>9?Math.min(2,p.chips):0),p.chips):0),0);
-  pot=game.pot+userPut+aiContrib;
+  const pot=game.pot+userPut+aiContrib;
   const survivors=players.filter(p=>!p.safe&&!p.folded&&p.cards.length);
   if(survivors.length===1){const winner=survivors[0];players=players.map(p=>p.id===winner.id?{...p,chips:p.chips+pot}:p);setGame(g=>({...g,players,pot:0,phase:'result',lastWinner:winner.name,message:winner.name+' takes the pot — everyone else folded.'}));return;}
   if(game.phase==='bet1'){
