@@ -293,13 +293,13 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     win: 'Send all four blocks through their own matching exits.'
   },
   'gyul-hap': {
-    objective: 'Identify the three cards that form a valid Gyul! Hap! set.',
-    controls: 'Tap exactly three cards to select them, then press SUBMIT SET. Tap a selected card again to deselect it.',
+    objective: 'Navigate the transparent vault and guide the glowing core to the exit.',
+    controls: 'Use ROTATE and TILT VIEW to inspect the 3D vault. Tap a connected chamber to move the core. A sealed passage locks the vault.',
     sections: [
-      { heading: '1 · THE SET RULE', steps: ['For each feature separately — colour, shape and number — the three cards must show either all the same value or all different values.', 'A feature with two matching values and one different value breaks the set.'] },
-      { heading: '2 · TEST EACH FEATURE', steps: ['Compare the colours across the three cards.', 'Repeat for shape and number.', 'Only a trio that passes all three feature tests is valid.'] }
+      { heading: '1 · INSPECT THE VAULT', steps: ['Rotate the structure to understand the corridor layout.', 'The green node is the entrance and the gold node is the exit.'] },
+      { heading: '2 · GUIDE THE CORE', steps: ['Choose the next connected chamber along the open route.', 'Avoid sealed passages. Reach the gold exit to unlock the vault.'] }
     ],
-    win: 'Select the three cards that form the valid set.'
+    win: 'Guide the core through the corridors and reach the gold exit.'
   },
   'weight-of-words': {
     objective: 'Solve the cryptarithm shown in the current trial, where each letter represents a different digit.',
