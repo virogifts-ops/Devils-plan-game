@@ -412,6 +412,7 @@ function ColourBlockJamGame({onWin}:{onWin:()=>void;onLose?:()=>void}) {
  const [moves,setMoves]=useState(0);
  const [message,setMessage]=useState('Select a block, then use the arrows to slide it one square at a time. Clear the matching exit to send it out.');
  const [finished,setFinished]=useState(false);
+ const dragStart=useRef<{x:number;y:number}|null>(null);
  const cells=(p:Piece,row=p.row,col=p.col)=>p.orientation==='h'?[row*6+col,row*6+col+1]:[row*6+col,(row+1)*6+col];
  const occupied=(list:Piece[])=>new Set(list.filter(p=>!p.exited).flatMap(p=>cells(p)));
  const canMove=(p:Piece,dr:number,dc:number,list=pieces)=>{
@@ -441,6 +442,16 @@ function ColourBlockJamGame({onWin}:{onWin:()=>void;onLose?:()=>void}) {
   if(next.every(x=>x.exited)){setFinished(true);setMessage('All four blocks have reached their matching exits. The grid is clear!');onWin();}
   else setMessage(p.name+' cleared the '+p.targetSide+' exit. '+next.filter(x=>!x.exited).length+' blocks remain.');
  };
+ const dragMove=(id:string,dr:number,dc:number,steps:number)=>{
+  let next=pieces,moved=0;
+  for(let i=0;i<steps;i++){
+   const p=next.find(x=>x.id===id);
+   if(!p||!canMove(p,dr,dc,next))break;
+   next=next.map(x=>x.id===id?{...x,row:x.row+dr,col:x.col+dc}:x);
+   moved++;
+  }
+  if(moved){setPieces(next);setMoves(n=>n+moved);setSelected(id);setMessage(next.find(x=>x.id===id)!.name+' dragged '+moved+' square'+(moved===1?'':'s')+'.');}
+ };
  const reset=()=>{setPieces(initial);setSelected('green');setMoves(0);setFinished(false);setMessage('Puzzle reset. Select a block and plan which exit needs clearing first.');};
  const selectedPiece=pieces.find(p=>p.id===selected&&!p.exited);
  const atExit=!!selectedPiece&&selectedPiece.row===selectedPiece.targetRow&&selectedPiece.col===selectedPiece.targetCol;
@@ -462,7 +473,7 @@ function ColourBlockJamGame({onWin}:{onWin:()=>void;onLose?:()=>void}) {
     <div style={{textAlign:'center',fontSize:12,fontWeight:900,color:'#e6d6ad'}}>{row+1}</div>
     {Array.from({length:6},(_,col)=>{
      const cell=row*6+col,p=pieceAt.get(cell),door=doorAt.get(cell),first=p&&(p.orientation==='h'?p.col===col:p.row===row),isSelected=p?.id===selected;
-     return <button key={cell} type="button" onClick={()=>p&&!finished&&setSelected(p.id)} disabled={!p||finished} aria-label={p?p.name+' block, row '+(row+1)+', column '+String.fromCharCode(65+col)+(isSelected?', selected':''):door?door.id+' exit, row '+(row+1)+', column '+String.fromCharCode(65+col):'Empty square, row '+(row+1)+', column '+String.fromCharCode(65+col)} aria-pressed={!!isSelected} style={{aspectRatio:'1',minWidth:0,padding:1,borderRadius:5,border:isSelected?'3px solid #fff':door?'2px solid '+door.colour:'1px solid #596a60',background:p?p.colour:door?'#34463b':'#202d26',color:'#fff',display:'grid',placeItems:'center',fontSize:first?10:9,fontWeight:900,boxShadow:isSelected?'0 0 0 2px #d8c58e':'none',opacity:p?1:door?.label?0.95:0.8}}>
+     return <button key={cell} type="button" onClick={()=>p&&!finished&&setSelected(p.id)} onPointerDown={e=>{if(!p||finished)return;setSelected(p.id);dragStart.current={x:e.clientX,y:e.clientY};e.currentTarget.setPointerCapture(e.pointerId);}} onPointerUp={e=>{const start=dragStart.current;dragStart.current=null;if(!p||!start||finished)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;if(Math.max(Math.abs(dx),Math.abs(dy))<12)return;const horizontal=Math.abs(dx)>Math.abs(dy);const distance=horizontal?dx:dy;dragMove(p.id,horizontal?0:(distance>0?1:-1),horizontal?(distance>0?1:-1):0,Math.min(6,Math.max(1,Math.round(Math.abs(distance)/52))));}} onPointerCancel={()=>{dragStart.current=null;}} disabled={!p||finished} aria-label={p?p.name+' block, row '+(row+1)+', column '+String.fromCharCode(65+col)+(isSelected?', selected':''):door?door.id+' exit, row '+(row+1)+', column '+String.fromCharCode(65+col):'Empty square, row '+(row+1)+', column '+String.fromCharCode(65+col)} aria-pressed={!!isSelected} style={{aspectRatio:'1',minWidth:0,padding:1,borderRadius:5,border:isSelected?'3px solid #fff':door?'2px solid '+door.colour:'1px solid #596a60',background:p?p.colour:door?'#34463b':'#202d26',color:'#fff',display:'grid',placeItems:'center',fontSize:first?10:9,fontWeight:900,boxShadow:isSelected?'0 0 0 2px #d8c58e':'none',opacity:p?1:door?.label?0.95:0.8,touchAction:'none',cursor:p?'grab':'default'}}>
       {p?(first?p.name:''):(door?.label||'')}
      </button>;
     })}
@@ -485,7 +496,7 @@ function ColourBlockJamGame({onWin}:{onWin:()=>void;onLose?:()=>void}) {
    <p className="instruction" aria-live="polite" style={{marginTop:10}}>{message}</p>
    <button type="button" className="subtle-button" onClick={reset} disabled={moves===0&&!pieces.some(p=>p.exited)}>RESET PUZZLE</button>
   </div>
-  <p className="instruction">Tip: A block only leaves when both of its squares are lined up with its own coloured door. Look for blocks that are preventing another block from reaching its exit.</p>
+  <p className="instruction">Drag a block one or more squares to move it directly. You can also select it and use the arrow buttons for precise single-square moves. A block only leaves when both squares line up with its matching door.</p>
  </>;
 }
 function CursedGridGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
