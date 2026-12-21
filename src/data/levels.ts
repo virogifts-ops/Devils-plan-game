@@ -53,7 +53,7 @@ export const levels: LevelDef[] = [
   { id: 38, gameId: 'time-attack-sudoku', name: 'Time Attack Sudoku', chapter: 4, difficulty: 9, skill: 'Logic', origin: 'New', timeLimitSec: 420, seed: 4238, isBoss: false, status: 'planned' },
   { id: 39, gameId: 'magic-square-49', name: 'Magic Square 49', chapter: 4, difficulty: 9, skill: 'Mathematical Logic', origin: 'S3', timeLimitSec: 720, seed: 4239, isBoss: false, status: 'planned' },
   { id: 40, gameId: 'equation-traffic-light', name: 'Equation Traffic Light II', chapter: 4, difficulty: 10, skill: 'Deduction', origin: 'S3', timeLimitSec: 720, seed: 4240, isBoss: true, status: 'planned' },
-  { id: 41, gameId: 'memory-poker', name: 'Memory Poker', chapter: 5, difficulty: 9, skill: 'Memory & Probability', origin: 'S3', timeLimitSec: 480, seed: 4241, isBoss: false, status: 'playable' },
+  { id: 41, gameId: 'memory-poker', name: 'Memory Poker', chapter: 5, difficulty: 9, skill: 'Memory & Probability', origin: 'S3', timeLimitSec: 480, seed: 4241, isBoss: false, status: 'planned' },
   { id: 42, gameId: 'virus-game', name: 'The Virus Game — Full Table', chapter: 5, difficulty: 10, skill: 'Social Deduction', origin: 'S1', timeLimitSec: 840, seed: 4242, isBoss: false, status: 'planned' },
   { id: 43, gameId: 'secret-number', name: 'Secret Number Hard', chapter: 5, difficulty: 10, skill: 'Deduction', origin: 'S1', timeLimitSec: 600, seed: 4243, isBoss: false, status: 'planned' },
   { id: 44, gameId: 'treasure-island', name: 'Treasure Island II', chapter: 5, difficulty: 10, skill: 'Path Planning', origin: 'S2', timeLimitSec: 720, seed: 4244, isBoss: false, status: 'planned' },
