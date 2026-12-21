@@ -487,17 +487,17 @@ function ColourBlockJamGame({onWin}:{onWin:()=>void;onLose?:()=>void}) {
  const reset=()=>{setPieces(initial);setSelected('yellow-a');setMoves(0);setFinished(false);setMessage('Puzzle reset. Twenty pieces and four narrow exits. Find a route for every matching shape.');};
  const selectedPiece=pieces.find(p=>p.id===selected);
  const exits=[
-  {id:'red-exit',colour:'#e05252',side:'LEFT',style:{left:0,top:'37.5%',height:'25%',width:'3px'}},
-  {id:'blue-exit',colour:'#438bd4',side:'RIGHT',style:{right:0,top:'37.5%',height:'25%',width:'3px'}},
-  {id:'yellow-exit',colour:'#e5bd35',side:'TOP',style:{top:0,left:'37.5%',width:'25%',height:'3px'}},
-  {id:'green-exit',colour:'#49a66c',side:'BOTTOM',style:{bottom:0,left:'37.5%',width:'25%',height:'3px'}}
+  {id:'red-exit',colour:'#e05252',side:'LEFT',style:{left:'-8px',top:'37.5%',height:'25%',width:'7px'}},
+  {id:'blue-exit',colour:'#438bd4',side:'RIGHT',style:{right:'-8px',top:'37.5%',height:'25%',width:'7px'}},
+  {id:'yellow-exit',colour:'#e5bd35',side:'TOP',style:{top:'-8px',left:'37.5%',width:'25%',height:'7px'}},
+  {id:'green-exit',colour:'#49a66c',side:'BOTTOM',style:{bottom:'-8px',left:'37.5%',width:'25%',height:'7px'}}
  ];
  return <>
   <p className="instruction"><strong>MISSION:</strong> Slide all twenty pieces through their matching colour exit. There are four exits — one per colour — and each opening is exactly two squares wide. Shapes can slide horizontally or vertically when space allows, but cannot rotate, jump or push. Pieces include abstract connected-square shapes as well as bars and single squares.</p>
   <div className="cbj-status"><span><b>{pieces.length}</b> PIECES LEFT</span><span><b>{moves}</b> MOVES</span><span>{selectedPiece?<><i style={{background:selectedPiece.colour}}/>{selectedPiece.name} SELECTED</>:'SELECT A PIECE'}</span></div>
   <div className="cbj-board-wrap"><div ref={boardRef} className="cbj-board" role="group" aria-label="Eight by eight sliding shape puzzle">
    {Array.from({length:64},(_,i)=><div key={i} className="cbj-cell" aria-hidden="true"/>)}
-   {exits.map(exit=><div key={exit.id} className="cbj-exit" style={{...exit.style,background:exit.colour}} aria-label={exit.side+' exit'}/>)}
+   {exits.map(exit=><div key={exit.id} className="cbj-exit" style={{...exit.style,background:exit.colour,color:exit.colour}} aria-label={exit.side+' exit'}/>)}
    {pieces.map(p=><button key={p.id} type="button" className={'cbj-piece '+(selected===p.id?'is-selected':'')} style={{left:(p.col/size*100)+'%',top:(p.row/size*100)+'%',width:(p.shape[0].length/size*100)+'%',height:(p.shape.length/size*100)+'%',gridTemplateColumns:'repeat('+p.shape[0].length+',1fr)',gridTemplateRows:'repeat('+p.shape.length+',1fr)',display:'grid',touchAction:'none','--cbj-piece-colour':p.colour} as React.CSSProperties} onPointerDown={e=>pointerDown(e,p)} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={()=>{drag.current=null;}} aria-label={p.name+' abstract block, '+p.shape.join('/')+' shape, row '+(p.row+1)+', column '+String.fromCharCode(65+p.col)} aria-pressed={selected===p.id}>{p.shape.flatMap((line,y)=>Array.from(line).map((v,x)=><span key={y+'-'+x} className={v==='#'?'cbj-shape-cell':'cbj-shape-empty'} style={{gridColumn:x+1,gridRow:y+1,background:v==='#'?p.colour:'transparent'}}/>))}<b className="cbj-piece-label">{p.name}</b></button>)}
   </div></div>
   <p className="cbj-help" aria-live="polite">{message}</p>
