@@ -268,6 +268,7 @@ function GameView({player,level,seedOffset,failures,lives,hintsUsed,onSpendLives
   useEffect(()=>{if(over||memoryPreview||instructionsOpen||hintConfirmOpen)return;const timer=window.setInterval(()=>{if(document.visibilityState!=='hidden')setElapsed(v=>Math.min(v+1,limit));},1000);return()=>window.clearInterval(timer);},[limit,over,memoryPreview,instructionsOpen,hintConfirmOpen]);
   useEffect(()=>{if(id!=='balance-mancala'||mancala.currentPlayer!==1||mancala.phase!=='play')return;const t=window.setTimeout(()=>setMancala(cur=>{if(cur.currentPlayer!==1||cur.phase!=='play')return cur;const move=balanceMancala.aiMove?.(cur,level.chapter===5?2:1);return move?balanceMancala.reduce(cur,move):cur;}),700);return()=>window.clearTimeout(t);},[id,mancala]);
   function addLinkCell(cell:number){
+    if(link.obstacles.includes(cell)){setNotice('Blocked obstacle. Route around it — you cannot cross this square.');return;}
     if(activePair===null){
       const endpoint=link.pairs.findIndex(pair=>pair.includes(cell));
       if(endpoint<0){setNotice('Start on either labelled endpoint square (S or E).');return;}
