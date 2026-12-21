@@ -1,5 +1,5 @@
 import Dexie, {type Table} from 'dexie';
-export interface CampaignRecord{id:'campaign';completed:number[];stars:Record<number,number>;bestTimes:Record<number,number>;failedAttempts?:Record<number,number>;campaignDeadline?:number|null;campaignPausedAt?:number|null;campaignWarnings?:number[];lives?:number;chaptersRewarded?:number[];inPrison?:boolean;prisonAttempted?:boolean}
+export interface CampaignRecord{id:'campaign';completed:number[];stars:Record<number,number>;bestTimes:Record<number,number>;failedAttempts?:Record<number,number>;hintsUsed?:Record<number,number>;campaignDeadline?:number|null;campaignPausedAt?:number|null;campaignWarnings?:number[];lives?:number;chaptersRewarded?:number[];inPrison?:boolean;prisonAttempted?:boolean}
 class DevilPlanDatabase extends Dexie{
  campaign!:Table<CampaignRecord,string>;
  constructor(){super('devils-plan-solo');this.version(1).stores({campaign:'id'});}
