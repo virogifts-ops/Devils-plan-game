@@ -47,12 +47,20 @@ function CountCubes({seed,difficulty=7,advanced=false,onWin,onLose}:{seed:number
  // The full volume exists, but perspective hides many cubes; rotation helps inspection.
  const side=advanced?6:(difficulty>=7?5:4);
  const heights=useMemo(()=>{
+  if(advanced){
+   // Four identical 3×3 chunks. Each chunk repeats the same simple 1–3 stack pattern.
+   const pattern=[1,2,3,2,3,1,3,1,2];
+   return Array.from({length:side*side},(_,i)=>{
+    const x=i%side,y=Math.floor(i/side);
+    return pattern[(y%3)*3+(x%3)];
+   });
+  }
   const r=rngFor(seed);
   return Array.from({length:side*side},(_,i)=>{
    const x=i%side,y=Math.floor(i/side);
    const centre=(side-1)/2;
    const ridge=Math.max(0,Math.ceil(3-Math.abs(x-centre)-Math.abs(y-centre)));
-   return advanced?2+Math.floor(r()*6)+ridge:3+Math.floor(r()*3)+Math.floor(ridge/2);
+   return 3+Math.floor(r()*3)+Math.floor(ridge/2);
   });
  },[seed,side,advanced]);
  const total=heights.reduce((sum,h)=>sum+h,0);
@@ -77,7 +85,7 @@ function CountCubes({seed,difficulty=7,advanced=false,onWin,onLose}:{seed:number
  const face=(name:string,transform:string)=> <span className={`cube-face ${name}`} style={{transform}}/>;
  return <>
   <div className="panel-intro"><strong>{advanced?'COUNT THE CUBES — ADVANCED':'COUNT THE CUBES'}</strong></div>
-  <p className="instruction">{advanced?'A larger 6 × 6 sculpture has taller, less regular stacks. Count every cube, including those hidden behind the visible faces. Rotate and pause the model to inspect it. You have one attempt.':'A solid sculpture made from unit cubes is rotating slowly. Count every cube, including those hidden behind the visible faces. You have one attempt.'}</p>
+  <p className="instruction">{advanced?'This 6 × 6 sculpture is built from four identical 3 × 3 chunks. The stack heights repeat in the same pattern in each chunk. Work out one chunk, then multiply by four. You have five minutes and one attempt.':'A solid sculpture made from unit cubes is rotating slowly. Count every cube, including those hidden behind the visible faces. You have one attempt.'}</p>
   <style>{`
    .cube-scene{height:410px;max-width:100%;width:100%;display:grid;place-items:center;perspective:850px;overflow:hidden;background:radial-gradient(ellipse at center,#33443b 0%,#17231e 72%);border:1px solid #596b5e;border-radius:14px;margin:14px auto}
    .cube-rotator{position:relative;top:42px;width:1px;height:1px;transform-style:preserve-3d;animation:cube-slow-turn 26s linear infinite}
