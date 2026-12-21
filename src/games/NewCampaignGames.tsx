@@ -312,7 +312,7 @@ function LayingGrassGame({seed,onWin}:{seed:number;onWin:()=>void}) {
   return <span style={{display:'grid',gridTemplateColumns:`repeat(${cols},13px)`,gap:2,pointerEvents:'none'}}>{Array.from({length:rows*cols},(_,i)=>{const on=cells.some(([r,c])=>r*cols+c===i);return <i key={i} style={{width:13,height:13,borderRadius:2,background:on?palette[(id-1)%palette.length]:'transparent',border:on?'1px solid rgba(255,255,255,.3)':'1px solid transparent'}}/>;})}</span>;
  }
  const ghost=chosen&&dragging?orientation:null;
- return <div ref={rootRef} tabIndex={0} onPointerMove={onMove} onPointerUp={onDrop} onPointerCancel={()=>{setDragging(false);setHover(null);}} onKeyDown={handleKey} style={{position:'relative',touchAction:'none',outline:'none',userSelect:'none'}}>
+ return <div ref={rootRef} tabIndex={0} onPointerMove={onMove} onPointerUp={onDrop} onPointerCancel={()=>{setDragging(false);setHover(null);}} onKeyDown={handleKey} style={{position:'relative',touchAction:'pan-y',outline:'none',userSelect:'none'}}>
   <p className="instruction">Drag each shape into the square. Shapes snap to the grid. Green means the placement is valid; red means it overlaps or goes outside the board.</p>
   <div ref={boardRef} style={{display:'grid',gridTemplateColumns:`repeat(${size},minmax(0,1fr))`,gap:2,width:'min(100%,390px)',aspectRatio:'1',margin:'14px auto',background:'#17291f',padding:3,borderRadius:9}}>
    {Array.from({length:total},(_,cell)=>{
@@ -322,7 +322,7 @@ function LayingGrassGame({seed,onWin}:{seed:number;onWin:()=>void}) {
     const valid=dragging&&hover!==null&&isLegal(candidate);
     const flashCell=flash?.cells.includes(cell);
     const bg=inCandidate?(valid?'#55c879':'#e15d5d'):flashCell?(flash!.valid?'#55c879':'#e15d5d'):owner!==undefined?palette[(owner-1)%palette.length]:'#30483b';
-    return <div key={cell} onPointerDown={event=>{if(owner!==undefined)beginDrag(owner,'board',event);}} style={{minWidth:0,minHeight:0,borderRadius:3,background:bg,border:'1px solid rgba(255,255,255,.13)',transition:'background 80ms ease',cursor:owner!==undefined?'grab':'default'}}/>;
+    return <div key={cell} onPointerDown={event=>{if(owner!==undefined)beginDrag(owner,'board',event);}} style={{minWidth:0,minHeight:0,borderRadius:3,background:bg,border:'1px solid rgba(255,255,255,.13)',transition:'background 80ms ease',cursor:owner!==undefined?'grab':'default',touchAction:owner!==undefined?'none':'pan-y'}}/>;
    })}
   </div>
   <div style={{display:'flex',alignItems:'center',justifyContent:'center',gap:13,flexWrap:'wrap',minHeight:76,maxWidth:430,margin:'14px auto'}}>
