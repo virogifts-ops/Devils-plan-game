@@ -104,4 +104,4 @@ GitHub Actions runs unit tests and a production build on every push, then deploy
 - Puzzle logic is separated from the campaign shell where practical.
 - Seeded puzzle generation keeps a trial reproducible while replay seeds can produce a fresh challenge.
 - The campaign shell handles lives, hints, timers, progression, scoring and saved progress.
-- One-star completion permits progression; stars reward mastery rather than acting as a gate.
+- Any completed trial unlocks the next level, including a paid auto-clear; stars reward mastery rather than acting as a gate.
