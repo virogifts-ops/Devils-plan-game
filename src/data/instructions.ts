@@ -293,14 +293,14 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     win: 'Clear all 23 pieces through their matching exits before the level timer expires.'
   },
   'gyul-hap': {
-    objective: 'Rotate the pipe tiles to create an unbroken electrical route from the power source on the left to the exit on the right.',
-    controls: 'PHONE / DESKTOP: Tap or click a pipe tile to rotate it clockwise by 90 degrees. Lit green pipes are connected to the power source. Keep rotating until the live circuit reaches the exit.',
+    objective: 'Reconstruct the unique 8×8 binary pattern from its row-run clues, column-run clues and four region totals.',
+    controls: 'Tap a square to cycle through filled, empty and unknown. Classify all 64 squares, then press CHECK GRID. You can change any square before a correct solution is submitted.',
     sections: [
-      { heading: '1 · ROTATE THE PIPES', steps: ['Each tap turns that pipe clockwise by one quarter-turn.', 'A pipe only connects through the open ends shown on its tile. Adjacent ends must face one another.', 'Empty spaces are blocked: the current route must follow the supplied pipe pieces.'] },
-      { heading: '2 · FOLLOW THE POWER', steps: ['The source feeds the first pipe from the left side of the board.', 'Connected pipes glow green. If a pipe is not lit, the connection before it is broken.', 'Work along the route, rotating one tile at a time.'] },
-      { heading: '3 · COMPLETE THE CIRCUIT', steps: ['The final pipe must connect to the exit on the right side of the board.', 'The puzzle completes automatically when power reaches the exit.', 'Use RESET BOARD if you want to restart the same layout.'] }
+      { heading: '1 · READ THE RUN CLUES', steps: ['Each row clue lists the lengths of its consecutive filled runs from left to right. Each column clue works from top to bottom.', 'A clue such as 3 · 1 · 2 means three filled squares, at least one empty square, one filled square, at least one empty square, then two filled squares.', 'A single 0 means the entire row or column is empty.'] },
+      { heading: '2 · USE THE REGION TOTALS', steps: ['The board is divided into four 4×4 regions: A and B on top, C and D below.', 'Each region total tells you exactly how many filled squares it contains.', 'A row deduction can constrain a region total; a region total can then constrain the crossing columns. Keep all three clue types in play.'] },
+      { heading: '3 · CLASSIFY AND CHECK', steps: ['Tap each square to cycle: filled, empty, unknown. Filled squares show a solid dot; empty squares show a cross.', 'You must classify all 64 squares before checking.', 'A wrong complete grid is not an instant failure. Revisit the deductions and change any square, then check again.'] }
     ],
-    win: 'Connect the power source to the exit with one continuous route.'
+    win: 'Correctly reconstruct every filled and empty square in the hidden pattern.'
   },
   'weight-of-words': {
     objective: 'Solve the cryptarithm shown in the current trial, where each letter represents a different digit.',
