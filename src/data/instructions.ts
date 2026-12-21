@@ -350,14 +350,14 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     win: 'Clear all three stages before using all three attempts or running out of time.'
   },
   'sniper-holdem': {
-    objective: 'Build the strongest five-card hand, bet strategically, and snipe a rival’s exact hand before showdown. Reach 75 chips to secure survival.',
-    controls: 'Choose CHECK / CALL, RAISE or FOLD during each betting round. After the final community cards, select one exact hand to snipe or pass. Then review the showdown and deal the next hand.',
+    objective: 'Beat one rival in a head-to-head poker match. Use three sniper shots wisely to call the rival’s hidden hand and win the pot.',
+    controls: 'Study your two private cards and the three shared cards. Choose the hand type you think your rival has and take a sniper shot, or skip the shot and let the normal showdown decide the winner.',
     sections: [
-      { heading: '1 · THE DECK', steps: ['The deck has four copies of each number from 1 to 10. There are no suits or flushes.', 'Each player receives two private cards. Four community cards are revealed in two pairs.', 'Make your best five-card hand from your two private cards and the four shared cards.'] },
-      { heading: '2 · BETTING', steps: ['Everyone antes one chip at the start of a hand.', 'After the first two community cards, choose to check/call, raise or fold. The rivals respond automatically.', 'The final two community cards are revealed, followed by the second betting round.'] },
-      { heading: '3 · SNIPE & SURVIVE', steps: ['Before the showdown, name one exact hand by its key number and type, or pass.', 'Any hand matching a snipe is ranked below every hand that was not sniped.', 'Four of a kind beats full house, straight, three of a kind, two pair, one pair and high card.', 'Reach 75 chips to pay the safety stake and survive. If nobody reaches safety, the match lasts up to 18 hands; finish with the most chips.'] }
+      { heading: '1 · BUILD YOUR HAND', steps: ['You receive two private cards. Three shared cards are dealt face-up.', 'Your five cards together make your poker hand. The rival’s two private cards stay hidden until the showdown.'] },
+      { heading: '2 · TAKE A SNIPER SHOT', steps: ['You have three shots for the entire match. Choose the type of hand you think your rival has.', 'If your call is correct, the rival’s hand is disqualified and you win the pot. If it is wrong, the normal showdown decides the winner.', 'You do not have to shoot every hand. You can skip and save your remaining shots.'] },
+      { heading: '3 · WIN THE MATCH', steps: ['Both players start with 20 chips. Each hand has a two-chip pot.', 'Reach 30 chips to win immediately. If neither player reaches 30, the player with more chips after 10 hands wins.', 'Hand order: four of a kind, full house, straight, three of a kind, two pair, one pair, high card.'] }
     ],
-    win: 'Reach the 75-chip safety threshold or finish the 18-hand match with the highest chip total.'
+    win: 'Reach 30 chips first, or finish 10 hands with more chips than the rival.'
   },
   'halloween-monster': {
     objective: 'Outscore three rival attackers by choosing the right weapon and battlefield, then landing the final blow on monsters to claim their victory points and loot.',
