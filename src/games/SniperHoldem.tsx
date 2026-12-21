@@ -56,7 +56,6 @@ export function SniperHoldem({seed,onWin,onLose}:{seed:number;onWin:()=>void;onL
  const [help,setHelp]=useState(false);
  const [finished,setFinished]=useState(false);
  const [history,setHistory]=useState<string[]>([]);
- const active=game.players.filter(p=>!p.safe&&p.cards.length);
  const me=game.players[0];
  const currentHand=me.cards.length?evaluate([...me.cards,...game.board]):null;
  const nextHand=()=>{
