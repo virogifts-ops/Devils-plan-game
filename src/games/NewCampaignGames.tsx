@@ -243,6 +243,62 @@ function ZombieVirusGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
  return <><p className="instruction">Start with 2 infected people. Each infected person infects 2 new people every round. At the end of each round, exactly 1 infected person recovers. Enter the total infected after each round.</p><div style={{display:'grid',gridTemplateColumns:'repeat(4,minmax(0,1fr))',gap:7,maxWidth:420,margin:'18px auto'}}>{answers.map((v,i)=><label key={i} style={{display:'grid',gap:6,textAlign:'center',color:'#fff'}}><strong>ROUND {i+1}</strong><input type="number" inputMode="numeric" min="0" value={v} onChange={e=>setAnswers(a=>a.map((x,j)=>j===i?e.target.value:x))} placeholder="?" style={{minWidth:0,width:'100%',textAlign:'center'}}/></label>)}</div><p className="instruction">RULE: NEXT ROUND = CURRENT × 3 − 1</p><button className="primary-button full" disabled={answers.some(x=>x.trim()==='')||tries>=3} onClick={submit}>RUN SIMULATION</button><p className="instruction" aria-live="polite">{message} · SIMULATIONS {tries}/3</p></>;
 }
 
+
+function EquationTrafficLightGame({seed,onWin,onLose}:{seed:number;onWin:()=>void;onLose?:()=>void}) {
+ const red=2+(Math.abs(seed)%4),amber=red+2,green=9-red;
+ const [values,setValues]=useState(['','','']);const [tries,setTries]=useState(0);const [message,setMessage]=useState('Work out each colour from the three equations. Different colours have different values.');
+ function submit(){if(values.some(v=>v==='')||tries>=3)return;const [r,a,g]=values.map(Number);const ok=r===red&&a===amber&&g===green&&new Set([r,a,g]).size===3&&r+a===red+amber&&a+g===amber+green&&r+r===red*2;if(ok){setMessage('All three signals are correct. The traffic system is solved.');onWin();}else{const n=tries+1;setTries(n);setMessage(n>=3?'The signals remain unsolved.':'At least one colour is wrong. Recheck each equation and remember that all values are different.');if(n>=3)onLose?.();}}
+ return <><p className="instruction">Each colour is a different whole number from 1 to 9. Solve the equations and enter RED, AMBER and GREEN.</p><div className="logic-challenge-card"><p>🔴 + 🔴 = <strong>{red*2}</strong></p><p>🔴 + 🟠 = <strong>{red+amber}</strong></p><p>🟠 + 🟢 = <strong>{amber+green}</strong></p></div><div style={{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:8}}>{['RED','AMBER','GREEN'].map((name,i)=><label key={name} style={{display:'grid',gap:5,textAlign:'center',fontWeight:800,fontSize:12}}>{name}<input type="number" min="1" max="9" inputMode="numeric" value={values[i]} onChange={e=>setValues(v=>v.map((x,j)=>i===j?e.target.value:''))} aria-label={name}/></label>)}</div><button className="primary-button full" disabled={values.some(v=>v==='')||tries>=3} onClick={submit}>CHECK SIGNALS</button><p className="instruction" aria-live="polite">{message} · CHECKS {tries}/3</p></>;
+}
+
+function WeightOfWordsGame({difficulty=8,onWin,onLose}:{difficulty?:number;onWin:()=>void;onLose?:()=>void}) {
+ const hard=difficulty>=10;
+ const letters=hard?['B','A','S','E','L','G','M']:['S','E','N','D','M','O','R','Y'];
+ const [digits,setDigits]=useState<Record<string,string>>({});
+ const [tries,setTries]=useState(0);const [message,setMessage]=useState('Assign a different digit to every letter so the addition is mathematically correct.');
+ const words=hard?['BASE','BALL','GAMES']:['SEND','MORE','MONEY'];
+ function number(word:string){return Number(word.split('').map(ch=>digits[ch]??'').join(''));}
+ function submit(){
+  if(letters.some(ch=>digits[ch]===undefined||digits[ch]==='')||tries>=3)return;
+  const vals=letters.map(ch=>digits[ch]);
+  const unique=new Set(vals).size===vals.length;
+  const leading=digits[words[0][0]]!=='0'&&digits[words[1][0]]!=='0'&&digits[words[2][0]]!=='0';
+  const ok=unique&&leading&&number(words[0])+number(words[1])===number(words[2]);
+  if(ok){setMessage('Correct. Every letter has a unique digit and the addition balances.');onWin();return;}
+  const n=tries+1;setTries(n);setMessage(n>=3?'The cryptarithm remains unsolved.':'That assignment does not satisfy every rule. Check carries, repeated digits and leading zeroes.');if(n>=3)onLose?.();
+ }
+ return <><p className="instruction">Solve the alphametic. Every letter is a different digit from 0–9, and no word may begin with zero. Enter one digit for each letter.</p><div className="logic-challenge-card" style={{textAlign:'center'}}><strong style={{fontSize:24,letterSpacing:3}}>{words[0]}</strong><br/><strong style={{fontSize:24,letterSpacing:3}}>+ {words[1]}</strong><hr/><strong style={{fontSize:24,letterSpacing:3}}>{words[2]}</strong></div><div style={{display:'grid',gridTemplateColumns:'repeat(4,minmax(0,1fr))',gap:8,maxWidth:380,margin:'14px auto'}}>{letters.map(ch=><label key={ch} style={{display:'grid',gap:4,textAlign:'center',fontWeight:900}}>{ch}<input aria-label={`Digit for ${ch}`} type="text" inputMode="numeric" maxLength={1} value={digits[ch]??''} onChange={e=>setDigits(v=>({...v,[ch]:e.target.value.replace(/[^0-9]/g,'').slice(0,1)}))} style={{minWidth:0,textAlign:'center',fontSize:20}}/></label>)}</div><button className="primary-button full" disabled={letters.some(ch=>!digits[ch])||tries>=3} onClick={submit}>CHECK EQUATION</button><p className="instruction" aria-live="polite">{message} · CHECKS {tries}/3</p></>;
+}
+
+function PrisonBreakGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
+ const clues=[['682','1 digit correct and in the right place'],['614','1 digit correct but in the wrong place'],['206','2 digits correct, both in the wrong places'],['738','no digit is correct'],['780','1 digit correct but in the wrong place']];
+ const [code,setCode]=useState('');const [tries,setTries]=useState(0);const [message,setMessage]=useState('Combine all five clues. The code has three different digits.');
+ function submit(){if(!/^\d{3}$/.test(code)||new Set(code).size!==3||tries>=6){setMessage('Enter exactly three different digits.');return;}if(code==='042'){setMessage('The prison door unlocks. You found the only code consistent with all five clues.');onWin();return;}const n=tries+1;setTries(n);setCode('');setMessage(n>=6?'The lock remains sealed.':'Incorrect code. Recheck every clue together; each line is exact.');if(n>=6)onLose?.();}
+ return <><p className="instruction">Crack the three-digit exit code. Digits cannot repeat. Each clue below is exact — there are no misleading statements.</p><div style={{display:'grid',gap:7,maxWidth:430,margin:'16px auto'}}>{clues.map(([guess,feedback])=><div key={guess} style={{display:'grid',gridTemplateColumns:'90px 1fr',gap:10,alignItems:'center',padding:10,border:'1px solid #607267',borderRadius:7,background:'#24332b'}}><strong style={{fontSize:22,letterSpacing:5,textAlign:'center'}}>{guess}</strong><span className="instruction">{feedback}</span></div>)}</div><div className="number-entry"><input type="text" inputMode="numeric" maxLength={3} value={code} onChange={e=>setCode(e.target.value.replace(/[^0-9]/g,'').slice(0,3))} placeholder="Three-digit code" aria-label="Three-digit prison code"/><button className="primary-button" disabled={code.length!==3||tries>=6} onClick={submit}>UNLOCK</button></div><p className="instruction" aria-live="polite">{message} · ATTEMPTS {tries}/6</p></>;
+}
+
+function CursedGridGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
+ const grid=[[2,9,4],[5,6,3],[8,1,7]],safeRows=[13,8,9],safeCols=[13,10,7];
+ const [selected,setSelected]=useState<number[]>([]);const [tries,setTries]=useState(0);const [message,setMessage]=useState('Find exactly one cursed cell in every row and every column.');
+ function toggle(i:number){setSelected(v=>v.includes(i)?v.filter(x=>x!==i):v.length<3?[...v,i]:v);}
+ function submit(){if(selected.length!==3||tries>=3)return;const rows=selected.map(i=>Math.floor(i/3)),cols=selected.map(i=>i%3);const ok=new Set(selected).size===3&&new Set(rows).size===3&&new Set(cols).size===3&&[0,4,8].every(i=>selected.includes(i));if(ok){setMessage('All three cursed cells found. The safe totals match every row and column.');onWin();return;}const n=tries+1;setTries(n);setSelected([]);setMessage(n>=3?'The curse remains.':'That selection does not match the row and column clues. Try again.');if(n>=3)onLose?.();}
+ return <><p className="instruction">The grid contains 1–9 exactly once. Exactly one cell in every row and column is cursed. Safe row totals are 13, 8, 9; safe column totals are 13, 10, 7. Select the three cursed cells.</p><div style={{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:6,maxWidth:280,margin:'18px auto'}}>{grid.flatMap((row,r)=>row.map((v,c)=>{const i=r*3+c;return <button key={i} onClick={()=>toggle(i)} disabled={tries>=3} aria-pressed={selected.includes(i)} style={{aspectRatio:'1',borderRadius:7,border:selected.includes(i)?'3px solid #dfc27c':'1px solid #748779',background:selected.includes(i)?'#8b7447':'#34483b',color:'#fff',fontSize:24,fontWeight:900}}>{v}</button>;}))}</div><p className="instruction">{selected.length}/3 cells selected</p><button className="primary-button full" disabled={selected.length!==3||tries>=3} onClick={submit}>REVEAL CURSED CELLS</button><p className="instruction" aria-live="polite">{message} · ATTEMPTS {tries}/3</p></>;
+}
+
+function LieDetectorGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
+ const [choice,setChoice]=useState('');const [tries,setTries]=useState(0);const [message,setMessage]=useState('Exactly one person is telling the truth. Identify them.');
+ const statements=[['A','“B is lying.”'],['B','“C is lying.”'],['C','“A and B are both lying.”']];
+ function submit(){if(!choice||tries>=3)return;if(choice==='B'){setMessage('Correct. B is the only consistent truth-teller.');onWin();return;}const n=tries+1;setTries(n);setChoice('');setMessage(n>=3?'The truth-teller escaped detection.':'Not consistent. Assume only that person is truthful and test the other two statements.');if(n>=3)onLose?.();}
+ return <><p className="instruction">Exactly one statement is true and exactly two are false. Choose the only person whose statement can be true without contradiction.</p><div style={{display:'grid',gap:8,maxWidth:420,margin:'16px auto'}}>{statements.map(([person,claim])=><button key={person} className={choice===person?'primary-button':'secondary-button'} onClick={()=>setChoice(person)} aria-pressed={choice===person} style={{padding:14,textAlign:'left'}}><strong>{person}</strong> — {claim}</button>)}</div><button className="primary-button full" disabled={!choice||tries>=3} onClick={submit}>IDENTIFY THE LIAR</button><p className="instruction" aria-live="polite">{message} · CHECKS {tries}/3</p></>;
+}
+
+function ZombieVirusGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
+ const [answers,setAnswers]=useState(['','','','']);const [tries,setTries]=useState(0);const [message,setMessage]=useState('Calculate the infected population after each round, not just the final total.');
+ const expected=['5','14','41','122'];
+ function submit(){if(answers.some(v=>v==='')||tries>=3)return;if(answers.every((v,i)=>Number(v)===Number(expected[i]))){setMessage('Correct. You tracked all four outbreak rounds.');onWin();return;}const n=tries+1;setTries(n);setMessage(n>=3?'The outbreak calculation was not completed.':'At least one round is wrong. Each round triples the infected count, then one person recovers.');if(n>=3)onLose?.();}
+ return <><p className="instruction">Start with 2 infected people. Each infected person infects two new people each round, then exactly one person recovers. Enter the infected total after each of the four rounds.</p><div style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:10,maxWidth:360,margin:'18px auto'}}>{answers.map((v,i)=><label key={i} style={{display:'grid',gap:5,textAlign:'center',fontWeight:800}}>ROUND {i+1}<input type="number" inputMode="numeric" value={v} onChange={e=>setAnswers(a=>a.map((x,j)=>i===j?e.target.value:x))} aria-label={`Infected people after round ${i+1}`}/></label>)}</div><button className="primary-button full" disabled={answers.some(v=>v==='')||tries>=3} onClick={submit}>CHECK OUTBREAK</button><p className="instruction" aria-live="polite">{message} · CHECKS {tries}/3</p></>;
+}
+
 function ChapterThreeGame({gameId,seed,difficulty=7,onWin,onLose}:{gameId:string;seed:number;difficulty?:number;onWin:()=>void;onLose?:()=>void}) {
  const v=seed%7;
  const red=2+(v%4), amber=red+2, green=9-red;
@@ -291,6 +347,12 @@ function ChapterThreeGame({gameId,seed,difficulty=7,onWin,onLose}:{gameId:string
 
 export function NewCampaignGame({gameId,seed,difficulty=7,onWin,onLose}:Props) {
  if(gameId==='laying-grass')return <LayingGrassGame onWin={onWin} onLose={onLose}/>;
+ if(gameId==='equation-traffic-light')return <EquationTrafficLightGame seed={seed} onWin={onWin} onLose={onLose}/>;
+ if(gameId==='weight-of-words')return <WeightOfWordsGame difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
+ if(gameId==='prison-break')return <PrisonBreakGame onWin={onWin} onLose={onLose}/>;
+ if(gameId==='cursed-grid')return <CursedGridGame onWin={onWin} onLose={onLose}/>;
+ if(gameId==='lie-detector')return <LieDetectorGame onWin={onWin} onLose={onLose}/>;
+ if(gameId==='zombie-virus')return <ZombieVirusGame onWin={onWin} onLose={onLose}/>;
  if(gameId==='hall-of-mirrors')return <HallOfMirrorsGame onWin={onWin} onLose={onLose}/>;
  if(['equation-traffic-light','weight-of-words','prison-break','death-room-gauntlet','bagh-chal','lie-detector','gauntlet-two','devils-plan-finale'].includes(gameId))return <ChapterThreeGame gameId={gameId} seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>
  if(gameId==='knights-tour')return <KnightTour seed={seed} onWin={onWin}/>;
