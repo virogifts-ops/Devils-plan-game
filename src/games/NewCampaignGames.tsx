@@ -421,7 +421,7 @@ function ColourBlockJamGame({onWin}:{onWin:()=>void;onLose?:()=>void}) {
   {id:'green-d',name:'GREEN',colour:'#49a66c',row:1,col:7,shape:['#'],targetSide:'BOTTOM'},
   {id:'red-e',name:'RED',colour:'#e05252',row:2,col:5,shape:['#'],targetSide:'LEFT'},
   {id:'blue-e',name:'BLUE',colour:'#438bd4',row:2,col:6,shape:['#'],targetSide:'RIGHT'},
-  {id:'yellow-e',name:'YELLOW',colour:'#e5bd35',row:6,col:3,shape:['#'],targetSide:'TOP'},
+  {id:'yellow-e',name:'YELLOW',colour:'#e5bd35',row:7,col:2,shape:['#'],targetSide:'TOP'},
   {id:'green-e',name:'GREEN',colour:'#49a66c',row:7,col:3,shape:['#'],targetSide:'BOTTOM'}
  ];
  const size=8;
