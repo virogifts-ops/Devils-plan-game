@@ -3,7 +3,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { PentominoGame } from './pentomino/PentominoGame';
 import { generateTrafficLight } from './traffic-light';
 import { miniSudoku, conflicts as sudokuConflicts, SUDOKU_SIZE } from './mini-sudoku';
-import { SecretVaultGame } from './secret-vault/SecretVaultGame';
 import { COLOUR_BLOCK_INITIAL_PIECES, slideColourBlockPiece, type ColourBlockPiece, type ColourBlockSide } from './colour-block-jam/engine';
 
 type Props = { gameId: string; seed: number; difficulty?: number; onWin: () => void; onLose?: () => void };
@@ -640,6 +639,79 @@ function ChapterThreeGame({gameId,seed,difficulty=7,onWin,onLose}:{gameId:string
  return <><div className="panel-intro"><strong>{c.title}</strong></div><p className="instruction">{c.rules}</p><div className="logic-challenge-card"><strong>{(gameId==='death-room-gauntlet'||gameId==='gauntlet-two')?`STAGE ${stage+1} OF 3`:gameId==='devils-plan-finale'?`FINAL STAGE ${stage+1} OF 4`: 'YOUR CHALLENGE'}</strong><p>{gameId==='death-room-gauntlet'?['A three-digit code has distinct digits that sum to 16. Reversing it makes it 198 smaller. The tens digit is one less than the units digit. What is the code?','Find the smallest positive integer that leaves remainders 1, 2 and 3 when divided by 2, 3 and 4 respectively, and is divisible by 5.','A cube has total surface area 150 cm². What is its volume in cm³?'][stage]:gameId==='gauntlet-two'?['What is 17 × 19?','A positive integer leaves remainders 2, 3 and 4 when divided by 5, 7 and 9 respectively. Find the smallest such integer.','What is 2 to the power of 5 plus 3 to the power of 3?'][stage]:gameId==='devils-plan-finale'?['A four-digit code has four different non-zero digits. Their sum is 18. The first digit is twice the last. Reversing the code makes a number 1,089 smaller. What is the code?','A tank fills at 3/8 of its capacity per hour and leaks at 1/12 of its capacity per hour. Starting empty, how many hours will it take to fill? Give a simplified fraction.','A regular polygon has 54 diagonals. How many sides does it have?','A bag contains 5 red, 4 blue and 3 green counters. Two are drawn without replacement. What is the probability they are the same colour? Give a simplified fraction.'][stage]:c.question}</p></div><div className="number-entry"><input value={answer} onChange={e=>setAnswer(e.target.value)} placeholder="Your answer" aria-label="Your answer"/><button className="primary-button" disabled={!answer.trim()||tries>=3} onClick={submit}>SUBMIT</button></div><p className="instruction" aria-live="polite">{message}</p><p className="instruction">ATTEMPTS USED {tries}/3{(gameId==='death-room-gauntlet'||gameId==='gauntlet-two')? ` · STAGE ${stage+1}/3`:gameId==='devils-plan-finale'? ` · FINAL STAGE ${stage+1}/4`:''}</p></>;
 }
 
+
+type CircuitTile = { row:number; col:number; mask:number; rotation:number };
+const CIRCUIT_PATH = [[2,0],[2,1],[1,1],[1,2],[1,3],[2,3],[2,4]] as const;
+const CIRCUIT_DIRS = [{dr:-1,dc:0,bit:1,opposite:4},{dr:0,dc:1,bit:2,opposite:8},{dr:1,dc:0,bit:4,opposite:1},{dr:0,dc:-1,bit:8,opposite:2}] as const;
+function rotateCircuitMask(mask:number){return ((mask<<1)&15)|((mask>>3)&1);}
+function makeCircuitTiles(seed:number):CircuitTile[]{
+ const random=rngFor(seed);
+ return CIRCUIT_PATH.map(([row,col],index)=>{
+  let mask=0;
+  for(const d of CIRCUIT_DIRS){
+   if(CIRCUIT_PATH.some(([r,c])=>r===row+d.dr&&c===col+d.dc))mask|=d.bit;
+  }
+  return {row,col,mask,rotation:1+Math.floor(random()*3)};
+ });
+}
+function CircuitConnectGame({seed,onWin}:{seed:number;onWin:()=>void}){
+ const [tiles,setTiles]=useState<CircuitTile[]>(()=>makeCircuitTiles(seed));
+ const [moves,setMoves]=useState(0);
+ const [complete,setComplete]=useState(false);
+ const [message,setMessage]=useState('Rotate the pipe tiles to connect the power source to the exit.');
+ const liveMask=(tile:CircuitTile)=>{let m=tile.mask;for(let i=0;i<tile.rotation;i++)m=rotateCircuitMask(m);return m;};
+ const connected=useMemo(()=>{
+  const reached=new Set<string>(),queue:[[number,number]]=[[2,0]];
+  while(queue.length){
+   const [row,col]=queue.shift()!,key=row+','+col;
+   if(reached.has(key))continue;
+   const tile=tiles.find(t=>t.row===row&&t.col===col);
+   if(!tile)continue;
+   const mask=liveMask(tile);
+   if(key==='2,0'&&!(mask&8))continue;
+   reached.add(key);
+   for(const d of CIRCUIT_DIRS){
+    if(!(mask&d.bit))continue;
+    const next=tiles.find(t=>t.row===row+d.dr&&t.col===col+d.dc);
+    if(next&&(liveMask(next)&d.opposite))queue.push([row+d.dr,col+d.dc]);
+   }
+  }
+  return reached;
+ },[tiles]);
+ const poweredExit=connected.has('2,4')&&!!(liveMask(tiles.find(t=>t.row===2&&t.col===4)!)&2);
+ const rotateTile=(row:number,col:number)=>{
+  if(complete)return;
+  setTiles(old=>old.map(t=>t.row===row&&t.col===col?{...t,rotation:(t.rotation+1)%4}:t));
+  setMoves(m=>m+1);
+ };
+ useEffect(()=>{if(poweredExit&&!complete){setComplete(true);setMessage('Circuit complete. Power is flowing to the exit!');onWin();}},[poweredExit,complete,onWin]);
+ const arm=(bit:number)=>bit===1?{left:'43%',top:'8%',width:'14%',height:'42%'}:bit===2?{right:'8%',top:'43%',width:'42%',height:'14%'}:bit===4?{left:'43%',bottom:'8%',width:'14%',height:'42%'}:{left:'8%',top:'43%',width:'42%',height:'14%'};
+ return <div style={{maxWidth:430,margin:'0 auto',padding:'8px 4px',color:'inherit'}}>
+  <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:8,marginBottom:12}}>
+   <div><strong style={{fontSize:17,letterSpacing:1}}>CIRCUIT CONNECT</strong><div style={{fontSize:12,opacity:.75}}>POWER SOURCE <span style={{color:'#65e6b0'}}>●</span> → EXIT</div></div>
+   <div style={{fontSize:13,fontWeight:700,background:'#263b34',padding:'8px 12px',borderRadius:10}}>MOVES {moves}</div>
+  </div>
+  <div style={{display:'grid',gridTemplateColumns:'repeat(5,minmax(0,1fr))',gap:7,padding:9,borderRadius:16,background:'#101a18',border:'1px solid #426257'}}>
+   {Array.from({length:25},(_,i)=>{
+    const row=Math.floor(i/5),col=i%5,tile=tiles.find(t=>t.row===row&&t.col===col),key=row+','+col,isPowered=connected.has(key);
+    if(!tile)return <div key={i} style={{aspectRatio:'1',borderRadius:9,background:'rgba(255,255,255,.025)',border:'1px solid rgba(255,255,255,.035)'}}/>;
+    const mask=liveMask(tile);
+    return <button key={i} onClick={()=>rotateTile(row,col)} aria-label={'Rotate pipe at row '+(row+1)+', column '+(col+1)} style={{position:'relative',aspectRatio:'1',borderRadius:10,border:'1px solid '+(isPowered?'#6de6b5':'#50665e'),background:isPowered?'#194c3c':'#26332f',padding:0,overflow:'hidden',boxShadow:isPowered?'0 0 13px rgba(74,230,174,.3)':'inset 0 0 0 1px rgba(255,255,255,.035)'}}>
+     {[1,2,4,8].filter(bit=>mask&bit).map(bit=><span key={bit} style={{position:'absolute',...arm(bit),background:isPowered?'#73f0bd':'#b9c8c0',borderRadius:5,boxShadow:isPowered?'0 0 7px rgba(115,240,189,.7)':'none'}}/>)}
+     <span style={{position:'absolute',left:'32%',top:'32%',width:'36%',height:'36%',borderRadius:'50%',background:isPowered?'#a4ffdb':'#d8e3dc',boxShadow:isPowered?'0 0 9px #73f0bd':'none'}}/>
+    </button>;
+   })}
+  </div>
+  <div style={{display:'flex',justifyContent:'space-between',fontSize:12,margin:'9px 2px 0',opacity:.85}}><span>◀ SOURCE · ROW 3</span><span>EXIT · ROW 3 ▶</span></div>
+  <p aria-live="polite" style={{textAlign:'center',fontSize:13,minHeight:38,margin:'14px 4px 8px',color:complete?'#73f0bd':'inherit'}}>{message}</p>
+  <div style={{display:'flex',gap:8}}>
+   <button className="secondary-button" style={{flex:1}} onClick={()=>{setTiles(makeCircuitTiles(seed));setMoves(0);setComplete(false);setMessage('Board reset. Rotate the pipes to connect the source to the exit.');}}>RESET BOARD</button>
+   <button className="secondary-button" style={{flex:1}} onClick={()=>{setTiles(old=>old.map(t=>({...t,rotation:(t.rotation+1)%4})));setMoves(m=>m+tiles.length);setMessage('All pipe tiles rotated clockwise.');}}>ROTATE ALL</button>
+  </div>
+  <p style={{fontSize:11,opacity:.65,textAlign:'center',marginTop:9}}>Tap any pipe to turn it clockwise. Lit pipes are connected to the source.</p>
+ </div>;
+}
+
 export function NewCampaignGame({gameId,seed,difficulty=7,onWin,onLose}:Props) {
  if(gameId==='laying-grass')return <LayingGrassGame seed={seed} onWin={onWin}/>;
  if(gameId==='equation-traffic-light')return <EquationTrafficLightGame seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
@@ -654,7 +726,7 @@ export function NewCampaignGame({gameId,seed,difficulty=7,onWin,onLose}:Props) {
  if(gameId==='knights-tour')return <KnightTour seed={seed} onWin={onWin}/>;
  if(gameId==='big-or-small')return <BigSmallGame onWin={onWin} onLose={onLose}/>;
  if(gameId==='knights-route')return <KnightsRouteGame onWin={onWin} onLose={onLose}/>;
- if(gameId==='gyul-hap')return <SecretVaultGame onWin={onWin} onLose={onLose}/>;
+ if(gameId==='gyul-hap')return <CircuitConnectGame seed={seed} onWin={onWin}/>;
  if(gameId==='treasure-island'||gameId==='the-heist')return <TheHeist seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
  if(gameId==='count-the-cubes')return <CountCubes seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
  if(gameId==='count-the-cubes-hard')return <CountCubes seed={seed} difficulty={difficulty} advanced onWin={onWin} onLose={onLose}/>;
