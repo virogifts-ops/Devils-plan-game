@@ -705,13 +705,27 @@ function MontageGame({seed=1,onWin,onLose}:{seed?:number;onWin:()=>void;onLose?:
  function submit(){if(picked.length!==2)return;const ok=picked.every(i=>layout.arr[i]===layout.dup);setPhase('done');if(ok){setMessage('Correct — you found both matching faces.');onWin();}else{setMessage('Not quite. The two matching faces were different positions.');onLose?.();}}
  return <><div style={{display:'flex',justifyContent:'space-between',padding:'10px 12px',border:'1px solid #6b705f',borderRadius:9,background:'#252d28',color:'#fff'}}><strong>{phase==='study'?'MEMORISE THE FACES':'FIND THE MATCH'}</strong><strong>{phase==='study'?`00:${String(seconds).padStart(2,'0')}`:phase==='find'?'TAP TWO':'COMPLETE'}</strong></div><p className="instruction">{phase==='study'?'Memorise the 9 faces and their positions. One face appears twice.':phase==='find'?'Tap the two positions that held the same face. The faces are now hidden.':'Round complete.'}</p><div style={{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:8,maxWidth:330,margin:'14px auto'}}>{layout.arr.map((face,i)=><button key={i} disabled={phase!=='find'} onClick={()=>choose(i)} style={{aspectRatio:'1',borderRadius:12,border:picked.includes(i)?'3px solid #f0d18a':'1px solid #718275',background:picked.includes(i)?'#526b58':'#34463b',color:'#fff',fontSize:phase==='study'?'clamp(32px,9vw,48px)':24}}>{phase==='study'?faces[face]:picked.includes(i)?'✓':String(i+1)}</button>)}</div>{phase==='find'&&<><p className="instruction" style={{textAlign:'center'}}>SELECTED {picked.length}/2</p><button className="primary-button full" disabled={picked.length!==2} onClick={submit}>CHECK MATCH</button></>}<p className="instruction" aria-live="polite">{message}</p></>;
 }
-function PrisonBreakGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
- const clues=[['0431','1 digit correct and in the right place; 1 correct but in the wrong place'],['2184','2 digits correct and in the right place; 1 correct but in the wrong place'],['6087','1 digit correct but in the wrong place; no other digit is correct'],['3904','1 digit correct and in the right place; 1 correct but in the wrong place'],['3861','1 digit correct and in the right place; 1 correct but in the wrong place']];
- const [code,setCode]=useState('');const [tries,setTries]=useState(0);const [message,setMessage]=useState('Combine all five clues. The code has four different digits and no leading zero.');
- function submit(){if(!/^\d{4}$/.test(code)||new Set(code).size!==4||tries>=6){setMessage('Enter exactly four different digits.');return;}if(code==='2834'){setMessage('The prison door unlocks. You found the only code consistent with all five clues.');onWin();return;}const n=tries+1;setTries(n);setCode('');setMessage(n>=6?'The lock remains sealed.':'Incorrect code. Recheck every clue together; each line is exact.');if(n>=6)onLose?.();}
- return <><p className="instruction">Crack the four-digit exit code. Digits cannot repeat and the first digit cannot be zero. Each clue below is exact — there are no misleading statements.</p><div style={{display:'grid',gap:7,maxWidth:430,margin:'16px auto'}}>{clues.map(([guess,feedback])=><div key={guess} style={{display:'grid',gridTemplateColumns:'90px 1fr',gap:10,alignItems:'center',padding:10,border:'1px solid #607267',borderRadius:7,background:'#24332b'}}><strong style={{fontSize:22,letterSpacing:5,textAlign:'center'}}>{guess}</strong><span className="instruction">{feedback}</span></div>)}</div><div className="number-entry"><input type="text" inputMode="numeric" maxLength={4} value={code} onChange={e=>setCode(e.target.value.replace(/[^0-9]/g,'').slice(0,4))} placeholder="Four-digit code" aria-label="Four-digit prison code"/><button className="primary-button" disabled={code.length!==4||tries>=6} onClick={submit}>UNLOCK</button></div><p className="instruction" aria-live="polite">{message} · ATTEMPTS {tries}/6</p></>;
+function PrisonBreakGame({seed=1,onWin,onLose}:{seed?:number;onWin:()=>void;onLose?:()=>void}) {
+ const puzzle=useMemo(()=>{
+  const r=rngFor(seed+2291);
+  const shuffle=<T,>(items:T[])=>{const a=items.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  const candidates:string[]=[];
+  for(let n=1023;n<=9876;n++){const s=String(n);if(s[0]!=='0'&&new Set(s).size===4)candidates.push(s);}
+  const score=(secret:string,guess:string)=>{let right=0,wrong=0;for(let i=0;i<4;i++)if(secret[i]===guess[i])right++;else if(secret.includes(guess[i]))wrong++;return [right,wrong] as const;};
+  for(let attempt=0;attempt<80;attempt++){
+   const secret=shuffle(candidates)[0];
+   const guesses=shuffle(candidates.filter(v=>v!==secret)).slice(0,5);
+   const clues=guesses.map(guess=>({guess,feedback:score(secret,guess)}));
+   const survivors=candidates.filter(candidate=>clues.every(clue=>{const s=score(candidate,clue.guess);return s[0]===clue.feedback[0]&&s[1]===clue.feedback[1];}));
+   if(survivors.length===1)return {secret,clues};
+  }
+  const secret='2834';const guesses=['0431','2184','6087','3904','3861'];
+  return {secret,clues:guesses.map(guess=>({guess,feedback:score(secret,guess)}))};
+ },[seed]);
+ const [code,setCode]=useState('');const [tries,setTries]=useState(0);const [message,setMessage]=useState('Combine all five test results. Every clue gives exact feedback.');
+ function submit(){if(!/^\\d{4}$/.test(code)||new Set(code).size!==4||tries>=6){setMessage('Enter exactly four different digits.');return;}if(code===puzzle.secret){setMessage('The prison door unlocks. You found the only code consistent with all five tests.');onWin();return;}const n=tries+1;setTries(n);setCode('');setMessage(n>=6?'The lock remains sealed.':'Incorrect code. Recheck all five test results together.');if(n>=6)onLose?.();}
+ return <><p className="instruction">Crack the four-digit exit code. Digits cannot repeat and the first digit cannot be zero. Each test gives the exact number of digits in the correct position and the exact number present in the wrong position.</p><div style={{display:'grid',gap:7,maxWidth:430,margin:'16px auto'}}>{puzzle.clues.map(({guess,feedback})=><div key={guess} style={{display:'grid',gridTemplateColumns:'90px 1fr',gap:10,alignItems:'center',padding:10,border:'1px solid #607267',borderRadius:7,background:'#24332b'}}><strong style={{fontSize:22,letterSpacing:5,textAlign:'center'}}>{guess}</strong><span className="instruction">{feedback[0]} correct and in the right place; {feedback[1]} correct but in the wrong place.</span></div>)}</div><div className="number-entry"><input type="text" inputMode="numeric" maxLength={4} value={code} onChange={e=>setCode(e.target.value.replace(/[^0-9]/g,'').slice(0,4))} placeholder="Four-digit code" aria-label="Four-digit prison code"/><button className="primary-button" disabled={code.length!==4||tries>=6} onClick={submit}>UNLOCK</button></div><p className="instruction" aria-live="polite">{message} · ATTEMPTS {tries}/6</p></>;
 }
-
 function LieDetectorGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
  const [choice,setChoice]=useState('');const [tries,setTries]=useState(0);const [message,setMessage]=useState('Exactly one person is telling the truth. Identify them.');
  const statements=[['A','“B is lying.”'],['B','“C is lying.”'],['C','“A and B are both lying.”']];
@@ -864,7 +878,7 @@ export function NewCampaignGame({gameId,seed,difficulty=7,onWin,onLose}:Props) {
  if(gameId==='hexagon')return <HexagonMemoryGame seed={seed} onWin={onWin} onLose={onLose}/>;
  if(gameId==='blind-gomoku')return <BlindGomokuGame seed={seed} onWin={onWin} onLose={onLose}/>;
  if(gameId==='montage')return <MontageGame seed={seed} onWin={onWin} onLose={onLose}/>;
- if(gameId==='prison-break')return <PrisonBreakGame onWin={onWin} onLose={onLose}/>;
+ if(gameId==='prison-break')return <PrisonBreakGame seed={seed} onWin={onWin} onLose={onLose}/>;
  if(gameId==='cursed-grid')return <CursedGridGame onWin={onWin} onLose={onLose}/>;
  if(gameId==='lie-detector')return <LieDetectorGame onWin={onWin} onLose={onLose}/>;
  if(gameId==='zombie-virus')return <ZombieVirusGame onWin={onWin} onLose={onLose}/>;
