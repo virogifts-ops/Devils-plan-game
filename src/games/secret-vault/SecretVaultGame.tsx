@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 type Props = { onWin: () => void; onLose?: () => void };
 const LINKS: [number,number][] = [
@@ -30,6 +30,23 @@ export function SecretVaultGame({onWin,onLose}:Props) {
   const [tilt,setTilt] = useState(9);
   const [message,setMessage] = useState('You are in the entrance chamber. Find both access sigils, then reach the security relay.');
   const [finished,setFinished] = useState(false);
+  const gesture=useRef<{x:number;y:number;rotation:number;tilt:number;pointerId:number}|null>(null);
+  function startMapGesture(event:React.PointerEvent<HTMLDivElement>){
+    if((event.target as HTMLElement).closest('button')) return;
+    gesture.current={x:event.clientX,y:event.clientY,rotation,tilt,pointerId:event.pointerId};
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
+  function moveMapGesture(event:React.PointerEvent<HTMLDivElement>){
+    const start=gesture.current;if(!start||start.pointerId!==event.pointerId)return;
+    const dx=event.clientX-start.x,dy=event.clientY-start.y;
+    if(Math.abs(dx)+Math.abs(dy)>3){
+      setRotation(Math.max(-65,Math.min(65,start.rotation+dx*.65)));
+      setTilt(Math.max(-8,Math.min(38,start.tilt-dy*.42)));
+    }
+  }
+  function endMapGesture(event:React.PointerEvent<HTMLDivElement>){
+    if(gesture.current?.pointerId===event.pointerId)gesture.current=null;
+  }
   const neighbours = ADJ.get(room)||[];
   const floorNames = ['THE ENTRY WING','THE SECURITY WING','THE INNER SANCTUM'];
   function moveTo(next:number) {
@@ -82,7 +99,7 @@ export function SecretVaultGame({onWin,onLose}:Props) {
       .sv-stat span{display:block;color:#a99b7d;font:9px 'DM Mono';letter-spacing:1px}
       .sv-stat strong{display:block;margin-top:5px;color:#f2d58d;font:700 19px 'DM Mono';font-variant-numeric:tabular-nums}
       .sv-stat strong.good{color:#8ce2b8}
-      .sv-scene{position:relative;perspective:1100px;min-height:600px;padding:18px 8px 22px;overflow:hidden;border:1px solid #4d665d;border-radius:15px;background:radial-gradient(ellipse at 50% 35%,#24483e 0%,#111c1a 65%,#0a1110 100%);touch-action:pan-y}
+      .sv-scene{position:relative;perspective:1100px;min-height:600px;padding:18px 8px 22px;overflow:hidden;border:1px solid #4d665d;border-radius:15px;background:radial-gradient(ellipse at 50% 35%,#24483e 0%,#111c1a 65%,#0a1110 100%);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}.sv-scene:active{cursor:grabbing}
       .sv-stack{display:grid;gap:14px;transform:rotateX(var(--sv-tilt)) rotateZ(var(--sv-rotation));transform-style:preserve-3d;transition:transform .35s cubic-bezier(.2,.7,.2,1);max-width:390px;margin:0 auto}
       .sv-floor{position:relative;padding:11px;border:1px solid #648477;border-radius:11px;background:linear-gradient(145deg,#29453cdd,#172a25ee);box-shadow:0 9px 22px #0008,inset 0 0 24px #7fffd00a;transform:translateZ(0)}
       .sv-floor.active{border-color:#e4c47b;box-shadow:0 0 0 1px #e4c47b66,0 10px 28px #000a,0 0 24px #d6b86a18}
@@ -93,7 +110,7 @@ export function SecretVaultGame({onWin,onLose}:Props) {
       .sv-link{stroke:#668477;stroke-width:3.5;stroke-linecap:round;opacity:.75}
       .sv-link.vertical{stroke:#d5b66f;stroke-width:5;stroke-dasharray:4 5;opacity:1}
       .sv-room{position:relative;z-index:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 2px;border:1px solid #526a5e;border-radius:8px;background:linear-gradient(145deg,#20372f,#14221e);color:#c8d6ca;font:700 10px 'DM Mono';transition:transform .15s,border-color .15s,background .15s;box-shadow:0 3px 0 #0b1411}
-      .sv-room:disabled{opacity:.5;cursor:default}
+      .sv-room:disabled{opacity:.62;cursor:default}.sv-room:disabled .sv-symbol{color:#b79a65}.sv-room:disabled small{color:#d0b77f}
       .sv-room.available{border-color:#8ec9a9;background:linear-gradient(145deg,#315744,#1b382b);color:#e4f6e9;box-shadow:0 0 12px #75e2a522}
       .sv-room.current{border:2px solid #fff1bb;background:radial-gradient(circle,#e4c47b,#9c7739);color:#171a15;box-shadow:0 0 17px #f2d58d99,0 3px 0 #594323;transform:scale(1.04)}
       .sv-room.special{border-color:#c4a15d}
@@ -102,7 +119,7 @@ export function SecretVaultGame({onWin,onLose}:Props) {
       .sv-room.current small{color:#302515}
       .sv-floor-bridge{display:flex;justify-content:center;align-items:center;gap:9px;margin:10px 0 1px;color:#d8bb78;font:9px 'DM Mono';letter-spacing:1px}
       .sv-floor-bridge i{display:block;width:1px;height:15px;background:linear-gradient(#8b7548,#d7bd7d);box-shadow:0 0 8px #e5c77a}
-      .sv-controls{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:12px 0}
+      .sv-controls{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:12px 0}.sv-gesture-hint{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 9px;padding:10px 12px;border:1px solid #577d69;border-radius:9px;background:#193329;color:#d9f0df;font:700 10px/1.45 'DM Mono';text-align:center}.sv-gesture-hint b{color:#f2d58d}.sv-map-guide{margin:0 0 9px;color:#c5d7c9;font:10px/1.5 'DM Mono';text-align:center}.sv-map-guide strong{color:#a8e1bc}
       .sv-controls button{min-height:38px;padding:8px 12px;border:1px solid #756343;border-radius:7px;background:#24271f;color:#e9d5a5;font:700 9px 'DM Mono';letter-spacing:.7px}
       .sv-controls button:active{transform:translateY(1px)}
       .sv-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:10px 0;color:#b8b09e;font:9px 'DM Mono'}
@@ -125,7 +142,9 @@ export function SecretVaultGame({onWin,onLose}:Props) {
       <div className="sv-stat"><span>SECURITY RELAY</span><strong className={relay?'good':''}>{relay?'ON':'OFF'}</strong></div>
       <div className="sv-stat"><span>MOVES LEFT</span><strong className={MOVE_LIMIT-moves<=5?'':'good'}>{MOVE_LIMIT-moves}</strong></div>
     </div>
-    <div className="sv-scene">
+    <div className="sv-gesture-hint"><span>☝️</span><span><b>SWIPE THE MAP</b> left / right to rotate · up / down to tilt</span></div>
+    <p className="sv-map-guide">Tap a <strong>glowing green chamber</strong> connected to your current room to move one step. Gold rooms are objectives.</p>
+    <div className="sv-scene" onPointerDown={startMapGesture} onPointerMove={moveMapGesture} onPointerUp={endMapGesture} onPointerCancel={endMapGesture}>
       <div className="sv-stack" style={{'--sv-tilt':tilt+'deg','--sv-rotation':rotation+'deg'} as React.CSSProperties}>
         {[0,1,2].map(floor=><section key={floor} className={'sv-floor '+(Math.floor(room/9)===floor?'active':'')}>
           <div className="sv-floor-head"><span>{floorNames[floor]}</span><b>LEVEL {floor+1}</b></div>
@@ -140,7 +159,7 @@ export function SecretVaultGame({onWin,onLose}:Props) {
               const id=floor*9+local,active=room===id,canMove=neighbours.includes(id)&&!finished,locked=(id===11&&keys.length<2)||(id===26&&!relay);
               const special=id===0||id===26||KEY_ROOMS.includes(id)||id===11;
               const symbol=id===0?'⌂':id===26?'⬡':KEY_ROOMS.includes(id)?(keys.includes(id)?'✓':'✧'):id===11?(relay?'◉':'⊙'):active?'●':'◇';
-              const label=id===0?'ENTRY':id===26?'VAULT':KEY_ROOMS.includes(id)?(keys.includes(id)?'CLEARED':'SIGIL'):id===11?'RELAY':String.fromCharCode(65+local);
+              const label=id===0?'ENTRY':id===26?(relay?'VAULT':'SEALED'):KEY_ROOMS.includes(id)?(keys.includes(id)?'CLEARED':'SIGIL'):id===11?(keys.length===2?'RELAY':'LOCKED'):String.fromCharCode(65+local);
               return <button key={id} className={'sv-room '+(active?'current ':'')+(canMove?'available ':'')+(special?'special':'')} disabled={!canMove} onClick={()=>moveTo(id)} aria-label={`Level ${floor+1}, chamber ${String.fromCharCode(65+local)}${locked?', sealed':''}`}>
                 <span className="sv-symbol">{symbol}</span><small>{active?'YOU':label}</small>
               </button>;
@@ -156,8 +175,8 @@ export function SecretVaultGame({onWin,onLose}:Props) {
       <span><i className="sv-dot" style={{background:'#c4a15d'}}/>SPECIAL ROOM</span>
     </div>
     <div className="sv-controls">
-      <button onClick={()=>setRotation(v=>v-15)}>↶ ROTATE LEFT</button>
-      <button onClick={()=>setRotation(v=>v+15)}>ROTATE RIGHT ↷</button>
+      <button onClick={()=>setRotation(v=>Math.max(-65,v-15))}>↶ ROTATE LEFT</button>
+      <button onClick={()=>setRotation(v=>Math.min(65,v+15))}>ROTATE RIGHT ↷</button>
       <button onClick={()=>setTilt(v=>v===9?22:9)}>TILT VIEW</button>
       <button onClick={()=>setRotation(0)}>RESET VIEW</button>
     </div>
