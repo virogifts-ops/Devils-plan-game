@@ -403,9 +403,15 @@ function ColourBlockJamGame({onWin}:{onWin:()=>void;onLose?:()=>void}) {
  type Piece={id:string;name:string;colour:string;row:number;col:number;orientation:'h'|'v';targetSide:'LEFT'|'RIGHT'|'TOP'|'BOTTOM'};
  const initial:Piece[]=[
   {id:'red',name:'RED',colour:'#bd625b',row:3,col:2,orientation:'h',targetSide:'LEFT'},
-  {id:'blue',name:'BLUE',colour:'#568fbd',row:2,col:0,orientation:'h',targetSide:'RIGHT'},
-  {id:'yellow',name:'GOLD',colour:'#c5a24f',row:1,col:3,orientation:'v',targetSide:'TOP'},
-  {id:'green',name:'GREEN',colour:'#639776',row:3,col:1,orientation:'v',targetSide:'BOTTOM'}
+  {id:'blue',name:'BLUE',colour:'#568fbd',row:0,col:1,orientation:'h',targetSide:'RIGHT'},
+  {id:'yellow',name:'GOLD',colour:'#c5a24f',row:1,col:4,orientation:'v',targetSide:'TOP'},
+  {id:'green',name:'GREEN',colour:'#639776',row:3,col:1,orientation:'v',targetSide:'BOTTOM'},
+  {id:'orange',name:'AMBER',colour:'#c77c48',row:0,col:3,orientation:'v',targetSide:'BOTTOM'},
+  {id:'cyan',name:'CYAN',colour:'#559e9c',row:2,col:2,orientation:'h',targetSide:'RIGHT'},
+  {id:'pink',name:'PINK',colour:'#b8799a',row:2,col:5,orientation:'v',targetSide:'TOP'},
+  {id:'teal',name:'TEAL',colour:'#668caa',row:4,col:3,orientation:'h',targetSide:'LEFT'},
+  {id:'brown',name:'BROWN',colour:'#92765b',row:4,col:0,orientation:'v',targetSide:'BOTTOM'},
+  {id:'purple',name:'PURPLE',colour:'#8874ad',row:5,col:1,orientation:'h',targetSide:'RIGHT'}
  ];
  const [pieces,setPieces]=useState<Piece[]>(initial);
  const [selected,setSelected]=useState('green');
@@ -461,11 +467,11 @@ function ColourBlockJamGame({onWin}:{onWin:()=>void;onLose?:()=>void}) {
   const distance=Math.abs(finish-start)+Math.abs(to-from);if(distance){setMoves(n=>n+distance);setMessage('Block slid '+distance+' square'+(distance===1?'':'s')+'.');}
   const p=pieces.find(x=>x.id===id);if(p&&exitSide(p))finishExit(id);
  };
- const reset=()=>{setPieces(initial);setSelected('green');setMoves(0);setFinished(false);setMessage('Puzzle reset. Slide the green block down first to free the red block.');};
+ const reset=()=>{setPieces(initial);setSelected('yellow');setMoves(0);setFinished(false);setMessage('Puzzle reset. Ten blocks now crowd the grid. Find the first clear exit, then work out what it unlocks.');};
  const selectedPiece=pieces.find(p=>p.id===selected);
  const exits=[{side:'LEFT',colour:'#bd625b',pos:{left:0,top:'50%',height:'33.333%',width:5}},{side:'RIGHT',colour:'#568fbd',pos:{right:0,top:'33.333%',height:'33.333%',width:5}},{side:'TOP',colour:'#c5a24f',pos:{top:0,left:'50%',width:'16.667%',height:5}},{side:'BOTTOM',colour:'#639776',pos:{bottom:0,left:'16.667%',width:'16.667%',height:5}}];
  return <>
-  <p className="instruction"><strong>MISSION:</strong> Slide all four coloured blocks out through their matching coloured exits. Each block moves only along its long side. Drag it smoothly; it stops automatically when another block or the edge blocks its path. No rotating, jumping or pushing.</p>
+  <p className="instruction"><strong>MISSION:</strong> Slide all ten coloured blocks out through their matching coloured exits. Each block moves only along its long side. Drag it smoothly; it stops automatically when another block or the edge blocks its path. No rotating, jumping or pushing.</p>
   <div className="cbj-status"><span><b>{pieces.length}</b> BLOCKS LEFT</span><span><b>{moves}</b> MOVES</span><span>{selectedPiece?<><i style={{background:selectedPiece.colour}}/>{selectedPiece.name} SELECTED</>:'SELECT A BLOCK'}</span></div>
   <div className="cbj-board-wrap">
    <div ref={boardRef} className="cbj-board" role="group" aria-label="Six by six sliding block puzzle">
@@ -476,7 +482,7 @@ function ColourBlockJamGame({onWin}:{onWin:()=>void;onLose?:()=>void}) {
   </div>
   <p className="cbj-help" aria-live="polite">{message}</p>
   <div className="cbj-controls"><span>DRAG ALONG THE BLOCK’S LENGTH</span><button type="button" className="subtle-button" onClick={reset} disabled={moves===0&&pieces.length===initial.length}>RESET</button></div>
-  <p className="instruction">Try moving the green vertical block down to open a route for the red block. Once a block reaches its matching edge, it slides out automatically.</p>
+  <p className="instruction">Look for the first matching exit that is clear. Every block you remove changes the routes available to the others.</p>
  </>;
 }
 function CursedGridGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
