@@ -339,7 +339,7 @@ export function NewCampaignGame({gameId,seed,difficulty=7,onWin,onLose}:Props) {
  if(gameId==='lie-detector')return <LieDetectorGame onWin={onWin} onLose={onLose}/>;
  if(gameId==='zombie-virus')return <ZombieVirusGame onWin={onWin} onLose={onLose}/>;
  if(gameId==='hall-of-mirrors')return <HallOfMirrorsGame onWin={onWin} onLose={onLose}/>;
- if(['equation-traffic-light','weight-of-words','prison-break','death-room-gauntlet','bagh-chal','lie-detector','gauntlet-two','devils-plan-finale'].includes(gameId))return <ChapterThreeGame gameId={gameId} seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>
+ if(['death-room-gauntlet','bagh-chal','gauntlet-two','devils-plan-finale'].includes(gameId))return <ChapterThreeGame gameId={gameId} seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>
  if(gameId==='knights-tour')return <KnightTour seed={seed} onWin={onWin}/>;
  if(gameId==='big-or-small')return <BigSmallGame onWin={onWin} onLose={onLose}/>;
  if(gameId==='card-janggi')return <CardJanggiGame onWin={onWin} onLose={onLose}/>;
@@ -350,8 +350,6 @@ export function NewCampaignGame({gameId,seed,difficulty=7,onWin,onLose}:Props) {
  if(gameId==='equation-pyramid')return <EquationPyramid seed={seed} onWin={onWin} onLose={onLose}/>;
  if(gameId==='magic-square-49')return <MagicSquare seed={seed} onWin={onWin} onLose={onLose}/>;
  if(gameId==='time-attack-sudoku')return <TimeAttackSudoku onWin={onWin} onLose={onLose}/>;
- if(gameId==='cursed-grid')return <CursedGridGame onWin={onWin} onLose={onLose}/>;
  if(gameId==='halloween-monster')return <HalloweenMonsterGame onWin={onWin} onLose={onLose}/>;
- if(gameId==='zombie-virus')return <ZombieVirusGame onWin={onWin} onLose={onLose}/>;
  return null;
 }
