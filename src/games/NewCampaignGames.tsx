@@ -17,42 +17,95 @@ function KnightTour({seed,onWin}:{seed:number;onWin:()=>void}) {
  function tap(i:number){if(path.length===target)return;if(path.includes(i)){setMessage('That square has already been visited.');return;}if(!valid(path[path.length-1],i)){setMessage('A knight moves two squares one way and one square sideways.');return;}const next=[...path,i];setPath(next);if(next.length===target){setMessage(`Challenge complete! You reached ${target} squares.`);onWin();}else if(stuck(next))setMessage(`${next.length} of ${target} squares visited, and the knight has no legal move left. Press UNDO to step back.`);else setMessage(`${next.length} of ${target} squares visited. Keep going.`);}
  return <><p className="instruction">Move like a chess knight: two squares in one direction, then one at a right angle. Visit all 25 squares exactly once. Each square is labelled A–Y; the small corner number shows the move order.</p><div style={{display:'grid',gridTemplateColumns:'repeat(5,minmax(0,1fr))',gap:5,maxWidth:390,margin:'18px auto'}}>{Array.from({length:25},(_,i)=><button key={i} onClick={()=>tap(i)} disabled={path.includes(i)} style={{aspectRatio:'1',borderRadius:8,border:'1px solid #68736c',background:path.includes(i)?'#829c84':(Math.floor(i/5)+i%5)%2?'#293a34':'#40534a',color:'#fff',fontWeight:700,fontSize:17,position:'relative'}}><span>{String.fromCharCode(65+i)}</span>{path.includes(i)&&<small style={{position:'absolute',top:3,right:5,fontSize:10,lineHeight:1,background:'#17251e',color:'#fff',borderRadius:8,padding:'3px 5px'}}>{path.indexOf(i)+1}</small>}</button>)}</div><p className="instruction" aria-live="polite">{message}</p><p className="instruction">{path.length}/{target} visited</p><button className="subtle-button" onClick={undo} disabled={path.length<=1||path.length===target}>UNDO LAST MOVE</button></>;
 }
-function TreasureIsland({seed,difficulty=6,onWin}:{seed:number;difficulty?:number;onWin:()=>void}) {
- const side=difficulty>=10?8:7,finish=side*side-1;
- const puzzle=useMemo(()=>{
-  const random=rngFor(seed+7919+difficulty*101);
-  const shortest=(reefs:Set<number>)=>{
-   const queue:[[number,number]]=[[0,0]],seen=new Set([0]);
-   while(queue.length){const [cell,dist]=queue.shift()!;if(cell===finish)return dist;
-    for(const next of [cell-side,cell+side,cell%side?cell-1:-1,cell%side<side-1?cell+1:-1]){
-     if(next<0||next>finish||reefs.has(next)||seen.has(next))continue;
-     seen.add(next);queue.push([next,dist+1]);
-    }
-   }return Infinity;
-  };
-  for(let attempt=0;attempt<1200;attempt++){
-   const reefs=new Set<number>();
-   for(let i=1;i<finish;i++)if(random()<(difficulty>=10?0.34:0.29))reefs.add(i);
-   const target=shortest(reefs);
-   if(target>=(difficulty>=10?18:13)&&target<=(difficulty>=10?28:22))return {reefs,target};
+function TheHeist({seed,difficulty=6,onWin,onLose}:{seed:number;difficulty?:number;onWin:()=>void;onLose?:()=>void}) {
+ const side=7,start=42,exit=6,keyCells=[8,40],switchCell=38,moveLimit=difficulty>=10?34:40,alarmLimit=3;
+ const patrols=useMemo(()=>{
+  const shift=(seed%7);
+  const rotate=(route:number[])=>route.map((_,i)=>route[(i+shift)%route.length]);
+  const routes=[
+   rotate([16,17,18,25,32,31,30,23]),
+   rotate([10,11,12,19,26,33,32,25]),
+  ];
+  if(difficulty>=10)routes.push(rotate([3,4,5,12,19,18,17,10]));
+  return routes;
+ },[seed,difficulty]);
+ const [player,setPlayer]=useState(start);
+ const [guards,setGuards]=useState<number[]>(()=>patrols.map(route=>route[0]));
+ const [turn,setTurn]=useState(0);
+ const [keys,setKeys]=useState<number[]>([]);
+ const [securityOff,setSecurityOff]=useState(false);
+ const [alarms,setAlarms]=useState(0);
+ const [message,setMessage]=useState('Collect both keycards, reach the security console, disable the system, then escape.');
+ const [finished,setFinished]=useState(false);
+ const label=(cell:number)=>String.fromCharCode(65+cell%side)+(side-Math.floor(cell/side));
+ function advance(nextPlayer:number,action:'move'|'disable'='move'){
+  const nextTurn=turn+1;
+  const nextGuards=patrols.map(route=>route[nextTurn%route.length]);
+  const caught=nextGuards.includes(nextPlayer)||guards.includes(nextPlayer);
+  setTurn(nextTurn);setGuards(nextGuards);
+  if(caught){
+   const count=alarms+1;setAlarms(count);setPlayer(start);
+   setMessage(count>=alarmLimit?'Security has caught you three times. The heist has failed.':`A guard spotted you. Alarm ${count}/${alarmLimit}. You have been returned to the entry point; collected keycards are kept.`);
+   if(count>=alarmLimit){setFinished(true);onLose?.();}
+   return false;
   }
-  return {reefs:new Set<number>([1,2,4,5,7,9,10,12,14,15,17,19,20,22,24,26,28,30,32,34,36,38,40,42,44,46]),target:12};
- },[seed,difficulty,finish,side]);
- const {reefs,target}=puzzle;
- const [path,setPath]=useState<number[]>([0]);
- const [message,setMessage]=useState('Find the hidden route from the start to the treasure. Reefs block your way.');
- function move(cell:number){
-  const last=path[path.length-1],r=Math.floor(last/side),c=last%side,nr=Math.floor(cell/side),nc=cell%side;
-  if(Math.abs(r-nr)+Math.abs(c-nc)!==1){setMessage('You can move only one square up, down, left or right.');return;}
-  if(reefs.has(cell)){setMessage('Reef! That route is blocked.');return;}
-  if(path.includes(cell)){setMessage('No retracing your steps. Undo to change your route.');return;}
-  const next=[...path,cell];setPath(next);
-  if(cell===finish){if(next.length-1===target){setMessage('You found the shortest route to the treasure!');onWin();}
-   else setMessage(`You reached the treasure in ${next.length-1} moves. The shortest route is ${target}. Undo and find the more efficient route.`);}
-  else setMessage(`${next.length-1} moves used. Find the shortest route without stepping on a reef.`);
+  setPlayer(nextPlayer);
+  if(action==='disable'){setSecurityOff(true);setMessage('Security disabled. Now reach the exit without being caught.');return true;}
+  if(keyCells.includes(nextPlayer)&&!keys.includes(nextPlayer)){
+   const nextKeys=[...keys,nextPlayer];setKeys(nextKeys);
+   setMessage(`Keycard ${nextKeys.length}/2 secured. ${nextKeys.length===2?'Both cards collected — find the security console.':'Find the second keycard.'}`);
+  }else setMessage(`Move ${nextTurn}/${moveLimit}. Guards have advanced. Plan around their next positions.`);
+  if(nextPlayer===exit){
+   if(keys.length===2&&securityOff){setMessage('You escaped with both keycards and disabled security. Heist complete.');setFinished(true);onWin();}
+   else setMessage(`The exit is locked. ${keys.length<2?'You still need both keycards.':'You must disable the security system first.'}`);
+  }
+  return true;
  }
- function undo(){if(path.length>1)setPath(p=>p.slice(0,-1));setMessage('Last move undone. Try a different route.');}
- return <><p className="instruction">Navigate from A1 to ${String.fromCharCode(64+side)}${side}. Move one square at a time, avoid the reefs and reach the treasure using exactly the minimum number of moves. The reef layout changes every time.</p><div style={{display:'grid',gridTemplateColumns:`repeat(${side},minmax(0,1fr))`,gap:3,maxWidth:420,margin:'14px auto'}}>{Array.from({length:side*side},(_,i)=>{const row=side-1-Math.floor(i/side),col=i%side,cell=row*side+col,visited=path.includes(cell),isReef=reefs.has(cell),isStart=cell===0,isEnd=cell===finish;return <button key={cell} onClick={()=>move(cell)} disabled={isReef||visited||path[path.length-1]===finish} aria-label={`${String.fromCharCode(65+col)}${row+1}`} style={{aspectRatio:'1',minWidth:0,padding:0,borderRadius:5,border:'1px solid #75877a',background:isReef?'#15191a':visited?'#91a68e':isStart?'#b7c5ad':isEnd?'#c5a66d':'#34463d',color:visited||isStart||isEnd?'#17231b':'#fff',fontWeight:800,fontSize:side===8?9:10}}>{isReef?'✕':isStart?'START':isEnd?'TREASURE':visited?String(path.indexOf(cell)+1):''}</button>;})}</div><p className="instruction" aria-live="polite">{message}</p><p className="instruction">MOVES {path.length-1} · CURRENT POSITION {String.fromCharCode(65+path[path.length-1]%side)}{Math.floor(path[path.length-1]/side)+1} · SHORTEST ROUTE {target}</p><button className="subtle-button" onClick={undo} disabled={path.length<=1||path[path.length-1]===finish}>UNDO LAST MOVE</button></>;
+ function move(cell:number){
+  if(finished||turn>=moveLimit)return;
+  const r=Math.floor(player/side),c=player%side,nr=Math.floor(cell/side),nc=cell%side;
+  if(Math.abs(r-nr)+Math.abs(c-nc)!==1){setMessage('Move one square up, down, left or right.');return;}
+  if(cell===24&&keys.length<2){setMessage('The central security door is locked. Collect both keycards first.');return;}
+  if(guards.includes(cell)){setMessage('A guard occupies that square. Choose another route.');return;}
+  advance(cell);
+ }
+ function disableSecurity(){
+  if(finished||securityOff)return;
+  if(player!==switchCell){setMessage(`Move to the security console at ${label(switchCell)} before disabling the system.`);return;}
+  if(keys.length<2){setMessage('The console is locked. You need both keycards.');return;}
+  advance(player,'disable');
+ }
+ function reset(){
+  setPlayer(start);setGuards(patrols.map(route=>route[0]));setTurn(0);setKeys([]);setSecurityOff(false);setAlarms(0);setFinished(false);
+  setMessage('Heist reset. Watch the guard patrols before making your first move.');
+ }
+ const wallCells=new Set([0,1,2,3,4,7,14,21,28,35, 13,20,27,34]);
+ return <>
+  <div className="panel-intro"><strong>THE HEIST</strong><span> · {difficulty>=10?'ADVANCED SECURITY':'SECURITY FACILITY'}</span></div>
+  <p className="instruction">Steal both keycards, reach the console at F2 and disable security. Then escape through the exit at G7. Every move advances every guard one step along its patrol. A guard catching you raises the alarm; three detections end the heist.</p>
+  <div style={{display:'flex',justifyContent:'space-between',gap:8,flexWrap:'wrap',margin:'12px 0',fontSize:12,fontWeight:800,letterSpacing:'.04em'}}>
+   <span>KEYCARDS {keys.length}/2</span><span>ALARMS {alarms}/{alarmLimit}</span><span>MOVES {turn}/{moveLimit}</span><span>{securityOff?'SECURITY OFF':'SECURITY ON'}</span>
+  </div>
+  <div style={{display:'grid',gridTemplateColumns:'repeat(7,minmax(0,1fr))',gap:4,width:'min(100%,390px)',margin:'12px auto'}}>
+   {Array.from({length:49},(_,cell)=>{
+    const isPlayer=player===cell,isGuard=guards.includes(cell),keyIndex=keyCells.indexOf(cell),isExit=cell===exit,isConsole=cell===switchCell,isDoor=cell===24;
+    const bg=isPlayer?'#d1b36d':isGuard?'#a94d48':isExit?'#c9ad68':keyIndex>=0?'#6e9db0':isConsole?'#8c78a8':isDoor?'#7e8d75':'#34463d';
+    return <button key={cell} onClick={()=>move(cell)} disabled={finished||turn>=moveLimit||isPlayer||wallCells.has(cell)} aria-label={`Square ${label(cell)}`} style={{aspectRatio:'1',minWidth:0,padding:1,borderRadius:5,border:'1px solid #75877a',background:bg,color:'#fff',fontWeight:900,fontSize:cell===start||isExit?9:15,position:'relative'}}>
+     {isPlayer?'YOU':isGuard?'G':isExit?'EXIT':keyIndex>=0?(keys.includes(cell)?'✓':'KEY'):isConsole?(securityOff?'OFF':'SYS'):isDoor?(keys.length===2?'OPEN':'LOCK') :wallCells.has(cell)?'■':''}
+    </button>;
+   })}
+  </div>
+  <div style={{display:'flex',gap:12,justifyContent:'center',flexWrap:'wrap',fontSize:11,margin:'8px 0 12px'}}>
+   <span>🟨 YOU</span><span>🟥 GUARD</span><span>🟦 KEYCARD</span><span>🟪 CONSOLE</span><span>⬛ WALL</span>
+  </div>
+  <p className="instruction" aria-live="polite">{message}</p>
+  <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}>
+   <button className="primary-button" onClick={disableSecurity} disabled={finished||securityOff||player!==switchCell||keys.length<2}>DISABLE SECURITY</button>
+   <button className="subtle-button" onClick={reset}>RESTART HEIST</button>
+  </div>
+  <p className="instruction">GUARDS: {guards.map((g,i)=>`G${i+1} ${label(g)}`).join(' · ')} · Every action advances patrols. {difficulty>=10?'Three guards are active; move limit is tighter.':'Two guards are patrolling.'}</p>
+  {turn>=moveLimit&&!finished&&<div className="instruction">Move limit reached. The heist has failed.<button className="subtle-button" onClick={()=>{setFinished(true);onLose?.();}}>END HEIST</button></div>}
+ </>;
 }
 function CountCubes({seed,difficulty=7,onWin,onLose}:{seed:number;difficulty?:number;onWin:()=>void;onLose?:()=>void}) {
  // A genuine 3D block sculpture: the full volume exists, but perspective hides
@@ -532,7 +585,7 @@ export function NewCampaignGame({gameId,seed,difficulty=7,onWin,onLose}:Props) {
  if(gameId==='big-or-small')return <BigSmallGame onWin={onWin} onLose={onLose}/>;
  if(gameId==='card-janggi')return <CardJanggiGame onWin={onWin} onLose={onLose}/>;
  if(gameId==='gyul-hap')return <GyulHapGame onWin={onWin} onLose={onLose}/>;
- if(gameId==='treasure-island')return <TreasureIsland seed={seed} difficulty={difficulty} onWin={onWin}/>;
+ if(gameId==='treasure-island'||gameId==='the-heist')return <TheHeist seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
  if(gameId==='count-the-cubes')return <CountCubes seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
  if(gameId==='cooperative-puzzle')return <PentominoGame seed={seed} difficulty={difficulty} onWin={onWin}/>;
  if(gameId==='equation-pyramid')return <EquationPyramid seed={seed} onWin={onWin} onLose={onLose}/>;
