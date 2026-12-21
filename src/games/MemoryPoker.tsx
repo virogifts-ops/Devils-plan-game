@@ -48,7 +48,7 @@ export function MemoryPoker({ onWin, onLose, active }: Props) {
     const playerCards = chosen.map(i => cards[i]);
     // The rival considers all 16 cards, but deliberately does not always play
     // perfectly: third-best 60%, second-best 30%, and best 10% of the time.
-    const rivalOptions = rankedPairs(cards, shared);
+    const rivalOptions = rankedPairs(cards.filter((_, index) => !chosen.includes(index)), shared);
     const roll = Math.random();
     const rivalChoiceIndex = roll < 0.1 ? 0 : roll < 0.4 ? 1 : 2;
     const rivalChoice = rivalOptions[rivalChoiceIndex];
