@@ -213,7 +213,7 @@ function LayingGrassGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
 function HallOfMirrorsGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
  const [tries,setTries]=useState(0);
  const [message,setMessage]=useState('The beam has turned upwards at D3. Place the second mirror on the top edge to send it left.');
- const path=new Set([10,11,12,13,3,8,18,23]);
+ const path=new Set([10,11,12,13,18,23,22,21,20]);
  function choose(col:number){
   if(tries>=3)return;
   if(col===3){setMessage('Correct. The backslash mirror at D5 turns the upward beam left across the top row.');onWin();return;}
