@@ -453,7 +453,7 @@ function ColourBlockJamGame({onWin}:{onWin:()=>void;onLose?:()=>void}) {
  return <>
   <p className="instruction"><strong>MISSION:</strong> Clear all four coloured blocks through their matching exits. Every block is a 1 × 2 rectangle. Blocks can slide one square at a time in any direction, but they cannot rotate, overlap, jump over another block or be pushed.</p>
   <div style={{display:'flex',justifyContent:'center',flexWrap:'wrap',gap:7,margin:'10px auto'}}>
-   {doors.map(d=><span key={d.id} style={{padding:'5px 8px',borderRadius:6,border:'1px solid '+d.colour,background:'#202c25',color:'#fff',fontSize:11,fontWeight:800}}>{d.id.toUpperCase()} EXIT</span>)}
+   {doors.map(d=><span key={d.id} style={{padding:'5px 8px',borderRadius:6,border:'1px solid '+d.colour,background:'#202c25',color:'#fff',fontSize:11,fontWeight:800}}>{(d.id==='yellow'?'GOLD':d.id.toUpperCase())} EXIT</span>)}
   </div>
   <div style={{display:'grid',gridTemplateColumns:'22px repeat(6,minmax(0,1fr))',gap:3,width:'min(100%,390px)',margin:'12px auto',alignItems:'center'}}>
    <div/>
