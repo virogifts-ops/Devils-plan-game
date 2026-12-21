@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 
-import { compare, evaluate, keyOf } from './sniperHoldemLogic';
+import { compare, createDeck, evaluate, keyOf } from './sniperHoldemLogic';
 type Player = { id:number; name:string; chips:number; cards:number[]; folded:boolean; safe:boolean };
 type Round = { players:Player[]; board:number[]; pot:number; street:1|2; hand:number; first:number; phase:'bet1'|'bet2'|'snipe'|'result'|'over'; userSnipe:string; snipes:string[]; message:string; lastWinner?:string; lastHand?:string };
 const names=['YOU','ASTER','BRIAR','CEDAR'];
@@ -10,7 +10,7 @@ const muted:React.CSSProperties={fontSize:12,color:'#bdc9bf',lineHeight:1.45};
 function shuffle<T>(items:T[],rand:()=>number){const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function freshRound(seed:number,hand:number,oldPlayers:Player[]):Round{
  let x=(seed+hand*2654435761)>>>0;const rand=()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};
- const deck=shuffle(Array.from({length:40},(_,i)=>i%10+1),rand);
+ const deck=shuffle(createDeck(),rand);
  const players:Player[]=oldPlayers.map(p=>({...p,cards:[] as number[],folded:p.chips<1,safe:p.safe}));
  players.forEach(p=>{if(!p.safe&&p.chips>0){p.chips--;p.cards=[deck.pop()!,deck.pop()!];}});
  const active=players.filter(p=>!p.safe&&p.cards.length);
