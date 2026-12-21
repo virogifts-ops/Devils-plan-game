@@ -225,11 +225,12 @@ function makeGrassPuzzle(seed:number): {pieces:GrassPiece[];size:number} {
    const normalized=shapes.map(grassNormalise),keys=normalized.map(grassShapeKey);
    if(new Set(keys).size!==count)continue;
    for(let i=normalized.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[normalized[i],normalized[j]]=[normalized[j],normalized[i]];}
-   // Deliberately present at least one asymmetric piece in a quarter-turned
-   // orientation, so the board cannot be completed without using Rotate.
-   const forcedIndex=normalized.findIndex(cells=>grassRotate(cells,1).map(([r,c])=>`${r},${c}`).join(';')!==cells.map(([r,c])=>`${r},${c}`).join(';'));
-   if(forcedIndex<0)continue;
-   normalized[forcedIndex]=grassRotate(normalized[forcedIndex],1);
+    // Exactly one piece starts one quarter-turn counter-clockwise from its
+    // solution orientation. A single clockwise Rotate restores it; every
+    // other piece is already in its solution orientation.
+    const forcedIndex=normalized.findIndex(cells=>grassRotate(cells,1).map(([r,c])=>`${r},${c}`).join(';')!==cells.map(([r,c])=>`${r},${c}`).join(';'));
+    if(forcedIndex<0)continue;
+    normalized[forcedIndex]=grassRotate(normalized[forcedIndex],3);
    return {size,pieces:normalized.map((cells,id)=>({id:id+1,cells}))};
   }
  }
@@ -244,7 +245,7 @@ function makeGrassPuzzle(seed:number): {pieces:GrassPiece[];size:number} {
  ];
  const fallbackPieces=fallback.map(cells=>grassNormalise(cells));
  const forcedIndex=fallbackPieces.findIndex(cells=>grassRotate(cells,1).map(([r,c])=>`${r},${c}`).join(';')!==cells.map(([r,c])=>`${r},${c}`).join(';'));
- if(forcedIndex>=0)fallbackPieces[forcedIndex]=grassRotate(fallbackPieces[forcedIndex],1);
+  if(forcedIndex>=0)fallbackPieces[forcedIndex]=grassRotate(fallbackPieces[forcedIndex],3);
  return {size,pieces:fallbackPieces.map((cells,id)=>({id:id+1,cells}))};
 }
 function LayingGrassGame({seed,onWin}:{seed:number;onWin:()=>void}) {
