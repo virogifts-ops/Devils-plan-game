@@ -300,13 +300,13 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     win: 'Submit a digit assignment that makes the full addition correct.'
   },
   'prison-break': {
-    objective: 'Crack the three-digit prison exit code using the exact feedback from five test codes.',
-    controls: 'Interpret each clue literally, then enter the three digits in order. Spaces and punctuation are ignored.',
+    objective: 'Crack the four-digit prison exit code using exact feedback from five test codes.',
+    controls: 'Interpret each clue literally, then enter four different digits in order. The first digit cannot be zero.',
     sections: [
-      { heading: '1 · READ THE FEEDBACK', steps: ['“Correct and in the right place” means exactly one digit is in its final position.', '“Correct but in the wrong place” means the digit belongs in the code but not in any position where it appears in that guess.', '“No digit is correct” eliminates every digit shown in that guess.'] },
-      { heading: '2 · COMBINE ALL FIVE CLUES', steps: ['Do not solve each line in isolation. A digit identified by one clue must also obey every other clue.', 'The code has three different digits.'] }
+      { heading: '1 · READ THE FEEDBACK', steps: ['“Correct and in the right place” means the digit belongs in that exact position.', '“Correct but in the wrong place” means the digit is in the code, but not in any position where it appears in that guess.', 'Any digit not included in the stated correct count is absent from the code.'] },
+      { heading: '2 · COMBINE ALL FIVE CLUES', steps: ['Each line gives exact counts of right-place and wrong-place digits.', 'Do not solve each line in isolation. Every digit must obey all five clues.', 'The code has four different digits and no leading zero. You have six attempts.'] }
     ],
-    win: 'Enter the exact three-digit code.'
+    win: 'Enter the unique four-digit code.'
   },
   'death-room-gauntlet': {
     objective: 'Escape three consecutive trials combining digit logic, modular arithmetic and geometry.',
