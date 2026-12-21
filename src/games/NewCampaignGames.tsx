@@ -447,7 +447,7 @@ function HallOfMirrorsGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
   <div style={{maxWidth:440,margin:'12px auto',padding:12,borderRadius:8,background:'#202d27',border:'1px solid #617568',color:'#fff'}}>
    <strong style={{display:'block',marginBottom:7}}>MIRROR RULES</strong>
    <p style={{margin:'4px 0',fontSize:13}}><strong>/</strong> Slash mirror: a beam travelling RIGHT turns UP.</p>
-   <p style={{margin:'4px 0',fontSize:13}}><strong>\\</strong> Backslash mirror: a beam travelling UP turns LEFT.</p>
+   <p style={{margin:'4px 0',fontSize:13}}><strong>\\</strong> Backslash mirror: a beam travelling UP turns LEFT; a beam travelling RIGHT turns DOWN.</p>
    <p style={{margin:'8px 0 0',fontSize:13}}>The beam travels in a straight line until it hits a mirror. It turns 90° and continues. You may place one backslash mirror on any empty square. The fixed mirror at D3 cannot be moved.</p>
   </div>
   <p className="instruction" aria-live="polite">{message} · ATTEMPTS {tries}/3</p>
