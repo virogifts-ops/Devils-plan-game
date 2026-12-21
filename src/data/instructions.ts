@@ -227,4 +227,165 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     ],
     win: 'Select the only claim that can be true while the other two are false.'
   }
+
+  'laying-grass': {
+    objective: 'Calculate the exact number of turf rolls needed to cover a rectangular lawn without cutting or wasting any roll.',
+    controls: 'Calculate the area, divide by the area covered by one roll, then enter the whole-number answer and press SUBMIT.',
+    sections: [
+      { heading: '1 · WORK OUT THE AREA', steps: ['Multiply the lawn length by its width to find its area in square metres.', 'Every roll covers exactly 6 square metres.'] },
+      { heading: '2 · FIND THE ROLLS', steps: ['Divide the total lawn area by 6.', 'The dimensions are chosen so the result is a whole number. Enter the number of rolls, not the area.'] }
+    ],
+    win: 'Submit the exact number of turf rolls before the timer or attempt limit is reached.'
+  },
+  'treasure-island': {
+    objective: 'Find the length of the shortest safe route from the start to the treasure without stepping on a reef.',
+    controls: 'Use the grid coordinates in the question to trace a route on paper, count each move to an adjacent square, then enter the minimum number of moves.',
+    sections: [
+      { heading: '1 · READ THE MAP', steps: ['Columns run A to E from left to right. Rows run 1 to 5 from bottom to top.', 'Begin at A1 and finish at E5. The listed reef squares are blocked and cannot be entered.'] },
+      { heading: '2 · FIND THE SHORTEST ROUTE', steps: ['You may move one square up, down, left or right per move. Diagonal moves are not allowed.', 'Avoid every reef. A route that reaches the treasure is not necessarily the shortest route.', 'Enter the number of moves in the shortest possible safe route.'] }
+    ],
+    win: 'Enter the exact minimum number of moves.'
+  },
+  'big-or-small': {
+    objective: 'Compare the probability of rolling a high total or a low total with two fair six-sided dice.',
+    controls: 'Count the equally likely dice combinations in each category, then type HIGH or LOW and press SUBMIT.',
+    sections: [
+      { heading: '1 · COUNT OUTCOMES', steps: ['There are 36 equally likely ordered outcomes when two fair six-sided dice are rolled.', 'HIGH means a total of 7 or more. LOW means a total of 6 or less.'] },
+      { heading: '2 · COMPARE THE CHANCES', steps: ['Count the combinations for each category. Do not count totals as if they were equally likely: a total of 7 has more combinations than a total of 2.', 'Choose the category with more possible outcomes.'] }
+    ],
+    win: 'Submit the category with the higher probability.'
+  },
+  'equation-traffic-light': {
+    objective: 'Deduce the three different whole-number values represented by the traffic-light colours, then multiply them.',
+    controls: 'Use the three equations to solve RED, AMBER and GREEN. Enter their product as a whole number and press SUBMIT.',
+    sections: [
+      { heading: '1 · SOLVE THE EQUATIONS', steps: ['The same colour always represents the same number.', 'All three values are whole numbers from 1 to 9, and no two colours have the same value.', 'The first equation contains RED twice, so halve its total to find RED.'] },
+      { heading: '2 · FIND THE PRODUCT', steps: ['Substitute RED into the second equation to find AMBER.', 'Use the third equation to find GREEN.', 'Multiply all three values. Enter the product, not the three values separately.'] }
+    ],
+    win: 'Submit the exact product of the three colour values.'
+  },
+  'card-janggi': {
+    objective: 'Find the minimum number of rook moves needed to capture the opposing general.',
+    controls: 'Treat each clear straight-line movement as one move. Work out a route around the blocking friendly piece, then enter the minimum move count.',
+    sections: [
+      { heading: '1 · ROOK MOVEMENT', steps: ['A rook may move any number of clear squares horizontally or vertically.', 'It cannot jump over another piece. The friendly piece on C5 blocks the direct route along column C.'] },
+      { heading: '2 · PLAN THE CAPTURE', steps: ['Move to a different column to get around the blocker.', 'Travel up that clear column, then move back across to the general.', 'Count each straight-line move as one.'] }
+    ],
+    win: 'Enter the minimum number of legal rook moves.'
+  },
+  'hall-of-mirrors': {
+    objective: 'Work out where to place the second mirror so the beam is reflected left before it exits the top of the chamber.',
+    controls: 'Follow the beam direction after each reflection, then enter the row number for the second mirror.',
+    sections: [
+      { heading: '1 · FOLLOW THE FIRST REFLECTION', steps: ['The beam enters from the left travelling right along row 3.', 'The / mirror at D3 reflects the beam upwards along column D.'] },
+      { heading: '2 · PLACE THE SECOND MIRROR', steps: ['A backslash mirror \\ turns an upward-moving beam to the left.', 'Rows are numbered from 1 at the bottom to 5 at the top. The beam must meet the second mirror before leaving the chamber.'] }
+    ],
+    win: 'Enter the row where the second mirror must be placed.'
+  },
+  'gyul-hap': {
+    objective: 'Identify the three cards that form a valid Gyul! Hap! set.',
+    controls: 'Compare each card’s colour, shape and number. Enter the three card letters together, for example ABC, then press SUBMIT.',
+    sections: [
+      { heading: '1 · THE SET RULE', steps: ['For each feature separately — colour, shape and number — the three cards must show either all the same value or all different values.', 'A feature with two matching values and one different value breaks the set.'] },
+      { heading: '2 · TEST EACH FEATURE', steps: ['Compare the colours across the three cards.', 'Repeat for shape and number.', 'Only a trio that passes all three feature tests is valid.'] }
+    ],
+    win: 'Enter the letters of the one valid three-card set.'
+  },
+  'weight-of-words': {
+    objective: 'Solve the SEND + MORE = MONEY cryptarithm, where each letter is a different digit.',
+    controls: 'Solve the column additions and carries, then enter the six-digit value represented by MONEY.',
+    sections: [
+      { heading: '1 · RESPECT THE DIGITS', steps: ['Each letter represents one digit from 0 to 9.', 'Different letters must have different digits. S and M cannot be zero because they begin the numbers.'] },
+      { heading: '2 · USE THE CARRIES', steps: ['Work from the units column towards the left, keeping track of any carry into the next column.', 'The total is six digits, so the leading M is constrained by the addition.', 'Enter the numerical value of MONEY only.'] }
+    ],
+    win: 'Enter the exact six-digit value of MONEY.'
+  },
+  'prison-break': {
+    objective: 'Crack the four-digit prison exit code using the exact feedback from five test codes.',
+    controls: 'Interpret each clue literally, then enter the four digits in order. Spaces and punctuation are ignored.',
+    sections: [
+      { heading: '1 · READ THE FEEDBACK', steps: ['“Correct and in the right place” means exactly one digit is in its final position.', '“Correct but in the wrong place” means the digit belongs in the code but not in any position where it appears in that guess.', '“No digit is correct” eliminates all four digits from the code.'] },
+      { heading: '2 · COMBINE ALL FIVE CLUES', steps: ['Do not solve each line in isolation. A digit identified by one clue must also obey every other clue.', 'The code has four different digits.'] }
+    ],
+    win: 'Enter the exact four-digit code.'
+  },
+  'death-room-gauntlet': {
+    objective: 'Clear three consecutive logic and arithmetic trials to escape the Death Room.',
+    controls: 'Enter the answer to the current stage and press SUBMIT. A correct answer unlocks the next stage immediately.',
+    sections: [
+      { heading: '1 · THREE STAGES', steps: ['Stage 1: calculate 18 × 2 + 7.', 'Stage 2: calculate five less than twice 11.', 'Stage 3: recall how many vertices a cube has.'] },
+      { heading: '2 · LIMITED ATTEMPTS', steps: ['You have three attempts in total across the whole gauntlet.', 'The stage changes only after a correct answer. Keep track of how many attempts remain.'] }
+    ],
+    win: 'Answer all three stages correctly before using all three attempts or running out of time.'
+  },
+  'bagh-chal': {
+    objective: 'Use the Bagh-Chal trapping rule to work out how many exits remain to be blocked.',
+    controls: 'Count only legal adjacent moves available to the tiger, then enter the number of remaining exits to block.',
+    sections: [
+      { heading: '1 · TIGERS AND GOATS', steps: ['Goats occupy empty points to restrict the tiger’s movement. They do not capture the tiger.', 'A tiger can move only along a legal connected line to an unoccupied adjacent point.'] },
+      { heading: '2 · COMPLETE THE TRAP', steps: ['The question tells you that three adjacent exits are empty and that goats block two of them.', 'Count the remaining open exit. The answer is how many more exits must be blocked.'] }
+    ],
+    win: 'Enter the number of additional exits that must be blocked.'
+  },
+  'halloween-monster': {
+    objective: 'Make the greatest possible number of potions using the limited ingredients without reusing any ingredient.',
+    controls: 'Work out which ingredient limits the total number of potions, then enter the maximum number.',
+    sections: [
+      { heading: '1 · POTION RECIPES', steps: ['A cure uses one moon herb and one silver drop.', 'A shield uses one silver drop and one ember seed.', 'Every potion consumes one silver drop, and no ingredient can be used twice.'] },
+      { heading: '2 · MAXIMISE THE TOTAL', steps: ['Compare the number of silver drops with the supplies of herbs and seeds.', 'You may make a mixture of cures and shields, but the total cannot exceed the limiting ingredient supply.'] }
+    ],
+    win: 'Enter the maximum number of potions that can be made.'
+  },
+  'cursed-grid': {
+    objective: 'Find the sum of all safe numbers after identifying the three cursed values in the 3 × 3 grid.',
+    controls: 'Add the numbers 1 through 9, subtract the three cursed values, then enter the remaining total.',
+    sections: [
+      { heading: '1 · THE GRID', steps: ['The grid contains each number from 1 to 9 exactly once.', 'The cursed values are 2, 6 and 7. They occupy one cell in each row and one cell in each column.'] },
+      { heading: '2 · FIND THE SAFE TOTAL', steps: ['The sum of all numbers from 1 to 9 is 45.', 'Subtract the three cursed numbers. The result is the sum of all safe numbers.'] }
+    ],
+    win: 'Enter the sum of all safe numbers.'
+  },
+  'zombie-virus': {
+    objective: 'Calculate the number of infected people after five rounds of an outbreak simulation.',
+    controls: 'Track the infected population round by round, then enter the final total.',
+    sections: [
+      { heading: '1 · FOLLOW THE RULE', steps: ['The outbreak begins with one infected person.', 'Each infected person infects exactly one new person in every round.', 'No one recovers, so the total infected population doubles each round.'] },
+      { heading: '2 · COUNT FIVE ROUNDS', steps: ['Apply the doubling rule five times. Do not stop at the number newly infected in the fifth round; the question asks for the total infected.'] }
+    ],
+    win: 'Enter the total infected population after five complete rounds.'
+  },
+  'lie-detector': {
+    objective: 'Identify the only person whose statement can be true while the other two statements are false.',
+    controls: 'Test each possible truth-teller against the other two claims, then enter the person’s letter.',
+    sections: [
+      { heading: '1 · ONE TRUE STATEMENT', steps: ['Exactly one of A, B and C is telling the truth.', 'A says B is lying. B says C is lying. C says A and B are both lying.'] },
+      { heading: '2 · TEST EACH POSSIBILITY', steps: ['Assume A is the only truth-teller and check whether B and C would then be false.', 'Repeat for B and C.', 'Keep the possibility that produces exactly one true statement.'] }
+    ],
+    win: 'Enter the letter of the only consistent truth-teller.'
+  },
+  'time-attack-sudoku': {
+    objective: 'Complete the final row of a 4 × 4 Sudoku using row, column and 2 × 2 box rules.',
+    controls: 'Work out the four missing digits in order from left to right and enter the four-digit row.',
+    sections: [
+      { heading: '1 · SUDOKU RULES', steps: ['Every row must contain 1, 2, 3 and 4 exactly once.', 'Every column must contain 1, 2, 3 and 4 exactly once.', 'Each 2 × 2 box must also contain 1, 2, 3 and 4 exactly once.'] },
+      { heading: '2 · COMPLETE THE LAST ROW', steps: ['Use the three completed rows to see which digit is missing from each column.', 'Enter the four digits from left to right with no spaces.'] }
+    ],
+    win: 'Enter the exact four-digit final row.'
+  },
+  'gauntlet-two': {
+    objective: 'Clear three escalating arithmetic stages in the second gauntlet.',
+    controls: 'Enter each stage answer and press SUBMIT. A correct answer reveals the next stage.',
+    sections: [
+      { heading: 'THE THREE STAGES', steps: ['Stage 1: 9 × 8.', 'Stage 2: 6 × 4.', 'Stage 3: 3 × 5.', 'You have three attempts in total across the gauntlet.'] }
+    ],
+    win: 'Answer all three stages correctly before the attempt limit or timer expires.'
+  },
+  'devils-plan-finale': {
+    objective: 'Complete the four-stage final examination, combining code reversal, arithmetic and geometry.',
+    controls: 'Enter the current stage answer and press SUBMIT. Each correct answer unlocks the next stage.',
+    sections: [
+      { heading: 'THE FINAL FOUR', steps: ['Stage 1: reverse the code 2719.', 'Stage 2: calculate 8 × 8.', 'Stage 3: count the sides of two hexagons altogether.', 'Stage 4: calculate 6 × 7.', 'You have three attempts in total across all four stages.'] }
+    ],
+    win: 'Clear all four stages to complete The Devil’s Plan.'
+  },
 };
