@@ -1,6 +1,8 @@
 import * as React from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { PentominoGame } from './pentomino/PentominoGame';
+import { generateTrafficLight } from './traffic-light';
+import { miniSudoku, conflicts as sudokuConflicts, SUDOKU_SIZE } from './mini-sudoku';
 
 type Props = { gameId: string; seed: number; difficulty?: number; onWin: () => void; onLose?: () => void };
 const rngFor = (seed:number) => { let x=seed>>>0; return () => { x+=0x6D2B79F5; let t=x; t=Math.imul(t^(t>>>15),t|1); t^=t+Math.imul(t^(t>>>7),t|61); return ((t^(t>>>14))>>>0)/4294967296; }; };
@@ -200,32 +202,23 @@ function KnightsRouteGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
  </>;
 }
 
-function TimeAttackSudoku({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
- const solution=[[1,2,3,4,5,6],[4,5,6,1,2,3],[2,3,4,5,6,1],[5,6,1,2,3,4],[3,4,5,6,1,2],[6,1,2,3,4,5]];
- const blanks=[1,2,7,8,13,15,18,19,24,27,33,35];
- const [answers,setAnswers]=useState<Record<number,string>>({});
- const [tries,setTries]=useState(0);
- const [message,setMessage]=useState('Complete all twelve missing cells. Every row, column and 2 × 3 box must contain 1–6 exactly once.');
- function submit(){
-  if(blanks.some(i=>!answers[i]?.trim())||tries>=3)return;
-  const correct=blanks.every(i=>Number(answers[i])===solution[Math.floor(i/6)][i%6]);
-  if(correct){setMessage('Perfect. Every row, column and 2 × 3 box is valid.');onWin();return;}
-  const next=tries+1;setTries(next);setMessage(next>=3?'Three checks used. The Sudoku remains incomplete.':'Not quite. Check both the row and 2 × 3 box for each missing digit, then try again.');
-  if(next>=3)onLose?.();
- }
- return <><p className="instruction">Complete this 6 × 6 Sudoku. Use digits 1–6. Each row, each column and each 2 × 3 box must contain every digit exactly once. Fill all twelve blanks in the grid.</p>
-  <div style={{display:'grid',gridTemplateColumns:'repeat(6,minmax(0,1fr))',gap:3,width:'min(100%,360px)',margin:'18px auto',padding:5,background:'#18251f',border:'1px solid #829184',borderRadius:8}}>
-   {solution.flatMap((row,r)=>row.map((value,c)=>{const index=r*6+c,blank=blanks.includes(index);return blank?<input key={index} aria-label={`Row ${r+1}, column ${c+1}`} inputMode="numeric" type="text" maxLength={1} value={answers[index]||''} disabled={tries>=3} onChange={e=>setAnswers(a=>({...a,[index]:e.target.value.replace(/[^1-6]/g,'').slice(0,1)}))} style={{minWidth:0,width:'100%',aspectRatio:'1',padding:0,textAlign:'center',fontSize:20,fontWeight:800,borderRadius:4,border:'1px solid #b9c9b7',borderRight:c===2?'3px solid #e0c98f':undefined,borderBottom:r===1||r===3?'3px solid #e0c98f':undefined,background:'#e3e9dc',color:'#17231b'}}/>:<div key={index} style={{display:'grid',placeItems:'center',aspectRatio:'1',background:'#a8b69f',color:'#17231b',fontSize:19,fontWeight:800,borderRadius:4,borderRight:c===2?'3px solid #e0c98f':undefined,borderBottom:r===1||r===3?'3px solid #e0c98f':undefined}}>{value}</div>;}))}
-  </div>
-  <button className="primary-button full" disabled={blanks.some(i=>!answers[i]?.trim())||tries>=3} onClick={submit}>CHECK SUDOKU</button>
-  <p className="instruction" aria-live="polite">{message}</p><p className="instruction">12 MISSING CELLS · CHECKS USED {tries}/3</p>
- </>;
+function TimeAttackSudoku({seed,onWin}:{seed:number;onWin:()=>void;onLose?:()=>void}) {
+ // A fresh, unique-solution 6 x 6 sudoku with very few clues each attempt; the level timer is the pressure.
+ const [state,setState]=useState(()=>miniSudoku.generate(seed,{givens:9}));
+ const [sel,setSel]=useState<number|null>(null);
+ const clash=new Set(sudokuConflicts(state.grid));
+ const won=miniSudoku.isWon(state);
+ useEffect(()=>{if(won)onWin();},[won]); // eslint-disable-line react-hooks/exhaustive-deps
+ return <><p className="instruction">Every row, column and 2 × 3 box must contain 1–6 exactly once. Few clues are given, so look for squares with only one possible number. Clashing squares turn red.</p>
+  <div className="sudoku-grid" role="grid" aria-label="Time Attack Sudoku grid">{state.grid.map((v,i)=>{const r=Math.floor(i/SUDOKU_SIZE),c=i%SUDOKU_SIZE;return <button key={i} role="gridcell" className={`sudoku-cell ${state.given[i]?'sudoku-given':''} ${sel===i?'sudoku-selected':''} ${clash.has(i)?'sudoku-clash':''} ${c%3===2&&c<SUDOKU_SIZE-1?'box-right':''} ${r%2===1&&r<SUDOKU_SIZE-1?'box-bottom':''}`} aria-label={`Row ${r+1}, column ${c+1}, ${v?v:'empty'}`} onClick={()=>setSel(cur=>state.given[i]?null:cur===i?null:i)}>{v||''}</button>;})}</div>
+  <div className="sudoku-pad">{[1,2,3,4,5,6,0].map(n=><button key={n} className="sudoku-key" disabled={sel===null||won} onClick={()=>{if(sel!==null)setState(cur=>miniSudoku.reduce(cur,{type:'SET',cell:sel,value:n}));}}>{n===0?'ERASE':n}</button>)}</div>
+  <p className="symmetry-progress">{state.grid.filter(Boolean).length} / {state.grid.length} FILLED{clash.size?` · ${clash.size} CLASHING`:''}</p></>;
 }
-
 
 type GrassCell = [number, number];
 type GrassPiece = { id: number; cells: GrassCell[] };
 type GrassPlacement = { id: number; cells: number[] };
+
 function grassNormalise(cells: GrassCell[]): GrassCell[] {
  const mr=Math.min(...cells.map(x=>x[0])), mc=Math.min(...cells.map(x=>x[1]));
  return cells.map(([r,c])=>[r-mr,c-mc] as GrassCell).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
@@ -442,17 +435,11 @@ function ZombieVirusGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
 
 function EquationTrafficLightGame({seed,difficulty=7,onWin,onLose}:{seed:number;difficulty?:number;onWin:()=>void;onLose?:()=>void}) {
  const hard=difficulty>=10;
- const puzzle=useMemo(()=>{
-  if(!hard){const red=2+((Math.abs(seed)%7)%4),amber=red+2,green=9-red;return {names:['RED','AMBER','GREEN'],answers:[red,amber,green],equations:[[0,0,red*2],[0,1,red+amber],[1,2,amber+green]]};}
-  const pool=[1,2,3,4,5,6,7,8,9],r=rngFor(seed);
-  for(let i=pool.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
-  const [red,amber,green,blue]=pool;
-  return {names:['RED','AMBER','GREEN','BLUE'],answers:[red,amber,green,blue],equations:[[0,0,red*2],[0,1,red+amber],[1,2,amber+green],[2,3,green+blue]]};
- },[seed,hard]);
+ const puzzle=useMemo(()=>generateTrafficLight(seed,hard?4:3),[seed,hard]);
  const [values,setValues]=useState<string[]>(()=>Array(hard?4:3).fill(''));const [tries,setTries]=useState(0);const [message,setMessage]=useState('Work out each colour from the equations. Different colours have different values.');
  function submit(){if(values.some(v=>v==='')||tries>=3)return;const entered=values.map(Number);const ok=entered.every((v,i)=>v===puzzle.answers[i])&&new Set(entered).size===entered.length;if(ok){setMessage('All signals are correct. The traffic system is solved.');onWin();}else{const n=tries+1;setTries(n);setMessage(n>=3?'The signals remain unsolved.':'At least one colour is wrong. Recheck each equation and remember that all values are different.');if(n>=3)onLose?.();}}
  const colour=(name:string)=>name==='RED'?'#e58b83':name==='AMBER'?'#e5b76b':name==='GREEN'?'#92b99a':'#8daed0';
- return <><p className="instruction">{hard?'Four different colours represent four different whole numbers from 1 to 9. Solve all four linked equations.':'Each colour is a different whole number from 1 to 9. Solve the equations and enter RED, AMBER and GREEN.'}</p><div className="logic-challenge-card">{puzzle.equations.map(([a,b,total],i)=><p key={i}><strong style={{color:colour(puzzle.names[a])}}>{puzzle.names[a]}</strong> + <strong style={{color:colour(puzzle.names[b])}}>{puzzle.names[b]}</strong> = <strong>{total}</strong></p>)}</div><div style={{display:'grid',gridTemplateColumns:`repeat(${puzzle.names.length},minmax(0,1fr))`,gap:8}}>{puzzle.names.map((name,i)=><label key={name} style={{display:'grid',gap:5,textAlign:'center',fontWeight:800,fontSize:12,color:colour(name)}}>{name}<input type="number" min="1" max="9" inputMode="numeric" value={values[i]} onChange={e=>setValues(v=>v.map((x,j)=>i===j?e.target.value:x))} aria-label={name}/></label>)}</div><button className="primary-button full" disabled={values.some(v=>v==='')||tries>=3} onClick={submit}>CHECK SIGNALS</button><p className="instruction" aria-live="polite">{message} · CHECKS {tries}/3</p></>;
+ return <><p className="instruction">{hard?'Four different colours represent four different whole numbers from 1 to 9. Equations mix adding, subtracting and multiplying; only one set of values fits them all.':'Each colour is a different whole number from 1 to 9. The equations mix adding, subtracting and multiplying; only one set of values fits them all.'}</p><div className="logic-challenge-card">{puzzle.equations.map((eq,i)=><p key={i}>{eq.terms.map((t,k)=><React.Fragment key={k}>{k>0&&` ${eq.op} `}<strong style={{color:colour(puzzle.names[t])}}>{puzzle.names[t]}</strong></React.Fragment>)} = <strong>{eq.total}</strong></p>)}</div><div style={{display:'grid',gridTemplateColumns:`repeat(${puzzle.names.length},minmax(0,1fr))`,gap:8}}>{puzzle.names.map((name,i)=><label key={name} style={{display:'grid',gap:5,textAlign:'center',fontWeight:800,fontSize:12,color:colour(name)}}>{name}<input type="number" min="1" max="9" inputMode="numeric" value={values[i]} onChange={e=>setValues(v=>v.map((x,j)=>i===j?e.target.value:x))} aria-label={name}/></label>)}</div><button className="primary-button full" disabled={values.some(v=>v==='')||tries>=3} onClick={submit}>CHECK SIGNALS</button><p className="instruction" aria-live="polite">{message} · CHECKS {tries}/3</p></>;
 }
 
 function WeightOfWordsGame({difficulty=8,onWin,onLose}:{difficulty?:number;onWin:()=>void;onLose?:()=>void}) {
@@ -574,7 +561,7 @@ export function NewCampaignGame({gameId,seed,difficulty=7,onWin,onLose}:Props) {
  if(gameId==='cooperative-puzzle')return <PentominoGame seed={seed} difficulty={difficulty} onWin={onWin}/>;
  if(gameId==='equation-pyramid')return <EquationPyramid seed={seed} onWin={onWin} onLose={onLose}/>;
  if(gameId==='magic-square-49')return <MagicSquare seed={seed} onWin={onWin} onLose={onLose}/>;
- if(gameId==='time-attack-sudoku')return <TimeAttackSudoku onWin={onWin} onLose={onLose}/>;
+ if(gameId==='time-attack-sudoku')return <TimeAttackSudoku seed={seed} onWin={onWin}/>;
  if(gameId==='halloween-monster')return <HalloweenMonsterGame onWin={onWin} onLose={onLose}/>;
  return null;
 }

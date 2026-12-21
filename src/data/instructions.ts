@@ -266,10 +266,10 @@ export const gameInstructions: Record<string, { objective: string; controls: str
   },
   'equation-traffic-light': {
     objective: 'Deduce the different whole-number values represented by the three or four traffic-light colours shown.',
-    controls: 'Use the displayed equations to solve every colour shown. The harder final-table version includes BLUE. Enter one digit for each colour, then press CHECK SIGNALS.',
+    controls: 'Use the displayed equations to solve every colour shown. The harder final-table version includes BLUE. Enter one number for each colour, then press CHECK SIGNALS.',
     sections: [
-      { heading: '1 · SOLVE THE EQUATIONS', steps: ['The same colour always represents the same number.', 'Every displayed colour value is a whole number from 1 to 9, and no two colours have the same value.', 'The first equation contains RED twice, so halve its total to find RED.'] },
-      { heading: '2 · FIND THE REMAINING COLOURS', steps: ['Substitute RED into the second equation to find AMBER.', 'Use the third equation to find GREEN.', 'In the harder final-table version, use the fourth equation to find BLUE.', 'Enter each colour value separately in its matching field.'] }
+      { heading: '1 · READ THE RULES', steps: ['The same colour always represents the same number.', 'Every colour is a whole number from 1 to 9, and no two colours share a value.', 'Equations add, subtract or multiply colours. Exactly one set of values satisfies all of them.'] },
+      { heading: '2 · COMBINE THE CLUES', steps: ['No equation gives a colour away on its own, so list the number pairs that fit a product or total.', 'Test those pairs against the other equations to rule options out.', 'Enter each colour value separately. You have three checks.'] }
     ],
     win: 'Submit the correct value for every colour shown.'
   },
@@ -375,13 +375,13 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     win: 'Select the only consistent truth-teller.'
   },
   'time-attack-sudoku': {
-    objective: 'Complete a 6 × 6 Sudoku by filling twelve missing cells while obeying row, column and 2 × 3 box rules.',
-    controls: 'Enter one digit from 1 to 6 in each blank cell, then press CHECK SUDOKU. The twelve answers are checked together.',
+    objective: 'Solve a fresh 6 × 6 Sudoku with very few clues before the timer runs out.',
+    controls: 'Tap an empty square, then a number from 1 to 6. ERASE clears a square. Clashing squares turn red. The puzzle completes itself when every square is correct.',
     sections: [
-      { heading: '1 · SUDOKU RULES', steps: ['Every row must contain 1, 2, 3, 4, 5 and 6 exactly once.', 'Every column must contain 1, 2, 3, 4, 5 and 6 exactly once.', 'Each 2 × 3 box (two rows high and three columns wide) must also contain 1–6 exactly once.'] },
-      { heading: '2 · FILL THE TWELVE BLANKS', steps: ['Use both the row and box rules to determine each missing digit.', 'There are twelve blank cells spread across the grid. Enter all twelve before checking.', 'You have three checks. An incorrect completed grid uses one check.'] }
+      { heading: '1 · SUDOKU RULES', steps: ['Every row, column and 2 × 3 box must contain 1, 2, 3, 4, 5 and 6 exactly once.', 'The puzzle is different every attempt and has exactly one solution.'] },
+      { heading: '2 · WORK FAST', steps: ['Look for a square where five of the six numbers are already blocked by its row, column or box.', 'Fix clashes as soon as they turn red. Only the timer can end the attempt.'] }
     ],
-    win: 'Fill all twelve cells correctly and submit the completed Sudoku.'
+    win: 'Fill the whole grid correctly before time runs out.'
   },
   'gauntlet-two': {
     objective: 'Clear three escalating arithmetic and number-theory stages in the second gauntlet.',

@@ -1,3 +1,4 @@
+import { generateTrafficLight, countSolutions as trafficSolutions } from '../../src/games/traffic-light';
 import { pentominoPuzzle, orientationCount, orientations, canPlace } from '../../src/games/pentomino';
 import {describe,expect,it} from 'vitest';
 import {fragmentsOfMemory} from '../../src/games/fragments-of-memory';
@@ -228,4 +229,8 @@ describe('Secret Number guess allowance',()=>{
   const state=secretNumber.generate(4243,{min:1,max:100,maxGuesses:10});
   expect(state.maxGuesses).toBe(10);
  });
+});
+
+describe('Equation Traffic Light',()=>{
+ it('always has exactly one solution and never gives a colour away outright',()=>{for(let seed=1;seed<=60;seed++)for(const n of [3,4] as const){const p=generateTrafficLight(seed*131,n);expect(trafficSolutions(n,p.equations)).toBe(1);expect(new Set(p.answers).size).toBe(n);expect(p.equations.every(e=>e.terms.length>=2)).toBe(true);}});
 });
