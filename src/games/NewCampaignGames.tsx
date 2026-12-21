@@ -400,42 +400,58 @@ function LayingGrassGame({seed,onWin}:{seed:number;onWin:()=>void}) {
 }
 
 function ColourBlockJamGame({onWin}:{onWin:()=>void;onLose?:()=>void}) {
- type Piece={id:string;name:string;colour:string;row:number;col:number;width:1|2|3;height:1|2|3;targetSide:'LEFT'|'RIGHT'|'TOP'|'BOTTOM'};
+ type Side='LEFT'|'RIGHT'|'TOP'|'BOTTOM';
+ type Piece={id:string;name:string;colour:string;row:number;col:number;shape:string[];targetSide:Side};
  const initial:Piece[]=[
-  {id:'red',name:'RED',colour:'#e05252',row:3,col:0,width:2,height:1,targetSide:'RIGHT'},
-  {id:'blue',name:'BLUE',colour:'#438bd4',row:0,col:1,width:3,height:1,targetSide:'RIGHT'},
-  {id:'yellow',name:'YELLOW',colour:'#e5bd35',row:2,col:2,width:1,height:2,targetSide:'TOP'},
-  {id:'green',name:'GREEN',colour:'#49a66c',row:0,col:0,width:1,height:3,targetSide:'BOTTOM'},
-  {id:'orange',name:'YELLOW',colour:'#e5bd35',row:2,col:3,width:1,height:2,targetSide:'TOP'},
-  {id:'cyan',name:'BLUE',colour:'#438bd4',row:4,col:3,width:2,height:1,targetSide:'RIGHT'},
-  {id:'pink',name:'GREEN',colour:'#49a66c',row:3,col:5,width:1,height:1,targetSide:'BOTTOM'},
-  {id:'teal',name:'RED',colour:'#e05252',row:4,col:1,width:2,height:1,targetSide:'LEFT'},
-  {id:'brown',name:'YELLOW',colour:'#e5bd35',row:5,col:0,width:3,height:1,targetSide:'RIGHT'},
-  {id:'purple',name:'GREEN',colour:'#49a66c',row:1,col:5,width:1,height:2,targetSide:'TOP'}
+  {id:'red-a',name:'RED',colour:'#e05252',row:0,col:1,shape:['##'],targetSide:'LEFT'},
+  {id:'blue-a',name:'BLUE',colour:'#438bd4',row:0,col:4,shape:['##'],targetSide:'RIGHT'},
+  {id:'yellow-a',name:'YELLOW',colour:'#e5bd35',row:1,col:2,shape:['##','#.'],targetSide:'TOP'},
+  {id:'green-a',name:'GREEN',colour:'#49a66c',row:4,col:2,shape:['##','.#'],targetSide:'BOTTOM'},
+  {id:'red-b',name:'RED',colour:'#e05252',row:2,col:0,shape:['#.','##'],targetSide:'LEFT'},
+  {id:'blue-b',name:'BLUE',colour:'#438bd4',row:2,col:5,shape:['#','#'],targetSide:'RIGHT'},
+  {id:'yellow-b',name:'YELLOW',colour:'#e5bd35',row:3,col:2,shape:['#'],targetSide:'TOP'},
+  {id:'green-b',name:'GREEN',colour:'#49a66c',row:3,col:3,shape:['##'],targetSide:'BOTTOM'},
+  {id:'red-c',name:'RED',colour:'#e05252',row:4,col:0,shape:['##'],targetSide:'LEFT'},
+  {id:'blue-c',name:'BLUE',colour:'#438bd4',row:4,col:4,shape:['##'],targetSide:'RIGHT'},
+  {id:'yellow-c',name:'YELLOW',colour:'#e5bd35',row:5,col:0,shape:['#'],targetSide:'TOP'},
+  {id:'green-c',name:'GREEN',colour:'#49a66c',row:5,col:1,shape:['#'],targetSide:'BOTTOM'},
+  {id:'red-d',name:'RED',colour:'#e05252',row:5,col:4,shape:['#'],targetSide:'LEFT'},
+  {id:'blue-d',name:'BLUE',colour:'#438bd4',row:5,col:5,shape:['#'],targetSide:'RIGHT'},
+  {id:'yellow-d',name:'YELLOW',colour:'#e5bd35',row:1,col:0,shape:['#'],targetSide:'TOP'},
+  {id:'green-d',name:'GREEN',colour:'#49a66c',row:1,col:5,shape:['#'],targetSide:'BOTTOM'},
+  {id:'red-e',name:'RED',colour:'#e05252',row:2,col:3,shape:['#'],targetSide:'LEFT'},
+  {id:'blue-e',name:'BLUE',colour:'#438bd4',row:2,col:4,shape:['#'],targetSide:'RIGHT'}
  ];
- const [pieces,setPieces]=useState<Piece[]>(initial);
- const [selected,setSelected]=useState('yellow');
- const [moves,setMoves]=useState(0);
- const [message,setMessage]=useState('Ten blocks in four colours crowd the grid. Each colour has one shared exit. Find the first clear route, then work out what it unlocks.');
- const [finished,setFinished]=useState(false);
- const boardRef=useRef<HTMLDivElement|null>(null);
- const drag=useRef<{id:string;pointer:number;x:number;y:number;row:number;col:number;lastRow:number;lastCol:number;axis:'x'|'y'|null}|null>(null);
- const cells=(p:Piece,row=p.row,col=p.col)=>Array.from({length:p.height},(_,y)=>Array.from({length:p.width},(_,x)=>(row+y)*6+col+x)).flat();
+ const size=6;
+ const shapeCells=(p:Piece,row=p.row,col=p.col)=>p.shape.flatMap((line,y)=>Array.from(line).flatMap((v,x)=>v==='#'?[{row:row+y,col:col+x}]:[]));
+ const cells=(p:Piece,row=p.row,col=p.col)=>shapeCells(p,row,col).map(c=>c.row*size+c.col);
  const occupied=(list:Piece[])=>new Set(list.flatMap(p=>cells(p)));
  const canMove=(p:Piece,dr:number,dc:number,list:Piece[])=>{
   if((dr!==0&&dc!==0)||(dr===0&&dc===0))return false;
   const row=p.row+dr,col=p.col+dc;
-  if(row<0||col<0||row+p.height>6||col+p.width>6)return false;
-  const own=new Set(cells(p));const taken=occupied(list);
-  return cells(p,row,col).every(cell=>!taken.has(cell)||own.has(cell));
+  const occupiedCells=occupied(list);const own=new Set(cells(p));
+  return shapeCells(p,row,col).every(c=>c.row>=0&&c.col>=0&&c.row<size&&c.col<size&&!occupiedCells.has(c.row*size+c.col)||shapeCells(p,row,col).every(c=>c.row>=0&&c.col>=0&&c.row<size&&c.col<size&&(!occupiedCells.has(c.row*size+c.col)||own.has(c.row*size+c.col))));
  };
- const colourExitSide=(colour:string):Piece['targetSide']=>colour==='#e05252'?'LEFT':colour==='#438bd4'?'RIGHT':colour==='#e5bd35'?'TOP':'BOTTOM';
- const exitSide=(p:Piece)=>{const side=colourExitSide(p.colour);return side==='LEFT'?p.col===0:side==='RIGHT'?p.col+p.width===6:side==='TOP'?p.row===0:p.row+p.height===6;};
+ const colourExitSide=(colour:string):Side=>colour==='#e05252'?'LEFT':colour==='#438bd4'?'RIGHT':colour==='#e5bd35'?'TOP':'BOTTOM';
+ const exitSide=(p:Piece)=>{
+  const side=colourExitSide(p.colour),cs=shapeCells(p);
+  if(side==='LEFT')return cs.some(c=>c.col===0)&&cs.filter(c=>c.col===0).every(c=>c.row>=2&&c.row<=3);
+  if(side==='RIGHT')return cs.some(c=>c.col===size-1)&&cs.filter(c=>c.col===size-1).every(c=>c.row>=2&&c.row<=3);
+  if(side==='TOP')return cs.some(c=>c.row===0)&&cs.filter(c=>c.row===0).every(c=>c.col>=2&&c.col<=3);
+  return cs.some(c=>c.row===size-1)&&cs.filter(c=>c.row===size-1).every(c=>c.col>=2&&c.col<=3);
+ };
+ const [pieces,setPieces]=useState<Piece[]>(initial);
+ const [selected,setSelected]=useState('yellow-a');
+ const [moves,setMoves]=useState(0);
+ const [message,setMessage]=useState('Eighteen blocks crowd the grid. Match each shape to one of the four small exits. Slide in either direction; some pieces are abstract shapes, not rectangles.');
+ const [finished,setFinished]=useState(false);
+ const boardRef=useRef<HTMLDivElement|null>(null);
+ const drag=useRef<{id:string;pointer:number;x:number;y:number;row:number;col:number;lastRow:number;lastCol:number;axis:'x'|'y'|null}|null>(null);
  const finishExit=(id:string)=>{
   const p=pieces.find(x=>x.id===id);if(!p||!exitSide(p))return;
   const next=pieces.filter(x=>x.id!==id);setPieces(next);setSelected(next[0]?.id||'');
-  if(!next.length){setFinished(true);setMessage('Every block has cleared its matching exit. Grid cleared!');onWin();}
-  else setMessage(p.name+' cleared the '+p.targetSide+' exit. '+next.length+' blocks remain.');
+  if(!next.length){setFinished(true);setMessage('Every block has cleared its matching small exit. Grid cleared!');onWin();}
+  else setMessage(p.name+' cleared its '+colourExitSide(p.colour).toLowerCase()+' exit. '+next.length+' blocks remain.');
  };
  const pointerDown=(e:React.PointerEvent<HTMLButtonElement>,p:Piece)=>{
   if(finished)return;e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);setSelected(p.id);
@@ -446,15 +462,12 @@ function ColourBlockJamGame({onWin}:{onWin:()=>void;onLose?:()=>void}) {
   const rect=boardRef.current?.getBoundingClientRect();if(!rect)return;
   const p=pieces.find(x=>x.id===d.id);if(!p)return;
   const dx=e.clientX-d.x,dy=e.clientY-d.y;
-  if(!d.axis&&Math.max(Math.abs(dx)/(rect.width/6),Math.abs(dy)/(rect.height/6))>=0.35)d.axis=Math.abs(dx)/(rect.width/6)>=Math.abs(dy)/(rect.height/6)?'x':'y';
+  if(!d.axis&&Math.max(Math.abs(dx)/(rect.width/size),Math.abs(dy)/(rect.height/size))>=0.35)d.axis=Math.abs(dx)/(rect.width/size)>=Math.abs(dy)/(rect.height/size)?'x':'y';
   if(!d.axis)return;
-  const unit=d.axis==='x'?rect.width/6:rect.height/6;
-  const raw=d.axis==='x'?dx:dy;
-  const wanted=Math.max(-6,Math.min(6,Math.round(raw/unit)));
-  const target=(d.axis==='x'?d.col:d.row)+wanted;
-  const currentPosition=d.axis==='x'?d.lastCol:d.lastRow;
-  const remaining=target-currentPosition;
-  let next=pieces,count=0,step=Math.sign(remaining);
+  const unit=d.axis==='x'?rect.width/size:rect.height/size,raw=d.axis==='x'?dx:dy;
+  const wanted=Math.max(-size,Math.min(size,Math.round(raw/unit)));
+  const target=(d.axis==='x'?d.col:d.row)+wanted,currentPosition=d.axis==='x'?d.lastCol:d.lastRow;
+  const remaining=target-currentPosition;let next=pieces,count=0,step=Math.sign(remaining);
   while(count<Math.abs(remaining)){
    const current=next.find(x=>x.id===d.id)!;
    if(!canMove(current,d.axis==='y'?step:0,d.axis==='x'?step:0,next))break;
@@ -465,29 +478,33 @@ function ColourBlockJamGame({onWin}:{onWin:()=>void;onLose?:()=>void}) {
  };
  const pointerUp=(e:React.PointerEvent<HTMLButtonElement>)=>{
   const d=drag.current;if(!d||d.pointer!==e.pointerId)return;
-  const id=d.id;const start=d.row,finish=d.lastRow,from=d.col,to=d.lastCol;
-  drag.current=null;
-  const distance=Math.abs(finish-start)+Math.abs(to-from);if(distance){setMoves(n=>n+distance);setMessage('Block slid '+distance+' square'+(distance===1?'':'s')+'.');}
+  const id=d.id,start=d.row,finish=d.lastRow,from=d.col,to=d.lastCol;drag.current=null;
+  const distance=Math.abs(finish-start)+Math.abs(to-from);
+  if(distance){setMoves(n=>n+distance);setMessage('Shape slid '+distance+' square'+(distance===1?'':'s')+'.');}
   const p=pieces.find(x=>x.id===id);if(distance>0&&p&&exitSide(p))finishExit(id);
  };
- const reset=()=>{setPieces(initial);setSelected('yellow');setMoves(0);setFinished(false);setMessage('Puzzle reset. Ten blocks in four colours now crowd the grid. Each colour has one shared exit. Find the first clear route, then work out what it unlocks.');};
+ const reset=()=>{setPieces(initial);setSelected('yellow-a');setMoves(0);setFinished(false);setMessage('Puzzle reset. Eighteen pieces, four small exits. Find a route for every matching shape.');};
  const selectedPiece=pieces.find(p=>p.id===selected);
- const exits=[{id:'red-exit',colour:'#e05252',side:'LEFT',pos:{left:0,top:0,height:'100%',width:5}},{id:'blue-exit',colour:'#438bd4',side:'RIGHT',pos:{right:0,top:0,height:'100%',width:5}},{id:'yellow-exit',colour:'#e5bd35',side:'TOP',pos:{top:0,left:0,width:'100%',height:5}},{id:'green-exit',colour:'#49a66c',side:'BOTTOM',pos:{bottom:0,left:0,width:'100%',height:5}}];
+ const exits=[
+  {id:'red-exit',colour:'#e05252',side:'LEFT',style:{left:0,top:'33.333%',height:'33.333%',width:'3px'}},
+  {id:'blue-exit',colour:'#438bd4',side:'RIGHT',style:{right:0,top:'33.333%',height:'33.333%',width:'3px'}},
+  {id:'yellow-exit',colour:'#e5bd35',side:'TOP',style:{top:0,left:'33.333%',width:'33.333%',height:'3px'}},
+  {id:'green-exit',colour:'#49a66c',side:'BOTTOM',style:{bottom:0,left:'33.333%',width:'33.333%',height:'3px'}}
+ ];
  return <>
-  <p className="instruction"><strong>MISSION:</strong> Slide all ten blocks out through the four colour exits — exactly one exit for each colour. Blocks sharing a colour use the same exit. Red exits left, blue right, yellow top and green bottom. Every block can slide horizontally or vertically when there is space. Drag it smoothly; it stops automatically when another block or the edge blocks its path. No rotating, jumping or pushing.</p>
+  <p className="instruction"><strong>MISSION:</strong> Slide all eighteen blocks through the matching colour exit. There are only four exits — one per colour — and each opening is exactly two squares wide. Shapes can slide horizontally or vertically when space allows, but cannot rotate, jump or push. Some blocks are abstract shapes made from connected squares.</p>
   <div className="cbj-status"><span><b>{pieces.length}</b> BLOCKS LEFT</span><span><b>{moves}</b> MOVES</span><span>{selectedPiece?<><i style={{background:selectedPiece.colour}}/>{selectedPiece.name} SELECTED</>:'SELECT A BLOCK'}</span></div>
-  <div className="cbj-board-wrap">
-   <div ref={boardRef} className="cbj-board" role="group" aria-label="Six by six sliding block puzzle">
-    {Array.from({length:36},(_,i)=><div key={i} className="cbj-cell" aria-hidden="true"/>)}
-    {exits.map(exit=><div key={exit.id} className="cbj-exit" style={{...exit.pos,background:exit.colour}} aria-label={exit.side+' exit'}/>)}
-    {pieces.map(p=><button key={p.id} type="button" className={'cbj-piece '+(selected===p.id?'is-selected':'')} style={{left:(p.col/6*100)+'%',top:(p.row/6*100)+'%',width:(p.width/6*100)+'%',height:(p.height/6*100)+'%',background:p.colour,touchAction:'none'}} onPointerDown={e=>pointerDown(e,p)} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={()=>{drag.current=null;}} aria-label={p.name+' block, '+p.width+' by '+p.height+' cells, row '+(p.row+1)+', column '+String.fromCharCode(65+p.col)} aria-pressed={selected===p.id}><span>{p.name}</span></button>)}
-   </div>
-  </div>
+  <div className="cbj-board-wrap"><div ref={boardRef} className="cbj-board" role="group" aria-label="Six by six sliding shape puzzle">
+   {Array.from({length:36},(_,i)=><div key={i} className="cbj-cell" aria-hidden="true"/>)}
+   {exits.map(exit=><div key={exit.id} className="cbj-exit" style={{...exit.style,background:exit.colour}} aria-label={exit.side+' exit'}/>)}
+   {pieces.map(p=><button key={p.id} type="button" className={'cbj-piece '+(selected===p.id?'is-selected':'')} style={{left:(p.col/size*100)+'%',top:(p.row/size*100)+'%',width:(p.shape[0].length/size*100)+'%',height:(p.shape.length/size*100)+'%',gridTemplateColumns:'repeat('+p.shape[0].length+',1fr)',gridTemplateRows:'repeat('+p.shape.length+',1fr)',display:'grid',touchAction:'none'}} onPointerDown={e=>pointerDown(e,p)} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={()=>{drag.current=null;}} aria-label={p.name+' abstract block, '+p.shape.join('/')+' shape, row '+(p.row+1)+', column '+String.fromCharCode(65+p.col)} aria-pressed={selected===p.id}>{p.shape.flatMap((line,y)=>Array.from(line).map((v,x)=><span key={y+'-'+x} className={v==='#'?'cbj-shape-cell':'cbj-shape-empty'} style={{gridColumn:x+1,gridRow:y+1,background:v==='#'?p.colour:'transparent'}}/>))}<b className="cbj-piece-label">{p.name}</b></button>)}
+  </div></div>
   <p className="cbj-help" aria-live="polite">{message}</p>
-  <div className="cbj-controls"><span>DRAG HORIZONTALLY OR VERTICALLY</span><button type="button" className="subtle-button" onClick={reset} disabled={moves===0&&pieces.length===initial.length}>RESET</button></div>
-  <p className="instruction">Look for the first matching exit that is clear. Every block you remove changes the routes available to the others.</p>
+  <div className="cbj-controls"><span>DRAG HORIZONTALLY OR VERTICALLY · NO ROTATION</span><button type="button" className="subtle-button" onClick={reset} disabled={moves===0&&pieces.length===initial.length}>RESET</button></div>
+  <p className="instruction">The exits are narrow on purpose. Clear a route, reposition the other shapes, and think about which colour should leave first.</p>
  </>;
 }
+
 function CursedGridGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
  const cells=[2,9,4,5,6,3,8,1,7];const cursed=[0,4,8];
  const [selected,setSelected]=useState<number[]>([]);const [tries,setTries]=useState(0);
