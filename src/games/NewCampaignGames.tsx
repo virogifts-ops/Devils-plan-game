@@ -420,6 +420,7 @@ function ColourBlockJamGame({onWin}:{onWin:()=>void;onLose?:()=>void}) {
   if(row<0||col<0||row>=6||col>=6)return false;
   if(p.orientation==='h'&&col+1>=6)return false;
   if(p.orientation==='v'&&row+1>=6)return false;
+  if(p.orientation==='v'&&row+1>=6)return false;
   const own=new Set(cells(p));
   const taken=occupied(list);
   return cells(p,row,col).every(cell=>!taken.has(cell)||own.has(cell));
