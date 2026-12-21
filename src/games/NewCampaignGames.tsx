@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { PentominoGame } from './pentomino/PentominoGame';
 
 type Props = { gameId: string; seed: number; difficulty?: number; onWin: () => void; onLose?: () => void };
@@ -225,18 +225,23 @@ function LayingGrassGame({seed,onWin}:{seed:number;onWin:()=>void}) {
  const {pieces,size}=puzzle,total=size*size;
  const [selected,setSelected]=useState<number|null>(null);
  const [turns,setTurns]=useState<Record<number,number>>({});
+ const [flipped,setFlipped]=useState<Record<number,boolean>>({});
+ const dragRef=useRef(false);
+ const suppressClickRef=useRef(false);
  const [placements,setPlacements]=useState<GrassPlacement[]>([]);
  const [message,setMessage]=useState(`Fit all ${pieces.length} abstract shapes into the square. Rotate pieces to make them fit.`);
  const [history,setHistory]=useState<GrassPlacement[][]>([]);
  const occupied=new Map<number,number>();
  placements.forEach(p=>p.cells.forEach(cell=>occupied.set(cell,p.id)));
  const chosen=pieces.find(p=>p.id===selected);
- const orientation=chosen?grassRotate(chosen.cells,turns[chosen.id]??0):[];
+ const orientation=chosen?grassNormalise(grassRotate(chosen.cells,turns[chosen.id]??0).map(([r,col])=>[r,flipped[chosen.id]?-col:col] as GrassCell)):[];
+ function selectPiece(id:number,drag=false) {setSelected(id);if(drag)dragRef.current=true;setMessage('Shape '+id+' selected. Drag it onto the grid or tap a square to place it.');}
  function rotate(dir:number) {
   if(selected===null)return;
   setTurns(v=>({...v,[selected]:((v[selected]??0)+dir+4)%4}));
   setMessage(`Shape ${selected} rotated. Tap a square for its highlighted corner.`);
  }
+ function flip() {if(selected===null)return;setFlipped(v=>({...v,[selected]:!v[selected]}));setMessage('Shape '+selected+' flipped.');}
  function place(anchor:number) {
   if(selected===null){const owner=occupied.get(anchor);if(owner!==undefined){setHistory(h=>[...h,placements]);setPlacements(v=>v.filter(p=>p.id!==owner));setSelected(owner);setMessage(`Shape ${owner} picked up. Rotate it or place it somewhere else.`);}else setMessage('Select one of the shapes first.');return;}
   const ar=Math.floor(anchor/size),ac=anchor%size;
@@ -257,16 +262,18 @@ function LayingGrassGame({seed,onWin}:{seed:number;onWin:()=>void}) {
  return <>
   <p className="instruction">Fit all {pieces.length} different abstract shapes into the {size} × {size} square. Every shape is made from joined squares. Rotate each piece left or right and slot all of them together — no gaps, overlaps or squares outside the grid. The shapes are newly generated for each game.</p>
   <div style={{display:'grid',gridTemplateColumns:`repeat(${size},minmax(0,1fr))`,gap:3,width:'min(100%,390px)',margin:'14px auto'}}>
-   {Array.from({length:total},(_,cell)=>{const owner=occupied.get(cell);return <button key={cell} onClick={()=>place(cell)} aria-label={owner!==undefined?`Square occupied by shape ${owner}`:`Row ${Math.floor(cell/size)+1}, column ${cell%size+1}`} style={{aspectRatio:'1',minWidth:0,padding:0,borderRadius:4,border:'1px solid #718b77',background:owner!==undefined?'#789d75':'#263d31',color:'#fff',fontSize:10,fontWeight:800}}>{owner!==undefined?owner:''}</button>;})}
+   {Array.from({length:total},(_,cell)=>{const owner=occupied.get(cell);return <button key={cell} onPointerUp={()=>{if(dragRef.current){dragRef.current=false;suppressClickRef.current=true;place(cell);}}} onClick={()=>{if(suppressClickRef.current){suppressClickRef.current=false;return;}place(cell);}} aria-label={owner!==undefined?`Square occupied by shape ${owner}`:`Row ${Math.floor(cell/size)+1}, column ${cell%size+1}`} style={{aspectRatio:'1',minWidth:0,padding:0,borderRadius:4,border:'1px solid #718b77',background:owner!==undefined?'#789d75':'#263d31',color:'#fff',fontSize:10,fontWeight:800}}>{owner!==undefined?owner:''}</button>;})}
   </div>
   <div style={{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:8,maxWidth:420,margin:'14px auto'}}>
-   {pieces.map(p=>{const placed=placements.some(x=>x.id===p.id);const active=selected===p.id;return <button key={p.id} disabled={placed} onClick={()=>{setSelected(p.id);setMessage(`Shape ${p.id} selected. The marked corner is the placement anchor.`);}} style={{minWidth:0,minHeight:72,padding:7,borderRadius:8,border:active?'2px solid #e5c67e':'1px solid #758b7b',background:placed?'#202a24':active?'#526c50':'#30483b',color:'#fff',opacity:placed ? .35 : 1,display:'grid',gap:6,justifyItems:'center',alignContent:'center'}}><small style={{fontWeight:800}}>{placed?'PLACED':`SHAPE ${p.id}`}</small>{preview(p.cells)}</button>;})}
+   {pieces.map(p=>{const placed=placements.some(x=>x.id===p.id);const active=selected===p.id;return <button key={p.id} disabled={placed} onPointerDown={()=>selectPiece(p.id,true)} onClick={()=>selectPiece(p.id)} style={{touchAction:'none',minWidth:0,minHeight:72,padding:7,borderRadius:8,border:active?'2px solid #e5c67e':'1px solid #758b7b',background:placed?'#202a24':active?'#526c50':'#30483b',color:'#fff',opacity:placed ? .35 : 1,display:'grid',gap:6,justifyItems:'center',alignContent:'center'}}><small style={{fontWeight:800}}>{placed?'PLACED':`SHAPE ${p.id}`}</small>{preview(p.cells)}</button>;})}
   </div>
   <div style={{display:'flex',gap:7,justifyContent:'center',flexWrap:'wrap',margin:'10px 0'}}>
    <button className="subtle-button" disabled={selected===null} onClick={()=>rotate(-1)}>↶ ROTATE LEFT</button>
    <button className="subtle-button" disabled={selected===null} onClick={()=>rotate(1)}>↷ ROTATE RIGHT</button>
+   <button className="subtle-button" disabled={selected===null} onClick={flip}>FLIP</button>
    <button className="subtle-button" disabled={!history.length} onClick={undo}>UNDO</button>
    <button className="subtle-button" disabled={selected===null} onClick={()=>setSelected(null)}>CANCEL</button>
+   <button className="subtle-button" disabled={!placements.length} onClick={()=>{setPlacements([]);setHistory([]);setSelected(null);setMessage("Board cleared. Start again with any shape.");}}>RESET BOARD</button>
   </div>
   <p className="instruction">SHAPES PLACED {placements.length}/{pieces.length} · SQUARES FILLED {placements.length*size}/{total}</p>
   <p className="instruction" aria-live="polite">{message}</p>
