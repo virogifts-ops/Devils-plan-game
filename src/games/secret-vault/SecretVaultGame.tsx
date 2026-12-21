@@ -1,12 +1,7 @@
 import * as React from 'react';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 
 type Props = { onWin: () => void; onLose?: () => void };
-type Point = { id: number; floor: number; x: number; y: number; label: string };
-const NODES: Point[] = Array.from({length:27},(_,id)=>({
-  id, floor:Math.floor(id/9), x:id%3, y:Math.floor((id%9)/3),
-  label:String.fromCharCode(65+(id%9))
-}));
 const LINKS: [number,number][] = [
   [0,1],[1,2],[2,5],[5,4],[4,7],[7,6],[7,8],[6,3],[3,0],[3,4],
   [8,17],
@@ -35,10 +30,8 @@ export function SecretVaultGame({onWin,onLose}:Props) {
   const [tilt,setTilt] = useState(9);
   const [message,setMessage] = useState('You are in the entrance chamber. Find both access sigils, then reach the security relay.');
   const [finished,setFinished] = useState(false);
-  const [showMap,setShowMap] = useState(true);
   const neighbours = ADJ.get(room)||[];
   const floorNames = ['THE ENTRY WING','THE SECURITY WING','THE INNER SANCTUM'];
-  const reached = useMemo(()=>new Set([0,...keys, ...(relay?[11]:[]), ...(finished?[26]:[])]),[keys,relay,finished]);
   function moveTo(next:number) {
     if(finished || !neighbours.includes(next)) return;
     if(next===11 && keys.length<2) {
@@ -113,7 +106,7 @@ export function SecretVaultGame({onWin,onLose}:Props) {
       .sv-room .sv-symbol{font-size:clamp(15px,4vw,21px);line-height:1.1}
       .sv-room small{font-size:7px;line-height:1.1;letter-spacing:.3px;opacity:.9}
       .sv-room.current small{color:#302515}
-      .sv-floor-bridge{display:flex;justify-content:center;align-items:center;gap:9px;margin:-5px 0;color:#d8bb78;font:9px 'DM Mono';letter-spacing:1px}
+      .sv-floor-bridge{display:flex;justify-content:center;align-items:center;gap:9px;margin:10px 0 1px;color:#d8bb78;font:9px 'DM Mono';letter-spacing:1px}
       .sv-floor-bridge i{display:block;width:1px;height:15px;background:linear-gradient(#8b7548,#d7bd7d);box-shadow:0 0 8px #e5c77a}
       .sv-controls{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:12px 0}
       .sv-controls button{min-height:38px;padding:8px 12px;border:1px solid #756343;border-radius:7px;background:#24271f;color:#e9d5a5;font:700 9px 'DM Mono';letter-spacing:.7px}
@@ -159,6 +152,7 @@ export function SecretVaultGame({onWin,onLose}:Props) {
               </button>;
             })}
           </div>
+          {floor<2&&<div className="sv-floor-bridge"><i/>{floor===0?'LIFT SHAFT · LEVEL 1 I ↕ LEVEL 2 I':'LIFT SHAFT · LEVEL 2 C ↕ LEVEL 3 C'}<i/></div>}
         </section>)}
       </div>
     </div>
