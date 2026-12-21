@@ -400,15 +400,61 @@ function LayingGrassGame({seed,onWin}:{seed:number;onWin:()=>void}) {
 }
 
 function HallOfMirrorsGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
+ const [placement,setPlacement]=useState('');
  const [tries,setTries]=useState(0);
- const [message,setMessage]=useState('The beam has turned upwards at D3. Place the second mirror on the top edge to send it left.');
- const path=new Set([10,11,12,13,18,23,22,21,20]);
- function choose(col:number){
-  if(tries>=3)return;
-  if(col===3){setMessage('Correct. The backslash mirror at D5 turns the upward beam left across the top row.');onWin();return;}
-  const next=tries+1;setTries(next);setMessage(next>=3?'The beam escaped before you found the mirror position.':'That mirror sends the beam in the wrong direction. Trace the incoming ray from D3 and try again.');if(next>=3)onLose?.();
+ const [message,setMessage]=useState('Select the square where the second mirror should go, then test the beam.');
+ const [finished,setFinished]=useState(false);
+ const columns=['A','B','C','D','E'];
+ const rows=[5,4,3,2,1];
+ function testBeam(){
+  if(!placement||finished)return;
+  const next=tries+1;
+  setTries(next);
+  if(placement==='D5'){
+   setFinished(true);
+   setMessage('Success! The beam reaches the mirror at D5, turns left across row 5 and exits through A5.');
+   onWin();
+   return;
+  }
+  let outcome='The beam never reaches your mirror. It continues up column D and leaves through the top edge.';
+  if(placement==='D4')outcome='The beam reaches your mirror at D4, turns left and exits on row 4 — not at the marked exit.';
+  else if(placement==='D5')outcome='The beam reaches the exit.';
+  else if(['A5','B5','C5'].includes(placement))outcome='The beam passes through row 5 only if it has already turned left. Your mirror is not on the beam’s route.';
+  setMessage(next>=3?`That placement is incorrect. ${outcome} No attempts remain.`:`Not quite. ${outcome} Choose a new square and try again.`);
+  if(next>=3){setFinished(true);onLose?.();}
  }
- return <><p className="instruction">A laser enters from the left along row 3 and reaches a slash mirror at D3, which turns it upwards. Choose the top-edge square for a backslash mirror so the beam turns left and exits the board. You have three placements.</p><div style={{display:'grid',gridTemplateColumns:'repeat(5,minmax(0,1fr))',gap:4,width:'min(100%,350px)',margin:'18px auto'}}>{Array.from({length:25},(_,i)=>{const row=4-Math.floor(i/5),col=i%5,index=row*5+col,isPath=path.has(index),isFirstMirror=index===13,isExit=index===20;return <button key={i} onClick={()=>row===4&&choose(col)} disabled={row!==4||tries>=3} aria-label={`Row ${row+1}, column ${col+1}`} style={{aspectRatio:'1',minWidth:0,borderRadius:5,border:row===4?'2px solid #d2b777':'1px solid #64766b',background:isFirstMirror?'#c6aa69':isPath?'#6d8e75':'#293b32',color:'#fff',fontWeight:800,fontSize:13}}>{isFirstMirror?'/':isExit?'EXIT':row===4?'PLACE':isPath?'✦':''}</button>;})}</div><p className="instruction">BEAM ROUTE: A3 → B3 → C3 → D3 ↗ D4 → D5. The second mirror must redirect the beam left along row 5.</p><p className="instruction" aria-live="polite">{message} · PLACEMENTS {tries}/3</p></>;
+ return <>
+  <p className="instruction"><strong>MISSION:</strong> Redirect the laser so it leaves through the EXIT at A5. The laser enters from the left at A3 and travels horizontally to the fixed mirror at D3.</p>
+  <div style={{display:'flex',flexWrap:'wrap',gap:8,justifyContent:'center',margin:'10px auto',maxWidth:440}}>
+   <span style={{padding:'6px 9px',borderRadius:6,background:'#263b30',color:'#fff',fontSize:12}}>ENTRY: A3 →</span>
+   <span style={{padding:'6px 9px',borderRadius:6,background:'#263b30',color:'#fff',fontSize:12}}>EXIT: ← A5</span>
+  </div>
+  <div style={{maxWidth:390,width:'100%',margin:'12px auto',display:'grid',gridTemplateColumns:'26px repeat(5,minmax(0,1fr))',gap:4,alignItems:'center'}}>
+   <div/>
+   {columns.map(col=><div key={col} style={{textAlign:'center',fontWeight:900,color:'#e8d7a7',fontSize:13}}>{col}</div>)}
+   {rows.map(row=><React.Fragment key={row}>
+    <div style={{textAlign:'center',fontWeight:900,color:'#e8d7a7',fontSize:13}}>{row}</div>
+    {columns.map((col,ci)=>{
+     const coord=col+row,fixed=coord==='D3',chosen=placement===coord,isEntry=coord==='A3',isExit=coord==='A5';
+     return <button key={coord} type="button" onClick={()=>!fixed&&!finished&&setPlacement(coord)} disabled={fixed||finished} aria-label={fixed?'Fixed slash mirror at D3':`Choose square ${coord}`} aria-pressed={chosen} style={{aspectRatio:'1',minWidth:0,borderRadius:5,border:chosen?'3px solid #f3d27c':fixed?'2px solid #e0bd70':'1px solid #71877a',background:chosen?'#9a7c3d':fixed?'#b89a5b':isExit?'#405d49':(row+ci)%2?'#34483d':'#26382f',color:'#fff',fontWeight:900,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:2,cursor:fixed||finished?'default':'pointer',padding:2}}>
+      <span style={{fontSize:chosen||fixed?23:12,lineHeight:1.1}}>{fixed?'/':chosen?'\\':''}</span>
+      <span style={{fontSize:9,opacity:.9}}>{fixed?'FIXED':chosen?'YOUR MIRROR':isEntry?'ENTRY':isExit?'EXIT':coord}</span>
+     </button>;
+    })}
+   </React.Fragment>)}
+  </div>
+  <div style={{maxWidth:440,margin:'12px auto',padding:12,borderRadius:8,background:'#202d27',border:'1px solid #617568',color:'#fff'}}>
+   <strong style={{display:'block',marginBottom:7}}>MIRROR RULES</strong>
+   <p style={{margin:'4px 0',fontSize:13}}><strong>/</strong> Slash mirror: a beam travelling RIGHT turns UP.</p>
+   <p style={{margin:'4px 0',fontSize:13}}><strong>\\</strong> Backslash mirror: a beam travelling UP turns LEFT.</p>
+   <p style={{margin:'8px 0 0',fontSize:13}}>The beam travels in a straight line until it hits a mirror. It turns 90° and continues. You may place one backslash mirror on any empty square. The fixed mirror at D3 cannot be moved.</p>
+  </div>
+  <p className="instruction" aria-live="polite">{message} · ATTEMPTS {tries}/3</p>
+  <div style={{maxWidth:390,margin:'10px auto',display:'grid',gap:8}}>
+   <p className="instruction" style={{textAlign:'center'}}>SELECTED SQUARE: <strong>{placement||'NONE — TAP A SQUARE'}</strong></p>
+   <button className="primary-button full" disabled={!placement||finished} onClick={testBeam}>TEST BEAM</button>
+  </div>
+ </>;
 }
 
 function CursedGridGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
