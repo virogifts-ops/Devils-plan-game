@@ -468,7 +468,7 @@ function ColourBlockJamGame({onWin}:{onWin:()=>void;onLose?:()=>void}) {
   const id=d.id;const start=d.row,finish=d.lastRow,from=d.col,to=d.lastCol;
   drag.current=null;
   const distance=Math.abs(finish-start)+Math.abs(to-from);if(distance){setMoves(n=>n+distance);setMessage('Block slid '+distance+' square'+(distance===1?'':'s')+'.');}
-  const p=pieces.find(x=>x.id===id);if(p&&exitSide(p))finishExit(id);
+  const p=pieces.find(x=>x.id===id);if(distance>0&&p&&exitSide(p))finishExit(id);
  };
  const reset=()=>{setPieces(initial);setSelected('yellow');setMoves(0);setFinished(false);setMessage('Puzzle reset. Ten blocks in four colours now crowd the grid. Each colour has one shared exit. Find the first clear route, then work out what it unlocks.');};
  const selectedPiece=pieces.find(p=>p.id===selected);
