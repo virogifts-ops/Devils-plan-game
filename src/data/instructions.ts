@@ -134,11 +134,11 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     win: 'Visit all 25 squares exactly once.'
   },
   'count-the-cubes': {
-    objective: 'Count every individual cube in the displayed stack structure.',
-    controls: 'Inspect each column, enter the total number of cubes and press SUBMIT. You have three attempts.',
+    objective: 'Count every individual cube across a dense field of vertical stacks.',
+    controls: 'Inspect all stacks, add their heights and enter the grand total. You have one attempt.',
     sections: [
-      { heading: '1 · COUNT EACH COLUMN', steps: ['Each column is a vertical stack of cubes.', 'Count every cube in a stack, not just the top cube.', 'Add the heights of all columns to get the total number of cubes.'] },
-      { heading: '2 · SUBMIT THE TOTAL', steps: ['Enter one whole-number total.', 'You have three attempts. Check every column before submitting.'] }
+      { heading: '1 · COUNT THE FIELD', steps: ['The board contains a 5 × 5 field of separate stacks.', 'Each stack contains between two and eight cubes. The stacks are deliberately varied.', 'Count each stack from bottom to top, keep a running subtotal and make sure you have included all 25 stacks.'] },
+      { heading: '2 · SUBMIT THE TOTAL', steps: ['Enter one whole-number total.', 'You have one attempt, so check your running total before submitting.'] }
     ],
     win: 'Submit the exact total number of cubes.'
   },
