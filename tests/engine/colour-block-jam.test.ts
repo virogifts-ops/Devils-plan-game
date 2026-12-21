@@ -6,7 +6,7 @@ describe('Colour Block Jam engine',()=>{
   expect(COLOUR_BLOCK_INITIAL_PIECES).toHaveLength(23);
   expect(validateColourBlockLayout(COLOUR_BLOCK_INITIAL_PIECES)).toEqual([]);
   const occupied=COLOUR_BLOCK_INITIAL_PIECES.reduce((total,p)=>total+p.shape.join('').replace(/[^#]/g,'').length,0);
-  expect(occupied).toBeGreaterThanOrEqual(38);
+  expect(occupied).toBeGreaterThanOrEqual(39);
  });
  it('uses a three-cell green exit while the other exits remain two cells wide',()=>{
   expect(getColourBlockExit('BOTTOM')).toEqual({start:2,end:4});
