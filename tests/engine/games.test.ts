@@ -1,3 +1,4 @@
+import { generateCursedGrid, countConsistent, generateZombies, simulateZombies } from '../../src/games/cursed-grid';
 import { generateTrafficLight, countSolutions as trafficSolutions } from '../../src/games/traffic-light';
 import { pentominoPuzzle, orientationCount, orientations, canPlace } from '../../src/games/pentomino';
 import {describe,expect,it} from 'vitest';
@@ -233,4 +234,9 @@ describe('Secret Number guess allowance',()=>{
 
 describe('Equation Traffic Light',()=>{
  it('always has exactly one solution and never gives a colour away outright',()=>{for(let seed=1;seed<=60;seed++)for(const n of [3,4] as const){const p=generateTrafficLight(seed*131,n);expect(trafficSolutions(n,p.equations)).toBe(1);expect(new Set(p.answers).size).toBe(n);expect(p.equations.every(e=>e.terms.length>=2)).toBe(true);}});
+});
+
+describe('Cursed Grid and Zombie Virus',()=>{
+ it('cursed grids have exactly one consistent answer, one cell per row and column',()=>{for(let seed=1;seed<=30;seed++)for(const n of [4,5] as const){const p=generateCursedGrid(seed*97,n);expect(countConsistent(p.size,p.cells,p.safeRows,p.safeCols)).toBe(1);expect(new Set(p.cursed.map(i=>i%p.size)).size).toBe(p.size);expect(new Set(p.cursed.map(i=>Math.floor(i/p.size))).size).toBe(p.size);}});
+ it('zombie rounds are positive, deterministic and vary by seed',()=>{const a=generateZombies(5),b=generateZombies(5);expect(a.expected).toEqual(b.expected);expect(a.expected).toEqual(simulateZombies(a.rules));expect(a.expected.every(v=>v>0)).toBe(true);expect(new Set(Array.from({length:20},(_,i)=>generateZombies(i).expected.join())).size).toBeGreaterThan(5);});
 });

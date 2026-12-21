@@ -2,6 +2,7 @@ import * as React from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { PentominoGame } from './pentomino/PentominoGame';
 import { generateTrafficLight } from './traffic-light';
+import { generateCursedGrid, generateZombies } from './cursed-grid';
 import { miniSudoku, conflicts as sudokuConflicts, SUDOKU_SIZE } from './mini-sudoku';
 import { COLOUR_BLOCK_INITIAL_PIECES, slideColourBlockPiece, type ColourBlockPiece, type ColourBlockSide } from './colour-block-jam/engine';
 
@@ -521,12 +522,18 @@ function ColourBlockJamGame({seed,onWin}:{seed:number;onWin:()=>void;onLose?:()=
   <p className="instruction">A piece only leaves when it reaches its matching exit while moving outwards. Green has a three-square opening; red, blue and yellow have two-square openings. Moving along the edge or into the wrong exit will not remove it.</p>
  </>;
 }
-function CursedGridGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
- const cells=[2,9,4,5,6,3,8,1,7];const cursed=[0,4,8];
+function CursedGridGame({seed,difficulty=8,onWin,onLose}:{seed:number;difficulty?:number;onWin:()=>void;onLose?:()=>void}) {
+ const puzzle=useMemo(()=>generateCursedGrid(seed,difficulty>=9?5:4),[seed,difficulty]);
+ const n=puzzle.size;
  const [selected,setSelected]=useState<number[]>([]);const [tries,setTries]=useState(0);
- const [message,setMessage]=useState('Use the safe row and column totals to identify the three cursed cells. Select exactly three.');
- function submit(){if(selected.length!==3||tries>=3)return;if(cursed.every(i=>selected.includes(i))){setMessage('Correct. Each cursed value is at the intersection of its matching row and column clue.');onWin();return;}const next=tries+1;setTries(next);setSelected([]);setMessage(next>=3?'Three checks used. The cursed cells remain unidentified.':'Not quite. Compare the missing value in each row with the matching column clue, then try again.');if(next>=3)onLose?.();}
- return <><p className="instruction">Exactly one cell in each row and column is cursed. Safe row totals: A=13, B=8, C=9. Safe column totals: 1=13, 2=10, 3=7. Select the three cursed cells.</p><div style={{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:6,width:'min(100%,300px)',margin:'18px auto'}}>{cells.map((value,i)=><button key={i} onClick={()=>setSelected(v=>v.includes(i)?v.filter(x=>x!==i):v.length<3?[...v,i]:v)} aria-pressed={selected.includes(i)} style={{aspectRatio:'1',borderRadius:8,border:selected.includes(i)?'3px solid #e0c98f':'1px solid #829184',background:selected.includes(i)?'#657e69':'#293a32',color:'#fff',fontSize:26,fontWeight:800,display:'grid',placeItems:'center'}}><small style={{fontSize:11,opacity:.8}}>{String.fromCharCode(65+Math.floor(i/3))}{i%3+1}</small>{value}</button>)}</div><p className="instruction">SELECTED {selected.length}/3 · ROW SAFE TOTALS 13 / 8 / 9 · COLUMN SAFE TOTALS 13 / 10 / 7</p><button className="primary-button full" disabled={selected.length!==3||tries>=3} onClick={submit}>CHECK CURSED CELLS</button><p className="instruction" aria-live="polite">{message} · CHECKS {tries}/3</p></>;
+ const [message,setMessage]=useState(`Exactly one cell in each row and column is cursed. Select the ${n} cursed cells.`);
+ function submit(){if(selected.length!==n||tries>=3)return;if(puzzle.cursed.every(i=>selected.includes(i))){setMessage('Correct. Every cursed value matches both its row and column clue.');onWin();return;}const next=tries+1;setTries(next);setSelected([]);setMessage(next>=3?'Three checks used. The cursed cells remain unidentified.':'Not quite. A cursed value must fit its row clue and its column clue at the same time.');if(next>=3)onLose?.();}
+ return <><p className="instruction">Each row and each column hides exactly one cursed cell. The safe total is the sum of the row or column <em>without</em> its cursed cell. Add up each full row and column, subtract the safe total, and see which cell could be the cursed one.</p>
+ <div style={{display:'grid',gridTemplateColumns:`repeat(${n+1},minmax(0,1fr))`,gap:6,width:'min(100%,360px)',margin:'18px auto',alignItems:'center'}}>
+  {puzzle.cells.flatMap((value,i)=>{const r=Math.floor(i/n),c=i%n;const cell=<button key={i} onClick={()=>setSelected(v=>v.includes(i)?v.filter(x=>x!==i):v.length<n?[...v,i]:v)} aria-pressed={selected.includes(i)} style={{aspectRatio:'1',borderRadius:8,border:selected.includes(i)?'3px solid #e0c98f':'1px solid #829184',background:selected.includes(i)?'#657e69':'#293a32',color:'#fff',fontSize:24,fontWeight:800}}>{value}</button>;return c===n-1?[cell,<strong key={'r'+r} style={{color:'#e0c98f',textAlign:'center',fontSize:14}}>{puzzle.safeRows[r]}</strong>]:[cell];})}
+  {puzzle.safeCols.map((v,c)=><strong key={'c'+c} style={{color:'#e0c98f',textAlign:'center',fontSize:14}}>{v}</strong>)}<span/>
+ </div>
+ <p className="instruction">SELECTED {selected.length}/{n} · SAFE TOTALS SHOWN GOLD AT THE END OF EACH ROW AND UNDER EACH COLUMN</p><button className="primary-button full" disabled={selected.length!==n||tries>=3} onClick={submit}>CHECK CURSED CELLS</button><p className="instruction" aria-live="polite">{message} · CHECKS {tries}/3</p></>;
 }
 
 function HalloweenMonsterGame({seed=1,difficulty=7,onWin,onLose}:{seed?:number;difficulty?:number;onWin:()=>void;onLose?:()=>void}) {
@@ -647,12 +654,12 @@ function HalloweenMonsterGame({seed=1,difficulty=7,onWin,onLose}:{seed?:number;d
   <div style={{padding:10,marginTop:12,border:'1px solid #59675d',borderRadius:9,background:'#1e2924',color:'#fff'}}><strong>ATTACK RESOLUTION</strong>{log.map((line,i)=><p key={i} className="instruction" style={{margin:'6px 0'}}>{line}</p>)}</div>
  </div>;
 }
-function ZombieVirusGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
- const expected=[5,14,41,122];const [answers,setAnswers]=useState(['','','','']);const [tries,setTries]=useState(0);const [message,setMessage]=useState('Calculate the infected total after each round, not just the new infections.');
- function submit(){if(answers.some(x=>x.trim()==='')||tries>=3)return;if(expected.every((v,i)=>Number(answers[i])===v)){setMessage('Containment model solved. All four rounds are correct.');onWin();return;}const next=tries+1;setTries(next);setMessage(next>=3?'Three simulations checked. The outbreak model remains unsolved.':'One or more rounds are incorrect. Remember: triple the current total, then subtract one recovery.');if(next>=3)onLose?.();}
- return <><p className="instruction">Start with 2 infected people. Each infected person infects 2 new people every round. At the end of each round, exactly 1 infected person recovers. Enter the total infected after each round.</p><div style={{display:'grid',gridTemplateColumns:'repeat(4,minmax(0,1fr))',gap:7,maxWidth:420,margin:'18px auto'}}>{answers.map((v,i)=><label key={i} style={{display:'grid',gap:6,textAlign:'center',color:'#fff'}}><strong>ROUND {i+1}</strong><input type="number" inputMode="numeric" min="0" value={v} onChange={e=>setAnswers(a=>a.map((x,j)=>j===i?e.target.value:x))} placeholder="?" style={{minWidth:0,width:'100%',textAlign:'center'}}/></label>)}</div><p className="instruction">RULE: NEXT ROUND = CURRENT × 3 − 1</p><button className="primary-button full" disabled={answers.some(x=>x.trim()==='')||tries>=3} onClick={submit}>RUN SIMULATION</button><p className="instruction" aria-live="polite">{message} · SIMULATIONS {tries}/3</p></>;
+function ZombieVirusGame({seed,onWin,onLose}:{seed:number;onWin:()=>void;onLose?:()=>void}) {
+ const {rules,expected}=useMemo(()=>generateZombies(seed),[seed]);
+ const [answers,setAnswers]=useState<string[]>(()=>Array(expected.length).fill(''));const [tries,setTries]=useState(0);const [message,setMessage]=useState('Work out the infected total at the end of each round. Mind the recovery and the quarantine.');
+ function submit(){if(answers.some(x=>x.trim()==='')||tries>=3)return;if(expected.every((v,i)=>Number(answers[i])===v)){setMessage('Containment model solved. Every round is correct.');onWin();return;}const next=tries+1;setTries(next);setMessage(next>=3?'Three simulations checked. The outbreak model remains unsolved.':'One or more rounds are wrong. Each round: new infections, then recoveries, then any quarantine. A wrong round carries into the next.');if(next>=3)onLose?.();}
+ return <><p className="instruction">Start with {rules.start} infected people. Each round, every infected person infects {rules.infect} new people, then {rules.recover} infected {rules.recover===1?'person recovers':'people recover'}. At the end of round {rules.quarantineRound}, a quarantine also removes {rules.quarantine} infected people. Enter the total infected at the end of every round.</p><div style={{display:'grid',gridTemplateColumns:'repeat(5,minmax(0,1fr))',gap:6,maxWidth:420,margin:'18px auto'}}>{answers.map((v,i)=><label key={i} style={{display:'grid',gap:6,textAlign:'center',color:'#fff'}}><strong style={{fontSize:11}}>ROUND {i+1}</strong><input type="number" inputMode="numeric" min="0" value={v} onChange={e=>setAnswers(a=>a.map((x,j)=>j===i?e.target.value:x))} placeholder="?" style={{minWidth:0,width:'100%',textAlign:'center'}}/></label>)}</div><button className="primary-button full" disabled={answers.some(x=>x.trim()==='')||tries>=3} onClick={submit}>RUN SIMULATION</button><p className="instruction" aria-live="polite">{message} · SIMULATIONS {tries}/3</p></>;
 }
-
 
 function EquationTrafficLightGame({seed,difficulty=7,onWin,onLose}:{seed:number;difficulty?:number;onWin:()=>void;onLose?:()=>void}) {
  const hard=difficulty>=10;
@@ -879,9 +886,9 @@ export function NewCampaignGame({gameId,seed,difficulty=7,onWin,onLose}:Props) {
  if(gameId==='blind-gomoku')return <BlindGomokuGame seed={seed} onWin={onWin} onLose={onLose}/>;
  if(gameId==='montage')return <MontageGame seed={seed} onWin={onWin} onLose={onLose}/>;
  if(gameId==='prison-break')return <PrisonBreakGame seed={seed} onWin={onWin} onLose={onLose}/>;
- if(gameId==='cursed-grid')return <CursedGridGame onWin={onWin} onLose={onLose}/>;
+ if(gameId==='cursed-grid')return <CursedGridGame seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
  if(gameId==='lie-detector')return <LieDetectorGame onWin={onWin} onLose={onLose}/>;
- if(gameId==='zombie-virus')return <ZombieVirusGame onWin={onWin} onLose={onLose}/>;
+ if(gameId==='zombie-virus')return <ZombieVirusGame seed={seed} onWin={onWin} onLose={onLose}/>;
  if(gameId==='colour-block-jam')return <ColourBlockJamGame seed={seed} onWin={onWin} onLose={onLose}/>;
  if(gameId==='bagh-chal')return <BaghChalGame onWin={onWin}/>;
  if(['death-room-gauntlet','gauntlet-two','devils-plan-finale'].includes(gameId))return <ChapterThreeGame gameId={gameId} seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>

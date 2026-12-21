@@ -370,22 +370,22 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     win: 'Finish with more victory points than every rival when all monsters have been defeated.'
   },
   'cursed-grid': {
-    objective: 'Use row and column totals to locate all three cursed cells in a 3 × 3 number grid.',
-    controls: 'Tap the three cells you believe are cursed, then press CHECK CURSED CELLS. You have three checks.',
+    objective: 'Use the safe row and column totals to locate every cursed cell in a number grid.',
+    controls: 'Tap the cells you believe are cursed, then press CHECK CURSED CELLS. You have three checks.',
     sections: [
-      { heading: '1 · READ THE GRID', steps: ['The rows are A: 2, 9, 4; B: 5, 6, 3; C: 8, 1, 7.', 'Exactly one cell in each row and each column is cursed.'] },
-      { heading: '2 · USE THE SAFE TOTALS', steps: ['Safe row totals: A=13, B=8, C=9.', 'Safe column totals: 1=13, 2=10, 3=7.', 'Subtract each safe total from the full row or column total. The matching row and column identify the cursed cell.'] }
+      { heading: '1 · READ THE GRID', steps: ['The grid is different every attempt. Exactly one cell in each row and each column is cursed.', 'The gold numbers are safe totals: the sum of that row or column without its cursed cell.'] },
+      { heading: '2 · USE THE SAFE TOTALS', steps: ['Add up a full row and subtract its safe total to find its cursed value; do the same for columns.', 'A cell is only cursed if its value fits both its row and its column. Several cells may match one clue, so combine the clues.'] }
     ],
-    win: 'Select the three cursed cells correctly.'
+    win: 'Select every cursed cell correctly.'
   },
   'zombie-virus': {
-    objective: 'Calculate the infected population after four rounds of a spreading outbreak with one recovery per round.',
-    controls: 'Enter the infected total after each of the four rounds, then press RUN SIMULATION.',
+    objective: 'Calculate the infected population after each round of a spreading outbreak.',
+    controls: 'Enter the infected total at the end of every round, then press RUN SIMULATION. You have three tries.',
     sections: [
-      { heading: '1 · SPREAD', steps: ['The outbreak begins with 2 infected people.', 'Every infected person infects 2 new people each round, so the infected count triples before recoveries.'] },
-      { heading: '2 · RECOVERY', steps: ['At the end of each round, exactly one infected person recovers.', 'Use next infected = current infected × 3 − 1.', 'Repeat the calculation for four complete rounds.'] }
+      { heading: '1 · SPREAD AND RECOVERY', steps: ['The starting number, the infection rate and the number of recoveries change every attempt. Read the rules shown.', 'Each round: add the new infections, then subtract the recoveries.'] },
+      { heading: '2 · THE QUARANTINE', steps: ['At the end of one particular round a quarantine removes extra infected people. Apply it only in that round.', 'Every round builds on the previous total, so one slip carries forward.'] }
     ],
-    win: 'Submit the correct infected totals for all four rounds.'
+    win: 'Submit the correct infected total for every round.'
   },
   'lie-detector': {
     objective: 'Identify the only person whose statement can be true while the other two statements are false.',
