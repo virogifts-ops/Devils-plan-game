@@ -29,6 +29,10 @@ describe('Sniper Hold’em hand evaluator',()=>{
     expect(hand.top).toBe(8);
     expect(hand.kickers).toEqual([6]);
   });
+  it('breaks full-house and two-pair ties using the correct secondary values',()=>{
+    expect(compare(evaluate([8,8,8,6,6]),evaluate([8,8,8,7,7]))).toBeLessThan(0);
+    expect(compare(evaluate([9,9,5,5,2]),evaluate([9,9,5,5,3]))).toBeLessThan(0);
+  });
   it('uses the higher straight when six cards contain two runs',()=>{
     const hand=evaluate([1,2,3,4,5,6]);
     expect(hand.rank).toBe(5);
