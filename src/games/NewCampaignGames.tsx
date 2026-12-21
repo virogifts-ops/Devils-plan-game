@@ -552,6 +552,24 @@ function EquationTrafficLightGame({seed,difficulty=7,onWin,onLose}:{seed:number;
  return <><p className="instruction">{hard?'Four different colours represent four different whole numbers from 1 to 9. Equations mix adding, subtracting and multiplying; only one set of values fits them all.':'Each colour is a different whole number from 1 to 9. The equations mix adding, subtracting and multiplying; only one set of values fits them all.'}</p><div className="logic-challenge-card">{puzzle.equations.map((eq,i)=><p key={i}>{eq.terms.map((t,k)=><React.Fragment key={k}>{k>0&&` ${eq.op} `}<strong style={{color:colour(puzzle.names[t])}}>{puzzle.names[t]}</strong></React.Fragment>)} = <strong>{eq.total}</strong></p>)}</div><div style={{display:'grid',gridTemplateColumns:`repeat(${puzzle.names.length},minmax(0,1fr))`,gap:8}}>{puzzle.names.map((name,i)=><label key={name} style={{display:'grid',gap:5,textAlign:'center',fontWeight:800,fontSize:12,color:colour(name)}}>{name}<input type="number" min="1" max="9" inputMode="numeric" value={values[i]} onChange={e=>setValues(v=>v.map((x,j)=>i===j?e.target.value:x))} aria-label={name}/></label>)}</div><button className="primary-button full" disabled={values.some(v=>v==='')||tries>=3} onClick={submit}>CHECK SIGNALS</button><p className="instruction" aria-live="polite">{message} · CHECKS {tries}/3</p></>;
 }
 
+function HexagonMemoryGame({seed=1,difficulty=8,onWin,onLose}:{seed?:number;difficulty?:number;onWin:()=>void;onLose?:()=>void}) {
+ const cells=useMemo(()=>{const r=rngFor(seed+731);const coords=[[-2,0],[-2,1],[-2,2],[-1,-1],[-1,0],[-1,1],[-1,2],[0,-2],[0,-1],[0,0],[0,1],[0,2],[1,-2],[1,-1],[1,0],[1,1],[2,-2],[2,-1],[2,0]];return coords.map(([q,s],i)=>({q,s,value:1+Math.floor(r()*9),i}));},[seed]);
+ const target=useMemo(()=>{const r=rngFor(seed+991);const chosen=[Math.floor(r()*19),Math.floor(r()*19),Math.floor(r()*19)];while(new Set(chosen).size<3)chosen[2]=Math.floor(r()*19);return chosen.reduce((n,i)=>n+cells[i].value,0);},[cells,seed]);
+ const [phase,setPhase]=useState<'memorise'|'recall'|'done'>('memorise');const [seconds,setSeconds]=useState(30);const [selected,setSelected]=useState<number[]>([]);const [message,setMessage]=useState('Memorise the numbers and their positions. The hexagon will go blank after 30 seconds.');
+ useEffect(()=>{if(phase!=='memorise')return;const id=window.setInterval(()=>setSeconds(v=>{if(v<=1){window.clearInterval(id);setPhase('recall');setMessage('Now select THREE areas whose hidden numbers add up to the target.');return 0;}return v-1;}),1000);return()=>window.clearInterval(id);},[phase]);
+ const toggle=(i:number)=>{if(phase!=='recall')return;setSelected(v=>v.includes(i)?v.filter(x=>x!==i):v.length<3?[...v,i]:v);};
+ const submit=()=>{if(selected.length!==3)return;const sum=selected.reduce((n,i)=>n+cells[i].value,0);if(sum===target){setPhase('done');setMessage('Correct. You remembered the right three positions.');onWin();}else{setPhase('done');setMessage(`Not quite — those areas total ${sum}. The target was ${target}. Trial failed.`);onLose?.();}};
+ const rows=[3,4,5,4,3];let index=0;
+ return <div>
+  <p className="instruction">Study the numbers inside the hexagon for 30 seconds. When they disappear, you will be given a target total. Select exactly three positions whose hidden numbers add up to that total.</p>
+  <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',maxWidth:360,margin:'12px auto',padding:'10px 14px',background:'#26382e',border:'1px solid #607568',borderRadius:9}}><span style={{fontSize:12,fontWeight:800,letterSpacing:1}}>{phase==='memorise'?'MEMORISE':'RECALL'}</span><strong style={{fontSize:24,fontVariantNumeric:'tabular-nums'}}>{phase==='memorise'?`00:${String(seconds).padStart(2,'0')}`:phase==='recall'?`TARGET: ${target}`:'COMPLETE'}</strong></div>
+  <div style={{display:'grid',gap:5,justifyItems:'center',margin:'16px auto',maxWidth:360}}>{rows.map((count,row)=><div key={row} style={{display:'flex',gap:5}}>{Array.from({length:count},()=>{const cell=cells[index++];return <button key={cell.i} onClick={()=>toggle(cell.i)} disabled={phase!=='recall'} aria-label={`Hexagon position ${cell.i+1}`} style={{width:'clamp(48px,12vw,62px)',height:'clamp(48px,12vw,62px)',clipPath:'polygon(25% 5%,75% 5%,100% 50%,75% 95%,25% 95%,0 50%)',border:0,background:selected.includes(cell.i)?'#d2ad64':'#405b4a',color:'#fff',fontSize:22,fontWeight:900,display:'grid',placeItems:'center',outline:selected.includes(cell.i)?'2px solid #f4d995':undefined}}>{phase==='memorise'?cell.value:phase==='recall'?(selected.includes(cell.i)?'✓':''):selected.includes(cell.i)?'✓':''}</button>;})}</div>)}</div>
+  {phase==='recall'&&<><p className="instruction" style={{textAlign:'center'}}>SELECTED: {selected.length}/3</p><button className="primary-button full" disabled={selected.length!==3} onClick={submit}>CHECK THREE AREAS</button></>}
+  {phase==='done'&&<p className="instruction" style={{textAlign:'center'}}>Correct positions: {cells.filter((x)=>x.i>=0).filter(x=>selected.includes(x.i)).map(x=>x.value).join(' + ')}</p>}
+  <p className="instruction" aria-live="polite">{message}</p>
+ </div>;
+}
+
 function WeightOfWordsGame({seed=1,difficulty=8,onWin,onLose}:{seed?:number;difficulty?:number;onWin:()=>void;onLose?:()=>void}) {
  const puzzles=[
   {words:['SEND','MORE','MONEY'],solution:{S:9,E:5,N:6,D:7,M:1,O:0,R:8,Y:2},clues:{S:9,M:1,O:0,D:7,R:8},name:'THE CLASSIC'},
@@ -758,7 +776,7 @@ function DeductionGridGame({seed,onWin}:{seed:number;onWin:()=>void}){
 export function NewCampaignGame({gameId,seed,difficulty=7,onWin,onLose}:Props) {
  if(gameId==='laying-grass')return <LayingGrassGame seed={seed} onWin={onWin}/>;
  if(gameId==='equation-traffic-light')return <EquationTrafficLightGame seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
- if(gameId==='weight-of-words')return <WeightOfWordsGame seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
+ if(gameId==='hexagon')return <HexagonMemoryGame seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
  if(gameId==='prison-break')return <PrisonBreakGame onWin={onWin} onLose={onLose}/>;
  if(gameId==='cursed-grid')return <CursedGridGame onWin={onWin} onLose={onLose}/>;
  if(gameId==='lie-detector')return <LieDetectorGame onWin={onWin} onLose={onLose}/>;
