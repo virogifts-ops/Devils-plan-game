@@ -72,13 +72,7 @@ export function SecretVaultGame({onWin,onLose}:Props) {
     setRoom(0);setKeys([]);setRelay(false);setMoves(0);setFinished(false);
     setMessage('Vault reset. Find both access sigils, activate the relay and reach the inner sanctum.');
   }
-  const roomState=(id:number)=>{
-    if(id===0)return 'ENTRANCE';
-    if(id===26)return relay?'EXIT OPEN':'VAULT DOOR';
-    if(KEY_ROOMS.includes(id))return keys.includes(id)?'SIGIL TAKEN':'ACCESS SIGIL';
-    if(id===11)return relay?'RELAY ACTIVE':'SECURITY RELAY';
-    return '';
-  };
+
   return <div className="secret-vault">
     <style>{`
       .secret-vault{width:100%;max-width:680px;margin:0 auto;color:#e8e2d2}
