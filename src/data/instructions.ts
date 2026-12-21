@@ -301,11 +301,11 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     win: 'Enter the exact six-digit value of MONEY.'
   },
   'prison-break': {
-    objective: 'Crack the four-digit prison exit code using the exact feedback from five test codes.',
+    objective: 'Crack the three-digit prison exit code using the exact feedback from five test codes.',
     controls: 'Interpret each clue literally, then enter the four digits in order. Spaces and punctuation are ignored.',
     sections: [
       { heading: '1 · READ THE FEEDBACK', steps: ['“Correct and in the right place” means exactly one digit is in its final position.', '“Correct but in the wrong place” means the digit belongs in the code but not in any position where it appears in that guess.', '“No digit is correct” eliminates all four digits from the code.'] },
-      { heading: '2 · COMBINE ALL FIVE CLUES', steps: ['Do not solve each line in isolation. A digit identified by one clue must also obey every other clue.', 'The code has four different digits.'] }
+      { heading: '2 · COMBINE ALL FIVE CLUES', steps: ['Do not solve each line in isolation. A digit identified by one clue must also obey every other clue.', 'The code has three different digits.'] }
     ],
     win: 'Enter the exact four-digit code.'
   },
