@@ -343,6 +343,7 @@ body{touch-action:pan-y;position:relative}
 .leaderboard-player small{display:inline-block;font:7px 'DM Mono';letter-spacing:.7px;color:var(--gold);margin-left:6px}
 .leaderboard-score{text-align:right;white-space:nowrap;font:9px 'DM Mono';color:#e8c56d;grid-column:4;grid-row:1}
 .leaderboard-score i{font-style:normal;color:#746a5e;margin:0 3px}
+.leaderboard-bonus-stat{display:block;margin-top:4px;color:#b7a58a;font:8px 'DM Mono';letter-spacing:.6px}
 .leaderboard-list li.leaderboard-you{background:#211b13;box-shadow:inset 2px 0 #b78b42}
 .leaderboard-nav-button{display:inline-flex;align-items:center;gap:6px;padding:8px 10px;border:1px solid #b78b4255;background:#211b13;color:#e8c56d;border-radius:3px;font:9px 'DM Mono';letter-spacing:.7px;white-space:nowrap}
 .leaderboard-nav-button:hover,.leaderboard-toggle:hover{border-color:var(--gold);background:#302416}
