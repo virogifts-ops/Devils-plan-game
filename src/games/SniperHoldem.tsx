@@ -8,22 +8,6 @@ const cardStyle:React.CSSProperties={width:42,height:58,borderRadius:7,backgroun
 const btn:React.CSSProperties={border:'1px solid #718579',borderRadius:8,padding:'10px 12px',background:'#2b4035',color:'#f4f0df',fontWeight:800,cursor:'pointer'};
 const muted:React.CSSProperties={fontSize:12,color:'#bdc9bf',lineHeight:1.45};
 function shuffle<T>(items:T[],rand:()=>number){const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
-function evaluate(cards:number[]):HandRank{
- const counts=new Map<number,number>();cards.forEach(n=>counts.set(n,(counts.get(n)||0)+1));
- const groups=[...counts].map(([n,c])=>({n,c})).sort((a,b)=>b.c-a.c||b.n-a.n);
- const unique=[...new Set(cards)].sort((a,b)=>a-b);
- let straight=0;
- for(let start=1;start<=6;start++)if([0,1,2,3,4].every(i=>unique.includes(start+i)))straight=start+4;
- const four=groups.find(g=>g.c===4),triple=groups.find(g=>g.c===3),pairs=groups.filter(g=>g.c===2);
- if(four)return {rank:7,label:'FOUR OF A KIND',top:four.n,kickers:groups.filter(g=>g.n!==four.n).map(g=>g.n),name:four.n+' FOUR'};
- if(triple&&pairs.length)return {rank:6,label:'FULL HOUSE',top:triple.n,kickers:[pairs[0].n],name:triple.n+' FULL HOUSE'};
- if(straight)return {rank:5,label:'STRAIGHT',top:straight,kickers:[],name:straight+' STRAIGHT'};
- if(triple)return {rank:4,label:'THREE OF A KIND',top:triple.n,kickers:groups.filter(g=>g.n!==triple.n).map(g=>g.n),name:triple.n+' TRIPS'};
- if(pairs.length>=2)return {rank:3,label:'TWO PAIR',top:pairs[0].n,kickers:[pairs[1].n,...groups.filter(g=>g.c===1).map(g=>g.n)],name:pairs[0].n+' TWO PAIR'};
- if(pairs.length===1)return {rank:2,label:'ONE PAIR',top:pairs[0].n,kickers:groups.filter(g=>g.c===1).map(g=>g.n),name:pairs[0].n+' PAIR'};
- return {rank:1,label:'HIGH CARD',top:groups[0].n,kickers:groups.slice(1).map(g=>g.n),name:groups[0].n+' HIGH'};
-}
-function compare(a:HandRank,b:HandRank){if(a.rank!==b.rank)return a.rank-b.rank;if(a.top!==b.top)return a.top-b.top;for(let i=0;i<Math.max(a.kickers.length,b.kickers.length);i++){const d=(a.kickers[i]||0)-(b.kickers[i]||0);if(d)return d;}return 0;}
 function freshRound(seed:number,hand:number,oldPlayers:Player[]):Round{
  let x=(seed+hand*2654435761)>>>0;const rand=()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};
  const deck=shuffle(Array.from({length:40},(_,i)=>i%10+1),rand);
@@ -33,7 +17,6 @@ function freshRound(seed:number,hand:number,oldPlayers:Player[]):Round{
  const board=[deck.pop()!,deck.pop()!];
  return {players,board,pot:active.length,street:1,hand,first:(hand-1)%4,phase:'bet1',userSnipe:'',snipes:[],message:'Two community cards are up. Choose how to play the first betting round.'};
 }
-function keyOf(h:HandRank){return h.rank+':'+h.top;}
 function aiStrength(p:Player,board:number[]){
  const cards=[...p.cards,...board];
  if(cards.length<5){
