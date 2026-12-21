@@ -388,5 +388,16 @@ export const gameInstructions: Record<string, { objective: string; controls: str
       { heading: 'THE FINAL FOUR', steps: ['Stage 1: solve a four-digit reversal code using the digit sum and first/last digit relationship.', 'Stage 2: calculate the net fill rate after accounting for a constant leak, then find the total fill time.', 'Stage 3: use the polygon diagonal formula to find the number of sides.', 'Stage 4: count same-colour pairs and divide by all possible pairs.', 'You have three attempts in total across all four stages.'] }
     ],
     win: 'Clear all four stages to complete The Devil’s Plan.'
+  },,
+  'the-heist': {
+    objective: 'Steal both keycards, disable the security system and escape without being caught three times or running out of moves.',
+    controls: 'Tap an adjacent square to move one step. Every move advances all guards along their patrol routes. Tap DISABLE SECURITY when you are standing on the console and have both keycards. Use RESTART HEIST to start again.',
+    sections: [
+      { heading: '1 · COLLECT THE KEYCARDS', steps: ['Find both blue keycard squares. You must collect both before the security console will work.', 'The keycards stay collected if a guard catches you and sends you back to the entry point.'] },
+      { heading: '2 · WATCH THE GUARDS', steps: ['Red squares show guards. Their patrol routes are predictable and advance after every move.', 'Look at the guard positions before moving. A square that is safe now may be occupied after the guards move.', 'If a guard catches you, your alarm count increases and you return to the entry point. Three detections end the heist.'] },
+      { heading: '3 · DISABLE SECURITY AND ESCAPE', steps: ['After collecting both keycards, reach the purple security console at D2.', 'Tap DISABLE SECURITY while standing on the console. This action also advances the guards, so check their positions first.', 'Reach the gold EXIT at G7 after security is disabled. You must escape before the move limit.'] }
+    ],
+    win: 'Collect both keycards, disable security at the console and reach the exit before the move limit, without triggering three alarms.',
+    mistakes: 'You cannot move diagonally or through walls. Guards move after each action, including disabling security. The exit remains locked until both keycards are collected and security is disabled.'
   },
 };
