@@ -17,19 +17,68 @@ function KnightTour({seed,onWin}:{seed:number;onWin:()=>void}) {
  return <><p className="instruction">Move like a chess knight: two squares in one direction, then one at a right angle. Visit all 25 squares exactly once. Each square is labelled A–Y; the small corner number shows the move order.</p><div style={{display:'grid',gridTemplateColumns:'repeat(5,minmax(0,1fr))',gap:5,maxWidth:390,margin:'18px auto'}}>{Array.from({length:25},(_,i)=><button key={i} onClick={()=>tap(i)} disabled={path.includes(i)} style={{aspectRatio:'1',borderRadius:8,border:'1px solid #68736c',background:path.includes(i)?'#829c84':(Math.floor(i/5)+i%5)%2?'#293a34':'#40534a',color:'#fff',fontWeight:700,fontSize:17,position:'relative'}}><span>{String.fromCharCode(65+i)}</span>{path.includes(i)&&<small style={{position:'absolute',top:3,right:5,fontSize:10,lineHeight:1,background:'#17251e',color:'#fff',borderRadius:8,padding:'3px 5px'}}>{path.indexOf(i)+1}</small>}</button>)}</div><p className="instruction" aria-live="polite">{message}</p><p className="instruction">{path.length}/{target} visited</p><button className="subtle-button" onClick={undo} disabled={path.length<=1||path.length===target}>UNDO LAST MOVE</button></>;
 }
 function CountCubes({seed,difficulty=7,onWin,onLose}:{seed:number;difficulty?:number;onWin:()=>void;onLose?:()=>void}) {
- // Chapter 2 should demand sustained visual counting, not a handful of easy additions.
- const side=difficulty>=9?6:difficulty>=7?5:4;
- const columns=side*side;
- const minHeight=difficulty>=9?2:2;
- const maxHeight=difficulty>=9?9:8;
- const heights=useMemo(()=>{const r=rngFor(seed);return Array.from({length:columns},()=>minHeight+Math.floor(r()*(maxHeight-minHeight+1)));},[seed,columns,minHeight,maxHeight]);
- const total=heights.reduce((a,b)=>a+b,0);
+ // A genuine 3D block sculpture: the full volume exists, but perspective hides
+ // many of its cubes. Rotation lets the player inspect the sculpture from all sides.
+ const side=difficulty>=9?5:4;
+ const heights=useMemo(()=>{
+  const r=rngFor(seed);
+  return Array.from({length:side*side},(_,i)=>{
+   const x=i%side,y=Math.floor(i/side);
+   const ridge=Math.max(0,2-Math.abs(x-1.5)-Math.abs(y-1.5));
+   return 2+Math.floor(r()*3)+Math.floor(ridge);
+  });
+ },[seed,side]);
+ const total=heights.reduce((sum,h)=>sum+h,0);
  const [answer,setAnswer]=useState('');
  const [tries,setTries]=useState(0);
- const maxTries=1;
- const [message,setMessage]=useState('Count every cube carefully. There are many separate stacks, and each stack has a different height.');
- function submit(){const n=Number(answer);if(!answer||!Number.isInteger(n)||tries>=maxTries)return;if(n===total){onWin();setMessage('Correct — you counted every stack.');}else{setTries(1);setMessage('Not quite. The trial is over.');onLose?.();}setAnswer('');}
- return <><p className="instruction">Count every cube in this {side} × {side} field of stacks. Each stack contains between {minHeight} and {maxHeight} cubes. Add all {columns} stack heights. You have one attempt.</p><div style={{display:'grid',gridTemplateColumns:`repeat(${side},minmax(0,1fr))`,gap:side===6?5:8,maxWidth:390,margin:'18px auto',padding:'8px',background:'rgba(120,140,125,.08)',borderRadius:12}}>{heights.map((h,i)=><div key={i} aria-label={`Stack ${i+1}: ${h} cubes`} style={{display:'flex',flexDirection:'column-reverse',alignItems:'center',justifyContent:'flex-start',minHeight:Math.max(126,maxHeight*19+28),borderBottom:'2px solid #718078',paddingBottom:4}}>{Array.from({length:h},(_,j)=><div key={j} style={{width:'min(100%, 42px)',height:side===6?15:18,flexShrink:0,marginTop:-1,background:(i+j)%2?'#91a68e':'#c4b58c',border:'1px solid #4b5c51',transform:'skewY(-8deg)',boxShadow:'2px 2px 0 #53675a'}}/>)}<small style={{marginTop:5,color:'var(--muted,#aaa)',fontSize:9}}>#{i+1}</small></div>)}</div><div className="number-entry"><input type="number" inputMode="numeric" value={answer} onChange={e=>setAnswer(e.target.value)} placeholder="Total number of cubes"/><button className="primary-button" disabled={!answer||tries>=maxTries} onClick={submit}>SUBMIT</button></div><p className="instruction" aria-live="polite">{message}</p><p className="instruction">ATTEMPTS USED · {tries}/{maxTries}</p></>;
+ const [paused,setPaused]=useState(false);
+ const [message,setMessage]=useState('Study the sculpture as it turns. Work out the cubes hidden behind the visible faces.');
+ const cube=30;
+ const cubes=useMemo(()=>heights.flatMap((height,index)=>{
+  const x=index%side,y=Math.floor(index/side);
+  return Array.from({length:height},(_,z)=>({x,y,z,key:`${x}-${y}-${z}`}));
+ }),[heights,side]);
+ function submit(){
+  const n=Number(answer);
+  if(!answer||!Number.isInteger(n)||tries>0)return;
+  if(n===total){setMessage('Correct. You reconstructed the hidden volume.');onWin();}
+  else{setTries(1);setMessage(`Incorrect. The sculpture contained ${total} cubes. The trial is over.`);onLose?.();}
+ }
+ const face=(name:string,transform:string)=> <span className={`cube-face ${name}`} style={{transform}}/>;
+ return <>
+  <p className="instruction">A solid sculpture made from unit cubes is rotating slowly. Count every cube, including those hidden behind the visible faces. You have one attempt.</p>
+  <style>{`
+   .cube-scene{height:310px;max-width:100%;width:100%;display:grid;place-items:center;perspective:850px;overflow:hidden;background:radial-gradient(ellipse at center,#33443b 0%,#17231e 72%);border:1px solid #596b5e;border-radius:14px;margin:14px auto}
+   .cube-rotator{position:relative;width:1px;height:1px;transform-style:preserve-3d;animation:cube-slow-turn 26s linear infinite}
+   .cube-rotator.paused{animation-play-state:paused}
+   @keyframes cube-slow-turn{from{transform:rotateX(-22deg) rotateY(0deg)}to{transform:rotateX(-22deg) rotateY(360deg)}}
+   .cubelet{position:absolute;width:${cube}px;height:${cube}px;transform-style:preserve-3d}
+   .cube-face{position:absolute;display:block;width:${cube}px;height:${cube}px;border:1px solid #34463d;background:#9eaf9a;backface-visibility:hidden;box-shadow:inset 0 0 0 1px #ffffff18}
+   .cube-face.front{background:#aebda4}
+   .cube-face.right{background:#718b78}
+   .cube-face.left{background:#829b86}
+   .cube-face.top{background:#d0d4b5}
+   .cube-face.bottom{background:#52695b}
+   .cube-face.back{background:#657d6d}
+   @media(max-width:520px){.cube-scene{height:270px}.cubelet,.cube-face{width:25px;height:25px}}
+  `}</style>
+  <div className="cube-scene" aria-label="Slowly rotating three-dimensional sculpture made of cubes">
+   <div className={`cube-rotator ${paused?'paused':''}`}>
+    {cubes.map(c=><div className="cubelet" key={c.key} style={{transform:`translate3d(${(c.x-(side-1)/2)*cube}px,${-c.z*cube}px,${(c.y-(side-1)/2)*cube}px)`}}>
+     {face('front',`translateZ(${cube/2}px)`)}
+     {face('back',`rotateY(180deg) translateZ(${cube/2}px)`)}
+     {face('right',`rotateY(90deg) translateZ(${cube/2}px)`)}
+     {face('left',`rotateY(-90deg) translateZ(${cube/2}px)`)}
+     {face('top',`rotateX(90deg) translateZ(${cube/2}px)`)}
+     {face('bottom',`rotateX(-90deg) translateZ(${cube/2}px)`)}
+    </div>)}
+   </div>
+  </div>
+  <button className="subtle-button" onClick={()=>setPaused(v=>!v)}>{paused?'RESUME ROTATION':'PAUSE ROTATION'}</button>
+  <div className="number-entry"><input type="number" inputMode="numeric" value={answer} onChange={e=>setAnswer(e.target.value)} placeholder="Total number of cubes"/><button className="primary-button" disabled={!answer||tries>0} onClick={submit}>SUBMIT</button></div>
+  <p className="instruction" aria-live="polite">{message}</p>
+  <p className="instruction">ONE ATTEMPT · INSPECT ALL ANGLES BEFORE ANSWERING</p>
+ </>;
 }
 function CooperativePuzzle({seed,onWin}:{seed:number;onWin:()=>void}) {
  const pieces=[
