@@ -19,93 +19,26 @@ function KnightTour({seed,onWin}:{seed:number;onWin:()=>void}) {
 }
 function TheHeist({seed,difficulty=6,onWin,onLose}:{seed:number;difficulty?:number;onWin:()=>void;onLose?:()=>void}) {
  const side=7,start=42,exit=6,keyCells=[8,40],switchCell=38,moveLimit=difficulty>=10?34:40,alarmLimit=3;
- const patrols=useMemo(()=>{
-  const shift=(seed%7);
-  const rotate=(route:number[])=>route.map((_,i)=>route[(i+shift)%route.length]);
-  const routes=[
-   rotate([16,17,18,25,32,31,30,23]),
-   rotate([10,11,12,19,26,33,32,25]),
-  ];
-  if(difficulty>=10)routes.push(rotate([11,12,19,26,33,32,25,18]));
-  return routes;
- },[seed,difficulty]);
- const [player,setPlayer]=useState(start);
- const [guards,setGuards]=useState<number[]>(()=>patrols.map(route=>route[0]));
- const [turn,setTurn]=useState(0);
- const [keys,setKeys]=useState<number[]>([]);
- const [securityOff,setSecurityOff]=useState(false);
- const [alarms,setAlarms]=useState(0);
- const [message,setMessage]=useState('Collect both keycards, reach the security console, disable the system, then escape.');
- const [finished,setFinished]=useState(false);
- const label=(cell:number)=>String.fromCharCode(65+cell%side)+(side-Math.floor(cell/side));
- function advance(nextPlayer:number,action:'move'|'disable'='move'){
-  const nextTurn=turn+1;
-  const nextGuards=patrols.map(route=>route[nextTurn%route.length]);
-  const caught=nextGuards.includes(nextPlayer)||guards.includes(nextPlayer);
-  setTurn(nextTurn);setGuards(nextGuards);
-  if(caught){
-   const count=alarms+1;setAlarms(count);setPlayer(start);
-   setMessage(count>=alarmLimit?'Security has caught you three times. The heist has failed.':`A guard spotted you. Alarm ${count}/${alarmLimit}. You have been returned to the entry point; collected keycards are kept.`);
-   if(count>=alarmLimit){setFinished(true);onLose?.();}
-   return false;
-  }
-  setPlayer(nextPlayer);
-  if(action==='disable'){setSecurityOff(true);if(nextTurn>=moveLimit){setMessage('Security disabled, but the move limit has been reached. The heist has failed.');setFinished(true);onLose?.();}else setMessage('Security disabled. Now reach the exit without being caught.');return true;}
-  if(keyCells.includes(nextPlayer)&&!keys.includes(nextPlayer)){
-   const nextKeys=[...keys,nextPlayer];setKeys(nextKeys);
-   setMessage(`Keycard ${nextKeys.length}/2 secured. ${nextKeys.length===2?'Both cards collected — find the security console.':'Find the second keycard.'}`);
-  }else setMessage(`Move ${nextTurn}/${moveLimit}. Guards have advanced. Plan around their next positions.`);
-  if(nextPlayer===exit){
-   if(keys.length===2&&securityOff){setMessage('You escaped with both keycards and disabled security. Heist complete.');setFinished(true);onWin();return true;}
-   else setMessage(`The exit is locked. ${keys.length<2?'You still need both keycards.':'You must disable the security system first.'}`);
-  }
-  if(nextTurn>=moveLimit){setMessage('Move limit reached. The heist has failed.');setFinished(true);onLose?.();}
-  return true;
- }
- function move(cell:number){
-  if(finished||turn>=moveLimit)return;
-  const r=Math.floor(player/side),c=player%side,nr=Math.floor(cell/side),nc=cell%side;
-  if(Math.abs(r-nr)+Math.abs(c-nc)!==1){setMessage('Move one square up, down, left or right.');return;}
-  if(cell===24&&keys.length<2){setMessage('The central security door is locked. Collect both keycards first.');return;}
-  if(guards.includes(cell)){setMessage('A guard occupies that square. Choose another route.');return;}
-  advance(cell);
- }
- function disableSecurity(){
-  if(finished||securityOff)return;
-  if(player!==switchCell){setMessage(`Move to the security console at ${label(switchCell)} before disabling the system.`);return;}
-  if(keys.length<2){setMessage('The console is locked. You need both keycards.');return;}
-  advance(player,'disable');
- }
- function reset(){
-  setPlayer(start);setGuards(patrols.map(route=>route[0]));setTurn(0);setKeys([]);setSecurityOff(false);setAlarms(0);setFinished(false);
-  setMessage('Heist reset. Watch the guard patrols before making your first move.');
- }
- const wallCells=new Set([1,3,15,29,45,47]);
+ const patrols=useMemo(()=>{const shift=seed%7,rotate=(route:number[])=>route.map((_,i)=>route[(i+shift)%route.length]);const routes=[rotate([16,17,18,25,32,31,30,23]),rotate([10,11,12,19,26,33,32,25])];if(difficulty>=10)routes.push(rotate([11,12,19,26,33,32,25,18]));return routes;},[seed,difficulty]);
+ const [player,setPlayer]=useState(start),[guards,setGuards]=useState<number[]>(()=>patrols.map(route=>route[0])),[turn,setTurn]=useState(0),[keys,setKeys]=useState<number[]>([]),[securityOff,setSecurityOff]=useState(false),[alarms,setAlarms]=useState(0),[message,setMessage]=useState('Start at A1. Tap one square next to YOU to move. Collect both blue keycards.'),[finished,setFinished]=useState(false);
+ const label=(cell:number)=>String.fromCharCode(65+cell%side)+(side-Math.floor(cell/side)),wallCells=new Set([1,3,15,29,45,47]);
+ function advance(nextPlayer:number,action:'move'|'disable'='move'){const nextTurn=turn+1,nextGuards=patrols.map(route=>route[nextTurn%route.length]),caught=nextGuards.includes(nextPlayer)||guards.includes(nextPlayer);setTurn(nextTurn);setGuards(nextGuards);if(caught){const count=alarms+1;setAlarms(count);setPlayer(start);setMessage(count>=alarmLimit?'Three alarms: the heist has failed.':'A guard caught you. You return to A1; keycards stay collected. Study the red guard squares and choose another route.');if(count>=alarmLimit){setFinished(true);onLose?.();}return;}setPlayer(nextPlayer);if(action==='disable'){setSecurityOff(true);if(nextTurn>=moveLimit){setMessage('Security disabled, but you used your final move. Heist failed.');setFinished(true);onLose?.();}else setMessage('Security disabled! Now reach the EXIT at G7.');return;}if(keyCells.includes(nextPlayer)&&!keys.includes(nextPlayer)){const next=[...keys,nextPlayer];setKeys(next);setMessage(next.length===2?'Both keycards collected. Go to the purple console at D2 and press DISABLE SECURITY.':'Keycard collected at '+label(nextPlayer)+'. Now collect the other one at '+label(keyCells.find(k=>!next.includes(k))!)+'.');}else setMessage('Move '+nextTurn+'/'+moveLimit+'. Guards moved too. Check their red squares.');if(nextPlayer===exit){if(keys.length===2&&securityOff){setMessage('You escaped with both keycards and security disabled. Heist complete.');setFinished(true);onWin();return;}setMessage('Exit locked. Collect both keycards and disable security at D2 first.');}if(nextTurn>=moveLimit){setMessage('Move limit reached. Heist failed.');setFinished(true);onLose?.();}}
+ function move(cell:number){if(finished||turn>=moveLimit)return;const r=Math.floor(player/side),c=player%side,nr=Math.floor(cell/side),nc=cell%side;if(Math.abs(r-nr)+Math.abs(c-nc)!==1){setMessage('Move exactly one square: up, down, left or right. Tap a square directly beside YOU.');return;}if(wallCells.has(cell)){setMessage('That square is a wall (■). Move around it.');return;}if(cell===24&&keys.length<2){setMessage('The checkpoint at D4 is locked. Collect both keycards first.');return;}if(guards.includes(cell)){setMessage('A guard is standing there. Do not move onto a red G square.');return;}advance(cell);}
+ function disableSecurity(){if(finished||securityOff)return;if(player!==switchCell){setMessage('The purple console is at D2. Move YOU onto D2 first.');return;}if(keys.length<2){setMessage('The console needs both keycards. Collect B6 and E2 first.');return;}advance(player,'disable');}
+ function reset(){setPlayer(start);setGuards(patrols.map(route=>route[0]));setTurn(0);setKeys([]);setSecurityOff(false);setAlarms(0);setFinished(false);setMessage('Restarted. You begin at A1. Collect the blue keycards at B6 and E2.');}
  return <>
-  <div className="panel-intro"><strong>THE HEIST</strong><span> · {difficulty>=10?'ADVANCED SECURITY':'SECURITY FACILITY'}</span></div>
-  <p className="instruction">Steal both keycards, reach the console at D2 and disable security. Then escape through the exit at G7. Every move advances every guard one step along its patrol. A guard catching you raises the alarm; three detections end the heist.</p>
-  <div style={{display:'flex',justifyContent:'space-between',gap:8,flexWrap:'wrap',margin:'12px 0',fontSize:12,fontWeight:800,letterSpacing:'.04em'}}>
-   <span>KEYCARDS {keys.length}/2</span><span>ALARMS {alarms}/{alarmLimit}</span><span>MOVES {turn}/{moveLimit}</span><span>{securityOff?'SECURITY OFF':'SECURITY ON'}</span>
-  </div>
-  <div style={{display:'grid',gridTemplateColumns:'repeat(7,minmax(0,1fr))',gap:4,width:'min(100%,390px)',margin:'12px auto'}}>
-   {Array.from({length:49},(_,cell)=>{
-    const isPlayer=player===cell,isGuard=guards.includes(cell),keyIndex=keyCells.indexOf(cell),isExit=cell===exit,isConsole=cell===switchCell,isDoor=cell===24;
-    const bg=isPlayer?'#d1b36d':isGuard?'#a94d48':isExit?'#c9ad68':keyIndex>=0?'#6e9db0':isConsole?'#8c78a8':isDoor?'#7e8d75':'#34463d';
-    return <button key={cell} onClick={()=>move(cell)} disabled={finished||turn>=moveLimit||isPlayer||wallCells.has(cell)} aria-label={`Square ${label(cell)}`} style={{aspectRatio:'1',minWidth:0,padding:1,borderRadius:5,border:'1px solid #75877a',background:bg,color:'#fff',fontWeight:900,fontSize:cell===start||isExit?9:15,position:'relative'}}>
-     {isPlayer?'YOU':isGuard?'G':isExit?'EXIT':keyIndex>=0?(keys.includes(cell)?'✓':'KEY'):isConsole?(securityOff?'OFF':'SYS'):isDoor?(keys.length===2?'OPEN':'LOCK') :wallCells.has(cell)?'■':''}
-    </button>;
-   })}
-  </div>
-  <div style={{display:'flex',gap:12,justifyContent:'center',flexWrap:'wrap',fontSize:11,margin:'8px 0 12px'}}>
-   <span>YOU · GOLD</span><span>GUARD · RED</span><span>KEYCARD · BLUE</span><span>CONSOLE · PURPLE</span><span>WALL · DARK</span>
-  </div>
-  <p className="instruction" aria-live="polite">{message}</p>
-  <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}>
-   <button className="primary-button" onClick={disableSecurity} disabled={finished||securityOff||player!==switchCell||keys.length<2}>DISABLE SECURITY</button>
-   <button className="subtle-button" onClick={reset}>RESTART HEIST</button>
-  </div>
-  <p className="instruction">GUARDS: {guards.map((g,i)=>`G${i+1} ${label(g)}`).join(' · ')} · Every action advances patrols. {difficulty>=10?'Three guards are active; move limit is tighter.':'Two guards are patrolling.'}</p>
-  {turn>=moveLimit&&!finished&&<div className="instruction">Move limit reached. The heist has failed.<button className="subtle-button" onClick={()=>{setFinished(true);onLose?.();}}>END HEIST</button></div>}
+ <div className="panel-intro"><strong>THE HEIST</strong><span> · {difficulty>=10?'ADVANCED SECURITY':'SECURITY FACILITY'}</span></div>
+ <p className="instruction">You are the gold YOU marker, starting at A1. Collect the two blue keycards at B6 and E2, stand on the purple console at D2 and press DISABLE SECURITY, then escape at G7. Tap a square directly next to YOU to move one step. Guards also move after every step.</p>
+ <div style={{display:'grid',gridTemplateColumns:'repeat(4,minmax(0,1fr))',gap:5,margin:'12px 0',fontSize:11,textAlign:'center'}}><div>KEYCARDS<br/><b>{keys.length}/2</b></div><div>ALARMS<br/><b>{alarms}/{alarmLimit}</b></div><div>MOVES<br/><b>{turn}/{moveLimit}</b></div><div>SECURITY<br/><b>{securityOff?'OFF':'ON'}</b></div></div>
+ <div style={{display:'grid',gridTemplateColumns:'repeat(8,minmax(0,1fr))',gap:3,width:'min(100%,420px)',margin:'12px auto',textAlign:'center'}}>
+ <span/>{Array.from({length:7},(_,c)=><b key={'c'+c} style={{fontSize:12,color:'#d5c7a6'}}>{String.fromCharCode(65+c)}</b>)}
+ {Array.from({length:49},(_,cell)=>{const r=Math.floor(cell/7),c=cell%7,isPlayer=player===cell,isGuard=guards.includes(cell),ki=keyCells.indexOf(cell),isExit=cell===exit,isConsole=cell===switchCell,isDoor=cell===24,isWall=wallCells.has(cell),bg=isPlayer?'#d1b36d':isGuard?'#a94d48':isExit?'#c9ad68':ki>=0?'#477f9a':isConsole?'#8065a7':isDoor?'#687e70':isWall?'#111713':'#34463d';return <React.Fragment key={cell}>{c===0&&<b style={{display:'grid',placeItems:'center',fontSize:12,color:'#d5c7a6'}}>{7-r}</b>}<button onClick={()=>move(cell)} disabled={finished||turn>=moveLimit||isPlayer||isWall} aria-label={label(cell)} style={{aspectRatio:'1',minWidth:0,padding:1,borderRadius:5,border:'1px solid #75877a',background:bg,color:'#fff',fontWeight:900,fontSize:cell===start||isExit?8:13}}>{isPlayer?'YOU':isGuard?'G':isExit?'EXIT':ki>=0?(keys.includes(cell)?'✓':'KEY'):isConsole?(securityOff?'OFF':'SYS'):isDoor?(keys.length===2?'OPEN':'LOCK'):isWall?'■':''}</button></React.Fragment>;})}
+ </div>
+ <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:6,fontSize:11,margin:'8px 0 12px'}}><span>GOLD YOU = your position</span><span>RED G = guard</span><span>BLUE KEY = keycard</span><span>PURPLE SYS = console</span><span>GOLD EXIT = escape</span><span>BLACK ■ = wall</span></div>
+ <div style={{padding:12,border:'1px solid #74634a',borderRadius:8,margin:'10px 0',background:'#211d18'}}><strong style={{fontSize:12}}>YOUR OBJECTIVE — IN ORDER</strong><ol style={{margin:'8px 0 0',paddingLeft:20,fontSize:13,lineHeight:1.7}}><li>{keys.includes(keyCells[0])?'✓':'○'} Collect keycard at B6.</li><li>{keys.includes(keyCells[1])?'✓':'○'} Collect keycard at E2.</li><li>{securityOff?'✓':'○'} Stand on D2 and press DISABLE SECURITY.</li><li>{player===exit&&securityOff?'✓':'○'} Reach EXIT at G7.</li></ol></div>
+ <p className="instruction" aria-live="polite">{message}</p>
+ <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}><button className="primary-button" onClick={disableSecurity} disabled={finished||securityOff||player!==switchCell||keys.length<2}>DISABLE SECURITY</button><button className="subtle-button" onClick={reset}>RESTART HEIST</button></div>
+ <p className="instruction">GUARDS: {guards.map((g,i)=>'Guard '+(i+1)+' at '+label(g)).join(' · ')}. They move after every step. Avoid red G squares.</p>
  </>;
 }
 function CountCubes({seed,difficulty=7,onWin,onLose}:{seed:number;difficulty?:number;onWin:()=>void;onLose?:()=>void}) {
