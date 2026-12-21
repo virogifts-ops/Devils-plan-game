@@ -80,10 +80,10 @@ export const pentominoPuzzle: GameModule<PentominoState, PentominoConfig, Pentom
   generate(seed, cfg) {
     const rng = mulberry32(seed);
     const ids = Object.keys(PENTOMINOES);
-    for (let k = ids.length - 1; k > 0; k--) { const j = Math.floor(rng() * (k + 1)); [ids[k], ids[j]] = [ids[j], ids[k]]; }
+    const shuffle = <T>(list: T[]): T[] => { const a = [...list]; for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(rng() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a; };
     for (let attempt = 0; attempt < 500; attempt++) {
       // Grow a silhouette by gluing pieces edge-to-edge, so a solution exists by construction.
-      const chosen = [...ids].sort(() => rng() - 0.5).slice(0, cfg.pieces);
+      const chosen = shuffle(ids).slice(0, cfg.pieces);
       const filled = new Map<string, string>();
       const placed: { piece: string; orientation: number; cells: Cell[] }[] = [];
       let ok = true;
@@ -128,7 +128,7 @@ export const pentominoPuzzle: GameModule<PentominoState, PentominoConfig, Pentom
       }
       if (board.some((v, i) => !v && !outside.has(i))) continue;
       const solution: Placement[] = placed.map(p => ({ piece: p.piece, orientation: p.orientation, row: Math.min(...p.cells.map(c => c[0])) - minR, col: Math.min(...p.cells.map(c => c[1])) - minC }));
-      const pieces = [...chosen].sort(() => rng() - 0.5);
+      const pieces = shuffle(chosen);
       return { rows, cols, board, pieces, placements: Object.fromEntries(pieces.map(id => [id, null])), solution, phase: 'play' };
     }
     // Fallback: a plain 5 x 4 block built from I, P, U and L-free shapes is not guaranteed, so use a fixed known tiling.
