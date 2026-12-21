@@ -277,7 +277,7 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     controls: 'Follow the beam direction after each reflection, then enter the row number for the second mirror.',
     sections: [
       { heading: '1 · FOLLOW THE FIRST REFLECTION', steps: ['The beam enters from the left travelling right along row 3.', 'The / mirror at D3 reflects the beam upwards along column D.'] },
-      { heading: '2 · PLACE THE SECOND MIRROR', steps: ['A backslash mirror \\ turns an upward-moving beam to the left.', 'Rows are numbered from 1 at the bottom to 5 at the top. The beam must meet the second mirror before leaving the chamber.'] }
+      { heading: '2 · PLACE THE SECOND MIRROR', steps: ['A backslash mirror \\ turns an upward-moving beam to the left.', 'Rows are numbered from 1 at the bottom to 5 at the top. The beam must meet the second mirror on the top edge so it travels left along row 5 and exits through the left side.'] }
     ],
     win: 'Enter the row where the second mirror must be placed.'
   },
