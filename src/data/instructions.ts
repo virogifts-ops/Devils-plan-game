@@ -309,13 +309,14 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     win: 'Enter the exact three-digit code.'
   },
   'death-room-gauntlet': {
-    objective: 'Clear three consecutive logic and arithmetic trials to escape the Death Room.',
+    objective: 'Escape three consecutive trials combining digit logic, modular arithmetic and geometry.',
     controls: 'Enter the answer to the current stage and press SUBMIT. A correct answer unlocks the next stage immediately.',
     sections: [
-      { heading: '1 · THREE STAGES', steps: ['Stage 1: calculate 18 × 2 + 7.', 'Stage 2: calculate five less than twice 11.', 'Stage 3: recall how many vertices a cube has.'] },
-      { heading: '2 · LIMITED ATTEMPTS', steps: ['You have three attempts in total across the whole gauntlet.', 'The stage changes only after a correct answer. Keep track of how many attempts remain.'] }
+      { heading: '1 · CODE LOGIC', steps: ['The code has three different digits that add to 16.', 'Reversing the digits makes the new number 198 smaller.', 'The tens digit is one less than the units digit.'] },
+      { heading: '2 · REMAINDERS', steps: ['Find the smallest positive number that leaves remainders 1, 2 and 3 when divided by 2, 3 and 4.', 'The number must also be divisible by 5.'] },
+      { heading: '3 · CUBE GEOMETRY', steps: ['A cube has six identical square faces.', 'Use total surface area = 6 × side² to find the side length, then calculate side³ for the volume.'] }
     ],
-    win: 'Answer all three stages correctly before using all three attempts or running out of time.'
+    win: 'Clear all three stages before using all three attempts or running out of time.'
   },
   'bagh-chal': {
     objective: 'Move the tiger to its only unoccupied neighbouring point in a simplified Bagh-Chal position.',
