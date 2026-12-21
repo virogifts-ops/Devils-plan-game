@@ -429,7 +429,7 @@ function ColourBlockJamGame({onWin}:{onWin:()=>void;onLose?:()=>void}) {
   const own=new Set(cells(p));const taken=occupied(list);
   return cells(p,row,col).every(cell=>!taken.has(cell)||own.has(cell));
  };
- const exitSide=(p:Piece)=>p.targetSide==='LEFT'?p.col===0:p.targetSide==='RIGHT'?p.col+p.length===6:p.targetSide==='TOP'?p.row===0:p.row+p.length===6;
+ const exitSide=(p:Piece)=>p.targetSide==='LEFT'?p.col===0&&p.row===initial.find(x=>x.id===p.id)!.row:p.targetSide==='RIGHT'?p.col+p.width===6&&p.row===initial.find(x=>x.id===p.id)!.row:p.targetSide==='TOP'?p.row===0&&p.col===initial.find(x=>x.id===p.id)!.col:p.row+p.height===6&&p.col===initial.find(x=>x.id===p.id)!.col;
  const finishExit=(id:string)=>{
   const p=pieces.find(x=>x.id===id);if(!p||!exitSide(p))return;
   const next=pieces.filter(x=>x.id!==id);setPieces(next);setSelected(next[0]?.id||'');
@@ -479,7 +479,7 @@ function ColourBlockJamGame({onWin}:{onWin:()=>void;onLose?:()=>void}) {
    <div ref={boardRef} className="cbj-board" role="group" aria-label="Six by six sliding block puzzle">
     {Array.from({length:36},(_,i)=><div key={i} className="cbj-cell" aria-hidden="true"/>)}
     {exits.map(exit=><div key={exit.id} className="cbj-exit" style={{...exit.pos,background:exit.colour}} aria-label={exit.side+' exit'}/>)}
-    {pieces.map(p=><button key={p.id} type="button" className={'cbj-piece '+(selected===p.id?'is-selected':'')} style={{left:(p.col/6*100)+'%',top:(p.row/6*100)+'%',width:(p.width/6*100)+'%',height:(p.height/6*100)+'%',background:p.colour,touchAction:'none'}} onPointerDown={e=>pointerDown(e,p)} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={()=>{drag.current=null;}} aria-label={p.name+' block, '+p.width+' by '+p.height+' cells, '', row '+(p.row+1)+', column '+String.fromCharCode(65+p.col)} aria-pressed={selected===p.id}><span>{p.name}</span></button>)}
+    {pieces.map(p=><button key={p.id} type="button" className={'cbj-piece '+(selected===p.id?'is-selected':'')} style={{left:(p.col/6*100)+'%',top:(p.row/6*100)+'%',width:(p.width/6*100)+'%',height:(p.height/6*100)+'%',background:p.colour,touchAction:'none'}} onPointerDown={e=>pointerDown(e,p)} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={()=>{drag.current=null;}} aria-label={p.name+' block, '+p.width+' by '+p.height+' cells, row '+(p.row+1)+', column '+String.fromCharCode(65+p.col)} aria-pressed={selected===p.id}><span>{p.name}</span></button>)}
    </div>
   </div>
   <p className="cbj-help" aria-live="polite">{message}</p>
