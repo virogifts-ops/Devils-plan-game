@@ -302,15 +302,14 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     ],
     win: 'Correctly reconstruct every filled and empty square in the hidden pattern.'
   },
-  'weight-of-words': {
-    objective: 'Decode the words into numbers so the vertical addition is mathematically correct. The word equation changes between trials.',
-    controls: 'Enter one digit for each distinct letter. The same letter always has the same digit, different letters cannot share a digit, and the first letter of each word cannot be zero. Press CHECK MY ADDITION when every letter has a digit.',
+  'hexagon': {
+    objective: 'Memorise the numbers in a hexagonal layout, then select three positions whose hidden values add to the target.',
+    controls: 'Study the 19 numbered hexagons for 30 seconds. When the numbers disappear, tap exactly three positions that add up to the target total, then press CHECK THREE AREAS.',
     sections: [
-      { heading: '1 · LETTERS ARE DIGITS', steps: ['Treat each word as a number written with letters instead of digits. For example, if A = 4 and B = 7, then AB means 47.', 'A letter always represents the same digit everywhere it appears. If the letter A appears three times, all three places use the same digit.', 'Two different letters cannot use the same digit. A word cannot start with zero, although zero may appear elsewhere.'] },
-      { heading: '2 · ADD ONE COLUMN AT A TIME', steps: ['Line the words up on the right, just like ordinary written addition. Begin with the far-right units column.', 'Add the two digits in that column. Put the final digit of the sum in the answer row and carry any tens into the next column. For example, 8 + 7 = 15 means write 5 and carry 1.', 'Move one column left and include the carry from the previous column. Keep going until every column balances.', 'The answer must satisfy the entire addition, not just one column. A digit choice that works in one place may fail somewhere else.'] },
-      { heading: '3 · ENTER AND CHECK', steps: ['Fill in each distinct letter once. The digit you enter is used in every place that letter appears.', 'Check that no two letters share a digit and that none of the first letters is zero.', 'Press CHECK MY ADDITION. You have three checks, so use the column carries to narrow down your choices before submitting.'] }
+      { heading: '1 · MEMORISE THE HEXAGON', steps: ['The board contains 19 numbered hexagons. Each number stays in the same position during the memory phase.', 'You have 30 seconds. Memorise both the values and where they sit in the hexagon.', 'You cannot select or mark positions during this phase.'] },
+      { heading: '2 · RECALL THE THREE NUMBERS', steps: ['After 30 seconds, all numbers disappear and a target total appears.', 'Tap exactly three hexagons that you remember. Their hidden values must add up to the target.', 'Tap a selected hexagon again to deselect it. You can change your three choices before checking.'] }
     ],
-    win: 'Find a unique digit for every letter so the complete vertical addition is correct.'
+    win: 'Select three positions whose hidden values add up exactly to the target.'
   },
   'prison-break': {
     objective: 'Crack the four-digit prison exit code using exact feedback from five test codes.',
