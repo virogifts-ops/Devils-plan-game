@@ -627,11 +627,6 @@ input,select,textarea{font-size:16px!important}
 
 /* Colour Block Jam: force each occupied shape cell to render its own colour. */
 .cbj-piece{background:transparent!important}
-.cbj-piece .cbj-shape-cell{
- background-color:var(--cbj-cell-colour)!important;
- opacity:1!important;
- visibility:visible!important;
- border:1px solid rgba(255,255,255,.82)!important;
- box-shadow:inset 0 1px 0 rgba(255,255,255,.48),inset 0 0 0 1px rgba(0,0,0,.12),0 2px 5px rgba(0,0,0,.5)!important;
-}
+/* Use the piece's own colour directly for every occupied grid cell. */
+.cbj-piece .cbj-shape-cell{background:var(--cbj-piece-colour);opacity:1;visibility:visible;border:1px solid rgba(255,255,255,.82);box-shadow:inset 0 1px 0 rgba(255,255,255,.48),inset 0 0 0 1px rgba(0,0,0,.12),0 2px 5px rgba(0,0,0,.5)}
 .cbj-piece.is-selected .cbj-shape-cell{filter:brightness(1.12) saturate(1.15)}
