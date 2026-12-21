@@ -404,14 +404,14 @@ function ColourBlockJamGame({onWin}:{onWin:()=>void;onLose?:()=>void}) {
  const initial:Piece[]=[
   {id:'red',name:'RED',colour:'#bd625b',row:3,col:0,orientation:'h',length:2,targetSide:'RIGHT'},
   {id:'blue',name:'BLUE',colour:'#568fbd',row:0,col:1,orientation:'h',length:3,targetSide:'RIGHT'},
-  {id:'yellow',name:'GOLD',colour:'#c5a24f',row:2,col:2,orientation:'v',targetSide:'TOP'},
+  {id:'yellow',name:'GOLD',colour:'#c5a24f',row:2,col:2,orientation:'v',length:2,targetSide:'TOP'},
   {id:'green',name:'GREEN',colour:'#639776',row:0,col:0,orientation:'v',length:3,targetSide:'BOTTOM'},
-  {id:'orange',name:'AMBER',colour:'#c77c48',row:2,col:3,orientation:'v',targetSide:'TOP'},
-  {id:'cyan',name:'CYAN',colour:'#559e9c',row:4,col:3,orientation:'h',targetSide:'RIGHT'},
+  {id:'orange',name:'AMBER',colour:'#c77c48',row:2,col:3,orientation:'v',length:2,targetSide:'TOP'},
+  {id:'cyan',name:'CYAN',colour:'#559e9c',row:4,col:3,orientation:'h',length:2,targetSide:'RIGHT'},
   {id:'pink',name:'PINK',colour:'#b8799a',row:3,col:5,orientation:'v',length:1,targetSide:'BOTTOM'},
-  {id:'teal',name:'TEAL',colour:'#668caa',row:4,col:1,orientation:'h',targetSide:'LEFT'},
+  {id:'teal',name:'TEAL',colour:'#668caa',row:4,col:1,orientation:'h',length:2,targetSide:'LEFT'},
   {id:'brown',name:'BROWN',colour:'#92765b',row:5,col:0,orientation:'h',length:3,targetSide:'RIGHT'},
-  {id:'purple',name:'PURPLE',colour:'#8874ad',row:1,col:5,orientation:'v',targetSide:'TOP'}
+  {id:'purple',name:'PURPLE',colour:'#8874ad',row:1,col:5,orientation:'v',length:2,targetSide:'TOP'}
  ];
  const [pieces,setPieces]=useState<Piece[]>(initial);
  const [selected,setSelected]=useState('yellow');
@@ -469,7 +469,7 @@ function ColourBlockJamGame({onWin}:{onWin:()=>void;onLose?:()=>void}) {
  };
  const reset=()=>{setPieces(initial);setSelected('yellow');setMoves(0);setFinished(false);setMessage('Puzzle reset. Ten blocks now crowd the grid. Find the first clear exit, then work out what it unlocks.');};
  const selectedPiece=pieces.find(p=>p.id===selected);
- const exits=initial.map(p=>({id:p.id,colour:p.colour,pos:p.targetSide==='LEFT'?{left:0,top:(p.row/6*100)+'%',height:(p.length/6*100)+'%',width:5}:p.targetSide==='RIGHT'?{right:0,top:(p.row/6*100)+'%',height:(p.length/6*100)+'%',width:5}:p.targetSide==='TOP'?{top:0,left:(p.col/6*100)+'%',width:(p.length/6*100)+'%',height:5}:{bottom:0,left:(p.col/6*100)+'%',width:(p.length/6*100)+'%',height:5}}));
+ const exits=initial.map(p=>({id:p.id,colour:p.colour,pos:p.targetSide==='LEFT'?{left:0,top:(p.row/6*100)+'%',height:'16.667%',width:5}:p.targetSide==='RIGHT'?{right:0,top:(p.row/6*100)+'%',height:(p.length/6*100)+'%',width:5}:p.targetSide==='TOP'?{top:0,left:(p.col/6*100)+'%',width:'16.667%',height:5}:{bottom:0,left:(p.col/6*100)+'%',width:(p.length/6*100)+'%',height:5}}));
  return <>
   <p className="instruction"><strong>MISSION:</strong> Slide all ten coloured blocks out through their matching coloured exits. Each block moves only along its long side. Drag it smoothly; it stops automatically when another block or the edge blocks its path. No rotating, jumping or pushing.</p>
   <div className="cbj-status"><span><b>{pieces.length}</b> BLOCKS LEFT</span><span><b>{moves}</b> MOVES</span><span>{selectedPiece?<><i style={{background:selectedPiece.colour}}/>{selectedPiece.name} SELECTED</>:'SELECT A BLOCK'}</span></div>
