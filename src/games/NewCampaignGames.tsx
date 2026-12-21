@@ -449,14 +449,16 @@ function ColourBlockJamGame({onWin}:{onWin:()=>void;onLose?:()=>void}) {
   const raw=p.orientation==='h'?e.clientX-d.x:e.clientY-d.y;
   const wanted=Math.max(-6,Math.min(6,Math.round(raw/unit)));
   const target=p.orientation==='h'?d.col+wanted:d.row+wanted;
-  let next=pieces,count=0,step=Math.sign(wanted);
-  while(count<Math.abs(wanted)){
+  const currentPosition=p.orientation==='h'?d.lastCol:d.lastRow;
+  const remaining=target-currentPosition;
+  let next=pieces,count=0,step=Math.sign(remaining);
+  while(count<Math.abs(remaining)){
    const current=next.find(x=>x.id===d.id)!;
    if(!canMove(current,p.orientation==='v'?step:0,p.orientation==='h'?step:0,next))break;
    next=next.map(x=>x.id===d.id?{...x,row:x.row+(p.orientation==='v'?step:0),col:x.col+(p.orientation==='h'?step:0)}:x);count++;
   }
   const current=next.find(x=>x.id===d.id)!;
-  if(current.row!==d.lastRow||current.col!==d.lastCol){setPieces(next);d.lastRow=current.row;d.lastCol=current.col;d.steps+=Math.abs(current.row-d.row)+Math.abs(current.col-d.col)-(Math.abs(d.lastRow-d.row)+Math.abs(d.lastCol-d.col));}
+  if(current.row!==d.lastRow||current.col!==d.lastCol){setPieces(next);d.lastRow=current.row;d.lastCol=current.col;}
   d.steps=(p.orientation==='h'?current.col-d.col:current.row-d.row);
  };
  const pointerUp=(e:React.PointerEvent<HTMLButtonElement>)=>{
