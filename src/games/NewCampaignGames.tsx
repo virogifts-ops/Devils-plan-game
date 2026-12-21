@@ -168,25 +168,101 @@ function TimeAttackSudoku({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
 }
 
 
-function LayingGrassGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
- const pond=12;
- const [selected,setSelected]=useState<number|null>(null);
- const [strips,setStrips]=useState<number[][]>([]);
- const [mistakes,setMistakes]=useState(0);
- const [message,setMessage]=useState('Lay twelve two-square turf strips to cover the lawn. The stone pond in the centre must stay clear.');
- const occupied=new Set(strips.flat());
- function tap(cell:number){
-  if(cell===pond||occupied.has(cell)||strips.length===12)return;
-  if(selected===null){setSelected(cell);setMessage('First end selected. Choose an empty square directly beside it.');return;}
-  if(cell===selected){setSelected(null);setMessage('Selection cleared. Choose the first end of a strip.');return;}
-  const adjacent=Math.abs(Math.floor(cell/5)-Math.floor(selected/5))+Math.abs(cell%5-selected%5)===1;
-  if(!adjacent){const next=mistakes+1;setMistakes(next);setSelected(cell);setMessage(`A turf strip must cover two neighbouring squares. ${Math.max(0,4-next)} placement errors remain.`);if(next>=4)onLose?.();return;}
-  const next=[...strips,[selected,cell]];setStrips(next);setSelected(null);
-  if(next.length===12){setMessage('The lawn is completely covered. The pond is untouched — excellent work.');onWin();}
-  else setMessage(`Strip ${next.length}/12 laid. Keep every strip inside the lawn and leave the pond clear.`);
+type GrassCell = [number, number];
+type GrassPiece = { id: number; cells: GrassCell[] };
+type GrassPlacement = { id: number; cells: number[] };
+function grassNormalise(cells: GrassCell[]): GrassCell[] {
+ const mr=Math.min(...cells.map(x=>x[0])), mc=Math.min(...cells.map(x=>x[1]));
+ return cells.map(([r,c])=>[r-mr,c-mc] as GrassCell).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+}
+function grassRotate(cells: GrassCell[], turns: number): GrassCell[] {
+ let out=cells;
+ for(let i=0;i<((turns%4)+4)%4;i++) out=out.map(([r,c])=>[c,-r] as GrassCell);
+ return grassNormalise(out);
+}
+function makeGrassPieces(seed:number): GrassPiece[] {
+ const rand=rngFor(seed), edges:number[][]=[];
+ for(let r=0;r<10;r++) for(let c=0;c<10;c++) {
+  const i=r*10+c;
+  if(c<9) edges.push([i,i+1]);
+  if(r<9) edges.push([i,i+10]);
  }
- function undo(){if(selected!==null){setSelected(null);return;}if(strips.length){setStrips(v=>v.slice(0,-1));setMessage('Last turf strip removed. You can lay it in a different direction.');}}
- return <><p className="instruction">The lawn is a 5 × 5 grid. Cover every square except the centre pond using exactly twelve straight turf strips. Each strip covers two orthogonally adjacent squares. Strips cannot overlap or cover the pond.</p><div style={{display:'grid',gridTemplateColumns:'repeat(5,minmax(0,1fr))',gap:4,width:'min(100%,350px)',margin:'18px auto'}}>{Array.from({length:25},(_,cell)=>{const strip=strips.findIndex(pair=>pair.includes(cell));const isPond=cell===pond;return <button key={cell} onClick={()=>tap(cell)} disabled={isPond||strip>=0||strips.length===12} aria-label={isPond?'Stone pond':`Lawn square ${cell+1}`} style={{aspectRatio:'1',minWidth:0,borderRadius:6,border:selected===cell?'3px solid #e6c77e':'1px solid #758b7b',background:isPond?'#262c2a':strip>=0?'#86a77e':'#30483b',color:'#fff',fontWeight:800,fontSize:13}}>{isPond?'POND':strip>=0?'✓':selected===cell?'START':''}</button>;})}</div><p className="instruction" aria-live="polite">{message}</p><p className="instruction">TURF STRIPS {strips.length}/12 · COVERED SQUARES {strips.length*2}/24 · ERRORS {mistakes}/4</p><button className="subtle-button" onClick={undo} disabled={strips.length===0&&selected===null}>UNDO LAST</button></>;
+ for(let attempt=0;attempt<1200;attempt++) {
+  const parent=Array.from({length:100},(_,i)=>i), size=Array(100).fill(1);
+  const root=(x:number):number=>parent[x]===x?x:(parent[x]=root(parent[x]));
+  let groups=100, pool=edges.slice();
+  while(groups>20) {
+   for(let i=pool.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
+   let merged=false;
+   for(const [a,b] of pool) {
+    const ra=root(a),rb=root(b);
+    if(ra!==rb&&size[ra]+size[rb]<=5) {
+     parent[rb]=ra;size[ra]+=size[rb];groups--;merged=true;break;
+    }
+   }
+   if(!merged) break;
+  }
+  if(groups!==20) continue;
+  const buckets=new Map<number,GrassCell[]>();
+  for(let i=0;i<100;i++){const rt=root(i);if(!buckets.has(rt))buckets.set(rt,[]);buckets.get(rt)!.push([Math.floor(i/10),i%10]);}
+  const shapes=[...buckets.values()];
+  if(shapes.some(s=>s.length!==5)) continue;
+  for(let i=shapes.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[shapes[i],shapes[j]]=[shapes[j],shapes[i]];}
+  return shapes.map((cells,id)=>({id:id+1,cells:grassNormalise(cells)}));
+ }
+ // Deterministic guaranteed fallback: twenty horizontal five-cell pieces.
+ return Array.from({length:20},(_,id)=>({id:id+1,cells:[[0,0],[0,1],[0,2],[0,3],[0,4]]}));
+}
+function LayingGrassGame({seed,onWin}:{seed:number;onWin:()=>void}) {
+ const pieces=useMemo(()=>makeGrassPieces(seed),[seed]);
+ const [selected,setSelected]=useState<number|null>(null);
+ const [turns,setTurns]=useState<Record<number,number>>({});
+ const [placements,setPlacements]=useState<GrassPlacement[]>([]);
+ const [message,setMessage]=useState('Select one of the twenty pieces. Rotate it, then place it on the 10 × 10 lawn.');
+ const [history,setHistory]=useState<GrassPlacement[][]>([]);
+ const occupied=new Map<number,number>();
+ placements.forEach(p=>p.cells.forEach(cell=>occupied.set(cell,p.id)));
+ const chosen=pieces.find(p=>p.id===selected);
+ const orientation=chosen?grassRotate(chosen.cells,turns[chosen.id]??0):[];
+ function rotate(dir:number) {
+  if(selected===null)return;
+  setTurns(v=>({...v,[selected]:((v[selected]??0)+dir+4)%4}));
+  setMessage(`Piece ${selected} rotated. Choose a top-left square on the board.`);
+ }
+ function place(anchor:number) {
+  if(selected===null){const owner=occupied.get(anchor);if(owner!==undefined){setHistory(h=>[...h,placements]);setPlacements(v=>v.filter(p=>p.id!==owner));setSelected(owner);setMessage(`Piece ${owner} picked up. Rotate it or place it somewhere else.`);}else setMessage('Choose a piece from the tray first.');return;}
+  const ar=Math.floor(anchor/10),ac=anchor%10;
+  const cells=orientation.map(([r,c])=>(ar+r)*10+ac+c);
+  if(cells.some(x=>Math.floor(x/10)>=10||x%10>=10||occupied.has(x))) {
+   setMessage('That shape does not fit there. Try rotating it or choosing another space.');return;
+  }
+  const next=[...placements,{id:selected,cells}];
+  setHistory(h=>[...h,placements]);setPlacements(next);setSelected(null);
+  if(next.length===20){setMessage('Every unique piece fits. The whole 10 × 10 lawn is covered!');onWin();}
+  else setMessage(`Piece placed. ${next.length}/20 pieces down; ${100-next.length*5} squares remain.`);
+ }
+ function undo(){if(!history.length)return;setPlacements(history[history.length-1]);setHistory(h=>h.slice(0,-1));setMessage('Last move undone.');}
+ function preview(cells:GrassCell[]) {
+  const rows=Math.max(...cells.map(x=>x[0]))+1,cols=Math.max(...cells.map(x=>x[1]))+1;
+  return <span style={{display:'grid',gridTemplateColumns:`repeat(${cols},7px)`,gridTemplateRows:`repeat(${rows},7px)`,gap:1,justifyContent:'center'}}>{Array.from({length:rows*cols},(_,i)=><i key={i} style={{width:7,height:7,borderRadius:1,background:cells.some(([r,c])=>r*cols+c===i)?'#b7d0a7':'transparent'}}/>)}</span>;
+ }
+ return <>
+  <p className="instruction">Fill the entire 10 × 10 lawn using all twenty pieces. Every piece contains five connected squares, and each puzzle generates a new set of irregular shapes. Select a piece, rotate it, then tap its top-left placement square. No gaps, overlaps or squares outside the lawn.</p>
+  <div style={{display:'grid',gridTemplateColumns:'repeat(10,minmax(0,1fr))',gap:2,width:'min(100%,390px)',margin:'12px auto'}}>
+   {Array.from({length:100},(_,cell)=>{const owner=occupied.get(cell);return <button key={cell} onClick={()=>place(cell)} aria-label={owner!==undefined?`Square occupied by piece ${owner}`:`Row ${Math.floor(cell/10)+1}, column ${cell%10+1}`} style={{aspectRatio:'1',minWidth:0,padding:0,borderRadius:3,border:selected!==null?'1px solid #839b83':'1px solid #607b68',background:owner!==undefined?'#789d75':'#263d31',color:'#fff',fontSize:8,fontWeight:800}}>{owner!==undefined?owner:''}</button>;})}
+  </div>
+  <div style={{display:'grid',gridTemplateColumns:'repeat(4,minmax(0,1fr))',gap:6,maxWidth:430,margin:'12px auto'}}>
+   {pieces.map(p=>{const placed=placements.some(x=>x.id===p.id);return <button key={p.id} disabled={placed} onClick={()=>{setSelected(p.id);setMessage(`Piece ${p.id} selected. Rotate it before placing if needed.`);}} style={{minWidth:0,minHeight:54,padding:5,borderRadius:7,border:selected===p.id?'2px solid #e5c67e':'1px solid #758b7b',background:placed?'#202a24':selected===p.id?'#526c50':'#30483b',color:'#fff',opacity:placed?.35:1,display:'grid',gap:4,justifyItems:'center',alignContent:'center'}}><small style={{fontWeight:800}}>PIECE {p.id}</small>{preview(p.cells)}</button>;})}
+  </div>
+  <div style={{display:'flex',gap:7,justifyContent:'center',flexWrap:'wrap',margin:'10px 0'}}>
+   <button className="subtle-button" disabled={selected===null} onClick={()=>rotate(-1)}>↶ ROTATE LEFT</button>
+   <button className="subtle-button" disabled={selected===null} onClick={()=>rotate(1)}>↷ ROTATE RIGHT</button>
+   <button className="subtle-button" disabled={!history.length} onClick={undo}>UNDO</button>
+   <button className="subtle-button" disabled={selected===null} onClick={()=>setSelected(null)}>CANCEL</button>
+  </div>
+  <p className="instruction">PIECES PLACED {placements.length}/20 · SQUARES COVERED {placements.length*5}/100</p>
+  <p className="instruction" aria-live="polite">{message}</p>
+ </>;
 }
 
 function HallOfMirrorsGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
