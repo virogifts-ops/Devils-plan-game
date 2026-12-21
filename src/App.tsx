@@ -358,7 +358,7 @@ function PrisonView({player,lives,onEscape,onFail}:{player:PlayerAvatar;lives:nu
  const [result,setResult]=useState<'passed'|'failed'|null>(null);
  const [rewardClaimed,setRewardClaimed]=useState(false);
  const puzzle=PRISON_PUZZLES[puzzleIndex];
- useEffect(()=>{if(result)return;const timer=window.setInterval(()=>setSeconds(v=>Math.max(0,v-1)),1000);return()=>window.clearInterval(timer);},[puzzleIndex,result]);
+ useEffect(()=>{if(result)return;const timer=window.setInterval(()=>{if(document.visibilityState!=='hidden')setSeconds(v=>Math.max(0,v-1));},1000);return()=>window.clearInterval(timer);},[puzzleIndex,result]);
  useEffect(()=>{if(seconds===0&&result===null){setResult('failed');onFail();}},[seconds,result]);
  function submit(){if(!choice||result)return;if(choice===puzzle.answer)setResult('passed');else{setResult('failed');onFail();}}
  function nextChallenge(){setPuzzleIndex(v=>(v+1+Math.floor(Math.random()*(PRISON_PUZZLES.length-1)))%PRISON_PUZZLES.length);setChoice('');setSeconds(60);setResult(null);}
