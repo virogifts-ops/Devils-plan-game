@@ -22,7 +22,7 @@ export function scoreRun(input: ScoreInput): ScoreResult {
   if (input.autoCompleted) {
     return { stars: 0, withinTime, fast, perfect: false };
   }
-  if (!input.completed) {
+  if (!input.completed || !withinTime) {
     return { stars: 0, withinTime, fast, perfect: false };
   }
 
