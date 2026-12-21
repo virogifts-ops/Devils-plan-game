@@ -651,77 +651,82 @@ function ChapterThreeGame({gameId,seed,difficulty=7,onWin,onLose}:{gameId:string
 }
 
 
-type CircuitTile = { row:number; col:number; mask:number; rotation:number };
-const CIRCUIT_PATH = [[2,0],[2,1],[1,1],[1,2],[1,3],[2,3],[2,4]] as const;
-const CIRCUIT_DIRS = [{dr:-1,dc:0,bit:1,opposite:4},{dr:0,dc:1,bit:2,opposite:8},{dr:1,dc:0,bit:4,opposite:1},{dr:0,dc:-1,bit:8,opposite:2}] as const;
-function rotateCircuitMask(mask:number){return ((mask<<1)&15)|((mask>>3)&1);}
-function makeCircuitTiles(seed:number):CircuitTile[]{
- const random=rngFor(seed);
- return CIRCUIT_PATH.map(([row,col],index)=>{
-  let mask=0;
-  for(const d of CIRCUIT_DIRS){
-   if(CIRCUIT_PATH.some(([r,c])=>r===row+d.dr&&c===col+d.dc))mask|=d.bit;
-  }
-  if(index===0)mask|=8;
-  if(index===CIRCUIT_PATH.length-1)mask|=2;
-  return {row,col,mask,rotation:1+Math.floor(random()*3)};
- });
+type DeductionCell = 0 | 1 | 2;
+const DEDUCTION_PATTERN = [
+ [1,0,1,1,0,0,0,0],
+ [1,1,0,0,0,1,0,0],
+ [1,0,1,0,1,1,1,1],
+ [1,0,0,0,0,0,1,1],
+ [1,1,0,0,0,1,1,1],
+ [1,1,1,0,1,1,1,1],
+ [1,0,0,0,1,0,1,1],
+ [1,0,1,0,0,0,1,0],
+] as const;
+function deductionRuns(line:number[]){
+ const result:number[]=[];let count=0;
+ for(const value of line){if(value){count++;}else if(count){result.push(count);count=0;}}
+ if(count)result.push(count);
+ return result.length?result:[0];
 }
-function CircuitConnectGame({seed,onWin}:{seed:number;onWin:()=>void}){
- const [tiles,setTiles]=useState<CircuitTile[]>(()=>makeCircuitTiles(seed));
- const [moves,setMoves]=useState(0);
- const [complete,setComplete]=useState(false);
- const [message,setMessage]=useState('Rotate the pipe tiles to connect the power source to the exit.');
- const liveMask=(tile:CircuitTile)=>{let m=tile.mask;for(let i=0;i<tile.rotation;i++)m=rotateCircuitMask(m);return m;};
- const connected=useMemo(()=>{
-  const reached=new Set<string>(),queue:[[number,number]]=[[2,0]];
-  while(queue.length){
-   const [row,col]=queue.shift()!,key=row+','+col;
-   if(reached.has(key))continue;
-   const tile=tiles.find(t=>t.row===row&&t.col===col);
-   if(!tile)continue;
-   const mask=liveMask(tile);
-   if(key==='2,0'&&!(mask&8))continue;
-   reached.add(key);
-   for(const d of CIRCUIT_DIRS){
-    if(!(mask&d.bit))continue;
-    const next=tiles.find(t=>t.row===row+d.dr&&t.col===col+d.dc);
-    if(next&&(liveMask(next)&d.opposite))queue.push([row+d.dr,col+d.dc]);
-   }
-  }
-  return reached;
- },[tiles]);
- const poweredExit=connected.has('2,4')&&!!(liveMask(tiles.find(t=>t.row===2&&t.col===4)!)&2);
- const rotateTile=(row:number,col:number)=>{
-  if(complete)return;
-  setTiles(old=>old.map(t=>t.row===row&&t.col===col?{...t,rotation:(t.rotation+1)%4}:t));
-  setMoves(m=>m+1);
+function makeDeductionGrid(seed:number){
+ const random=rngFor(seed);
+ const flipRows=random()<.5,flipCols=random()<.5,transpose=random()<.5;
+ return Array.from({length:8},(_,r)=>Array.from({length:8},(_,c)=>{
+  let rr=flipRows?7-r:r,cc=flipCols?7-c:c;
+  if(transpose)[rr,cc]=[cc,rr];
+  return DEDUCTION_PATTERN[rr][cc];
+ }));
+}
+function DeductionGridGame({seed,onWin}:{seed:number;onWin:()=>void}){
+ const solution=useMemo(()=>makeDeductionGrid(seed),[seed]);
+ const [cells,setCells]=useState<DeductionCell[][]>(()=>Array.from({length:8},()=>Array<DeductionCell>(8).fill(0)));
+ const [message,setMessage]=useState('Use the row and column clues together. Mark every square as filled or empty; the four region totals provide an extra cross-check.');
+ const [checked,setChecked]=useState(false);
+ const rowClues=useMemo(()=>solution.map(row=>deductionRuns([...row])),[solution]);
+ const colClues=useMemo(()=>Array.from({length:8},(_,c)=>deductionRuns(solution.map(row=>row[c]))),[solution]);
+ const regionTotals=useMemo(()=>[0,1,2,3].map(region=>{
+  const rowStart=region>=2?4:0,colStart=region%2?4:0;
+  return solution.slice(rowStart,rowStart+4).reduce((sum,row)=>sum+row.slice(colStart,colStart+4).reduce((a,v)=>a+v,0),0);
+ }),[solution]);
+ const marked=cells.flat().filter(v=>v!==0).length;
+ const toggle=(r:number,c:number)=>{
+  if(checked)return;
+  setCells(old=>old.map((row,ri)=>row.map((v,ci)=>ri===r&&ci===c?(v===0?1:v===1?2:0):v)));
+  setMessage('Filled → empty → unknown. Use the clues to confirm each deduction.');
  };
- useEffect(()=>{if(poweredExit&&!complete){setComplete(true);setMessage('Circuit complete. Power is flowing to the exit!');onWin();}},[poweredExit,complete,onWin]);
- const arm=(bit:number)=>bit===1?{left:'43%',top:'8%',width:'14%',height:'42%'}:bit===2?{right:'8%',top:'43%',width:'42%',height:'14%'}:bit===4?{left:'43%',bottom:'8%',width:'14%',height:'42%'}:{left:'8%',top:'43%',width:'42%',height:'14%'};
- return <div style={{maxWidth:430,margin:'0 auto',padding:'8px 4px',color:'inherit'}}>
-  <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:8,marginBottom:12}}>
-   <div><strong style={{fontSize:17,letterSpacing:1}}>CIRCUIT CONNECT</strong><div style={{fontSize:12,opacity:.75}}>POWER SOURCE <span style={{color:'#65e6b0'}}>●</span> → EXIT</div></div>
-   <div style={{fontSize:13,fontWeight:700,background:'#263b34',padding:'8px 12px',borderRadius:10}}>MOVES {moves}</div>
+ const verify=()=>{
+  if(marked!==64){setMessage(`You have classified ${marked}/64 squares. Every square must be marked filled or empty before checking.`);return;}
+  const correct=cells.every((row,r)=>row.every((v,c)=>v===(solution[r][c]?1:2)));
+  if(correct){setChecked(true);setMessage('Every row, column and region agrees. The hidden pattern is solved.');onWin();}
+  else setMessage('The grid does not satisfy the complete pattern yet. Recheck the row runs, column runs and four region totals; you can still change any square.');
+ };
+ const cellSize='minmax(0,1fr)';
+ return <div style={{maxWidth:520,margin:'0 auto',padding:'6px 2px'}}>
+  <div className="panel-intro"><strong>THE DEDUCTION GRID</strong><span> · FINAL LOGIC TRIAL</span></div>
+  <p className="instruction">Reconstruct the hidden 8×8 pattern. Each row and column has a run clue: the numbers tell you the lengths of consecutive filled squares, in order. A gap of at least one empty square separates runs. The four 4×4 region totals add a second layer of constraints.</p>
+  <div style={{display:'grid',gridTemplateColumns:'repeat(4,minmax(0,1fr))',gap:5,margin:'12px 0'}}>
+   {regionTotals.map((total,i)=><div key={i} style={{border:'1px solid #718579',borderRadius:7,padding:'7px 3px',background:'#263a31',textAlign:'center',fontSize:11}}><strong>REGION {['A','B','C','D'][i]}</strong><div style={{fontSize:16,fontWeight:900}}>{total}<span style={{fontSize:10,opacity:.7}}> / 16</span></div></div>)}
   </div>
-  <div style={{display:'grid',gridTemplateColumns:'repeat(5,minmax(0,1fr))',gap:7,padding:9,borderRadius:16,background:'#101a18',border:'1px solid #426257'}}>
-   {Array.from({length:25},(_,i)=>{
-    const row=Math.floor(i/5),col=i%5,tile=tiles.find(t=>t.row===row&&t.col===col),key=row+','+col,isPowered=connected.has(key);
-    if(!tile)return <div key={i} style={{aspectRatio:'1',borderRadius:9,background:'rgba(255,255,255,.025)',border:'1px solid rgba(255,255,255,.035)'}}/>;
-    const mask=liveMask(tile);
-    return <button key={i} onClick={()=>rotateTile(row,col)} aria-label={'Rotate pipe at row '+(row+1)+', column '+(col+1)} style={{position:'relative',aspectRatio:'1',borderRadius:10,border:'1px solid '+(isPowered?'#6de6b5':'#50665e'),background:isPowered?'#194c3c':'#26332f',padding:0,overflow:'hidden',boxShadow:isPowered?'0 0 13px rgba(74,230,174,.3)':'inset 0 0 0 1px rgba(255,255,255,.035)'}}>
-     {[1,2,4,8].filter(bit=>mask&bit).map(bit=><span key={bit} style={{position:'absolute',...arm(bit),background:isPowered?'#73f0bd':'#b9c8c0',borderRadius:5,boxShadow:isPowered?'0 0 7px rgba(115,240,189,.7)':'none'}}/>)}
-     <span style={{position:'absolute',left:'32%',top:'32%',width:'36%',height:'36%',borderRadius:'50%',background:isPowered?'#a4ffdb':'#d8e3dc',boxShadow:isPowered?'0 0 9px #73f0bd':'none'}}/>
-    </button>;
-   })}
+  <div style={{display:'grid',gridTemplateColumns:'42px repeat(8, minmax(0,1fr))',gap:3,alignItems:'stretch',width:'100%'}}>
+   <div style={{display:'grid',placeItems:'end center',fontSize:9,opacity:.65,paddingBottom:4}}>ROW</div>
+   {colClues.map((clue,c)=><div key={c} style={{minHeight:49,display:'flex',flexDirection:'column',justifyContent:'flex-end',alignItems:'center',gap:1,fontSize:10,fontWeight:800,color:'#e4d8b8',lineHeight:1.1}} aria-label={`Column ${c+1}: ${clue.join(', ')}`}>{clue.map((n,i)=><span key={i}>{n}</span>)}</div>)}
+   {cells.map((row,r)=><React.Fragment key={r}>
+    <div style={{display:'flex',flexDirection:'column',justifyContent:'center',alignItems:'center',fontSize:10,fontWeight:800,color:'#e4d8b8',lineHeight:1.15}}>{rowClues[r].map((n,i)=><span key={i}>{n}</span>)}</div>
+    {row.map((value,c)=>{
+     const regionBorder=(c===3?'2px solid #c4a96e':'1px solid #63766b');
+     return <button key={c} onClick={()=>toggle(r,c)} disabled={checked} aria-label={`Row ${r+1}, column ${c+1}: ${value===0?'unknown':value===1?'filled':'empty'}`} style={{aspectRatio:'1',minWidth:0,padding:0,borderTop:r===3?'2px solid #c4a96e':'1px solid #63766b',borderBottom:'1px solid #63766b',borderLeft:c===0?'1px solid #63766b':regionBorder,borderRight:c===7?'1px solid #63766b':'1px solid #63766b',borderRadius:3,background:value===1?'#b8c9a7':value===2?'#26332d':'#53665a',color:value===1?'#1b2a21':'#d5dfd5',fontSize:14,fontWeight:900,boxShadow:value===1?'inset 0 0 0 1px #e7f2d9':'none'}}>{value===1?'●':value===2?'×':''}</button>;
+    })}
+   </React.Fragment>)}
   </div>
-  <div style={{display:'flex',justifyContent:'space-between',fontSize:12,margin:'9px 2px 0',opacity:.85}}><span>◀ SOURCE · ROW 3</span><span>EXIT · ROW 3 ▶</span></div>
-  <p aria-live="polite" style={{textAlign:'center',fontSize:13,minHeight:38,margin:'14px 4px 8px',color:complete?'#73f0bd':'inherit'}}>{message}</p>
-  <div style={{display:'flex',gap:8}}>
-   <button className="secondary-button" style={{flex:1}} onClick={()=>{setTiles(makeCircuitTiles(seed));setMoves(0);setComplete(false);setMessage('Board reset. Rotate the pipes to connect the source to the exit.');}}>RESET BOARD</button>
-   <button className="secondary-button" style={{flex:1}} onClick={()=>{setTiles(old=>old.map(t=>({...t,rotation:(t.rotation+1)%4})));setMoves(m=>m+tiles.length);setMessage('All pipe tiles rotated clockwise.');}}>ROTATE ALL</button>
+  <div style={{display:'flex',gap:12,justifyContent:'center',flexWrap:'wrap',fontSize:11,margin:'10px 0'}}><span>● FILLED</span><span>× EMPTY</span><span>BLANK UNKNOWN</span></div>
+  <div style={{display:'flex',justifyContent:'space-between',fontSize:12,margin:'10px 2px'}}><span>CLASSIFIED</span><strong>{marked}/64</strong></div>
+  <div style={{height:5,borderRadius:8,background:'#26372e',overflow:'hidden',marginBottom:12}}><div style={{height:'100%',width:`${marked/64*100}%`,background:'#b8c9a7',transition:'width .15s'}}/></div>
+  <p className="instruction" aria-live="polite">{message}</p>
+  <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}>
+   <button className="secondary-button" onClick={()=>{setCells(Array.from({length:8},()=>Array<DeductionCell>(8).fill(0)));setChecked(false);setMessage('Grid cleared. Start again using the row, column and region clues.');}}>CLEAR GRID</button>
+   <button className="primary-button" onClick={verify} disabled={checked}>CHECK GRID</button>
   </div>
-  <p style={{fontSize:11,opacity:.65,textAlign:'center',marginTop:9}}>Tap any pipe to turn it clockwise. Lit pipes are connected to the source.</p>
+  <p className="instruction">The row and column numbers are run lengths, not totals. For example, 3 · 1 · 2 means three filled, a gap, one filled, a gap, then two filled. The region totals count filled squares in each 4×4 quadrant.</p>
  </div>;
 }
 
@@ -739,7 +744,7 @@ export function NewCampaignGame({gameId,seed,difficulty=7,onWin,onLose}:Props) {
  if(gameId==='knights-tour')return <KnightTour seed={seed} onWin={onWin}/>;
  if(gameId==='big-or-small')return <BigSmallGame onWin={onWin} onLose={onLose}/>;
  if(gameId==='knights-route')return <KnightsRouteGame onWin={onWin} onLose={onLose}/>;
- if(gameId==='gyul-hap')return <CircuitConnectGame seed={seed} onWin={onWin}/>;
+ if(gameId==='gyul-hap')return <DeductionGridGame seed={seed} onWin={onWin}/>;
  if(gameId==='treasure-island'||gameId==='the-heist')return <TheHeist seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
  if(gameId==='count-the-cubes')return <CountCubes seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
  if(gameId==='count-the-cubes-hard')return <CountCubes seed={seed} difficulty={difficulty} advanced onWin={onWin} onLose={onLose}/>;
