@@ -81,7 +81,7 @@ function CountCubes({seed,difficulty=7,onWin,onLose}:{seed:number;difficulty?:nu
    .cube-face.top{background:#d0d4b5}
    .cube-face.bottom{background:#52695b}
    .cube-face.back{background:#657d6d}
-   @media(max-width:520px){.cube-scene{height:270px}.cubelet,.cube-face{width:25px;height:25px}}
+   @media(max-width:520px){.cube-scene{height:270px}}
   `}</style>
   <div className="cube-scene" aria-label="Slowly rotating three-dimensional sculpture made of cubes">
    <div className={`cube-rotator ${paused?'paused':''}`}>
