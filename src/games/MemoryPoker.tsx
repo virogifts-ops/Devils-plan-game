@@ -76,6 +76,7 @@ export function MemoryPoker({ onWin, onLose, active }: Props) {
   useEffect(() => {
     if (!active || (phase !== 'memorise' && phase !== 'select')) return;
     const timer = window.setInterval(() => {
+      if (document.visibilityState === 'hidden') return;
       if (phase === 'memorise') {
         if (seconds <= 1) { setSeconds(0); setPhase('select'); }
         else setSeconds(v => v - 1);
