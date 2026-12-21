@@ -259,9 +259,9 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     controls: 'Use the three equations to solve RED, AMBER and GREEN. Enter one digit for each colour, then press CHECK SIGNALS.',
     sections: [
       { heading: '1 · SOLVE THE EQUATIONS', steps: ['The same colour always represents the same number.', 'All three values are whole numbers from 1 to 9, and no two colours have the same value.', 'The first equation contains RED twice, so halve its total to find RED.'] },
-      { heading: '2 · FIND THE PRODUCT', steps: ['Substitute RED into the second equation to find AMBER.', 'Use the third equation to find GREEN.', 'Multiply all three values. Enter the product, not the three values separately.'] }
+      { heading: '2 · FIND THE REMAINING COLOURS', steps: ['Substitute RED into the second equation to find AMBER.', 'Use the third equation to find GREEN.', 'Enter the three colour values separately in their matching fields.'] }
     ],
-    win: 'Submit the exact product of the three colour values.'
+    win: 'Submit the correct value for RED, AMBER and GREEN.'
   },
   'card-janggi': {
     objective: 'Find the minimum number of rook moves needed to capture the opposing general.',
@@ -288,7 +288,7 @@ export const gameInstructions: Record<string, { objective: string; controls: str
       { heading: '1 · THE SET RULE', steps: ['For each feature separately — colour, shape and number — the three cards must show either all the same value or all different values.', 'A feature with two matching values and one different value breaks the set.'] },
       { heading: '2 · TEST EACH FEATURE', steps: ['Compare the colours across the three cards.', 'Repeat for shape and number.', 'Only a trio that passes all three feature tests is valid.'] }
     ],
-    win: 'Enter the letters of the one valid three-card set.'
+    win: 'Select the three cards that form the valid set.'
   },
   'weight-of-words': {
     objective: 'Solve the cryptarithm shown in the current trial, where each letter represents a different digit.',
@@ -297,7 +297,7 @@ export const gameInstructions: Record<string, { objective: string; controls: str
       { heading: '1 · RESPECT THE DIGITS', steps: ['Each letter represents one digit from 0 to 9.', 'Different letters must have different digits. A leading letter cannot be zero.'] },
       { heading: '2 · USE THE CARRIES', steps: ['Work from the units column towards the left, keeping track of any carry into the next column.', 'Use the carries to constrain the digits from right to left. The harder final-table version uses BASE + BALL = GAMES.', 'Enter the numerical value of the result word only.'] }
     ],
-    win: 'Enter the exact numerical value of the result word.'
+    win: 'Submit a digit assignment that makes the full addition correct.'
   },
   'prison-break': {
     objective: 'Crack the three-digit prison exit code using the exact feedback from five test codes.',
@@ -355,12 +355,12 @@ export const gameInstructions: Record<string, { objective: string; controls: str
   },
   'lie-detector': {
     objective: 'Identify the only person whose statement can be true while the other two statements are false.',
-    controls: 'Test each possible truth-teller against the other two claims, then enter the person’s letter.',
+    controls: 'Tap the person you believe is telling the truth, then press IDENTIFY THE LIAR.',
     sections: [
       { heading: '1 · ONE TRUE STATEMENT', steps: ['Exactly one of A, B and C is telling the truth.', 'A says B is lying. B says C is lying. C says A and B are both lying.'] },
       { heading: '2 · TEST EACH POSSIBILITY', steps: ['Assume A is the only truth-teller and check whether B and C would then be false.', 'Repeat for B and C.', 'Keep the possibility that produces exactly one true statement.'] }
     ],
-    win: 'Enter the letter of the only consistent truth-teller.'
+    win: 'Select the only consistent truth-teller.'
   },
   'time-attack-sudoku': {
     objective: 'Complete a 6 × 6 Sudoku by filling twelve missing cells while obeying row, column and 2 × 3 box rules.',
