@@ -26,7 +26,7 @@ const evaluate = (cards: Card[]): Hand => {
   return { rank: 0, tie: ranks, label: 'HIGH CARD' };
 };
 const compare = (a: Hand, b: Hand) => { if (a.rank !== b.rank) return a.rank - b.rank; for (let i = 0; i < Math.max(a.tie.length, b.tie.length); i++) { const d = (a.tie[i] || 0) - (b.tie[i] || 0); if (d) return d; } return 0; };
-const bestPair = (grid: Card[], shared: Card[]) => choose(grid).map(pair => ({ pair, hand: evaluate([...pair, ...shared]) })).sort((a, b) => compare(b.hand, a.hand))[0];
+const rankedPairs = (grid: Card[], shared: Card[]) => shuffle(choose(grid).map(pair => ({ pair, hand: evaluate([...pair, ...shared]) }))).sort((a, b) => compare(b.hand, a.hand));
 
 type Props = { onWin: () => void; onLose: () => void; active: boolean };
 export function MemoryPoker({ onWin, onLose, active }: Props) {
@@ -46,19 +46,20 @@ export function MemoryPoker({ onWin, onLose, active }: Props) {
   const lockSelection = (chosen = selected) => {
     if (chosen.length !== 2 || phase !== 'select') return;
     const playerCards = chosen.map(i => cards[i]);
-    // The rival has imperfect memory: it recalls only seven of the sixteen cards.
-    // It still plays the strongest hand it can from those seven, but the player
-    // has a meaningful advantage for studying and remembering the full board.
-    const rivalMemory = shuffle(cards).slice(0, 7);
-    const rivalBest = bestPair(rivalMemory, shared);
+    // The rival considers all 16 cards, but deliberately does not always play
+    // perfectly: third-best 60%, second-best 30%, and best 10% of the time.
+    const rivalOptions = rankedPairs(cards, shared);
+    const roll = Math.random();
+    const rivalChoiceIndex = roll < 0.1 ? 0 : roll < 0.4 ? 1 : 2;
+    const rivalChoice = rivalOptions[rivalChoiceIndex];
     const playerHand = evaluate([...playerCards, ...shared]);
-    const rivalHand = rivalBest.hand;
+    const rivalHand = rivalChoice.hand;
     const cmp = compare(playerHand, rivalHand);
     const winner = cmp > 0 ? 'player' : cmp < 0 ? 'rival' : 'draw';
     const nextPlayer = playerWins + (winner === 'player' ? 1 : 0);
     const nextRival = rivalWins + (winner === 'rival' ? 1 : 0);
     setPlayerWins(nextPlayer); setRivalWins(nextRival);
-    setOutcome({ player: playerHand, rival: rivalHand, playerCards, rivalCards: rivalBest.pair, winner });
+    setOutcome({ player: playerHand, rival: rivalHand, playerCards, rivalCards: rivalChoice.pair, winner });
     setResultText(winner === 'player' ? 'YOU WIN THIS HAND' : winner === 'rival' ? 'RIVAL WINS THIS HAND' : 'THE HAND IS A DRAW');
     if (nextPlayer >= 3 || nextRival >= 3 || round >= 5) {
       setPhase('complete');
@@ -99,7 +100,7 @@ export function MemoryPoker({ onWin, onLose, active }: Props) {
     <div className="poker-grid">{cards.map((card, i) => <button key={card.id} disabled={phase !== 'select' || (selected.length === 2 && !selected.includes(i))} className={`${phase === 'memorise' ? cardClass(card) : phase === 'reveal' || phase === 'complete' ? cardClass(card) : 'poker-card poker-hidden'} ${selected.includes(i) ? 'poker-selected' : ''}`} onClick={() => setSelected(prev => prev.includes(i) ? prev.filter(x => x !== i) : prev.length < 2 ? [...prev, i] : prev)}>{phase === 'memorise' || phase === 'reveal' || phase === 'complete' ? <><b>{rankName(card.rank)}</b><span>{card.suit}</span></> : <><b>{LETTERS[i]}</b></>}</button>)}</div>
     {phase !== 'memorise' && <div className="poker-community"><span>SHARED CARDS</span>{shared.map(card => <div key={card.id} className={cardClass(card)}><b>{rankName(card.rank)}</b><span>{card.suit}</span></div>)}</div>}
     {phase === 'select' && <><p className="instruction">Choose the two lettered positions you remember will make the strongest five-card hand with the shared cards.</p><p className="poker-selection">{selected.length} / 2 SELECTED</p><button className="primary-button full" disabled={selected.length !== 2} onClick={() => lockSelection()}>LOCK IN MY TWO CARDS</button></>}
-    {phase === 'memorise' && <p className="instruction">Study the rank and suit of all 16 cards. The rival will remember only 7, but will choose its strongest possible hand from those. The shared cards stay hidden until the board turns face down.</p>}
+    {phase === 'memorise' && <p className="instruction">Study the rank and suit of all 16 cards. The rival can see the same cards, but usually chooses the third-best possible hand (60%); it chooses the second-best 30% of the time and the best 10%. The shared cards stay hidden until the board turns face down.</p>}
     {(phase === 'reveal' || phase === 'complete') && <p className="poker-result-line">{resultText}</p>}
     {(phase === 'reveal' || phase === 'complete') && outcome && <div className="poker-outcome"><strong>{resultText}</strong><div><span>YOUR HAND · {outcome.player.label}</span><div className="poker-hand">{outcome.playerCards.map(c => <span key={c.id} className={cardClass(c)}>{rankName(c.rank)}{c.suit}</span>)}{shared.map(c => <span key={c.id} className={cardClass(c)}>{rankName(c.rank)}{c.suit}</span>)}</div></div><div><span>RIVAL HAND · {outcome.rival.label}</span><div className="poker-hand">{outcome.rivalCards.map(c => <span key={c.id} className={cardClass(c)}>{rankName(c.rank)}{c.suit}</span>)}{shared.map(c => <span key={c.id} className={cardClass(c)}>{rankName(c.rank)}{c.suit}</span>)}</div></div></div>}
     {phase === 'reveal' && <button className="primary-button full" onClick={startNext}>NEXT HAND</button>}
