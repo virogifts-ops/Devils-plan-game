@@ -200,7 +200,7 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     objective: 'Complete the number wall by calculating the two missing bricks.',
     controls: 'Enter a whole number for each missing brick, then press CHECK BOTH BRICKS.',
     sections: [
-      { heading: '1 · UNDERSTAND THE WALL', steps: ['Each brick rests on two bricks directly beneath it.', 'The value of a brick is the sum of the two bricks immediately below it.', 'Work upwards from the bottom row, combining neighbouring values to calculate the row above.'] },
+      { heading: '1 · UNDERSTAND THE WALL', steps: ['Each brick rests on two bricks directly beneath it.', 'The value of a brick is the sum of the two bricks immediately below it. The final-table version uses a wider five-brick base.', 'Work upwards from the bottom row, combining neighbouring values to calculate the row above.'] },
       { heading: '2 · FILL THE TWO GAPS', steps: ['Find the two bricks marked with question marks.', 'For each missing brick, add the values of the two bricks directly beneath it.', 'Enter both values and press CHECK BOTH BRICKS. You must get both correct in the same attempt.', 'If either answer is wrong, use the remaining attempts to check your arithmetic and try again.'] }
     ],
     win: 'Submit both correct missing values before your attempts run out.'
@@ -211,7 +211,7 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     sections: [
       { heading: '1 · KNOW THE BOARD', steps: ['The six small pits along the BOTTOM are yours. The six small pits along the TOP belong to the AI.', 'The large bowl at the bottom-right is YOUR STORE. The large bowl at the top-left is the AI STORE. Seeds in these large bowls are your scores.', 'You can only pick up seeds from one of your own bottom pits.'] },
       { heading: '2 · HOW SEEDS MOVE', steps: ['Tap one of your bottom pits. Pick up every seed in it; that pit becomes empty.', 'Move anti-clockwise, dropping ONE seed into each next small pit. On your bottom row this means moving LEFT to RIGHT. Then move along the top row RIGHT to LEFT.', 'When you reach YOUR STORE, drop one seed into it. Then continue along the top row. NEVER drop a seed into the AI STORE: skip it and continue to the next pit.', 'Keep going around the board until every seed in your hand has been placed. You do not choose where individual seeds go.'] },
-      { heading: '3 · EXTRA TURN', steps: ['Look at the very last seed you place. If it lands in YOUR STORE, you immediately take another turn. The AI does not move between your turns.', 'At the start, every pit has 4 seeds. If you tap your PIT 3, the four seeds go into PIT 4, PIT 5, PIT 6, then YOUR STORE. That final seed earns you another turn.'] },
+      { heading: '3 · EXTRA TURN', steps: ['Look at the very last seed you place. If it lands in YOUR STORE, you immediately take another turn. The AI does not move between your turns.', 'If a pit contains four seeds and you tap your PIT 3, they go into PIT 4, PIT 5, PIT 6, then YOUR STORE. That final seed earns you another turn. The final-table challenge starts with five seeds per pit.'] },
       { heading: '4 · CAPTURE — A STANDARD RULE', steps: ['A capture happens only when BOTH things are true: your final seed lands in a pit on YOUR bottom row that was empty, AND the pit directly opposite on the AI row contains at least one seed.', 'You then take the single seed you just placed PLUS every seed in the opposite pit. All of those seeds go straight into YOUR STORE. The two pits become empty.', 'Example: your final seed lands in your empty PIT 2, and the opposite AI PIT 5 contains 3 seeds. You take all 4 seeds (your 1 + their 3) and put them in YOUR STORE.', 'If your final seed lands in a pit that already had seeds, or the opposite pit is empty, there is NO capture. A capture does not happen just because you land opposite an AI pit.'] },
       { heading: '5 · HOW TO WIN', steps: ['After your move, the AI takes its turn automatically — unless you earned an extra turn.', 'The game ends when either side has no seeds left in its six small pits. Any seeds remaining on the other side are swept into that player’s store.', 'The player with the most seeds in their store wins. Focus on earning extra turns and capturing seeds; you do not need to win every move.'] }
     ],
@@ -376,7 +376,7 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     objective: 'Clear three escalating arithmetic stages in the second gauntlet.',
     controls: 'Enter each stage answer and press SUBMIT. A correct answer reveals the next stage.',
     sections: [
-      { heading: 'THE THREE STAGES', steps: ['Stage 1: 9 × 8.', 'Stage 2: 6 × 4.', 'Stage 3: 3 × 5.', 'You have three attempts in total across the gauntlet.'] }
+      { heading: 'THE THREE STAGES', steps: ['Stage 1: 17 × 19.', 'Stage 2: 144 ÷ 12 + 7.', 'Stage 3: 2⁵ + 3³.', 'You have three attempts in total across the gauntlet.'] }
     ],
     win: 'Answer all three stages correctly before the attempt limit or timer expires.'
   },
@@ -384,7 +384,7 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     objective: 'Complete the four-stage final examination, combining code reversal, arithmetic and geometry.',
     controls: 'Enter the current stage answer and press SUBMIT. Each correct answer unlocks the next stage.',
     sections: [
-      { heading: 'THE FINAL FOUR', steps: ['Stage 1: reverse the code 2719.', 'Stage 2: calculate 8 × 8.', 'Stage 3: count the sides of two hexagons altogether.', 'Stage 4: calculate 6 × 7.', 'You have three attempts in total across all four stages.'] }
+      { heading: 'THE FINAL FOUR', steps: ['Stage 1: reverse the code 5831.', 'Stage 2: calculate 17 × 19.', 'Stage 3: calculate the number of diagonals in a decagon.', 'Stage 4: calculate 13 × 14.', 'You have three attempts in total across all four stages.'] }
     ],
     win: 'Clear all four stages to complete The Devil’s Plan.'
   },
