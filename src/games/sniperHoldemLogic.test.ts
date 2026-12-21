@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { compare, evaluate, keyOf } from './sniperHoldemLogic';
+import { compare, createDeck, evaluate, keyOf } from './sniperHoldemLogic';
 
 describe('Sniper Hold’em hand evaluator',()=>{
+  it('builds a 40-card deck with four copies of every number 1–10',()=>{
+    const deck=createDeck();
+    expect(deck).toHaveLength(40);
+    expect(Array.from({length:10},(_,i)=>deck.filter(card=>card===i+1).length)).toEqual(Array(10).fill(4));
+  });
   it('ranks the seven hand classes in the correct order',()=>{
     const high=evaluate([1,3,5,7,9]);
     const pair=evaluate([2,2,4,6,8]);
@@ -32,6 +37,22 @@ describe('Sniper Hold’em hand evaluator',()=>{
   it('breaks ties by kickers and identifies snipe targets exactly',()=>{
     expect(compare(evaluate([9,9,4,3,2]),evaluate([9,9,5,3,2]))).toBeLessThan(0);
     expect(keyOf(evaluate([7,7,2,3,4]))).toBe('2:7');
+  });
+  it('survives 10,000 seeded legal six-card deals with stable comparisons',()=>{
+    let seed=0x5eed1234;
+    const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+    for(let i=0;i<10000;i++){
+      const deck=createDeck();
+      for(let j=deck.length-1;j>0;j--){const k=Math.floor(random()*(j+1));[deck[j],deck[k]]=[deck[k],deck[j]];}
+      const a=evaluate(deck.slice(0,6));
+      const b=evaluate(deck.slice(6,12));
+      const c=evaluate(deck.slice(12,18));
+      expect(compare(a,a)).toBe(0);
+      expect(Math.sign(compare(a,b))).toBe(-Math.sign(compare(b,a)));
+      if(compare(a,b)>=0&&compare(b,c)>=0) expect(compare(a,c)).toBeGreaterThanOrEqual(0);
+      expect(a.rank).toBeGreaterThanOrEqual(1);
+      expect(a.rank).toBeLessThanOrEqual(7);
+    }
   });
   it('rejects malformed hands',()=>{
     expect(()=>evaluate([1,2,3,4])).toThrow();
