@@ -363,13 +363,13 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     win: 'Enter the letter of the only consistent truth-teller.'
   },
   'time-attack-sudoku': {
-    objective: 'Complete the final row of a 4 × 4 Sudoku using row, column and 2 × 2 box rules.',
-    controls: 'Work out the four missing digits in order from left to right and enter the four-digit row.',
+    objective: 'Complete a 6 × 6 Sudoku by filling twelve missing cells while obeying row, column and 2 × 3 box rules.',
+    controls: 'Enter one digit from 1 to 6 in each blank cell, then press CHECK SUDOKU. The twelve answers are checked together.',
     sections: [
-      { heading: '1 · SUDOKU RULES', steps: ['Every row must contain 1, 2, 3 and 4 exactly once.', 'Every column must contain 1, 2, 3 and 4 exactly once.', 'Each 2 × 2 box must also contain 1, 2, 3 and 4 exactly once.'] },
-      { heading: '2 · COMPLETE THE LAST ROW', steps: ['Use the three completed rows to see which digit is missing from each column.', 'Enter the four digits from left to right with no spaces.'] }
+      { heading: '1 · SUDOKU RULES', steps: ['Every row must contain 1, 2, 3, 4, 5 and 6 exactly once.', 'Every column must contain 1, 2, 3, 4, 5 and 6 exactly once.', 'Each 2 × 3 box (two rows high and three columns wide) must also contain 1–6 exactly once.'] },
+      { heading: '2 · FILL THE TWELVE BLANKS', steps: ['Use both the row and box rules to determine each missing digit.', 'There are twelve blank cells spread across the grid. Enter all twelve before checking.', 'You have three checks. An incorrect completed grid uses one check.'] }
     ],
-    win: 'Enter the exact four-digit final row.'
+    win: 'Fill all twelve cells correctly and submit the completed Sudoku.'
   },
   'gauntlet-two': {
     objective: 'Clear three escalating arithmetic stages in the second gauntlet.',
