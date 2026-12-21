@@ -416,7 +416,7 @@ function ColourBlockJamGame({onWin}:{onWin:()=>void;onLose?:()=>void}) {
  const [pieces,setPieces]=useState<Piece[]>(initial);
  const [selected,setSelected]=useState('yellow');
  const [moves,setMoves]=useState(0);
- const [message,setMessage]=useState('Ten blocks in four colours crowd the grid. Find the first clear exit, then work out what it unlocks.');
+ const [message,setMessage]=useState('Ten blocks in four colours crowd the grid. Each colour has one shared exit. Find the first clear route, then work out what it unlocks.');
  const [finished,setFinished]=useState(false);
  const boardRef=useRef<HTMLDivElement|null>(null);
  const drag=useRef<{id:string;pointer:number;x:number;y:number;row:number;col:number;lastRow:number;lastCol:number;axis:'x'|'y'|null}|null>(null);
@@ -429,7 +429,8 @@ function ColourBlockJamGame({onWin}:{onWin:()=>void;onLose?:()=>void}) {
   const own=new Set(cells(p));const taken=occupied(list);
   return cells(p,row,col).every(cell=>!taken.has(cell)||own.has(cell));
  };
- const exitSide=(p:Piece)=>p.targetSide==='LEFT'?p.col===0&&p.row===initial.find(x=>x.id===p.id)!.row:p.targetSide==='RIGHT'?p.col+p.width===6&&p.row===initial.find(x=>x.id===p.id)!.row:p.targetSide==='TOP'?p.row===0&&p.col===initial.find(x=>x.id===p.id)!.col:p.row+p.height===6&&p.col===initial.find(x=>x.id===p.id)!.col;
+ const colourExitSide=(colour:string):Piece['targetSide']=>colour==='#e05252'?'LEFT':colour==='#438bd4'?'RIGHT':colour==='#e5bd35'?'TOP':'BOTTOM';
+ const exitSide=(p:Piece)=>{const side=colourExitSide(p.colour);return side==='LEFT'?p.col===0:side==='RIGHT'?p.col+p.width===6:side==='TOP'?p.row===0:p.row+p.height===6;};
  const finishExit=(id:string)=>{
   const p=pieces.find(x=>x.id===id);if(!p||!exitSide(p))return;
   const next=pieces.filter(x=>x.id!==id);setPieces(next);setSelected(next[0]?.id||'');
@@ -469,11 +470,11 @@ function ColourBlockJamGame({onWin}:{onWin:()=>void;onLose?:()=>void}) {
   const distance=Math.abs(finish-start)+Math.abs(to-from);if(distance){setMoves(n=>n+distance);setMessage('Block slid '+distance+' square'+(distance===1?'':'s')+'.');}
   const p=pieces.find(x=>x.id===id);if(p&&exitSide(p))finishExit(id);
  };
- const reset=()=>{setPieces(initial);setSelected('yellow');setMoves(0);setFinished(false);setMessage('Puzzle reset. Ten blocks in four colours now crowd the grid. Find the first clear exit, then work out what it unlocks.');};
+ const reset=()=>{setPieces(initial);setSelected('yellow');setMoves(0);setFinished(false);setMessage('Puzzle reset. Ten blocks in four colours now crowd the grid. Each colour has one shared exit. Find the first clear route, then work out what it unlocks.');};
  const selectedPiece=pieces.find(p=>p.id===selected);
- const exits=initial.map(p=>({id:p.id,colour:p.colour,side:p.targetSide,pos:p.targetSide==='LEFT'?{left:0,top:(p.row/6*100)+'%',height:(p.height/6*100)+'%',width:5}:p.targetSide==='RIGHT'?{right:0,top:(p.row/6*100)+'%',height:(p.height/6*100)+'%',width:5}:p.targetSide==='TOP'?{top:0,left:(p.col/6*100)+'%',width:(p.width/6*100)+'%',height:5}:{bottom:0,left:(p.col/6*100)+'%',width:(p.width/6*100)+'%',height:5}}));
+ const exits=[{id:'red-exit',colour:'#e05252',side:'LEFT',pos:{left:0,top:0,height:'100%',width:5}},{id:'blue-exit',colour:'#438bd4',side:'RIGHT',pos:{right:0,top:0,height:'100%',width:5}},{id:'yellow-exit',colour:'#e5bd35',side:'TOP',pos:{top:0,left:0,width:'100%',height:5}},{id:'green-exit',colour:'#49a66c',side:'BOTTOM',pos:{bottom:0,left:0,width:'100%',height:5}}];
  return <>
-  <p className="instruction"><strong>MISSION:</strong> Slide all ten blocks out through matching-colour exits. Only red, blue, yellow and green are used; multiple blocks can share a colour. Every block can slide horizontally or vertically when there is space. Drag it smoothly; it stops automatically when another block or the edge blocks its path. No rotating, jumping or pushing.</p>
+  <p className="instruction"><strong>MISSION:</strong> Slide all ten blocks out through the four colour exits — exactly one exit for each colour. Blocks sharing a colour use the same exit. Red exits left, blue right, yellow top and green bottom. Every block can slide horizontally or vertically when there is space. Drag it smoothly; it stops automatically when another block or the edge blocks its path. No rotating, jumping or pushing.</p>
   <div className="cbj-status"><span><b>{pieces.length}</b> BLOCKS LEFT</span><span><b>{moves}</b> MOVES</span><span>{selectedPiece?<><i style={{background:selectedPiece.colour}}/>{selectedPiece.name} SELECTED</>:'SELECT A BLOCK'}</span></div>
   <div className="cbj-board-wrap">
    <div ref={boardRef} className="cbj-board" role="group" aria-label="Six by six sliding block puzzle">
