@@ -48,14 +48,15 @@ export const colorLink:GameModule<LinkState,LinkConfig,LinkAction>={
   const path=action.cells;
   const endpoints=state.pairs[action.pair];
   if(path.length<2||!endpoints.includes(path[0])||!endpoints.includes(path[path.length-1])||path[0]===path[path.length-1]||!endpoints.includes(path[0])||!endpoints.includes(path[path.length-1]))return state;
-  if(path.some((cell,i)=>!Number.isInteger(cell)||cell<0||cell>=state.size*state.size||state.obstacles.includes(cell)||(i>0&&!adjacent(path[i-1],cell,state.size))))return state;
+  const obstacles=state.obstacles||[];
+  if(path.some((cell,i)=>!Number.isInteger(cell)||cell<0||cell>=state.size*state.size||obstacles.includes(cell)||(i>0&&!adjacent(path[i-1],cell,state.size))))return state;
   if(new Set(path).size!==path.length)return state;
   const otherCells=state.paths.filter((_,i)=>i!==action.pair).flat();
   if(path.some(cell=>otherCells.includes(cell)))return state;
   const paths=[...state.paths];paths[action.pair]=[...path];
   const allRoutesPresent=state.pairs.every((_,i)=>(paths[i]?.length||0)>1);
   const covered=new Set(paths.flat());
-  return{...state,paths,phase:allRoutesPresent&&covered.size===state.size*state.size-state.obstacles.length?'won':'play'};
+  return{...state,paths,phase:allRoutesPresent&&covered.size===state.size*state.size-(state.obstacles||[]).length?'won':'play'};
  },
  isWon:s=>s.phase==='won',
  isLost:()=>false,
