@@ -1,5 +1,7 @@
 export type HandRank = { rank:number; label:string; top:number; kickers:number[]; name:string };
 
+export function createDeck(){return Array.from({length:40},(_,i)=>i%10+1);}
+
 const LABELS:Record<number,string>={7:'FOUR OF A KIND',6:'FULL HOUSE',5:'STRAIGHT',4:'THREE OF A KIND',3:'TWO PAIR',2:'ONE PAIR',1:'HIGH CARD'};
 
 function evaluateFive(cards:number[]):HandRank {
