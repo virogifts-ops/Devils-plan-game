@@ -614,3 +614,9 @@ input,select,textarea{font-size:16px!important}
  .leaderboard-entry .leaderboard-player{max-width:34%;font-size:9px}
  .leaderboard-entry .leaderboard-score,.leaderboard-entry .leaderboard-trials,.leaderboard-entry .leaderboard-bonus-stat{font-size:7px}
 }
+
+
+/* Compact contestant character portraits in the global leaderboard. */
+.leaderboard-entry .leaderboard-avatar{display:flex;align-items:center;justify-content:center;flex:0 0 22px;width:22px;height:27px;overflow:hidden}
+.leaderboard-entry .leaderboard-avatar .show-avatar{display:block;width:22px;height:27px;flex:none}
+@media(max-width:380px){.leaderboard-entry .leaderboard-avatar{flex-basis:19px;width:19px;height:24px}.leaderboard-entry .leaderboard-avatar .show-avatar{width:19px;height:24px}}
