@@ -170,6 +170,12 @@ export function playRound(state: HalloweenState, action: HalloweenAction): Hallo
       if (act.weapon === 'ice') frozen.add(t);
       hit(t, POWER[act.weapon], player, act.weapon === 'poison' ? 'poisons' : `hits with the ${icon}`);
     }
+    for (const targetPlayer of act.playerTargets ?? []) {
+      if (targetPlayer === player || s.vp[targetPlayer] <= 0) continue;
+      const damage = POWER[act.weapon];
+      s.vp[targetPlayer] = Math.max(0, s.vp[targetPlayer] - damage);
+      log.push(`${PLAYER_NAMES[player]} strikes ${PLAYER_NAMES[targetPlayer]} with ${icon} for ${damage} damage (${s.vp[targetPlayer]} VP left).`);
+    }
   }
 
   if (s.round >= ALLIANCE_ROUND) {
