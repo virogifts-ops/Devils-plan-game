@@ -361,14 +361,14 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     mistakes: 'Only connected points are legal destinations until you have exactly three pieces. You cannot capture a protected piece while another rival piece is outside a mill.'
   },
   'halloween-monster': {
-    objective: 'Outscore three rival attackers by choosing the right weapon and battlefield, then landing the final blow on monsters to claim their victory points and loot.',
-    controls: 'Select one of the three battlefields, choose a weapon card, then lock your attack. Your rivals also attack each round. The last attack that defeats a monster claims its points and weapon loot. The dagger is reusable; special weapons are single-use.',
+    objective: 'Finish with more victory points than all three rivals once every monster has been defeated.',
+    controls: 'Pick a weapon, tap the monster (or two monsters for Dual Swords) you want to hit, then press ATTACK. SUGGEST A MOVE shows a sensible choice three times per match.',
     sections: [
-      { heading: '1 · KNOW YOUR WEAPONS', steps: ['Dagger deals 3 damage and returns to your hand.', 'Poison deals 1 damage now and continues draining the monster. Ice deals 3 damage and freezes that battlefield for the round.', 'Dual Swords deal 4 damage to one monster. Grenade deals 6 damage. Dynamite deals 10 delayed damage. Special weapons are discarded after use.'] },
-      { heading: '2 · CHOOSE A BATTLEFIELD', steps: ['Three battlefields are active. Choose a monster and one weapon for your attack.', 'Attack order is based on current victory points. Attacks resolve in order; if a monster is defeated, the next monster enters immediately and later attacks can hit it.', 'Overkill is wasted. Only the player who lands the final blow receives the monster’s victory points and loot.'] },
-      { heading: '3 · WIN THE MATCH', steps: ['You begin with five victory points, as do the three rival attackers.', 'Keep special weapons for the right targets and try to claim the final blow on valuable monsters.', 'When the monster reserve is exhausted, the highest victory-point total wins.'] }
+      { heading: '1 · WINNING POINTS', steps: ['Everyone starts with 5 points. Nine monsters appear three at a time.', 'Whoever lands the final blow on a monster wins its full HP as points.', 'All four contestants attack each round. The player with the fewest points strikes first.'] },
+      { heading: '2 · WEAPONS', steps: ['Dagger: 3 damage and never runs out. Dual Swords: 2 damage to two different monsters.', 'Poison: 1 damage now and 1 at the start of each of the next 2 rounds. Ice: 3 damage and later attacks on that monster this round bounce off.', 'Grenade: 6 damage. Dynamite: 10 damage at the start of next round, before anyone attacks, so it is a sure kill on a monster of 7 to 10 HP.', 'Everything except the Dagger is one use, but killing a monster gives you the weapon it carries back.'] },
+      { heading: '3 · THE ALLIANCE ENDS', steps: ['From round 4, whoever leads on points loses 1 point every round.', 'Stay just behind the leader and take the last kills, rather than racing far ahead.'] }
     ],
-    win: 'Finish with more victory points than every rival when all monsters have been defeated.'
+    win: 'Have strictly more points than every rival when the last monster falls.'
   },
   'cursed-grid': {
     objective: 'Use the safe row and column totals to locate every cursed cell in a number grid.',

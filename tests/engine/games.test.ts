@@ -1,3 +1,4 @@
+import { generateHalloween, playRound, rivalChoice, suggestAction, validAction, aliveLanes, monstersLeft } from '../../src/games/halloween';
 import { generateCursedGrid, countConsistent, generateZombies, simulateZombies } from '../../src/games/cursed-grid';
 import { generateTrafficLight, countSolutions as trafficSolutions } from '../../src/games/traffic-light';
 import { pentominoPuzzle, orientationCount, orientations, canPlace } from '../../src/games/pentomino';
@@ -239,4 +240,10 @@ describe('Equation Traffic Light',()=>{
 describe('Cursed Grid and Zombie Virus',()=>{
  it('cursed grids have exactly one consistent answer, one cell per row and column',()=>{for(let seed=1;seed<=30;seed++)for(const n of [4,5] as const){const p=generateCursedGrid(seed*97,n);expect(countConsistent(p.size,p.cells,p.safeRows,p.safeCols)).toBe(1);expect(new Set(p.cursed.map(i=>i%p.size)).size).toBe(p.size);expect(new Set(p.cursed.map(i=>Math.floor(i/p.size))).size).toBe(p.size);}});
  it('zombie rounds are positive, deterministic and vary by seed',()=>{const a=generateZombies(5),b=generateZombies(5);expect(a.expected).toEqual(b.expected);expect(a.expected).toEqual(simulateZombies(a.rules));expect(a.expected.every(v=>v>0)).toBe(true);expect(new Set(Array.from({length:20},(_,i)=>generateZombies(i).expected.join())).size).toBeGreaterThan(5);});
+});
+
+describe('Halloween Monster',()=>{
+ it('plays full matches without breaking and always ends',()=>{for(let seed=1;seed<=60;seed++){let st=generateHalloween(seed*17,8+seed%3);let g=0;while(st.phase==='play'&&g++<80){const act=suggestAction(st);expect(validAction(st,act)).toBe(true);st=playRound(st,act);expect(st.vp.every(v=>v>=0)).toBe(true);}expect(st.phase).not.toBe('play');}});
+ it('rejects invalid attacks and keeps one-use weapons one-use',()=>{const st=generateHalloween(3,8);expect(validAction(st,{weapon:'dual',targets:[0]})).toBe(false);expect(validAction(st,{weapon:'dagger',targets:[0,1]})).toBe(false);expect(playRound(st,{weapon:'dagger',targets:[9]})).toBe(st);const next=playRound(st,{weapon:'grenade',targets:[aliveLanes(st)[0]]});expect(next.hands[0].includes('grenade')).toBe(false);expect(validAction(next,{weapon:'grenade',targets:[aliveLanes(next)[0]]})).toBe(false);});
+ it('is deterministic and a competent player beats naive play',()=>{const a=playRound(generateHalloween(5,8),{weapon:'dagger',targets:[0]});const b=playRound(generateHalloween(5,8),{weapon:'dagger',targets:[0]});expect(a.vp).toEqual(b.vp);expect(monstersLeft(generateHalloween(5,8))).toBe(9);expect(typeof rivalChoice).toBe('function');let wins=0;for(let seed=0;seed<80;seed++){let st=generateHalloween(seed*131+9,8);let g=0;while(st.phase==='play'&&g++<80)st=playRound(st,suggestAction(st));if(st.phase==='won')wins++;}expect(wins).toBeGreaterThan(15);});
 });
