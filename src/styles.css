@@ -702,7 +702,7 @@ html{touch-action:pan-x pan-y}
 .escape-open-bars span{width:clamp(8px,2vw,17px);height:100%;border-radius:0 0 8px 8px;background:linear-gradient(90deg,#191719 0%,#77716a 34%,#eee0c4 49%,#71645b 68%,#171416 100%);box-shadow:0 0 16px #000b;transform:translateY(0);animation:escapeBarRise 1.15s cubic-bezier(.2,.8,.25,1) forwards}
 .escape-open-bars .escape-rail{position:absolute;left:0;right:0;top:0;height:12px;background:linear-gradient(180deg,#e7d6b1,#51463e);box-shadow:0 5px 22px #0009;animation:escapeRailRise 1.1s ease-in forwards}
 .escape-heart-cloud{position:absolute;inset:0;pointer-events:none}
-.escape-heart-cloud span{position:absolute;left:50%;top:55%;display:block;color:#ff526b;text-shadow:0 0 10px #ff385f,0 0 28px #ff234e,0 0 48px #ffb34d;transform-origin:center;animation:escapeHeartFloat 3.2s cubic-bezier(.2,.65,.25,1) both}
+.escape-heart-cloud span{position:absolute;left:50%;top:55%;display:block;color:#ff526b;text-shadow:0 0 8px #ff385f,0 0 18px #ff234e;transform-origin:center;backface-visibility:hidden;will-change:transform,opacity;animation:escapeHeartFloat 2.5s cubic-bezier(.2,.65,.25,1) both}
 .escape-heart-cloud .escape-prize-heart{font-size:clamp(34px,8vw,58px);color:#ff6677;-webkit-text-stroke:1px #ffe4a4;filter:drop-shadow(0 0 12px #ffb13d)}
 .escape-heart-cloud .escape-extra-heart{font-size:clamp(18px,4vw,30px);color:#ffbd55}
 .escape-heart-cloud span:nth-child(1){margin-left:-115px}.escape-heart-cloud span:nth-child(2){margin-left:-58px;top:61%}.escape-heart-cloud span:nth-child(3){margin-left:0;top:53%}.escape-heart-cloud span:nth-child(4){margin-left:58px;top:61%}.escape-heart-cloud span:nth-child(5){margin-left:115px}
@@ -715,7 +715,7 @@ html{touch-action:pan-x pan-y}
 @keyframes escapeBackdrop{from{opacity:0}to{opacity:1}}
 @keyframes escapeBarRise{0%{transform:translateY(0)}35%{transform:translateY(0)}100%{transform:translateY(-115vh)}}
 @keyframes escapeRailRise{to{transform:translateY(-120px);opacity:0}}
-@keyframes escapeHeartFloat{0%{opacity:0;transform:translate(-50%,55px) rotateY(0deg) rotateZ(-18deg) scale(.35)}15%{opacity:1}55%{opacity:1;transform:translate(-50%,-115px) rotateY(190deg) rotateZ(12deg) scale(1.08)}100%{opacity:0;transform:translate(-50%,-48vh) rotateY(390deg) rotateZ(32deg) scale(.72)}}
+@keyframes escapeHeartFloat{0%{opacity:0;transform:translate3d(-50%,45px,0) rotateZ(-14deg) scale(.55)}20%{opacity:1}68%{opacity:1;transform:translate3d(-50%,-105px,0) rotateZ(10deg) scale(1.04)}100%{opacity:0;transform:translate3d(-50%,-42vh,0) rotateZ(22deg) scale(.76)}}
 @keyframes escapeCopyReveal{from{opacity:0;transform:translateY(24px) scale(.92)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes escapeSparkle{from{opacity:.35;transform:scale(.88)}to{opacity:1;transform:scale(1.08)}}
 @media(prefers-reduced-motion:reduce){.prison-escape-animation *{animation-duration:.01ms!important;animation-iteration-count:1!important}.prison-escape-animation{animation:none}}
