@@ -212,13 +212,16 @@ export default function App() {
     // A first-time clear from Chapter 2 onwards earns ten extra campaign minutes.
     // Replaying an already-cleared trial cannot be used to farm clock time.
     const firstClearTimeReward = !!chapter && chapter >= 2 && !previous.completed.includes(id) ? 10 * 60 : 0;
-    const rewardedDeadline = previous.campaignDeadline === null ? null : previous.campaignDeadline + firstClearTimeReward * 1000;
+    // Completing a chapter for the first time also grants its chapter-clear bonus.
+    const chapterClearTimeReward = rewardChapter ? 15 * 60 : 0;
+    const totalTimeReward = firstClearTimeReward + chapterClearTimeReward;
+    const rewardedDeadline = previous.campaignDeadline === null ? null : previous.campaignDeadline + totalTimeReward * 1000;
     const next: SavedProgress = { completed, stars: { ...previous.stars, [id]: Math.max(previous.stars[id] || 0, stars) }, bestTimes: stars===0 ? { ...previous.bestTimes } : previous.stars[id]===0 ? { ...previous.bestTimes, [id]: elapsed } : { ...previous.bestTimes, [id]: Math.min(previous.bestTimes[id] || Number.MAX_SAFE_INTEGER, elapsed) }, failedAttempts: { ...previous.failedAttempts }, hintsUsed: { ...(previous.hintsUsed || {}) }, campaignDeadline: rewardedDeadline, campaignPausedAt: null, campaignWarnings: previous.campaignWarnings || [], lives: previous.lives + (rewardChapter ? 5 : 0), chaptersRewarded: rewardChapter ? [...previous.chaptersRewarded, chapter!] : [...previous.chaptersRewarded], inPrison: previous.inPrison, prisonAttempted: previous.prisonAttempted };
     progressRef.current = next;
     safeSet('devils-plan-progress', JSON.stringify(next));
     void writeCampaign(next);
     setProgress(next);
-    if (firstClearTimeReward > 0 && rewardedDeadline !== null) setCampaignSecondsLeft(Math.max(0, Math.ceil((rewardedDeadline - Date.now()) / 1000)));
+    if (totalTimeReward > 0 && rewardedDeadline !== null) setCampaignSecondsLeft(Math.max(0, Math.ceil((rewardedDeadline - Date.now()) / 1000)));
   }
   function recordLevelHint(id:number) { const previous=progressRef.current; const hintsUsed={...(previous.hintsUsed||{}),[id]:(previous.hintsUsed?.[id]||0)+1}; const next:SavedProgress={...previous,hintsUsed}; progressRef.current=next; safeSet('devils-plan-progress',JSON.stringify(next)); void writeCampaign(next); setProgress(next); }
   function failLevel(id:number) {
