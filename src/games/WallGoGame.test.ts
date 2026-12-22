@@ -14,16 +14,16 @@ describe('Wall Go rules',()=>{
     expect(b[at(1,5)]).toBe('a');
     expect(b[at(5,1)]).toBe('a');
   });
-  it('allows one- and two-square orthogonal movement',()=>{
+  it('allows only one-square orthogonal movement',()=>{
     const b=blank();b[at(3,3)]='p';
     const ds=dest(b,{h:[],v:[]},at(3,3));
     expect(ds).toContain(at(3,4));
-    expect(ds).toContain(at(3,5));
+    expect(ds).not.toContain(at(3,5));
     expect(ds).toContain(at(2,3));
   });
-  it('allows a two-step L-shaped move around one corner',()=>{
+  it('does not allow corner-turning moves',()=>{
     const b=blank();b[at(3,3)]='p';
-    expect(dest(b,{h:[],v:[]},at(3,3))).toContain(at(2,4));
+    expect(dest(b,{h:[],v:[]},at(3,3))).not.toContain(at(2,4));
   });
   it('allows staying still only when a wall can be built',()=>{
     const b=blank();b[at(3,3)]='p';
