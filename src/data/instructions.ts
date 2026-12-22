@@ -180,7 +180,7 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     win: 'Enter all eight missing numbers correctly.'
   },
   'secret-number': {
-    objective: 'Find the hidden whole number between 1 and 100 using the clues. One directional clue is a lie.',
+    objective: 'Find the hidden whole number between 1 and 100. IMPORTANT: exactly one of your first four guesses receives a false higher/lower clue. You are not told which one. All other directional clues and every correct-answer message are truthful.',
     controls: 'Tap the number field, type a whole number, then press GUESS. On a phone, the numeric keypad opens automatically.',
     sections: [
       { heading: '1 · ENTER A NUMBER', steps: ['Choose a whole number within the displayed range (initially 1 to 100).', 'Type it into the number field and press GUESS.', 'Your guess is added to the history with feedback telling you to go higher, go lower, or confirming a correct answer.'] },
