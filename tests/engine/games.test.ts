@@ -92,6 +92,8 @@ describe('regression: gameplay bugs found in play-testing',()=>{
   s=fragmentsOfMemory.reduce(s,{type:'PLACE',cell:3,fragment:s.target[3]});expect(s.lastCheck?.wrong).toEqual([3]);
   s=fragmentsOfMemory.reduce(s,{type:'CHECK'});expect(fragmentsOfMemory.isWon(s)).toBe(true);
  });
+ it('Fragments of Memory is lost after three wrong complete boards',()=>{let s=fragmentsOfMemory.reduce(fragmentsOfMemory.generate(4101,{size:3,previewMs:5000}),{type:'START',now:0});s.target.forEach((t,i)=>{s=fragmentsOfMemory.reduce(s,{type:'PLACE',cell:i,fragment:i===0?(t+1)%6:t});});for(let n=1;n<=3;n++){expect(fragmentsOfMemory.isLost(s)).toBe(false);s=fragmentsOfMemory.reduce(s,{type:'CHECK'});expect(s.wrongChecks).toBe(n);}expect(fragmentsOfMemory.isLost(s)).toBe(true);expect(fragmentsOfMemory.reduce(s,{type:'CHECK'})).toBe(s);});
+ it('Fragments of Memory does not count a check on an incomplete board as a strike',()=>{let s=fragmentsOfMemory.reduce(fragmentsOfMemory.generate(4101,{size:3,previewMs:5000}),{type:'START',now:0});s=fragmentsOfMemory.reduce(s,{type:'CHECK'});expect(s.wrongChecks).toBe(0);expect(fragmentsOfMemory.isLost(s)).toBe(false);});
  it('Fragments of Memory ignores a check before the memorise phase ends',()=>{const s=fragmentsOfMemory.generate(4101,{size:4,previewMs:8000});expect(fragmentsOfMemory.reduce(s,{type:'CHECK'})).toBe(s);});
  it('Color Link requires continuous paths covering the entire board',()=>{
   const state={size:3,pairs:[[0,2],[3,5],[6,8]] as [number,number][],obstacles:[] as number[],paths:[],phase:'play' as const};

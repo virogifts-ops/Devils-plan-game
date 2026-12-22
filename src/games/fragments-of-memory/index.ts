@@ -11,7 +11,11 @@ export interface MemoryState {
   previewMs: number;
   /** Result of the most recent failed CHECK (kept until the next check so wrong squares stay marked while you fix them). */
   lastCheck: { correct: number; total: number; wrong: number[] } | null;
+  /** Complete boards submitted with at least one wrong square. */
+  wrongChecks: number;
 }
+/** Wrong complete boards allowed before the trial is lost. */
+export const MAX_WRONG_CHECKS = 3;
 export type MemoryAction =
   | { type: 'START'; now: number }
   | { type: 'PLACE'; cell: number; fragment: number }
@@ -32,14 +36,15 @@ export const fragmentsOfMemory: GameModule<MemoryState, MemoryConfig, MemoryActi
       phase: 'preview',
       previewEndsAt: 0,
       previewMs: config.previewMs,
-      lastCheck: null
+      lastCheck: null,
+      wrongChecks: 0
     };
   },
   reduce(state, action) {
     if (action.type === 'START' && state.phase === 'preview') {
       return { ...state, previewEndsAt: action.now + state.previewMs, phase: 'play' };
     }
-    if (state.phase !== 'play') return state;
+    if (state.phase !== 'play' || state.wrongChecks >= MAX_WRONG_CHECKS) return state;
     if (action.type === 'PLACE') {
       if (!Number.isInteger(action.cell) || action.cell < 0 || action.cell >= state.placements.length) return state;
       if (!Number.isInteger(action.fragment) || action.fragment < 0 || action.fragment > 5) return state;
@@ -57,14 +62,14 @@ export const fragmentsOfMemory: GameModule<MemoryState, MemoryConfig, MemoryActi
       const correct = state.placements.reduce<number>((total, value, index) => total + (value === state.target[index] ? 1 : 0), 0);
       const total = state.target.length;
       const wrong = state.target.flatMap((value, index) => (state.placements[index] === value ? [] : [index]));
-      return correct === total
-        ? { ...state, phase: 'won', lastCheck: { correct, total, wrong } }
-        : { ...state, lastCheck: { correct, total, wrong } };
+      if (correct === total) return { ...state, phase: 'won', lastCheck: { correct, total, wrong } };
+      const complete = state.placements.every(value => value !== null);
+      return { ...state, lastCheck: { correct, total, wrong }, wrongChecks: state.wrongChecks + (complete ? 1 : 0) };
     }
     return state;
   },
   isWon: state => state.phase === 'won',
-  isLost: state => state.phase === 'play' && state.placements.every(value => value !== null) && state.lastCheck !== null && state.lastCheck.wrong.length > 0,
+  isLost: state => state.phase === 'play' && state.wrongChecks >= MAX_WRONG_CHECKS,
   hint(state, tier): HintPayload {
     const wrong = state.placements.findIndex((value, index) => value !== null && value !== state.target[index]);
     const cell = wrong >= 0 ? wrong : state.placements.findIndex(value => value === null);
