@@ -12,7 +12,7 @@ function Mini({ piece, orientation }: { piece: string; orientation: number }) {
   </span>;
 }
 
-export function PentominoGame({ seed, difficulty = 9, onWin }: { seed: number; difficulty?: number; onWin: () => void }) {
+export function PentominoGame({ seed, difficulty = 9, onWin, hintRef }: { seed: number; difficulty?: number; onWin: () => void; hintRef?: { current: ((tier: 1 | 2 | 3) => string) | null } }) {
   const pieceCount = difficulty >= 9 ? 6 : 5;
   const initial = useMemo(() => pentominoPuzzle.generate(seed, { pieces: pieceCount }), [seed, pieceCount]);
   const [state, dispatch] = useReducer(reducer, initial);
@@ -20,6 +20,7 @@ export function PentominoGame({ seed, difficulty = 9, onWin }: { seed: number; d
   const [orient, setOrient] = useState<Record<string, number>>({});
   const [message, setMessage] = useState('Select a piece, turn or flip it, then tap the board square where its first square should go.');
   const won = pentominoPuzzle.isWon(state);
+  if (hintRef) hintRef.current = tier => pentominoPuzzle.hint(state, tier).text ?? 'Look for the tightest corner of the silhouette.';
   useEffect(() => { if (won) onWin(); }, [won]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const taken = occupied(state);

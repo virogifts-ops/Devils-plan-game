@@ -259,3 +259,8 @@ describe('Color Link solvability',()=>{
   }
  });
 });
+
+describe('Hints are specific and escalate',()=>{
+ it('Color Link hints name real squares and a full route at the last tier',()=>{const st=colorLink.generate(7919,{size:6});expect(colorLink.hint(st,1).text).toMatch(/Pair \d/);expect(colorLink.hint(st,3).text).toMatch(/follows \d+ → \d+/);});
+ it('Pentomino hints give a region, then a cell, then an exact placement',()=>{const st=pentominoPuzzle.generate(11,{pieces:6});expect(pentominoPuzzle.hint(st,1).text).toMatch(/Piece [A-Z] fits in the/);expect(pentominoPuzzle.hint(st,2).text).toMatch(/row \d+, column \d+/);expect(pentominoPuzzle.hint(st,3).action).toBeDefined();});
+});

@@ -10,7 +10,10 @@ import { generateCursedGrid, generateZombies } from './cursed-grid';
 import { miniSudoku, conflicts as sudokuConflicts, SUDOKU_SIZE } from './mini-sudoku';
 import { COLOUR_BLOCK_INITIAL_PIECES, slideColourBlockPiece, type ColourBlockPiece, type ColourBlockSide } from './colour-block-jam/engine';
 
-type Props = { gameId: string; seed: number; difficulty?: number; onWin: () => void; onLose?: () => void };
+/** A game registers one of these so the hint button can describe the puzzle the player is actually looking at. */
+export type HintProvider = (tier: 1 | 2 | 3) => string;
+type HintRef = { current: HintProvider | null };
+type Props = { gameId: string; seed: number; difficulty?: number; onWin: () => void; onLose?: () => void; hintRef?: HintRef };
 const rngFor = (seed:number) => { let x=seed>>>0; return () => { x+=0x6D2B79F5; let t=x; t=Math.imul(t^(t>>>15),t|1); t^=t+Math.imul(t^(t>>>7),t|61); return ((t^(t>>>14))>>>0)/4294967296; }; };
 function knightTour(_seed:number,target:number) {
  // A complete legal 5×5 open knight tour, beginning at the fixed start square.
@@ -50,7 +53,7 @@ function TheHeist({seed,difficulty=6,onWin,onLose}:{seed:number;difficulty?:numb
  <p className="instruction">GUARDS: {guards.map((g,i)=>'Guard '+(i+1)+' at '+label(g)).join(' · ')}. They move after every step. Avoid red G squares.</p>
  </>;
 }
-function CountCubes({seed,difficulty=7,advanced=false,onWin,onLose}:{seed:number;difficulty?:number;advanced?:boolean;onWin:()=>void;onLose?:()=>void}) {
+function CountCubes({seed,difficulty=7,advanced=false,onWin,onLose,hintRef}:{seed:number;difficulty?:number;advanced?:boolean;onWin:()=>void;onLose?:()=>void;hintRef?:HintRef}) {
  // The advanced variant expands the field and increases the range of stack heights.
  // The full volume exists, but perspective hides many cubes; rotation helps inspection.
  const side=advanced?6:(difficulty>=7?5:4);
@@ -72,6 +75,7 @@ function CountCubes({seed,difficulty=7,advanced=false,onWin,onLose}:{seed:number
   });
  },[seed,side,advanced]);
  const total=heights.reduce((sum,h)=>sum+h,0);
+ if(hintRef)hintRef.current=tier=>{const rows=Array.from({length:side},(_,y)=>heights.slice(y*side,y*side+side).reduce((a,b)=>a+b,0));return tier===1?`The grid is ${side} × ${side} stacks. Work out each stack\u2019s height, add them row by row, then add the row totals. Hidden stacks are at least 1 high.`:tier===2?`Row by row the stacks hold ${rows.join(', ')} cubes. Add those together.`:`The total number of cubes is ${total}.`;};
  const [answer,setAnswer]=useState('');
  const [tries,setTries]=useState(0);
  const timeLimit=advanced?300:90;const [secondsLeft,setSecondsLeft]=useState(timeLimit);
@@ -129,13 +133,15 @@ function CountCubes({seed,difficulty=7,advanced=false,onWin,onLose}:{seed:number
   <p className="instruction">ONE ATTEMPT · {Math.floor(timeLimit/60)} MINUTES · {side*side} STACKS · INSPECT ALL ANGLES BEFORE ANSWERING</p>
  </>;
 }
-function EquationPyramid({seed,onWin,onLose}:{seed:number;onWin:()=>void;onLose?:()=>void}) {
+function EquationPyramid({seed,onWin,onLose,hintRef}:{seed:number;onWin:()=>void;onLose?:()=>void;hintRef?:HintRef}) {
  const vals=useMemo(()=>{const r=rngFor(seed);const b=Array.from({length:4},()=>2+Math.floor(r()*8));const rows=[b];while(rows[rows.length-1].length>1){const prev=rows[rows.length-1];rows.push(prev.slice(0,-1).map((v,i)=>v+prev[i+1]));}return rows;},[seed]);
- const blanks=[{r:0,c:1},{r:0,c:3}];const [answers,setAnswers]=useState(['','']);const [tries,setTries]=useState(0);const [message,setMessage]=useState('Every brick is the sum of the two bricks directly beneath it.');
+ const blanks=[{r:0,c:1},{r:0,c:3}];
+ if(hintRef)hintRef.current=tier=>{const missing=blanks.map(b=>vals[0][b.c]);return tier===1?`The brick above the first missing number is ${vals[1][0]} and its other support is ${vals[0][0]}, so the first missing number is ${vals[1][0]} − ${vals[0][0]}. Do the same for the second one using the bricks on its right.`:tier===2?`The first missing brick is ${missing[0]}. Use it with the row above to find the second one.`:`The missing bricks are ${missing[0]} and ${missing[1]}.`;};
+ const [answers,setAnswers]=useState(['','']);const [tries,setTries]=useState(0);const [message,setMessage]=useState('Every brick is the sum of the two bricks directly beneath it.');
  function submit(){if(answers.some(x=>x===''))return;const ok=answers.every((v,i)=>Number(v)===vals[0][blanks[i].c]);if(ok){onWin();setMessage('Both missing bricks are correct.');}else{const next=tries+1;setTries(next);setMessage(`Not quite. ${Math.max(0,3-next)} attempts remain. Check the two supporting bricks and work upwards.`);if(next>=3)onLose?.();}setAnswers(['','']);}
  return <><p className="instruction">Each brick equals the sum of the two bricks directly beneath it. Find the two missing numbers in the bottom row.</p><div style={{display:'flex',flexDirection:'column',alignItems:'center',gap:7,margin:'20px auto'}}>{[...vals].reverse().map((row,ri)=>{const actualRow=3-ri;return <div key={ri} style={{display:'flex',gap:6}}>{row.map((v,c)=>{const blank=actualRow===0&&blanks.some(b=>b.c===c);return <div key={c} style={{width:54,height:43,display:'grid',placeItems:'center',border:'1px solid #829184',borderRadius:6,background:blank?'#263b32':'#a6b39e',color:blank?'#fff':'#18251d',fontWeight:800}}>{blank?'?':v}</div>;})}</div>;})}</div><div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}>{blanks.map((_,i)=><input key={i} type="number" inputMode="numeric" value={answers[i]} onChange={e=>setAnswers(a=>a.map((v,j)=>j===i?e.target.value:v))} placeholder={`Missing ${i+1}`}/>)}</div><button className="primary-button full" disabled={answers.some(x=>x==='')||tries>=3} onClick={submit}>CHECK PYRAMID</button><p className="instruction" aria-live="polite">{message} · CHECKS USED {tries}</p></>;
 }
-function MagicSquare({seed,onWin,onLose}:{seed:number;onWin:()=>void;onLose?:()=>void}) {
+function MagicSquare({seed,onWin,onLose,hintRef}:{seed:number;onWin:()=>void;onLose?:()=>void;hintRef?:HintRef}) {
  const grid=useMemo(()=>{const n=7,a=Array.from({length:n},()=>Array(n).fill(0));let r=0,c=Math.floor(n/2);for(let k=1;k<=n*n;k++){a[r][c]=k;const nr=(r-1+n)%n,nc=(c+1)%n;if(a[nr][nc])r=(r+1)%n;else{r=nr;c=nc;}}
   // Rotations and reflections keep a magic square magic, so each attempt looks different.
   const q=rngFor(seed+1);const flipR=q()<.5,flipC=q()<.5,swap=q()<.5;const out:number[]=[];
@@ -143,6 +149,12 @@ function MagicSquare({seed,onWin,onLose}:{seed:number;onWin:()=>void;onLose?:()=
  const hidden=useMemo(()=>{const r=rngFor(seed);const lines:number[][]=[];for(let i=0;i<7;i++){lines.push(Array.from({length:7},(_,k)=>i*7+k),Array.from({length:7},(_,k)=>k*7+i));}lines.push(Array.from({length:7},(_,k)=>k*8),Array.from({length:7},(_,k)=>k*6+6));
   // Only keep blank sets that can be recovered one line at a time, so the puzzle always has a pure-arithmetic solution.
   for(;;){const s=new Set<number>();while(s.size<8)s.add(Math.floor(r()*49));const left=new Set(s);let moved=true;while(moved&&left.size){moved=false;for(const l of lines){const u=l.filter(i=>left.has(i));if(u.length===1){left.delete(u[0]);moved=true;}}}if(!left.size)return [...s];}},[seed]);
+ if(hintRef)hintRef.current=tier=>{const lines:{name:string;cells:number[]}[]=[];for(let i=0;i<7;i++){lines.push({name:`row ${i+1}`,cells:Array.from({length:7},(_,k)=>i*7+k)},{name:`column ${i+1}`,cells:Array.from({length:7},(_,k)=>k*7+i)});}lines.push({name:'the main diagonal',cells:Array.from({length:7},(_,k)=>k*8)},{name:'the other diagonal',cells:Array.from({length:7},(_,k)=>k*6+6)});
+  const left=hidden.filter(i=>answers[i]===undefined||Number(answers[i])!==grid[i]);if(!left.length)return 'Every blank already matches.';
+  const easy=lines.find(l=>l.cells.filter(i=>left.includes(i)).length===1);const cell=easy?easy.cells.find(i=>left.includes(i))!:left[0];const pos=`row ${Math.floor(cell/7)+1}, column ${cell%7+1}`;
+  if(tier===1)return easy?`${easy.name[0].toUpperCase()+easy.name.slice(1)} has exactly one blank (${pos}). Add its six visible numbers and subtract the total from 175.`:`Pick a row with only one blank and subtract its visible numbers from 175.`;
+  if(tier===2)return `The blank at ${pos} is ${grid[cell]}.`;
+  return 'The blanks are: '+left.map(i=>`row ${Math.floor(i/7)+1}, column ${i%7+1} = ${grid[i]}`).join('; ')+'.';};
  const [answers,setAnswers]=useState<Record<number,string>>({});const [tries,setTries]=useState(0);const [message,setMessage]=useState('Complete the eight missing numbers. Every row, column and long diagonal totals 175.');
  function submit(){if(hidden.some(i=>answers[i]===undefined||answers[i]===''))return;const ok=hidden.every(i=>Number(answers[i])===grid[i]);if(ok){onWin();setMessage('Perfect — every missing number is correct.');}else{const next=tries+1;setTries(next);setMessage(`Not quite. ${Math.max(0,3-next)} attempts remain. Check the row and column totals.`);if(next>=3)onLose?.();}}
  return <><p className="instruction">Fill the eight missing cells in this 7 × 7 magic square. Each row and column totals 175; the two main diagonals do too. Use each number from 1 to 49 once.</p><div style={{display:'grid',gridTemplateColumns:'repeat(7,minmax(0,1fr))',gap:3,maxWidth:420,margin:'16px auto'}}>{grid.map((v,i)=>hidden.includes(i)?<input key={i} aria-label={`Row ${Math.floor(i/7)+1}, column ${i%7+1}`} inputMode="numeric" type="number" value={answers[i]||''} onChange={e=>setAnswers(a=>({...a,[i]:e.target.value}))} style={{minWidth:0,width:'100%',aspectRatio:'1',padding:0,textAlign:'center',borderRadius:4}}/>:<div key={i} style={{display:'grid',placeItems:'center',aspectRatio:'1',background:'#9eae9a',color:'#17231b',borderRadius:4,fontWeight:700,fontSize:13}}>{v}</div>)}</div><button className="primary-button full" disabled={hidden.some(i=>!answers[i])||tries>=3} onClick={submit}>CHECK MAGIC SQUARE</button><p className="instruction" aria-live="polite">{message} · ATTEMPTS USED {tries}/3</p></>;
@@ -201,10 +213,11 @@ function KnightsRouteGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
  </>;
 }
 
-function TimeAttackSudoku({seed,onWin}:{seed:number;onWin:()=>void;onLose?:()=>void}) {
+function TimeAttackSudoku({seed,onWin,hintRef}:{seed:number;onWin:()=>void;onLose?:()=>void;hintRef?:HintRef}) {
  // A fresh, unique-solution 6 x 6 sudoku with very few clues each attempt; the level timer is the pressure.
  const [state,setState]=useState(()=>miniSudoku.generate(seed,{givens:9}));
  const [sel,setSel]=useState<number|null>(null);
+ if(hintRef)hintRef.current=tier=>miniSudoku.hint(state,tier).text||'Look for a square where five numbers are already blocked.';
  const clash=new Set(sudokuConflicts(state.grid));
  const won=miniSudoku.isWon(state);
  useEffect(()=>{if(won)onWin();},[won]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -526,9 +539,11 @@ function ColourBlockJamGame({seed,onWin}:{seed:number;onWin:()=>void;onLose?:()=
   <p className="instruction">A piece only leaves when it reaches its matching exit while moving outwards. Green has a three-square opening; red, blue and yellow have two-square openings. Moving along the edge or into the wrong exit will not remove it.</p>
  </>;
 }
-function CursedGridGame({seed,difficulty=8,onWin,onLose}:{seed:number;difficulty?:number;onWin:()=>void;onLose?:()=>void}) {
+function CursedGridGame({seed,difficulty=8,onWin,onLose,hintRef}:{seed:number;difficulty?:number;onWin:()=>void;onLose?:()=>void;hintRef?:HintRef}) {
  const puzzle=useMemo(()=>generateCursedGrid(seed,difficulty>=9?5:4),[seed,difficulty]);
  const n=puzzle.size;
+ if(hintRef)hintRef.current=tier=>{const rowSum=(r:number)=>puzzle.cells.slice(r*n,r*n+n).reduce((a,b)=>a+b,0);const cell=(i:number)=>`row ${Math.floor(i/n)+1}, column ${i%n+1}`;const values=Array.from({length:n},(_,r)=>rowSum(r)-puzzle.safeRows[r]);
+  return tier===1?`Add each full row and subtract its gold safe total. The cursed value in each row is: ${values.map((v,r)=>`row ${r+1} = ${v}`).join(', ')}. In each row look for that number, then check its column.`:tier===2?`The cursed cell in row 1 is at ${cell(puzzle.cursed[0])} and in row 2 at ${cell(puzzle.cursed[1])}.`:`The cursed cells are: ${puzzle.cursed.map(cell).join('; ')}.`;};
  const [selected,setSelected]=useState<number[]>([]);const [tries,setTries]=useState(0);
  const [message,setMessage]=useState(`Exactly one cell in each row and column is cursed. Select the ${n} cursed cells.`);
  function submit(){if(selected.length!==n||tries>=3)return;if(puzzle.cursed.every(i=>selected.includes(i))){setMessage('Correct. Every cursed value matches both its row and column clue.');onWin();return;}const next=tries+1;setTries(next);setSelected([]);setMessage(next>=3?'Three checks used. The cursed cells remain unidentified.':'Not quite. A cursed value must fit its row clue and its column clue at the same time.');if(next>=3)onLose?.();}
@@ -540,16 +555,19 @@ function CursedGridGame({seed,difficulty=8,onWin,onLose}:{seed:number;difficulty
  <p className="instruction">SELECTED {selected.length}/{n} · SAFE TOTALS SHOWN GOLD AT THE END OF EACH ROW AND UNDER EACH COLUMN</p><button className="primary-button full" disabled={selected.length!==n||tries>=3} onClick={submit}>CHECK CURSED CELLS</button><p className="instruction" aria-live="polite">{message} · CHECKS {tries}/3</p></>;
 }
 
-function ZombieVirusGame({seed,onWin,onLose}:{seed:number;onWin:()=>void;onLose?:()=>void}) {
+function ZombieVirusGame({seed,onWin,onLose,hintRef}:{seed:number;onWin:()=>void;onLose?:()=>void;hintRef?:HintRef}) {
  const {rules,expected}=useMemo(()=>generateZombies(seed),[seed]);
+ if(hintRef)hintRef.current=tier=>{const step=(i:number)=>{const before=i===0?rules.start:expected[i-1];const q=i+1===rules.quarantineRound?` − ${rules.quarantine} (quarantine)`:'';return `Round ${i+1}: ${before} + ${before} × ${rules.infect} − ${rules.recover}${q} = ${expected[i]}`;};return tier===1?`${step(0)}. Use that as the start of round 2.`:tier===2?`${[0,1,2].map(step).join('. ')}.`:`The totals are ${expected.join(', ')}.`;};
  const [answers,setAnswers]=useState<string[]>(()=>Array(expected.length).fill(''));const [tries,setTries]=useState(0);const [message,setMessage]=useState('Work out the infected total at the end of each round. Mind the recovery and the quarantine.');
  function submit(){if(answers.some(x=>x.trim()==='')||tries>=3)return;if(expected.every((v,i)=>Number(answers[i])===v)){setMessage('Containment model solved. Every round is correct.');onWin();return;}const next=tries+1;setTries(next);setMessage(next>=3?'Three simulations checked. The outbreak model remains unsolved.':'One or more rounds are wrong. Each round: new infections, then recoveries, then any quarantine. A wrong round carries into the next.');if(next>=3)onLose?.();}
  return <><p className="instruction">Start with {rules.start} infected people. Each round, every infected person infects {rules.infect} new people, then {rules.recover} infected {rules.recover===1?'person recovers':'people recover'}. At the end of round {rules.quarantineRound}, a quarantine also removes {rules.quarantine} infected people. Enter the total infected at the end of every round.</p><div style={{display:'grid',gridTemplateColumns:'repeat(5,minmax(0,1fr))',gap:6,maxWidth:420,margin:'18px auto'}}>{answers.map((v,i)=><label key={i} style={{display:'grid',gap:6,textAlign:'center',color:'#fff'}}><strong style={{fontSize:11}}>ROUND {i+1}</strong><input type="number" inputMode="numeric" min="0" value={v} onChange={e=>setAnswers(a=>a.map((x,j)=>j===i?e.target.value:x))} placeholder="?" style={{minWidth:0,width:'100%',textAlign:'center'}}/></label>)}</div><button className="primary-button full" disabled={answers.some(x=>x.trim()==='')||tries>=3} onClick={submit}>RUN SIMULATION</button><p className="instruction" aria-live="polite">{message} · SIMULATIONS {tries}/3</p></>;
 }
 
-function EquationTrafficLightGame({seed,difficulty=7,onWin,onLose}:{seed:number;difficulty?:number;onWin:()=>void;onLose?:()=>void}) {
+function EquationTrafficLightGame({seed,difficulty=7,onWin,onLose,hintRef}:{seed:number;difficulty?:number;onWin:()=>void;onLose?:()=>void;hintRef?:HintRef}) {
  const hard=difficulty>=10;
  const puzzle=useMemo(()=>generateTrafficLight(seed,hard?4:3),[seed,hard]);
+ if(hintRef)hintRef.current=tier=>{const prod=puzzle.equations.find(e=>e.op==='×');const first=prod??puzzle.equations[0];const nm=(t:number)=>puzzle.names[t];const pairs:string[]=[];if(first.op==='×')for(let a=1;a<=9;a++)for(let b=a+1;b<=9;b++)if(a*b===first.total)pairs.push(`${a}×${b}`);
+  return tier===1?(first.op==='×'?`Start with ${first.terms.map(nm).join(' × ')} = ${first.total}. With different numbers from 1 to 9 the only options are ${pairs.join(' or ')||'few'}. Check each option against the other equations.`:`Start with ${first.terms.map(nm).join(' + ')} = ${first.total} and test it against the other equations.`):tier===2?`${nm(0)} is ${puzzle.answers[0]} and ${nm(1)} is ${puzzle.answers[1]}. Use the other equations for the rest.`:`The answers are ${puzzle.names.map((n,i)=>`${n} = ${puzzle.answers[i]}`).join(', ')}.`;};
  const [values,setValues]=useState<string[]>(()=>Array(hard?4:3).fill(''));const [tries,setTries]=useState(0);const [message,setMessage]=useState('Work out each colour from the equations. Different colours have different values.');
  function submit(){if(values.some(v=>v==='')||tries>=3)return;const entered=values.map(Number);const ok=entered.every((v,i)=>v===puzzle.answers[i])&&new Set(entered).size===entered.length;if(ok){setMessage('All signals are correct. The traffic system is solved.');onWin();}else{const n=tries+1;setTries(n);setMessage(n>=3?'The signals remain unsolved.':'At least one colour is wrong. Recheck each equation and remember that all values are different.');if(n>=3)onLose?.();}}
  const colour=(name:string)=>name==='RED'?'#e58b83':name==='AMBER'?'#e5b76b':name==='GREEN'?'#92b99a':'#8daed0';
@@ -598,7 +616,7 @@ function MontageGame({seed=1,onWin,onLose}:{seed?:number;onWin:()=>void;onLose?:
  function submit(){if(picked.length!==2)return;const ok=picked.every(i=>layout.arr[i]===layout.dup);setPhase('done');if(ok){setMessage('Correct — you found both matching faces.');onWin();}else{setMessage('Not quite. The two matching faces were different positions.');onLose?.();}}
  return <><div style={{display:'flex',justifyContent:'space-between',padding:'10px 12px',border:'1px solid #6b705f',borderRadius:9,background:'#252d28',color:'#fff'}}><strong>{phase==='study'?'MEMORISE THE FACES':'FIND THE MATCH'}</strong><strong>{phase==='study'?`00:${String(seconds).padStart(2,'0')}`:phase==='find'?'TAP TWO':'COMPLETE'}</strong></div><p className="instruction">{phase==='study'?'Memorise the 9 faces and their positions. One face appears twice.':phase==='find'?'Tap the two positions that held the same face. The faces are now hidden.':'Round complete.'}</p><div style={{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:8,maxWidth:330,margin:'14px auto'}}>{layout.arr.map((face,i)=><button key={i} disabled={phase!=='find'} onClick={()=>choose(i)} style={{aspectRatio:'1',borderRadius:12,border:picked.includes(i)?'3px solid #f0d18a':'1px solid #718275',background:picked.includes(i)?'#526b58':'#34463b',color:'#fff',fontSize:phase==='study'?'clamp(32px,9vw,48px)':24}}>{phase==='study'?faces[face]:picked.includes(i)?'✓':String(i+1)}</button>)}</div>{phase==='find'&&<><p className="instruction" style={{textAlign:'center'}}>SELECTED {picked.length}/2</p><button className="primary-button full" disabled={picked.length!==2} onClick={submit}>CHECK MATCH</button></>}<p className="instruction" aria-live="polite">{message}</p></>;
 }
-function PrisonBreakGame({seed=1,onWin,onLose}:{seed?:number;onWin:()=>void;onLose?:()=>void}) {
+function PrisonBreakGame({seed=1,onWin,onLose,hintRef}:{seed?:number;onWin:()=>void;onLose?:()=>void;hintRef?:HintRef}) {
  const puzzle=useMemo(()=>{
   const r=rngFor(seed+2291);
   const shuffle=<T,>(items:T[])=>{const a=items.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
@@ -615,19 +633,21 @@ function PrisonBreakGame({seed=1,onWin,onLose}:{seed?:number;onWin:()=>void;onLo
   const secret='2834';const guesses=['0431','2184','6087','3904','3861'];
   return {secret,clues:guesses.map(guess=>({guess,feedback:score(secret,guess)}))};
  },[seed]);
+ if(hintRef)hintRef.current=tier=>{const d=puzzle.secret.split('');const absent=[...'0123456789'].filter(x=>!d.includes(x));return tier===1?`The code contains ${d.slice().sort().join(', ')} in some order, and does not contain ${absent.slice(0,3).join(', ')}.`:tier===2?`The code starts with ${d[0]} and ends with ${d[3]}.`:`The code is ${puzzle.secret}.`;};
  const [code,setCode]=useState('');const [tries,setTries]=useState(0);const [message,setMessage]=useState('Combine all five test results. Every clue gives exact feedback.');
  function submit(){if(!/^\\d{4}$/.test(code)||new Set(code).size!==4||tries>=6){setMessage('Enter exactly four different digits.');return;}if(code===puzzle.secret){setMessage('The prison door unlocks. You found the only code consistent with all five tests.');onWin();return;}const n=tries+1;setTries(n);setCode('');setMessage(n>=6?'The lock remains sealed.':'Incorrect code. Recheck all five test results together.');if(n>=6)onLose?.();}
  return <><p className="instruction">Crack the four-digit exit code. Digits cannot repeat and the first digit cannot be zero. Each test gives the exact number of digits in the correct position and the exact number present in the wrong position.</p><div style={{display:'grid',gap:7,maxWidth:430,margin:'16px auto'}}>{puzzle.clues.map(({guess,feedback})=><div key={guess} style={{display:'grid',gridTemplateColumns:'90px 1fr',gap:10,alignItems:'center',padding:10,border:'1px solid #607267',borderRadius:7,background:'#24332b'}}><strong style={{fontSize:22,letterSpacing:5,textAlign:'center'}}>{guess}</strong><span className="instruction">{feedback[0]} correct and in the right place; {feedback[1]} correct but in the wrong place.</span></div>)}</div><div className="number-entry"><input type="text" inputMode="numeric" maxLength={4} value={code} onChange={e=>setCode(e.target.value.replace(/[^0-9]/g,'').slice(0,4))} placeholder="Four-digit code" aria-label="Four-digit prison code"/><button className="primary-button" disabled={code.length!==4||tries>=6} onClick={submit}>UNLOCK</button></div><p className="instruction" aria-live="polite">{message} · ATTEMPTS {tries}/6</p></>;
 }
-function LieDetectorGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
+function LieDetectorGame({onWin,onLose,hintRef}:{onWin:()=>void;onLose?:()=>void;hintRef?:HintRef}) {
  const [choice,setChoice]=useState('');const [tries,setTries]=useState(0);const [message,setMessage]=useState('Exactly one person is telling the truth. Identify them.');
+ if(hintRef)hintRef.current=tier=>tier===1?'Test A first: if A is truthful then B is lying, so B’s claim that C is lying is false, which makes C truthful. That is two truth-tellers, so A cannot be it.':tier===2?'Test C next: if C is truthful then A and B are both lying. But A says B is lying, and A is lying, so B is not lying. That contradicts C, so C cannot be it.':'The only person who can be telling the truth is B. Select B.';
  const statements=[['A','“B is lying.”'],['B','“C is lying.”'],['C','“A and B are both lying.”']];
  function submit(){if(!choice||tries>=3)return;if(choice==='B'){setMessage('Correct. B is the only consistent truth-teller.');onWin();return;}const n=tries+1;setTries(n);setChoice('');setMessage(n>=3?'The truth-teller escaped detection.':'Not consistent. Assume only that person is truthful and test the other two statements.');if(n>=3)onLose?.();}
  return <><p className="instruction">Exactly one statement is true and exactly two are false. Choose the only person whose statement can be true without contradiction.</p><div style={{display:'grid',gap:8,maxWidth:420,margin:'16px auto'}}>{statements.map(([person,claim])=><button key={person} className={choice===person?'primary-button':'secondary-button'} onClick={()=>setChoice(person)} aria-pressed={choice===person} style={{padding:14,textAlign:'left'}}><strong>{person}</strong> — {claim}</button>)}</div><button className="primary-button full" disabled={!choice||tries>=3} onClick={submit}>IDENTIFY THE LIAR</button><p className="instruction" aria-live="polite">{message} · CHECKS {tries}/3</p></>;
 }
 
 
-function ChapterThreeGame({gameId,seed,difficulty:_difficulty=7,onWin,onLose}:{gameId:string;seed:number;difficulty?:number;onWin:()=>void;onLose?:()=>void}) {
+function ChapterThreeGame({gameId,seed,difficulty:_difficulty=7,onWin,onLose,hintRef}:{gameId:string;seed:number;difficulty?:number;onWin:()=>void;onLose?:()=>void;hintRef?:HintRef}) {
  const v=seed%7;
  const red=2+(v%4), amber=red+2, green=9-red;
  const challenges:Record<string,{title:string;rules:string;question:string;answer:string;hint:string}> = {
@@ -660,6 +680,7 @@ function ChapterThreeGame({gameId,seed,difficulty:_difficulty=7,onWin,onLose}:{g
  const c=challenges[gameId];
  const [answer,setAnswer]=useState('');const [stage,setStage]=useState(0);const [tries,setTries]=useState(0);const [message,setMessage]=useState('Read the rules carefully, then submit your answer.');
  const gauntlet=['745','35','125']; const finalGauntlet=['323','157','59']; const finale=['2871','24/7','12','19/66'];
+ if(hintRef&&c)hintRef.current=tier=>{const expected=gameId==='death-room-gauntlet'?gauntlet[stage]:gameId==='gauntlet-two'?finalGauntlet[stage]:gameId==='devils-plan-finale'?finale[stage]:c.answer;if(!expected)return c.hint;return tier===1?c.hint:tier===2?`Stage ${stage+1}: the answer has ${expected.length} character${expected.length===1?'':'s'} and starts with ${expected[0]}. ${c.hint}`:`The answer to stage ${stage+1} is ${expected}.`;};
  function submit(){
   const normal=answer.trim().toLowerCase().replace(/[^a-z0-9]/g,'');
   const expectedRaw=gameId==='death-room-gauntlet'?gauntlet[stage]:gameId==='gauntlet-two'?finalGauntlet[stage]:gameId==='devils-plan-finale'?finale[stage]:c.answer; const expected=expectedRaw.toLowerCase().replace(/[^a-z0-9]/g,'');
@@ -698,12 +719,14 @@ function makeDeductionGrid(seed:number){
   return DEDUCTION_PATTERN[rr][cc];
  }));
 }
-function DeductionGridGame({seed,onWin}:{seed:number;onWin:()=>void}){
+function DeductionGridGame({seed,onWin,hintRef}:{seed:number;onWin:()=>void;hintRef?:HintRef}){
  const solution=useMemo(()=>makeDeductionGrid(seed),[seed]);
  const [cells,setCells]=useState<DeductionCell[][]>(()=>Array.from({length:6},()=>Array<DeductionCell>(6).fill(0)));
  const [message,setMessage]=useState('Start with the longest clues. Mark each square filled, empty or unknown. The four region totals are extra hints.');
  const [checked,setChecked]=useState(false);
  const rowClues=useMemo(()=>solution.map(row=>deductionRuns([...row])),[solution]);
+ if(hintRef)hintRef.current=tier=>{const show=(r:number)=>solution[r].map(v=>v?'■':'□').join('');const slack=(r:number)=>{const runs=rowClues[r];const sum=runs.reduce((a,b)=>a+b,0);return 6-(sum+runs.length-1);};const order=solution.map((_,r)=>r).sort((a,b)=>slack(a)-slack(b));const wrong=solution.map((_,r)=>r).find(r=>solution[r].some((v,c)=>(cells[r][c]===1)!==(v===1)));const row=wrong??order[0];
+  return tier===1?`Row ${row+1} (clue ${rowClues[row].join('-')}) is the most constrained: it has only ${slack(row)} square${slack(row)===1?'':'s'} of freedom, so its longest run overlaps itself.`:tier===2?`Row ${row+1} contains ${solution[row].filter(Boolean).length} filled squares, in columns ${solution[row].map((v,c)=>v?c+1:0).filter(Boolean).join(', ')}.`:`Row ${row+1} is ${show(row)} (■ filled, □ empty). Row ${(row+1)%6+1} is ${show((row+1)%6)}.`;};
  const colClues=useMemo(()=>Array.from({length:6},(_,c)=>deductionRuns(solution.map(row=>row[c]))),[solution]);
  const regionTotals=useMemo(()=>[0,1,2,3].map(region=>{
   const rowStart=region>=2?3:0,colStart=region%2?3:0;
@@ -747,32 +770,32 @@ function DeductionGridGame({seed,onWin}:{seed:number;onWin:()=>void}){
  </div>;
 }
 
-export function NewCampaignGame({gameId,seed,difficulty=7,onWin,onLose}:Props) {
+export function NewCampaignGame({gameId,seed,difficulty=7,onWin,onLose,hintRef}:Props) {
  if(gameId==='nine-mens-morris')return <MorrisGame seed={seed} onWin={onWin} onLose={onLose}/>;
  if(gameId==='wall-go')return <WallGoGame seed={seed} onWin={onWin} onLose={onLose}/>;
  if(gameId==='laying-grass')return <LayingGrassGame seed={seed} onWin={onWin}/>;
- if(gameId==='equation-traffic-light')return <EquationTrafficLightGame seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
+ if(gameId==='equation-traffic-light')return <EquationTrafficLightGame seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
  if(gameId==='hexagon')return <HexagonMemoryGame seed={seed} onWin={onWin} onLose={onLose}/>;
  if(gameId==='blind-gomoku')return <BlindGomokuGame seed={seed} onWin={onWin} onLose={onLose}/>;
  if(gameId==='montage')return <MontageGame seed={seed} onWin={onWin} onLose={onLose}/>;
- if(gameId==='prison-break')return <PrisonBreakGame seed={seed} onWin={onWin} onLose={onLose}/>;
- if(gameId==='cursed-grid')return <CursedGridGame seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
- if(gameId==='lie-detector')return <LieDetectorGame onWin={onWin} onLose={onLose}/>;
- if(gameId==='zombie-virus')return <ZombieVirusGame seed={seed} onWin={onWin} onLose={onLose}/>;
+ if(gameId==='prison-break')return <PrisonBreakGame seed={seed} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
+ if(gameId==='cursed-grid')return <CursedGridGame seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
+ if(gameId==='lie-detector')return <LieDetectorGame onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
+ if(gameId==='zombie-virus')return <ZombieVirusGame seed={seed} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
  if(gameId==='colour-block-jam')return <ColourBlockJamGame seed={seed} onWin={onWin} onLose={onLose}/>;
  if(gameId==='sniper-holdem')return <SniperHoldem seed={seed} onWin={onWin} onLose={onLose}/>;
- if(['death-room-gauntlet','gauntlet-two','devils-plan-finale'].includes(gameId))return <ChapterThreeGame gameId={gameId} seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>
+ if(['death-room-gauntlet','gauntlet-two','devils-plan-finale'].includes(gameId))return <ChapterThreeGame gameId={gameId} seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose} hintRef={hintRef}/>
  if(gameId==='knights-tour')return <KnightTour seed={seed} onWin={onWin}/>;
  if(gameId==='big-or-small')return <BigSmallGame onWin={onWin} onLose={onLose}/>;
  if(gameId==='knights-route')return <KnightsRouteGame onWin={onWin} onLose={onLose}/>;
- if(gameId==='gyul-hap')return <DeductionGridGame seed={seed} onWin={onWin}/>;
+ if(gameId==='gyul-hap')return <DeductionGridGame seed={seed} onWin={onWin} hintRef={hintRef}/>;
  if(gameId==='treasure-island'||gameId==='the-heist')return <TheHeist seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
- if(gameId==='count-the-cubes')return <CountCubes seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
- if(gameId==='count-the-cubes-hard')return <CountCubes seed={seed} difficulty={difficulty} advanced onWin={onWin} onLose={onLose}/>;
- if(gameId==='cooperative-puzzle')return <PentominoGame seed={seed} difficulty={difficulty} onWin={onWin}/>;
- if(gameId==='equation-pyramid')return <EquationPyramid seed={seed} onWin={onWin} onLose={onLose}/>;
- if(gameId==='magic-square-49')return <MagicSquare seed={seed} onWin={onWin} onLose={onLose}/>;
- if(gameId==='time-attack-sudoku')return <TimeAttackSudoku seed={seed} onWin={onWin}/>;
- if(gameId==='halloween-monster')return <HalloweenGame seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
+ if(gameId==='count-the-cubes')return <CountCubes seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
+ if(gameId==='count-the-cubes-hard')return <CountCubes seed={seed} difficulty={difficulty} advanced onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
+ if(gameId==='cooperative-puzzle')return <PentominoGame seed={seed} difficulty={difficulty} onWin={onWin} hintRef={hintRef}/>;
+ if(gameId==='equation-pyramid')return <EquationPyramid seed={seed} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
+ if(gameId==='magic-square-49')return <MagicSquare seed={seed} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
+ if(gameId==='time-attack-sudoku')return <TimeAttackSudoku seed={seed} onWin={onWin} hintRef={hintRef}/>;
+ if(gameId==='halloween-monster')return <HalloweenGame seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
  return null;
 }

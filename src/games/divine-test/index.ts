@@ -44,9 +44,9 @@ export const divineTest: GameModule<DivineState, DivineConfig, DivineAction> = {
   hint(s, tier): HintPayload {
     const n = Number(s.correctId.split('-')[1]);
     return tier === 1
-      ? { tier, type: 'nudge', text: 'Exactly one claim is true. Assume one is true, then check whether the other two really come out false.' }
+      ? { tier, type: 'nudge', text: `Claim ${n === 1 ? 2 : 1} cannot be the true one: if it were true, another claim would also have to be true.` }
       : tier === 2
-        ? { tier, type: 'reveal', cell: [0, n - 1], text: `Claim ${n === 1 ? 2 : 1} cannot be the true one.` }
+        ? { tier, type: 'reveal', cell: [0, n - 1], text: `Claims ${[1, 2, 3].filter(c => c !== n).join(' and ')} are both false. Only one claim is left.` }
         : { tier, type: 'solveStep', text: `Claim ${n} is the only true statement.` };
   },
   progress: s => (s.phase === 'won' ? 1 : 0)

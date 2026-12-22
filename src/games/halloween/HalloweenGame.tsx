@@ -4,7 +4,7 @@ import type { HalloweenState, Weapon } from './index';
 
 const MAX_ADVICE = 3;
 
-export function HalloweenGame({ seed, difficulty = 8, onWin, onLose }: { seed: number; difficulty?: number; onWin: () => void; onLose?: () => void }) {
+export function HalloweenGame({ seed, difficulty = 8, onWin, onLose, hintRef }: { seed: number; difficulty?: number; onWin: () => void; onLose?: () => void; hintRef?: { current: ((tier: 1 | 2 | 3) => string) | null } }) {
   const initial = useMemo(() => generateHalloween(seed, difficulty), [seed, difficulty]);
   const [state, setState] = useState<HalloweenState>(initial);
   const [weapon, setWeapon] = useState<Weapon>('dagger');
@@ -15,6 +15,13 @@ export function HalloweenGame({ seed, difficulty = 8, onWin, onLose }: { seed: n
   const [fx, setFx] = useState<number[]>([]);
 
   const over = state.phase !== 'play';
+  if (hintRef) hintRef.current = tier => {
+    if (over) return 'The match is over.';
+    const a = suggestAction(state);
+    const names = a.targets.map(t => state.lanes[t]?.name ?? 'a monster').join(' and ');
+    const reason = a.weapon === 'dynamite' ? 'Dynamite explodes before anyone can attack next round, so the kill is yours.' : a.weapon === 'dagger' ? 'Chip the weakest monster so you can finish it first.' : 'It is strong enough to finish the monster before a rival can.';
+    return tier === 1 ? `Best weapon this round: ${WEAPON_INFO[a.weapon].name}. ${reason}` : `Use the ${WEAPON_INFO[a.weapon].name} on ${names}. ${reason}`;
+  };
   const need = targetsNeeded(state, weapon);
   const ready = validAction(state, { weapon, targets });
   const leader = leaderIndex(state.vp);

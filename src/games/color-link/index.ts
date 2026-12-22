@@ -66,7 +66,16 @@ export const colorLink:GameModule<LinkState,LinkConfig,LinkAction>={
  isWon:s=>s.phase==='won',
  isLost:()=>false,
  hint(s,tier):HintPayload{
-  return tier===1?{tier,type:'nudge',text:'The matching endpoints are deliberately far apart. Plan a winding route around the blocked square; routes cannot cross, share squares or pass through the obstacle.'}:tier===2?{tier,type:'reveal',cell:[Math.floor(s.pairs[0][0]/s.size),s.pairs[0][0]%s.size]}:{tier,type:'solveStep',text:'Trace the longest route first, then fit the other two into the remaining corridors. Every open square must belong to exactly one route. The obstacle is blocked.'};
+  const n=s.size,owner=Array<number>(n*s.size).fill(-1);s.obstacles.forEach(o=>{owner[o]=9;});s.pairs.forEach((p,i)=>{owner[p[0]]=i;owner[p[1]]=i;});
+  const routes:number[][]=s.pairs.map(p=>[p[0]]);let steps=0;
+  const near=(c:number)=>{const r=Math.floor(c/n),k=c%n,o:number[]=[];if(r>0)o.push(c-n);if(r<n-1)o.push(c+n);if(k>0)o.push(c-1);if(k<n-1)o.push(c+1);return o;};
+  const go=(i:number,cur:number):boolean=>{if(++steps>3000000)return false;if(i===s.pairs.length)return owner.every(v=>v!==-1);for(const nx of near(cur)){if(nx===s.pairs[i][1]){routes[i].push(nx);const next=i+1<s.pairs.length?s.pairs[i+1][0]:0;if(go(i+1,next))return true;routes[i].pop();continue;}if(owner[nx]!==-1)continue;owner[nx]=i;routes[i].push(nx);if(go(i,nx))return true;routes[i].pop();owner[nx]=-1;}return false;};
+  const solved=go(0,s.pairs[0][0]);
+  const label=(c:number)=>`${c+1}`;
+  const pick=Math.max(0,s.pairs.findIndex((_,i)=>(s.paths[i]?.length||0)<2));
+  if(!solved)return tier===1?{tier,type:'nudge',text:'Start with the squares that have only two open neighbours: the route has to pass straight through them.'}:{tier,type:'nudge',text:'Erase a route and redraw it, keeping every square used.'};
+  const r=routes[pick];
+  return tier===1?{tier,type:'nudge',text:`Pair ${pick+1} (${label(r[0])} → ${label(r[r.length-1])}) uses ${r.length} squares and starts ${r.slice(0,3).map(label).join(' → ')}. Every other square must belong to one of the other pairs.`}:tier===2?{tier,type:'reveal',cell:[Math.floor(r[0]/n),r[0]%n],text:`Pair ${pick+1} starts ${r.slice(0,Math.ceil(r.length/2)).map(label).join(' → ')}.`}:{tier,type:'solveStep',text:`Pair ${pick+1} follows ${r.map(label).join(' → ')}. Then solve the remaining pairs in the squares left.`};
  },
  progress:s=>s.pairs.filter((_,i)=>(s.paths[i]?.length||0)>1).length/s.pairs.length
 };
