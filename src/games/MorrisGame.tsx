@@ -27,13 +27,14 @@ export function MorrisGame({seed,onWin,onLose}:{seed:number;onWin:()=>void;onLos
   if(p.a<9){const at=choosePlace(b,'a');b[at]='a';p.a++;if(mill(b,at,'a')){const t=targets(b,'p');if(t.length){b[t[0]]=null;r.p++;}}}
   else{const options=legal(b,'a');if(!options.length){finish('p');return;}const wins=options.filter(([from,to])=>{const c=[...b];c[from]=null;c[to]='a';return mill(c,to,'a');});const threats=b.map((v,i)=>{if(v!==null)return -1;const c=[...b];c[i]='p';return mill(c,i,'p')?i:-1;}).filter(i=>i>=0);const chosen=wins.length?wins[Math.floor(random()*wins.length)]:options.find(([,to])=>threats.includes(to))||options[Math.floor(random()*options.length)];b[chosen[0]]=null;b[chosen[1]]='a';if(mill(b,chosen[1],'a')){const t=targets(b,'p');if(t.length){b[t[0]]=null;r.p++;}}}
   setBoard(b);setPlaced(p);setRemoved(r);setSelected(null);setCapture(false);
-  if(r.p>=7||count(b,'p')<=2){finish('a');return;}
+  if(p.p===9&&p.a===9&&(r.p>=7||count(b,'p')<=2)){finish('a');return;}
+  if(p.p===9&&p.a===9&&(r.a>=7||count(b,'a')<=2)){finish('p');return;}
   if(p.p===9&&p.a===9&&!legal(b,'p').length){finish('a');return;}
   setMessage('Rival has moved. Your turn. Look for a mill or block the next threat.');
  }
  function act(i:number){
   if(finished)return;
-  if(capture){if(board[i]!=='a'||!targets(board,'a').includes(i))return;const b=[...board];b[i]=null;const r={...removed,a:removed.a+1};setBoard(b);setRemoved(r);setCapture(false);if(r.a>=7||count(b,'a')<=2){finish('p');return;}rivalTurn(b,placed,r);return;}
+  if(capture){if(board[i]!=='a'||!targets(board,'a').includes(i))return;const b=[...board];b[i]=null;const r={...removed,a:removed.a+1};setBoard(b);setRemoved(r);setCapture(false);if(placed.p===9&&placed.a===9&&(r.a>=7||count(b,'a')<=2)){finish('p');return;}rivalTurn(b,placed,r);return;}
   if(placed.p<9){if(board[i]!==null)return;const b=[...board];b[i]='p';const p={...placed,p:placed.p+1};setBoard(b);setPlaced(p);if(mill(b,i,'p')){setCapture(true);setMessage('MILL! Tap a highlighted red piece to remove it. Pieces in a mill are protected while any rival piece is outside a mill.');}else rivalTurn(b,p,removed);return;}
   if(placed.a<9)return;
   if(selected===null){if(board[i]==='p'){setSelected(i);setMessage('Now tap a connected empty point. With exactly three pieces, you may fly to any empty point.');}return;}
@@ -46,7 +47,7 @@ export function MorrisGame({seed,onWin,onLose}:{seed:number;onWin:()=>void;onLos
  return <div style={{maxWidth:480,margin:'0 auto'}}>
   <div className="panel-intro"><strong>NINE MEN’S MORRIS</strong><span> · TACTICAL BOARD</span></div>
   <p className="instruction">Form mills — straight lines of three connected pieces — and remove rival pieces. Both sides place nine pieces first, then move along the lines. With exactly three pieces you can fly to any empty point. Reduce the rival to two pieces or block all their moves to win.</p>
-  <div style={{display:'grid',gridTemplateColumns:'repeat(4,minmax(0,1fr))',gap:5,margin:'10px 0',textAlign:'center',fontSize:11}}><div>YOU LEFT<br/><b>{9-removed.p}</b></div><div>RIVAL LEFT<br/><b>{9-removed.a}</b></div><div>RIVAL TAKEN<br/><b>{removed.a}/7</b></div><div>YOU TAKEN<br/><b>{removed.p}/7</b></div></div>
+  <div style={{display:'grid',gridTemplateColumns:'repeat(4,minmax(0,1fr))',gap:5,margin:'10px 0',textAlign:'center',fontSize:11}}><div>YOU ON BOARD<br/><b>{count(board,'p')}</b></div><div>RIVAL ON BOARD<br/><b>{count(board,'a')}</b></div><div>RIVAL TAKEN<br/><b>{removed.a}/7</b></div><div>YOU TAKEN<br/><b>{removed.p}/7</b></div></div>
   <div style={{position:'relative',width:'min(100%,360px)',aspectRatio:'1',margin:'14px auto',background:'#1c2a23',border:'1px solid #65766b',borderRadius:12,overflow:'hidden'}}>
    <svg viewBox="0 0 560 560" width="100%" height="100%" style={{position:'absolute',inset:0}} aria-hidden="true">{MILLS.map((line,i)=><line key={i} x1={40+POINTS[line[0]][0]*80} y1={40+POINTS[line[0]][1]*80} x2={40+POINTS[line[2]][0]*80} y2={40+POINTS[line[2]][1]*80} stroke="#9aab9d" strokeWidth="5" strokeLinecap="round" opacity=".75"/>)}</svg>
    {POINTS.map((point,i)=>{const v=board[i],highlight=capture&&v==='a'&&targets(board,'a').includes(i);return <button key={i} onClick={()=>act(i)} aria-label={'Point '+(i+1)+', '+(v==='p'?'your piece':v==='a'?'rival piece':'empty')} style={{position:'absolute',left:(point[0]/6*100)+'%',top:(point[1]/6*100)+'%',transform:'translate(-50%,-50%)',width:'11%',aspectRatio:'1',borderRadius:'50%',border:selected===i||highlight?'4px solid #f3d58a':'2px solid #c2cbbf',background:v==='p'?'#e0c17c':v==='a'?'#a64d49':'#31463a',boxShadow:v?'0 2px 7px #0008':'inset 0 0 0 2px #839588',padding:0,zIndex:2}}>{selected===i?<span style={{fontSize:8,color:'#241d13'}}>YOU</span>:highlight?<span style={{fontSize:10,color:'#fff'}}>×</span>:null}</button>;})}
