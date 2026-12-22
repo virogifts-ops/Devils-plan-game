@@ -44,13 +44,13 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     mistakes: 'Remember that 1×1 cells count, overlaps count separately, and every contiguous rectangle is considered.'
   },
   'word-tower': {
-    objective: 'Rearrange the scrambled letters to form the target word.',
+    objective: 'Rearrange the scrambled letters to form the target word in 60 seconds. One incorrect submitted word fails the trial and costs one life.',
     controls: 'Tap each letter tile once to add it to the answer row. Tap a placed letter to undo the last choice, or use UNDO LAST / CLEAR LETTERS. Press SUBMIT WORD when every slot is filled.',
     sections: [
       { heading: '1 · BUILD YOUR ANSWER', steps: ['The letter rack contains all the letters you need, mixed into a new order.', 'Tap a letter in the rack. It moves into the answer row and becomes unavailable in the rack.', 'Use every letter exactly once. The answer row shows the order you have built.'] },
-      { heading: '2 · EDIT AND SUBMIT', steps: ['Tap a letter in the answer row or press UNDO LAST to remove the most recently selected letter.', 'Press CLEAR LETTERS to empty the answer and start again.', 'SUBMIT WORD becomes available when the answer row contains the required number of letters.', 'If the word is wrong, the letters are returned so you can try another arrangement.'] }
+      { heading: '2 · EDIT AND SUBMIT', steps: ['Tap a letter in the answer row or press UNDO LAST to remove the most recently selected letter.', 'Press CLEAR LETTERS to empty the answer and start again.', 'SUBMIT WORD becomes available when the answer row contains the required number of letters.', 'You have one submission only: any incorrect word immediately fails the trial and costs one life. The trial timer is 60 seconds.'] }
     ],
-    win: 'Submit the correct word using all the letters.'
+    win: 'Submit the correct word using all the letters before the 60-second timer expires. One wrong submitted word or timeout fails the trial and costs one life.'
   },
   'higher-or-lower': {
     objective: 'Use the remaining numbers to identify whether HIGHER or LOWER has more possible outcomes.',
