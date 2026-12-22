@@ -269,7 +269,7 @@ function GameView({player,level,seedOffset,failures,lives,onSpendLives,onHintUse
   const [memory,setMemory]=useState(()=>fragmentsOfMemory.generate(baseSeed,{size:memorySize,previewMs}));const [memoryStarted,setMemoryStarted]=useState(false);const [selectedCell,setSelectedCell]=useState<number|null>(null);
   const [code,setCode]=useState(()=>secretCode.generate(baseSeed,{length:3,maxGuesses:8}));const [draft,setDraft]=useState<number[]>([]);
   const [link,setLink]=useState(()=>colorLink.generate(baseSeed,{size:6}));const [pathDraft,setPathDraft]=useState<number[]>([]);
-  const rectangleConfig=level.id===27?{rows:5,cols:5,target:7,valueMin:0,valueMax:2,minSolutions:4,maxSolutions:12,maxTotalValue:30,mode:'count' as const,shape:['01110','11111','11111','01111','00110']}:{rows:5,cols:5,target:level.id>=19?5:4,valueMin:1,valueMax:3,minSolutions:4,maxSolutions:12,mode:'count' as const,shape:['00100','01110','11111','01110','00100']};
+  const rectangleConfig=level.id===27?{rows:5,cols:5,target:7,valueMin:0,valueMax:2,minSolutions:4,maxSolutions:12,maxTotalValue:30,mode:'count' as const,shape:['01110','11111','11111','01111','00110']}:{rows:5,cols:5,target:5,valueMin:1,valueMax:3,minSolutions:4,maxSolutions:12,mode:'count' as const,shape:['00100','01110','11111','01110','00100']};
   const [rectangles,setRectangles]=useState<RectangleState>(()=>countTheRectangles.generate(baseSeed,rectangleConfig));
   const [rectangleDraft,setRectangleDraft]=useState('');const [rectangleHintRects,setRectangleHintRects]=useState<ReturnType<typeof countAllRectangles>>([]);
   const [word,setWord]=useState(()=>wordTower.generate(baseSeed,{word:wordFor(baseSeed)}));const [higher,setHigher]=useState(()=>higherOrLower.generate(baseSeed,{rounds:5}));
