@@ -96,12 +96,12 @@ function CountCubes({seed,difficulty=7,advanced=false,onWin,onLose,hintRef}:{see
  if(hintRef)hintRef.current=tier=>{const rows=Array.from({length:side},(_,y)=>heights.slice(y*side,y*side+side).reduce((a,b)=>a+b,0));return tier===1?`The grid is ${side} × ${side} stacks. Work out each stack\u2019s height, add them row by row, then add the row totals. Hidden stacks are at least 1 high.`:tier===2?`Row by row the stacks hold ${rows.join(', ')} cubes. Add those together.`:`The total number of cubes is ${total}.`;};
  const [answer,setAnswer]=useState('');
  const [tries,setTries]=useState(0);
- const timeLimit=advanced?300:90;const [secondsLeft,setSecondsLeft]=useState(timeLimit);
+ const timeLimit=advanced?180:90;const [secondsLeft,setSecondsLeft]=useState(timeLimit);
  const [paused,setPaused]=useState(false);
  const [message,setMessage]=useState('Study the sculpture as it turns. Work out the cubes hidden behind the visible faces.');
  useEffect(()=>{if(tries>0||secondsLeft<=0)return;const timer=window.setInterval(()=>setSecondsLeft(v=>Math.max(0,v-1)),1000);return()=>window.clearInterval(timer);},[tries,secondsLeft]);
  useEffect(()=>{if(secondsLeft===0&&tries===0){setTries(1);setMessage(`Time is up. You did not count the hidden cubes before the ${timeLimit/60}-minute limit.`);onLose?.();}},[secondsLeft,tries,onLose]);
- const cube=advanced?25:30;
+ const cube=advanced?36:30;
  const cubes=useMemo(()=>heights.flatMap((height,index)=>{
   const x=index%side,y=Math.floor(index/side);
   return Array.from({length:height},(_,z)=>({x,y,z,key:`${x}-${y}-${z}`}));
@@ -115,7 +115,7 @@ function CountCubes({seed,difficulty=7,advanced=false,onWin,onLose,hintRef}:{see
  const face=(name:string,transform:string)=> <span className={`cube-face ${name}`} style={{transform}}/>;
  return <>
   <div className="panel-intro"><strong>{advanced?'COUNT THE CUBES — ADVANCED':'COUNT THE CUBES'}</strong></div>
-  <p className="instruction">{advanced?'This 6 × 6 sculpture is built from four identical 3 × 3 chunks. The stack heights repeat in the same pattern in each chunk. Work out one chunk, then multiply by four. You have five minutes and one attempt.':'A solid sculpture made from unit cubes is rotating slowly. Count every cube, including those hidden behind the visible faces. You have one attempt.'}</p>
+  <p className="instruction">{advanced?'This 6 × 6 sculpture is built from four identical 3 × 3 chunks. The stack heights repeat in the same pattern in each chunk. Work out one chunk, then multiply by four. You have three minutes and one attempt.':'A solid sculpture made from unit cubes is rotating slowly. Count every cube, including those hidden behind the visible faces. You have one attempt.'}</p>
   <style>{`
    .cube-scene{height:410px;max-width:100%;width:100%;display:grid;place-items:center;perspective:850px;overflow:hidden;background:radial-gradient(ellipse at center,#33443b 0%,#17231e 72%);border:1px solid #596b5e;border-radius:14px;margin:14px auto}
    .cube-rotator{position:relative;top:42px;width:1px;height:1px;transform-style:preserve-3d;animation:cube-slow-turn 26s linear infinite}
