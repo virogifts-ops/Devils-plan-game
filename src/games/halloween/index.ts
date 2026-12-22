@@ -86,7 +86,7 @@ export function rivalChoice(s: HalloweenState, player: number, rng: () => number
   const usable = (w: Weapon) => w === 'dagger' || hand.includes(w);
   const rivals = [0, 1, 2, 3].filter(i => i !== player && s.vp[i] > 0).sort((a, b) => s.vp[a] - s.vp[b]);
   const playerAttackRoll = rng();
-  if (playerAttackRoll < 0.12 && rivals.length) {
+  if (player !== 0 && playerAttackRoll < 0.12 && rivals.length) {
     if (usable('dual') && playerAttackRoll < 0.06) {
       if (rivals.length >= 2) return { weapon: 'dual', targets: [], playerTargets: rivals.slice(0, 2) };
       if (alive.length) return { weapon: 'dual', targets: [byHp[0]], playerTargets: [rivals[0]] };
