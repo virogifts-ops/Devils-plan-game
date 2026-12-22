@@ -18,7 +18,7 @@ export const levels: LevelDef[] = [
   { id: 3, gameId: 'secret-code', name: 'Secret Code', chapter: 1, difficulty: 2, skill: 'Deduction', origin: 'S3', timeLimitSec: 180, seed: 4103, isBoss: false, status: 'playable' },
   { id: 4, gameId: 'higher-or-lower', name: 'Higher or Lower', chapter: 1, difficulty: 2, skill: 'Probability', origin: 'New', timeLimitSec: 120, seed: 4104, isBoss: false, status: 'playable' },
   { id: 5, gameId: 'number-wall', name: 'Number Wall', chapter: 1, difficulty: 3, skill: 'Arithmetic', origin: 'New', timeLimitSec: 180, seed: 4105, isBoss: false, status: 'playable' },
-  { id: 6, gameId: 'color-link', name: 'Color Link', chapter: 1, difficulty: 3, skill: 'Spatial', origin: 'S3', timeLimitSec: 240, seed: 4106, isBoss: false, status: 'playable' },
+  { id: 6, gameId: 'color-link', name: 'Color Link', chapter: 1, difficulty: 3, skill: 'Spatial', origin: 'S3', timeLimitSec: 30, seed: 4106, isBoss: false, status: 'playable' },
   { id: 7, gameId: 'scale-game', name: 'Scales of Truth', chapter: 1, difficulty: 3, skill: 'Logic', origin: 'S1', timeLimitSec: 240, seed: 4107, isBoss: false, status: 'playable' },
   { id: 8, gameId: 'mini-sudoku', name: 'Mini Sudoku', chapter: 1, difficulty: 4, skill: 'Deduction', origin: 'New', timeLimitSec: 420, seed: 4108, isBoss: false, status: 'playable' },
   { id: 9, gameId: 'divine-test', name: 'Question and Truth', chapter: 1, difficulty: 4, skill: 'Truth/Lie', origin: 'S2', timeLimitSec: 150, seed: 4109, isBoss: false, status: 'playable' },
