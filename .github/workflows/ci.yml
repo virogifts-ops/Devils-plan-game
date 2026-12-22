@@ -21,3 +21,4 @@ jobs:
         run: npm test
       - name: Build production app
         run: npm run build
+      # Keep combat and game-engine regression tests in this workflow.
