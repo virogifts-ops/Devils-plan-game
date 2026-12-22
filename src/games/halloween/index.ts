@@ -81,6 +81,15 @@ export function rivalChoice(s: HalloweenState, player: number, rng: () => number
   const skill = skillOverride ?? rivalSkill(s.difficulty);
   const byHp = alive.slice().sort((a, b) => s.lanes[a]!.hp - s.lanes[b]!.hp);
   const usable = (w: Weapon) => w === 'dagger' || hand.includes(w);
+  const rivals = [0, 1, 2, 3].filter(i => i !== player && s.vp[i] > 0).sort((a, b) => s.vp[a] - s.vp[b]);
+  const playerAttackRoll = rng();
+  if (playerAttackRoll < 0.12 && rivals.length) {
+    if (usable('dual') && playerAttackRoll < 0.06) {
+      if (rivals.length >= 2) return { weapon: 'dual', targets: [], playerTargets: rivals.slice(0, 2) };
+      if (alive.length) return { weapon: 'dual', targets: [byHp[0]], playerTargets: [rivals[0]] };
+    }
+    return { weapon: 'dagger', targets: [], playerTargets: [rivals[0]] };
+  }
   if (rng() < skill) {
     // Best kill: highest-value monster that some single weapon can finish, using the weakest weapon that works.
     const singles = (['dagger', 'ice', 'grenade'] as Weapon[]).filter(usable);
