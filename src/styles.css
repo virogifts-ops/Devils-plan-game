@@ -761,3 +761,10 @@ html{touch-action:pan-x pan-y}
 .admin-secret-trigger{appearance:none;-webkit-appearance:none;line-height:normal}
 
 .admin-access-blocked{width:min(560px,calc(100% - 36px));margin:18vh auto;text-align:center;padding:32px 24px;border:1px solid rgba(198,174,125,.25);border-radius:16px;background:#111918}.admin-access-blocked h1{font-size:clamp(28px,7vw,44px);letter-spacing:.08em}.admin-access-blocked h1 em{color:#c8aa76;font-style:normal}.admin-access-blocked p{color:#aaa99f;line-height:1.6}
+
+
+/* Make every in-game undo control unmistakable without changing other secondary actions. */
+.undo-button{position:relative;color:#fff4dc!important;border:1px solid #ffb45c!important;border-radius:6px;padding:11px 15px!important;background:linear-gradient(180deg,#5a291c,#321716)!important;box-shadow:0 0 0 1px #ff9b4544,0 0 10px #ff6b35aa,0 0 22px #ff4a3a66,inset 0 0 12px #ff9b4533;text-shadow:0 0 8px #ffd39a;animation:undo-pulse 2s ease-in-out infinite;}
+.undo-button:disabled{opacity:.35!important;filter:saturate(.45);animation:none;box-shadow:none;text-shadow:none;}
+@keyframes undo-pulse{0%,100%{box-shadow:0 0 0 1px #ff9b4544,0 0 8px #ff6b3588,0 0 16px #ff4a3a44,inset 0 0 10px #ff9b4522}50%{box-shadow:0 0 0 2px #ffc47788,0 0 14px #ff8a45dd,0 0 28px #ff4a3a88,inset 0 0 15px #ffb45c55}}
+@media(prefers-reduced-motion:reduce){.undo-button{animation:none}}
