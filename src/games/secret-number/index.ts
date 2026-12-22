@@ -2,7 +2,7 @@ import type{GameModule,HintPayload}from'../../engine/GameModule';import{mulberry
 export interface SecretNumberConfig{min:number;max:number;maxGuesses:number}
 export interface NumberGuess{value:number;feedback:'higher'|'lower'|'correct';wasLie:boolean}
 export interface SecretNumberState{target:number;min:number;max:number;maxGuesses:number;guesses:NumberGuess[];lieAt:number;extraGuessesUsed:boolean;phase:'play'|'won'|'lost'}
-export type SecretNumberAction={type:'GUESS';value:number}|{type:'ADD_GUESSES';amount:10};
+export type SecretNumberAction={type:'GUESS';value:number}|{type:'ADD_GUESSES';amount:5};
 export const secretNumber:GameModule<SecretNumberState,SecretNumberConfig,SecretNumberAction>={
  id:'secret-number',meta:{name:'Secret Number',chapter:2,difficulty:5,skills:['deduction','probability'],origin:'S1'},
  generate(seed,cfg){const rng=mulberry32(seed);const eligible=Array.from({length:cfg.max-cfg.min+1},(_,i)=>cfg.min+i).filter(n=>n%10!==0);const target=eligible[Math.floor(rng()*eligible.length)];return{target,min:cfg.min,max:cfg.max,maxGuesses:cfg.maxGuesses,guesses:[],lieAt:Math.floor(rng()*Math.min(4,cfg.maxGuesses)),extraGuessesUsed:false,phase:'play'};},
