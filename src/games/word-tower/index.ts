@@ -7,7 +7,7 @@ export const wordTower:GameModule<WordTowerState,WordTowerConfig,WordTowerAction
  id:'word-tower',meta:{name:'Word Tower',chapter:1,difficulty:2,skills:['language','logic'],origin:'S1'},
  generate(seed,cfg){const rng=mulberry32(seed);const letters=cfg.word.toUpperCase().split('');for(let i=letters.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[letters[i],letters[j]]=[letters[j],letters[i]];}if(letters.join('')===cfg.word.toUpperCase())letters.push(letters.shift()!);return {answer:cfg.word.toUpperCase(),letters,chosen:[],wrongTries:0,phase:'play'};},
  reduce(s,a){if(s.phase==='won')return s;if(a.type==='PICK'&&a.index>=0&&a.index<s.letters.length&&!s.chosen.includes(a.index))return {...s,chosen:[...s.chosen,a.index]};if(a.type==='UNDO')return {...s,chosen:s.chosen.slice(0,-1)};if(a.type==='CLEAR')return {...s,chosen:[]};if(a.type==='SUBMIT'&&s.chosen.length===s.answer.length){if(s.chosen.map(i=>s.letters[i]).join('')===s.answer)return {...s,phase:'won'};return {...s,chosen:[],wrongTries:s.wrongTries+1};}return s;},
- isWon:s=>s.phase==='won',isLost:()=>false,
+ isWon:s=>s.phase==='won',isLost:s=>s.wrongTries>0,
  hint(s,tier):HintPayload{
   const clues:Record<string,{first:string;second:string}>={
    MIND:{first:'The part of you that thinks, remembers and makes decisions.',second:'It is often described as the place where thoughts happen.'},
