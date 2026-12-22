@@ -759,3 +759,5 @@ html{touch-action:pan-x pan-y}
 
 .contestant-privacy-note{max-width:430px;margin:12px auto 0;color:#918c82;font-size:10px;line-height:1.5;text-align:center}
 .admin-secret-trigger{appearance:none;-webkit-appearance:none;line-height:normal}
+
+.admin-access-blocked{width:min(560px,calc(100% - 36px));margin:18vh auto;text-align:center;padding:32px 24px;border:1px solid rgba(198,174,125,.25);border-radius:16px;background:#111918}.admin-access-blocked h1{font-size:clamp(28px,7vw,44px);letter-spacing:.08em}.admin-access-blocked h1 em{color:#c8aa76;font-style:normal}.admin-access-blocked p{color:#aaa99f;line-height:1.6}
