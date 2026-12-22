@@ -15,10 +15,25 @@ export type HintProvider = (tier: 1 | 2 | 3) => string;
 type HintRef = { current: HintProvider | null };
 type Props = { gameId: string; seed: number; difficulty?: number; onWin: () => void; onLose?: () => void; hintRef?: HintRef };
 const rngFor = (seed:number) => { let x=seed>>>0; return () => { x+=0x6D2B79F5; let t=x; t=Math.imul(t^(t>>>15),t|1); t^=t+Math.imul(t^(t>>>7),t|61); return ((t^(t>>>14))>>>0)/4294967296; }; };
-function knightTour(_seed:number,target:number) {
- // A complete legal 5×5 open knight tour, beginning at the fixed start square.
- const fullTour=[0,7,4,13,24,17,20,11,2,5,16,23,14,3,6,15,22,19,8,1,10,21,12,9,18];
- return fullTour.slice(0,target);
+function knightTour(seed:number,target:number) {
+ // Build eight guaranteed-valid variations from a complete 5×5 knight tour:
+ // four board symmetries, plus the reverse of each route. Reversing an open
+ // tour is valid too, and gives a different set of starting squares.
+ const base=[0,7,4,13,24,17,20,11,2,5,16,23,14,3,6,15,22,19,8,1,10,21,12,9,18];
+ const transform=(cell:number,mode:number)=>{
+  let r=Math.floor(cell/5),c=cell%5;
+  if(mode>=4)c=4-c;
+  for(let n=0;n<(mode%4);n++){const next=c;c=4-r;r=next;}
+  return r*5+c;
+ };
+ const variations:number[][]=[];
+ for(let mode=0;mode<4;mode++){
+  variations.push(base.map(cell=>transform(cell,mode)));
+  variations.push([...base].reverse().map(cell=>transform(cell,mode)));
+ }
+ const unique=variations.filter((route,index)=>variations.findIndex(other=>other.join(',')===route.join(','))===index);
+ const selected=unique[((Math.abs(Math.trunc(seed))||0)%unique.length)];
+ return selected.slice(0,target);
 }
 function KnightTour({seed,onWin}:{seed:number;onWin:()=>void}) {
  const target=25;
@@ -27,7 +42,7 @@ function KnightTour({seed,onWin}:{seed:number;onWin:()=>void}) {
  const stuck=(visited:number[])=>visited.length<target&&!Array.from({length:25},(_,i)=>i).some(i=>!visited.includes(i)&&valid(visited[visited.length-1],i));
  function undo(){if(path.length<=1||path.length===target)return;const next=path.slice(0,-1);setPath(next);setMessage(`${next.length} of ${target} squares visited. Last move undone.`);}
  function tap(i:number){if(path.length===target)return;if(path.includes(i)){setMessage('That square has already been visited.');return;}if(!valid(path[path.length-1],i)){setMessage('A knight moves two squares one way and one square sideways.');return;}const next=[...path,i];setPath(next);if(next.length===target){setMessage(`Challenge complete! You reached ${target} squares.`);onWin();}else if(stuck(next))setMessage(`${next.length} of ${target} squares visited, and the knight has no legal move left. Press UNDO to step back.`);else setMessage(`${next.length} of ${target} squares visited. Keep going.`);}
- return <><p className="instruction">Move like a chess knight: two squares in one direction, then one at a right angle. Visit all 25 squares exactly once. Each square is labelled A–Y; the small corner number shows the move order.</p><div style={{display:'grid',gridTemplateColumns:'repeat(5,minmax(0,1fr))',gap:5,maxWidth:390,margin:'18px auto'}}>{Array.from({length:25},(_,i)=><button key={i} onClick={()=>tap(i)} disabled={path.includes(i)} style={{aspectRatio:'1',borderRadius:8,border:'1px solid #68736c',background:path.includes(i)?'#829c84':(Math.floor(i/5)+i%5)%2?'#293a34':'#40534a',color:'#fff',fontWeight:700,fontSize:17,position:'relative'}}><span>{String.fromCharCode(65+i)}</span>{path.includes(i)&&<small style={{position:'absolute',top:3,right:5,fontSize:10,lineHeight:1,background:'#17251e',color:'#fff',borderRadius:8,padding:'3px 5px'}}>{path.indexOf(i)+1}</small>}</button>)}</div><p className="instruction" aria-live="polite">{message}</p><p className="instruction">{path.length}/{target} visited</p><button className="subtle-button" onClick={undo} disabled={path.length<=1||path.length===target}>UNDO LAST MOVE</button></>;
+ return <><p className="instruction">VARIATION {((Math.abs(Math.trunc(seed))||0)%8)+1} OF 8 · Move like a chess knight: two squares in one direction, then one at a right angle. Visit all 25 squares exactly once. Each square is labelled A–Y; the small corner number shows the move order. New attempts use a different valid route and may start on a different square.</p><div style={{display:'grid',gridTemplateColumns:'repeat(5,minmax(0,1fr))',gap:5,maxWidth:390,margin:'18px auto'}}>{Array.from({length:25},(_,i)=><button key={i} onClick={()=>tap(i)} disabled={path.includes(i)} style={{aspectRatio:'1',borderRadius:8,border:'1px solid #68736c',background:path.includes(i)?'#829c84':(Math.floor(i/5)+i%5)%2?'#293a34':'#40534a',color:'#fff',fontWeight:700,fontSize:17,position:'relative'}}><span>{String.fromCharCode(65+i)}</span>{path.includes(i)&&<small style={{position:'absolute',top:3,right:5,fontSize:10,lineHeight:1,background:'#17251e',color:'#fff',borderRadius:8,padding:'3px 5px'}}>{path.indexOf(i)+1}</small>}</button>)}</div><p className="instruction" aria-live="polite">{message}</p><p className="instruction">{path.length}/{target} visited</p><button className="subtle-button" onClick={undo} disabled={path.length<=1||path.length===target}>UNDO LAST MOVE</button></>;
 }
 function TheHeist({seed,difficulty=6,onWin,onLose}:{seed:number;difficulty?:number;onWin:()=>void;onLose?:()=>void}) {
  const side=7,start=42,exit=6,keyCells=[8,40],switchCell=38,moveLimit=difficulty>=10?34:40,alarmLimit=3;
