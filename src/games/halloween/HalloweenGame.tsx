@@ -9,6 +9,7 @@ export function HalloweenGame({ seed, difficulty = 8, onWin, onLose, hintRef }: 
   const [state, setState] = useState<HalloweenState>(initial);
   const [weapon, setWeapon] = useState<Weapon>('dagger');
   const [targets, setTargets] = useState<number[]>([]);
+  const [playerTargets, setPlayerTargets] = useState<number[]>([]);
   const [warned, setWarned] = useState(false);
   const [adviceLeft, setAdviceLeft] = useState(MAX_ADVICE);
   const [advice, setAdvice] = useState<{ weapon: Weapon; targets: number[] } | null>(null);
@@ -18,12 +19,12 @@ export function HalloweenGame({ seed, difficulty = 8, onWin, onLose, hintRef }: 
   if (hintRef) hintRef.current = tier => {
     if (over) return 'The match is over.';
     const a = suggestAction(state);
-    const names = a.targets.map(t => state.lanes[t]?.name ?? 'a monster').join(' and ');
+    const names = [...a.targets.map(t => state.lanes[t]?.name ?? 'a monster'), ...(a.playerTargets ?? []).map(p => PLAYER_NAMES[p])].join(' and ');
     const reason = a.weapon === 'dynamite' ? 'Dynamite explodes before anyone can attack next round, so the kill is yours.' : a.weapon === 'dagger' ? 'Chip the weakest monster so you can finish it first.' : 'It is strong enough to finish the monster before a rival can.';
     return tier === 1 ? `Best weapon this round: ${WEAPON_INFO[a.weapon].name}. ${reason}` : `Use the ${WEAPON_INFO[a.weapon].name} on ${names}. ${reason}`;
   };
   const need = targetsNeeded(state, weapon);
-  const ready = validAction(state, { weapon, targets });
+  const ready = validAction(state, { weapon, targets, playerTargets });
   const leader = leaderIndex(state.vp);
   const showWarning = state.allianceBroken && !warned;
 
@@ -32,29 +33,31 @@ export function HalloweenGame({ seed, difficulty = 8, onWin, onLose, hintRef }: 
   function chooseWeapon(w: Weapon) {
     setWeapon(w); setAdvice(null);
     setTargets(old => old.slice(0, targetsNeeded(state, w)));
+    setPlayerTargets(old => old.slice(0, Math.max(0, targetsNeeded(state, w) - targets.length)));
   }
   function tapMonster(lane: number) {
     if (over || !state.lanes[lane]) return;
     setAdvice(null);
-    setTargets(old => {
-      if (old.includes(lane)) return old.filter(x => x !== lane);
-      return need === 1 ? [lane] : old.length < need ? [...old, lane] : [old[1], lane];
-    });
+    if (targets.includes(lane)) { setTargets(old => old.filter(x => x !== lane)); return; }
+    if (targets.length + playerTargets.length >= need) {
+      if (targets.length) setTargets(old => [...old.slice(1), lane]);
+      else { setPlayerTargets(old => old.slice(1)); setTargets([lane]); }
+    } else setTargets(old => [...old, lane]);
   }
   function lockIn() {
     if (!ready) return;
     setFx(targets);
-    const next = playRound(state, { weapon, targets });
+    const next = playRound(state, { weapon, targets, playerTargets });
     window.setTimeout(() => setFx([]), 600);
     setState(next);
-    setTargets([]); setAdvice(null);
+    setTargets([]); setPlayerTargets([]); setAdvice(null);
     const hand = next.hands[0];
     if (weapon !== 'dagger' && !hand.includes(weapon)) setWeapon('dagger');
   }
   function askAdvice() {
     if (adviceLeft <= 0 || over) return;
     const a = suggestAction(state);
-    setAdviceLeft(n => n - 1); setAdvice(a); setWeapon(a.weapon); setTargets(a.targets);
+    setAdviceLeft(n => n - 1); setAdvice(a); setWeapon(a.weapon); setTargets(a.targets); setPlayerTargets(a.playerTargets ?? []);
   }
 
   return <>
@@ -65,7 +68,7 @@ export function HalloweenGame({ seed, difficulty = 8, onWin, onLose, hintRef }: 
     </div>
 
     <div className="hw-scores">
-      {PLAYER_NAMES.map((n, i) => <div key={n} className={`hw-score${i === 0 ? ' me' : ''}${i === leader && state.vp[i] > 0 ? ' lead' : ''}`}><small>{i === leader ? '♛ ' : ''}{n.toUpperCase()}</small><strong>{state.vp[i]}</strong></div>)}
+      {PLAYER_NAMES.map((n, i) => <button type="button" key={n} disabled={i === 0 || over || (weapon !== 'dagger' && weapon !== 'dual') || state.vp[i] <= 0} onClick={() => { setAdvice(null); if (playerTargets.includes(i)) { setPlayerTargets(old => old.filter(x => x !== i)); return; } if (targets.length + playerTargets.length >= need) { if (playerTargets.length) setPlayerTargets(old => [...old.slice(1), i]); else setTargets(old => old.slice(1)); } else setPlayerTargets(old => [...old, i]); }} className={`hw-score${i === 0 ? ' me' : ''}${i === leader && state.vp[i] > 0 ? ' lead' : ''}${playerTargets.includes(i) ? ' picked' : ''}`} aria-pressed={playerTargets.includes(i)} style={{font: 'inherit', cursor: i === 0 || (weapon !== 'dagger' && weapon !== 'dual') ? 'default' : 'pointer', border: 0, background: 'transparent', color: 'inherit', padding: 0, outline: playerTargets.includes(i) ? '2px solid #d7b86d' : undefined}}><small>{i === leader ? '♛ ' : ''}{n.toUpperCase()}</small><strong>{state.vp[i]}</strong></button>)}
     </div>
 
     <div className="hw-field">
@@ -95,7 +98,8 @@ export function HalloweenGame({ seed, difficulty = 8, onWin, onLose, hintRef }: 
           return <button key={w} disabled={!have} className={`hw-weapon${weapon === w ? ' on' : ''}${advice?.weapon === w ? ' advised' : ''}`} onClick={() => chooseWeapon(w)} aria-pressed={weapon === w}><b>{WEAPON_INFO[w].icon} {WEAPON_INFO[w].name}</b><small>{WEAPON_INFO[w].short}</small></button>;
         })}
       </div>
-      <p className="hw-step">2 · TAP {need === 2 ? 'TWO MONSTERS' : 'A MONSTER'} {targets.length}/{need}</p>
+      <p className="hw-step">2 · CHOOSE {need === 2 ? 'TWO TARGETS' : 'A TARGET'} {targets.length + playerTargets.length}/{need}</p>
+      {(weapon === 'dagger' || weapon === 'dual') && <p className="instruction">You can target rival player cards as well as monsters. Dual Swords can split the two hits between any combination of rivals and monsters.</p>}
       <button className="primary-button full" disabled={!ready} onClick={lockIn}>{ready ? `ATTACK WITH ${WEAPON_INFO[weapon].name.toUpperCase()}` : 'CHOOSE A TARGET'}</button>
       <button className="subtle-button hw-advice" disabled={adviceLeft <= 0} onClick={askAdvice}>SUGGEST A MOVE · {adviceLeft} LEFT</button>
     </>}
@@ -107,7 +111,7 @@ export function HalloweenGame({ seed, difficulty = 8, onWin, onLose, hintRef }: 
     <details className="hw-rules"><summary>HOW THIS WORKS</summary>
       <p>You and three rivals each pick one attack per round, and all four resolve together. The player with the fewest points strikes first.</p>
       <p>Whoever lands the final blow on a monster wins its full HP as victory points. Finish the monsters with more points than every rival.</p>
-      <p>Dagger never runs out. Every other weapon is one use, but killing a monster gives you the weapon it carries back. From round {ALLIANCE_ROUND}, the leader loses {LEADER_TAX} VP a round, so being in front is costly until the end.</p>
+      <p>Dagger never runs out. Dagger deals 3 damage to one monster or rival. Dual Swords deal 2 damage to each of two targets, and can hit rivals, monsters, or one of each. Every other weapon is one use, but killing a monster gives you the weapon it carries back. From round {ALLIANCE_ROUND}, the leader loses {LEADER_TAX} VP a round.</p>
       <p>Dynamite explodes at the start of the next round, before anyone attacks, so it is a sure kill on a monster of 7–10 HP.</p>
     </details>
 
