@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aiMove, area, choices, dest, edge, ended, groups, initial, moves, wall } from './WallGoGame';
+import { aiMove, area, choices, compareTerritory, dest, edge, ended, groups, initial, moves, wall } from './WallGoGame';
 
 const at=(r:number,c:number)=>r*7+c;
 const blank=()=>Array(49).fill(null) as ( 'p'|'a'|null )[];
@@ -64,6 +64,8 @@ describe('Wall Go rules',()=>{
     const w={h:[],v:Array.from({length:7},(_,r)=>`${r},2`)};
     expect(ended(b,w)).toBe(true);
   });
+  it('uses the territory count to decide before the largest-region tie-break',()=>{const b=blank();b[at(0,0)]='p';b[at(0,6)]='a';const w={h:[],v:Array.from({length:7},(_,r)=>`${r},2`)};expect(compareTerritory(b,w)).toBe('a');});
+  it('returns a draw when both sides share the only region',()=>{const b=blank();b[at(0,0)]='p';b[at(0,6)]='a';expect(compareTerritory(b,{h:[],v:[]})).toBe('draw');});
   it('generates deterministic legal AI moves with a valid wall',()=>{
     const b=initial(),w={h:[],v:[]};
     const first=aiMove(b,w,4230),second=aiMove(b,w,4230);
