@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { generateHalloween, playRound, targetsNeeded, validAction } from './index';
+import { generateHalloween, playRound, rivalChoice, targetsNeeded, validAction } from './index';
 
 describe('Halloween Monster combat targeting', () => {
   it('requires two targets for Dual Swords, not necessarily two monsters', () => {
@@ -22,6 +22,14 @@ describe('Halloween Monster combat targeting', () => {
     const next = playRound(state, { weapon: 'dagger', targets: [], playerTargets: [2] });
     expect(next.vp[2]).toBe(5);
     expect(next.log.some(line => line.includes('strikes Rival B'))).toBe(true);
+  });
+
+  it('allows rivals to attack other players with dagger or dual swords', () => {
+    const state = generateHalloween(4227, 6);
+    const action = rivalChoice(state, 1, () => 0);
+    expect(action.weapon).toBe('dual');
+    expect(action.playerTargets).toEqual([0, 2]);
+    expect(action.targets).toEqual([]);
   });
 
   it('does not allow targeting yourself or using player targets with other weapons', () => {
