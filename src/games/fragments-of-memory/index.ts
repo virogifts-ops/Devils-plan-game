@@ -64,7 +64,7 @@ export const fragmentsOfMemory: GameModule<MemoryState, MemoryConfig, MemoryActi
     return state;
   },
   isWon: state => state.phase === 'won',
-  isLost: () => false,
+  isLost: state => state.phase === 'play' && state.placements.every(value => value !== null) && state.lastCheck !== null && state.lastCheck.wrong.length > 0,
   hint(state, tier): HintPayload {
     const wrong = state.placements.findIndex((value, index) => value !== null && value !== state.target[index]);
     const cell = wrong >= 0 ? wrong : state.placements.findIndex(value => value === null);
