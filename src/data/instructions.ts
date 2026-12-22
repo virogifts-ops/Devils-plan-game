@@ -433,4 +433,16 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     win: 'Collect both keycards, disable security at the console and reach the exit before the move limit, without triggering three alarms.',
     mistakes: 'You cannot move diagonally or through walls. Guards move after each action, including disabling security. The exit remains locked until both keycards are collected and security is disabled.'
   },
+  'wall-go': {
+    objective: 'Control more territory than the rival by moving your counters and building permanent walls.',
+    controls: 'First place your two extra gold counters. On each turn, tap one of your gold counters, tap a highlighted destination up to two squares away, then choose NORTH, EAST, SOUTH or WEST to build a wall beside it.',
+    sections: [
+      { heading: '1 · PLACE YOUR COUNTERS', steps: ['Each side has four counters. Two are already on the board; place your two remaining gold counters when prompted.', 'The rival places its counters between your two placements.'] },
+      { heading: '2 · MOVE A COUNTER', steps: ['Move one gold counter one or two squares horizontally or vertically. A two-square move may turn one corner.', 'You cannot move through another counter, through a wall or off the board.'] },
+      { heading: '3 · BUILD A WALL', steps: ['After moving, you must build one wall on an open side of the square where your counter stopped.', 'Walls are permanent, block both players and cannot be built on the outside edge or over another wall.'] },
+      { heading: '4 · WIN THE TERRITORY', steps: ['A connected region scores for you only if it contains at least one of your counters and no rival counters.', 'The match ends when no region contains both sides. The player with the larger total territory wins.'] }
+    ],
+    win: 'Finish the match with more enclosed territory than the computer rival.',
+    mistakes: 'You must move a counter before placing a wall. A wall must touch the square where your counter finished. You cannot move through counters or existing walls.'
+  },
 };
