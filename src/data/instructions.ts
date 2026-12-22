@@ -58,9 +58,9 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     sections: [
       { heading: '1 · READ THE CURRENT NUMBER', steps: ['The large card shows the current number from 1 to 13.', 'Each question uses a new number. Numbers already used are removed from the remaining pool.'] },
       { heading: '2 · COMPARE THE ODDS', steps: ['The LOWER panel counts every unseen number below the current number.', 'The HIGHER panel counts every unseen number above the current number.', 'The larger count is the more likely direction. There is no random next-card draw deciding whether you are right.'] },
-      { heading: '3 · CHOOSE THE BETTER ODDS', steps: ['Tap HIGHER or LOWER to select the direction with more remaining possibilities.', 'If both counts are equal, either choice is correct.', 'There are five questions. You may get one question wrong and still pass.'] }
+      { heading: '3 · CHOOSE THE BETTER ODDS', steps: ['Tap HIGHER or LOWER to select the direction with more remaining possibilities.', 'If both counts are equal, either choice is correct.', 'There are five questions. You may make two incorrect guesses and still continue; the third incorrect guess ends the attempt.'] }
     ],
-    win: 'Answer at least four of the five probability questions correctly.'
+    win: 'Answer at least three of the five probability questions correctly. Every incorrect guess costs one life immediately; a third incorrect guess ends the attempt and forces you to restart with a new set of numbers.'
   },
   'lights-out': {
     objective: 'Switch off every light on the 3 × 3 board.',
