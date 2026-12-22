@@ -28,7 +28,7 @@ export const levels: LevelDef[] = [
   { id: 13, gameId: 'secret-number', name: 'Secret Number', chapter: 2, difficulty: 5, skill: 'Deduction', origin: 'S1', timeLimitSec: 300, seed: 4213, isBoss: false, status: 'playable' },
   { id: 14, gameId: 'zoo', name: 'Habitat Logic', chapter: 2, difficulty: 7, skill: 'Game Theory', origin: 'S1', timeLimitSec: 300, seed: 4214, isBoss: false, status: 'playable' },
   { id: 15, gameId: 'rules-race', name: 'Secret Sequence', chapter: 2, difficulty: 5, skill: 'Induction', origin: 'S1', timeLimitSec: 240, seed: 4215, isBoss: false, status: 'playable' },
-  { id: 16, gameId: 'knights-tour', name: "Knight's Tour", chapter: 2, difficulty: 5, skill: 'Spatial Strategy', origin: 'S2', timeLimitSec: 420, seed: 4216, isBoss: false, status: 'playable' },
+  { id: 16, gameId: 'knights-tour', name: "Knight's Tour", chapter: 2, difficulty: 5, skill: 'Spatial Strategy', origin: 'S2', timeLimitSec: 180, seed: 4216, isBoss: false, status: 'playable' },
   { id: 17, gameId: 'divine-test', name: 'Divine Test', chapter: 2, difficulty: 6, skill: 'Truth/Lie', origin: 'S3', timeLimitSec: 150, seed: 4217, isBoss: false, status: 'playable' },
   { id: 18, gameId: 'count-the-cubes', name: 'Count the Cubes', chapter: 2, difficulty: 7, skill: 'Spatial Perception', origin: 'S3', timeLimitSec: 210, seed: 4218, isBoss: false, status: 'playable' },
   { id: 19, gameId: 'count-the-rectangles', name: 'Count the Rectangles', chapter: 2, difficulty: 5, skill: 'Perception', origin: 'S3', timeLimitSec: 150, seed: 4219, isBoss: false, status: 'playable' },
