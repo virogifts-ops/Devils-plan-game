@@ -4,7 +4,7 @@ export type Weapon = 'dagger' | 'dual' | 'poison' | 'ice' | 'grenade' | 'dynamit
 export const ALL_WEAPONS: Weapon[] = ['dagger', 'dual', 'poison', 'ice', 'grenade', 'dynamite'];
 export const WEAPON_INFO: Record<Weapon, { name: string; icon: string; short: string }> = {
   dagger: { name: 'Dagger', icon: '🗡️', short: '3 damage · never runs out' },
-  dual: { name: 'Dual Swords', icon: '⚔️', short: '2 damage to two monsters' },
+  dual: { name: 'Dual Swords', icon: '⚔️', short: '2 damage to any two targets' },
   poison: { name: 'Poison', icon: '☠️', short: '1 now, then 1 a round for 2 rounds' },
   ice: { name: 'Ice', icon: '❄️', short: '3 damage, blocks later hits on that monster this round' },
   grenade: { name: 'Grenade', icon: '💣', short: '6 damage' },
