@@ -6,7 +6,7 @@ export interface MemoryState {
   size: number;
   target: number[];
   placements: (number | null)[];
-  phase: 'preview' | 'play' | 'won';
+  phase: 'preview' | 'play' | 'won' | 'lost';
   previewEndsAt: number;
   previewMs: number;
   /** Result of the most recent failed CHECK (kept until the next check so wrong squares stay marked while you fix them). */
@@ -64,12 +64,13 @@ export const fragmentsOfMemory: GameModule<MemoryState, MemoryConfig, MemoryActi
       const wrong = state.target.flatMap((value, index) => (state.placements[index] === value ? [] : [index]));
       if (correct === total) return { ...state, phase: 'won', lastCheck: { correct, total, wrong } };
       const complete = state.placements.every(value => value !== null);
-      return { ...state, lastCheck: { correct, total, wrong }, wrongChecks: state.wrongChecks + (complete ? 1 : 0) };
+      const wrongChecks = state.wrongChecks + (complete ? 1 : 0);
+      return { ...state, phase: complete && wrongChecks >= MAX_WRONG_CHECKS ? 'lost' : 'play', lastCheck: { correct, total, wrong }, wrongChecks };
     }
     return state;
   },
   isWon: state => state.phase === 'won',
-  isLost: state => state.phase === 'play' && state.wrongChecks >= MAX_WRONG_CHECKS,
+  isLost: state => state.phase === 'lost' || (state.phase === 'play' && state.wrongChecks >= MAX_WRONG_CHECKS),
   hint(state, tier): HintPayload {
     const wrong = state.placements.findIndex((value, index) => value !== null && value !== state.target[index]);
     const cell = wrong >= 0 ? wrong : state.placements.findIndex(value => value === null);
