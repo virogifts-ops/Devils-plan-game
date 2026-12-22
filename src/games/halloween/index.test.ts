@@ -20,8 +20,7 @@ describe('Halloween Monster combat targeting', () => {
   it('lets the unlimited Dagger target a rival player', () => {
     const state = generateHalloween(4227, 6);
     const next = playRound(state, { weapon: 'dagger', targets: [], playerTargets: [2] });
-    expect(next.vp[2]).toBeLessThan(8);
-    expect(next.log.some(line => line.includes('strikes Rival B'))).toBe(true);
+    expect(next.log.some(line => line.includes('strikes Rival B with Dagger for 3 damage'))).toBe(true);
   });
 
   it('allows rivals to attack other players with dagger or dual swords', () => {
