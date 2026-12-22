@@ -719,3 +719,21 @@ html{touch-action:pan-x pan-y}
 @keyframes escapeCopyReveal{from{opacity:0;transform:translateY(24px) scale(.92)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes escapeSparkle{from{opacity:.35;transform:scale(.88)}to{opacity:1;transform:scale(1.08)}}
 @media(prefers-reduced-motion:reduce){.prison-escape-animation *{animation-duration:.01ms!important;animation-iteration-count:1!important}.prison-escape-animation{animation:none}}
+
+
+/* Prison is a mandatory gate: no campaign exit until escape. */
+.prison-lock-label{display:inline-flex;align-items:center;gap:7px;color:#e9d7ad;font:800 10px 'DM Mono',monospace;letter-spacing:.12em;padding:9px 12px;border:1px solid rgba(222,190,122,.3);border-radius:999px;background:rgba(10,8,8,.5)}
+.prison-rules-explicit{padding:14px 16px;border:1px solid rgba(225,190,112,.28);border-radius:12px;background:rgba(12,10,9,.52);line-height:1.65}
+.prison-rules-explicit strong:first-child{color:#f0d28c;letter-spacing:.13em}
+.prison-loss-animation{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:24px;background:rgba(8,3,5,.94);backdrop-filter:blur(12px);animation:loss-backdrop-in .22s ease-out}
+.loss-animation-card{width:min(100%,390px);padding:30px 22px;text-align:center;border:1px solid rgba(226,91,91,.55);border-radius:20px;background:linear-gradient(160deg,#301013,#10090c 78%);box-shadow:0 24px 90px #000b;display:grid;justify-items:center;gap:13px}
+.loss-kicker{font:800 10px 'DM Mono',monospace;letter-spacing:.2em;color:#ffaaa3}
+.loss-animation-card>strong{font:900 clamp(2.5rem,12vw,4rem)/1 'DM Mono',monospace;color:#fff0ed;text-shadow:0 0 28px #e34b4b88}
+.lost-heart-row{display:flex;gap:13px;justify-content:center;margin:8px 0}
+.lost-heart-row span{font-size:28px;color:#f05b59;animation:heart-lost .85s ease-in forwards;filter:drop-shadow(0 0 9px #ed4949)}
+.loss-animation-card>b{font:800 14px 'DM Mono',monospace;color:#f4d58e;letter-spacing:.12em}
+.loss-animation-card>small{font:800 10px 'DM Mono',monospace;color:#f8c1ba;letter-spacing:.14em}
+@keyframes heart-lost{0%{opacity:1;transform:translateY(0) scale(1) rotate(0)}55%{opacity:.8;transform:translateY(-24px) scale(1.35) rotate(18deg)}100%{opacity:0;transform:translateY(34px) scale(.35) rotate(-28deg)}}
+@keyframes loss-backdrop-in{from{opacity:0}to{opacity:1}}
+.game-over-emblem{width:88px;height:88px;margin:0 auto 18px;display:grid;place-items:center;color:#ffb7a8;border:1px solid rgba(255,183,168,.35);border-radius:50%;background:radial-gradient(circle,#6b252b 0%,#1b0d10 72%);box-shadow:0 0 35px rgba(210,67,67,.2)}
+@media(prefers-reduced-motion:reduce){.prison-loss-animation,.lost-heart-row span{animation-duration:.01ms!important;animation-iteration-count:1!important}}
