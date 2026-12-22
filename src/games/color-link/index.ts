@@ -13,10 +13,12 @@ export const colorLink:GameModule<LinkState,LinkConfig,LinkAction>={
  generate(seed,cfg){
   const rng=mulberry32(seed);
   const size=cfg.size;
+  // The snake must stay one connected path. On an even board both corners on one diagonal break it, so the second blocked square is the opposite end of the last row.
+  const lastCol=size%2===0?0:size-1;
   const coords:number[][]=[];
   for(let row=0;row<size;row++){
    const cols=row%2===0?Array.from({length:size},(_,i)=>i):Array.from({length:size},(_,i)=>size-1-i);
-   for(const col of cols){if((row===0&&col===0)||(row===size-1&&col===size-1))continue;coords.push([row,col]);}
+   for(const col of cols){if((row===0&&col===0)||(row===size-1&&col===lastCol))continue;coords.push([row,col]);}
   }
   const rotations=Math.floor(rng()*4);
   const flip=rng()<0.5;
@@ -26,7 +28,7 @@ export const colorLink:GameModule<LinkState,LinkConfig,LinkAction>={
    return row*size+col;
   };
   const cellAt=(index:number)=>transform(coords[index][0],coords[index][1]);
-  const obstacles=[transform(0,0),transform(size-1,size-1)];
+  const obstacles=[transform(0,0),transform(size-1,lastCol)];
   const total=coords.length;
   const touching=(a:number,b:number)=>Math.abs(Math.floor(a/size)-Math.floor(b/size))+Math.abs(a%size-b%size)<=1;
   let routes:number[][]=[];

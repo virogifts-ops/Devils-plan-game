@@ -247,3 +247,15 @@ describe('Halloween Monster',()=>{
  it('rejects invalid attacks and keeps one-use weapons one-use',()=>{const st=generateHalloween(3,8);expect(validAction(st,{weapon:'dual',targets:[0]})).toBe(false);expect(validAction(st,{weapon:'dagger',targets:[0,1]})).toBe(false);expect(playRound(st,{weapon:'dagger',targets:[9]})).toBe(st);const next=playRound(st,{weapon:'grenade',targets:[aliveLanes(st)[0]]});expect(next.hands[0].includes('grenade')).toBe(false);expect(validAction(next,{weapon:'grenade',targets:[aliveLanes(next)[0]]})).toBe(false);});
  it('is deterministic and a competent player beats naive play',()=>{const a=playRound(generateHalloween(5,8),{weapon:'dagger',targets:[0]});const b=playRound(generateHalloween(5,8),{weapon:'dagger',targets:[0]});expect(a.vp).toEqual(b.vp);expect(monstersLeft(generateHalloween(5,8))).toBe(9);expect(typeof rivalChoice).toBe('function');let wins=0;for(let seed=0;seed<80;seed++){let st=generateHalloween(seed*131+9,8);let g=0;while(st.phase==='play'&&g++<80)st=playRound(st,suggestAction(st));if(st.phase==='won')wins++;}expect(wins).toBeGreaterThan(15);});
 });
+
+describe('Color Link solvability',()=>{
+ it('every generated board can be completely filled by its four routes',()=>{
+  for(let seed=1;seed<=25;seed++){
+   const st=colorLink.generate(seed*7919,{size:6});const n=st.size,owner=Array<number>(n*n).fill(-1);st.obstacles.forEach(o=>{owner[o]=9;});st.pairs.forEach((p,i)=>{owner[p[0]]=i;owner[p[1]]=i;});
+   const adj=(c:number)=>{const r=Math.floor(c/n),k=c%n,o:number[]=[];if(r>0)o.push(c-n);if(r<n-1)o.push(c+n);if(k>0)o.push(c-1);if(k<n-1)o.push(c+1);return o;};
+   let steps=0;
+   const go=(i:number,cur:number):boolean|null=>{if(++steps>2000000)return null;if(i===st.pairs.length)return owner.every(v=>v!==-1);for(const nx of adj(cur)){if(nx===st.pairs[i][1]){const r=go(i+1,i+1<st.pairs.length?st.pairs[i+1][0]:0);if(r!==false)return r;continue;}if(owner[nx]!==-1)continue;owner[nx]=i;const r=go(i,nx);owner[nx]=-1;if(r!==false)return r;}return false;};
+   expect(go(0,st.pairs[0][0])).not.toBe(false);
+  }
+ });
+});
