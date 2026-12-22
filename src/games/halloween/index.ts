@@ -51,7 +51,7 @@ export function generateHalloween(seed: number, difficulty: number): HalloweenSt
   return {
     seed, difficulty, round: 1,
     lanes: monsters.slice(0, 3), reserve: monsters.slice(3),
-    vp: [5, 5, 5, 5], hands: [0, 1, 2, 3].map(() => ALL_WEAPONS.slice()),
+    vp: [8, 8, 8, 8], hands: [0, 1, 2, 3].map(() => ALL_WEAPONS.slice()),
     poison: [], dynamite: [], phase: 'play',
     log: ['Four contestants, nine monsters. Land the final blow to claim a monster\u2019s full HP as victory points.'],
     allianceBroken: false
@@ -62,19 +62,22 @@ export const aliveLanes = (s: HalloweenState): number[] => s.lanes.map((m, i) =>
 export const monstersLeft = (s: HalloweenState) => aliveLanes(s).length + s.reserve.length;
 export const leaderIndex = (vp: number[]): number => vp.reduce((best, v, i) => (v > vp[best] ? i : best), 0);
 
-/** The targets a weapon needs: two different monsters for Dual Swords when two are on the field, otherwise one. */
-export function targetsNeeded(s: HalloweenState, weapon: Weapon): number {
-  return weapon === 'dual' ? Math.min(2, aliveLanes(s).length) : 1;
+/** Dual Swords always require two targets, which may be monsters, rivals, or a mixture. */
+export function targetsNeeded(_s: HalloweenState, weapon: Weapon): number {
+  return weapon === 'dual' ? 2 : 1;
 }
 export function validAction(s: HalloweenState, a: HalloweenAction, player = 0): boolean {
   if (s.phase !== 'play') return false;
   if (a.weapon !== 'dagger' && !s.hands[player].includes(a.weapon)) return false;
-  if (a.targets.length !== targetsNeeded(s, a.weapon) || new Set(a.targets).size !== a.targets.length) return false;
-  return a.targets.every(t => !!s.lanes[t]);
+  const playerTargets = a.playerTargets ?? [];
+  const allTargets = [...a.targets.map(t => `m${t}`), ...playerTargets.map(t => `p${t}`)];
+  if (allTargets.length !== targetsNeeded(s, a.weapon) || new Set(allTargets).size !== allTargets.length) return false;
+  if (playerTargets.length && a.weapon !== 'dagger' && a.weapon !== 'dual') return false;
+  return a.targets.every(t => !!s.lanes[t]) && playerTargets.every(t => Number.isInteger(t) && t > 0 && t < PLAYER_NAMES.length && s.vp[t] > 0);
 }
 
 /** Rival decision: finish a monster with the cheapest weapon that does it, otherwise chip at the weakest one. */
-export function rivalSkill(difficulty: number): number { return difficulty >= 10 ? 0.55 : difficulty >= 9 ? 0.4 : 0.2; }
+export function rivalSkill(difficulty: number): number { return difficulty >= 10 ? 0.45 : difficulty >= 9 ? 0.3 : difficulty >= 8 ? 0.15 : 0.1; }
 export function rivalChoice(s: HalloweenState, player: number, rng: () => number, skillOverride?: number): HalloweenAction {
   const alive = aliveLanes(s);
   const hand = s.hands[player];
