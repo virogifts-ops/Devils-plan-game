@@ -26,7 +26,7 @@ export interface HalloweenState {
   /** Set the round the alliance ends so the screen can warn once. */
   allianceBroken: boolean;
 }
-export interface HalloweenAction { weapon: Weapon; targets: number[] }
+export interface HalloweenAction { weapon: Weapon; targets: number[]; playerTargets?: number[] }
 
 export const PLAYER_NAMES = ['You', 'Rival A', 'Rival B', 'Rival C'];
 export const ALLIANCE_ROUND = 4;
