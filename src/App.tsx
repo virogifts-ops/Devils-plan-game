@@ -23,6 +23,7 @@ import { rulesRace, MAX_ATTEMPTS as RULES_MAX } from './games/rules-race';
 import { numberWall, MAX_ATTEMPTS as WALL_MAX } from './games/number-wall';
 import { balanceMancala } from './games/balance-mancala';
 import { divineTest } from './games/divine-test';
+import { JailSlam } from './JailSlam';
 import { NewCampaignGame, type HintProvider } from './games/NewCampaignGames';
 import { gameInstructions } from './data/instructions';
 
@@ -105,6 +106,7 @@ export default function App() {
   const [showIntro, setShowIntro] = useState(() => !safeGet('devils-plan-intro-seen'));
   const [showGameOver, setShowGameOver] = useState(false);
   const [showPrisonIntro, setShowPrisonIntro] = useState(false);
+  const [showJailSlam, setShowJailSlam] = useState(false);
   const [bonusGame,setBonusGame]=useState<{seed:number}|null>(null);
   const [bonusNextLevel,setBonusNextLevel]=useState<number|null>(null);
   const [bonusChaptersShown,setBonusChaptersShown]=useState<number[]>(()=>{try{const saved=JSON.parse(safeGet('devils-plan-bonus-chapters-shown')||'[]');if(Array.isArray(saved))return saved.filter((n):n is number=>Number.isInteger(n)&&n>=1&&n<=5);return Number(safeGet('devils-plan-bonus-games-shown'))>0?[1]:[];}catch{return Number(safeGet('devils-plan-bonus-games-shown'))>0?[1]:[];}});
@@ -213,8 +215,9 @@ export default function App() {
     void writeCampaign(next);
     setProgress(next);
     if(remainingLives===0){const reset:SavedProgress={completed:[],stars:{},bestTimes:{},failedAttempts:{},campaignDeadline:null,campaignPausedAt:null,campaignWarnings:[],lives:10,chaptersRewarded:[],inPrison:false,prisonAttempted:true};progressRef.current=reset;safeSet('devils-plan-progress',JSON.stringify(reset));void writeCampaign(reset);setProgress(reset);setActiveLevel(null);setGameOverReason('lives');setShowGameOver(true);}
-    else if(failures>=5){setActiveLevel(null);setShowPrisonIntro(true);}
+    else if(failures>=5){setActiveLevel(null);setShowJailSlam(true);setShowPrisonIntro(true);}
   }
+  if (progress.inPrison && showPrisonIntro && showJailSlam) return <JailSlam variant={player.variant} skin={player.skin} onDone={()=>setShowJailSlam(false)} />;
   if (progress.inPrison && showPrisonIntro) return <main className="app-shell"><div className="intro-overlay" role="dialog" aria-modal="true" aria-labelledby="prison-alert-title"><section className="intro-panel prison-alert-panel"><div className="eyebrow">FIVE FAILURES · PENALTY TRIAL</div><h2 id="prison-alert-title">YOU’RE GOING<br/><em>TO JAIL.</em></h2><p>You have failed the same game five times. Your remaining lives: <strong>{progress.lives}</strong>.</p><p>Clear the Prison game to earn five lives and return to the campaign.</p><button className="primary-button" onClick={()=>setShowPrisonIntro(false)}>ENTER THE PRISON GAME <ArrowRight size={16}/></button></section></div></main>;
   if (progress.inPrison) return <PrisonView player={player} lives={progress.lives} onReturn={() => { const previous=progressRef.current; const next={...previous,inPrison:false,prisonAttempted:true}; progressRef.current=next; safeSet('devils-plan-progress',JSON.stringify(next)); void writeCampaign(next); setProgress(next); }} onEscape={() => { const previous=progressRef.current; const next={...previous,lives:previous.lives+5,failedAttempts:{},inPrison:false,prisonAttempted:true}; progressRef.current=next; safeSet('devils-plan-progress',JSON.stringify(next)); void writeCampaign(next); setProgress(next); }} onFail={() => { const previous=progressRef.current; const remaining=Math.max(0,previous.lives-3); if(remaining===0){const reset:SavedProgress={completed:[],stars:{},bestTimes:{},failedAttempts:{},campaignDeadline:null,campaignPausedAt:null,campaignWarnings:[],lives:10,chaptersRewarded:[],inPrison:false,prisonAttempted:true};progressRef.current=reset;safeSet('devils-plan-progress',JSON.stringify(reset));void writeCampaign(reset);setProgress(reset);setGameOverReason('prison');setShowGameOver(true);}else{const next={...previous,lives:remaining};progressRef.current=next;safeSet('devils-plan-progress',JSON.stringify(next));void writeCampaign(next);setProgress(next);}return remaining; }} />;
   if (bonusGame) return <SurpriseBonusGame seed={bonusGame.seed} onFinish={(won,played)=>{finishBonusGame(won,played);if(won){const previous=progressRef.current;const next={...previous,lives:previous.lives+3};progressRef.current=next;safeSet('devils-plan-progress',JSON.stringify(next));void writeCampaign(next);setProgress(next);}const nextLevel=bonusNextLevel;setBonusGame(null);setBonusNextLevel(null);setActiveLevel(nextLevel);}} />;
