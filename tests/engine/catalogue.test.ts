@@ -23,6 +23,6 @@ describe('full campaign catalogue', () => {
   it('keeps the requested final Chapter 2 ordering', () => {
     expect(levels.find(level => level.id === 18)?.gameId).toBe('count-the-cubes');
     expect(levels.find(level => level.id === 19)?.gameId).toBe('count-the-rectangles');
-    expect(levels.find(level => level.id === 20)?.gameId).toBe('balance-mancala');
+    expect(levels.find(level => level.id === 20)?.gameId).toBe('the-heist');
   });
 });
