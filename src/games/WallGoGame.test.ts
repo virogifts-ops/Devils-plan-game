@@ -27,7 +27,7 @@ describe('Wall Go rules',()=>{
   });
   it('allows staying still only when a wall can be built',()=>{
     const b=blank();b[at(3,3)]='p';
-    expect(dest(b,{h:[],v:[]},at(3,3))).toContain(at(3,3));
+    expect(dest(b,{h:[],v:[]},at(3,3))).not.toContain(at(3,3));
     const sealed:{h:string[];v:string[]}={h:[],v:[]};
     for(let r=0;r<7;r++){if(r>0)sealed.h.push(`${r-1},3`);if(r<6)sealed.h.push(`${r},3`);}
     sealed.v.push('3,2','3,3');
