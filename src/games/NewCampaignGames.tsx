@@ -101,7 +101,6 @@ function CountCubes({seed,difficulty=7,advanced=false,onWin,onLose,hintRef}:{see
  const [tries,setTries]=useState(0);
  const timeLimit=advanced?180:90;const [secondsLeft,setSecondsLeft]=useState(timeLimit);
  const [paused,setPaused]=useState(false);
- const [dragging,setDragging]=useState(false);const [rotation,setRotation]=useState({x:0,y:0});const dragStart=useRef<{x:number;y:number;rx:number;ry:number}|null>(null);
  const [message,setMessage]=useState('Study the sculpture as it turns. Work out the cubes hidden behind the visible faces.');
  useEffect(()=>{if(tries>0||secondsLeft<=0)return;const timer=window.setInterval(()=>setSecondsLeft(v=>Math.max(0,v-1)),1000);return()=>window.clearInterval(timer);},[tries,secondsLeft]);
  useEffect(()=>{if(secondsLeft===0&&tries===0){setTries(1);setMessage(`Time is up. You did not count the hidden cubes before the ${timeLimit/60}-minute limit.`);onLose?.();}},[secondsLeft,tries,onLose]);
@@ -119,15 +118,12 @@ function CountCubes({seed,difficulty=7,advanced=false,onWin,onLose,hintRef}:{see
  const face=(name:string,transform:string)=> <span className={`cube-face ${name}`} style={{transform}}/>;
  return <>
   <div className="panel-intro"><strong>{advanced?'COUNT THE CUBES — ADVANCED':'COUNT THE CUBES'}</strong></div>
-  <p className="instruction">{advanced?'This 6 × 6 sculpture is built from four identical 3 × 3 chunks. The stack heights repeat in the same pattern in each chunk. Work out one chunk, then multiply by four. You have three minutes and one attempt.':'A solid sculpture made from unit cubes. Drag across the sculpture to rotate your view and inspect every side, including hidden stacks. You have one attempt.'}</p>
+  <p className="instruction">{advanced?'This 6 × 6 sculpture is built from four identical 3 × 3 chunks. The stack heights repeat in the same pattern in each chunk. Work out one chunk, then multiply by four. You have three minutes and one attempt.':'A solid sculpture made from unit cubes is rotating slowly. Count every cube, including those hidden behind the visible faces. You have one attempt.'}</p>
   <style>{`
    .cube-scene{height:410px;max-width:100%;width:100%;display:grid;place-items:center;perspective:850px;overflow:hidden;background:radial-gradient(ellipse at center,#33443b 0%,#17231e 72%);border:1px solid #596b5e;border-radius:14px;margin:14px auto}
-   .cube-rotator{position:relative;top:42px;width:1px;height:1px;transform-style:preserve-3d;animation:cube-slow-turn 26s linear infinite;touch-action:none}
+   .cube-rotator{position:relative;top:42px;width:1px;height:1px;transform-style:preserve-3d;animation:cube-slow-turn 26s linear infinite}
    .cube-rotator.paused{animation-play-state:paused}
-   .cube-rotator.dragging{animation-play-state:paused!important}
-   .cube-scene{touch-action:pan-y;cursor:grab}.cube-scene:active{cursor:grabbing}
-   .cube-drag-tip{text-align:center;color:#d5c7a6;font:700 9px 'DM Mono';letter-spacing:1.2px;margin:0 0 8px}
-   @keyframes cube-slow-turn{from{transform:rotateX(calc(-22deg + var(--drag-x,0deg))) rotateY(var(--drag-y,0deg))}to{transform:rotateX(calc(-22deg + var(--drag-x,0deg))) rotateY(calc(360deg + var(--drag-y,0deg)))}}
+   @keyframes cube-slow-turn{from{transform:rotateX(-22deg) rotateY(0deg)}to{transform:rotateX(-22deg) rotateY(360deg)}}
    .cubelet{position:absolute;width:${cube}px;height:${cube}px;transform-style:preserve-3d}
    .cube-face{position:absolute;display:block;width:${cube}px;height:${cube}px;border:1px solid #34463d;background:#9eaf9a;backface-visibility:hidden;box-shadow:inset 0 0 0 1px #ffffff18}
    .cube-face.front{background:#aebda4}
@@ -138,8 +134,8 @@ function CountCubes({seed,difficulty=7,advanced=false,onWin,onLose,hintRef}:{see
    .cube-face.back{background:#657d6d}
    @media(max-width:520px){.cube-scene{height:360px}.cube-rotator{top:34px}}
   `}</style>
-  <div className="cube-scene" aria-label="Three-dimensional cube sculpture. Drag to rotate." onPointerDown={e=>{dragStart.current={x:e.clientX,y:e.clientY,rx:rotation.x,ry:rotation.y};setDragging(true);try{e.currentTarget.setPointerCapture(e.pointerId);}catch{}}} onPointerMove={e=>{if(!dragStart.current)return;const dx=e.clientX-dragStart.current.x,dy=e.clientY-dragStart.current.y;setRotation({x:Math.max(-65,Math.min(15,dragStart.current.rx+dy*.45)),y:dragStart.current.ry+dx*.55});}} onPointerUp={()=>{dragStart.current=null;setDragging(false);}} onPointerCancel={()=>{dragStart.current=null;setDragging(false);}}>
-   <div className={`cube-rotator ${paused?'paused':''} ${dragging?'dragging':''}`} style={{['--drag-x' as string]:`${rotation.x}deg`,['--drag-y' as string]:`${rotation.y}deg`}}>
+  <div className="cube-scene" aria-label="Slowly rotating three-dimensional sculpture made of cubes">
+   <div className={`cube-rotator ${paused?'paused':''}`}>
     {cubes.map(c=><div className="cubelet" key={c.key} style={{transform:`translate3d(${(c.x-(side-1)/2)*cube}px,${-c.z*cube}px,${(c.y-(side-1)/2)*cube}px)`}}>
      {face('front',`translateZ(${cube/2}px)`)}
      {face('back',`rotateY(180deg) translateZ(${cube/2}px)`)}
@@ -152,7 +148,7 @@ function CountCubes({seed,difficulty=7,advanced=false,onWin,onLose,hintRef}:{see
   </div>
   <div className="cube-timer" role="timer" aria-live="off"><span>TIME REMAINING</span><strong className={secondsLeft<=10?'urgent':''}>{String(Math.floor(secondsLeft/60)).padStart(2,'0')}:{String(secondsLeft%60).padStart(2,'0')}</strong></div>
   <div className="timer-track"><div className="timer-fill" style={{width:`${secondsLeft/timeLimit*100}%`}}/></div>
-  <p className="cube-drag-tip">↔ DRAG TO ROTATE · INSPECT ALL SIDES</p><button className="subtle-button" onClick={()=>setPaused(v=>!v)}>{paused?'RESUME ROTATION':'PAUSE ROTATION'}</button>
+  <button className="subtle-button" onClick={()=>setPaused(v=>!v)}>{paused?'RESUME ROTATION':'PAUSE ROTATION'}</button>
   <div className="number-entry"><input type="number" inputMode="numeric" value={answer} onChange={e=>setAnswer(e.target.value)} placeholder="Total number of cubes"/><button className="primary-button" disabled={!answer||tries>0||secondsLeft===0} onClick={submit}>SUBMIT</button></div>
   <p className="instruction" aria-live="polite">{message}</p>
   <p className="instruction">ONE ATTEMPT · {Math.floor(timeLimit/60)} MINUTES · {side*side} STACKS · INSPECT ALL ANGLES BEFORE ANSWERING</p>
