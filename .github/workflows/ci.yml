@@ -23,4 +23,8 @@ jobs:
         run: npm run typecheck:tests
       - name: Build production app
         run: npm run build
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run browser smoke tests
+        run: npm run test:e2e
       # Keep combat and game-engine regression tests in this workflow.
