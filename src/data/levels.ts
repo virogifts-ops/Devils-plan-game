@@ -45,7 +45,7 @@ export const levels: LevelDef[] = [
   { id: 29, gameId: 'count-the-cubes-hard', name: 'Count the Cubes — Advanced', chapter: 3, difficulty: 9, skill: 'Spatial Perception', origin: 'New', timeLimitSec: 300, seed: 4229, isBoss: false, status: 'playable' },
   { id: 30, gameId: 'death-room-gauntlet', name: 'The Death Room — Gauntlet', chapter: 3, difficulty: 8, skill: 'Mixed', origin: 'S2/S3', timeLimitSec: 600, seed: 4230, isBoss: true, status: 'playable' },
   { id: 31, gameId: 'wall-go', name: 'Wall Go', chapter: 4, difficulty: 6, skill: 'Territory Strategy', origin: 'S2', timeLimitSec: 600, seed: 4231, isBoss: false, status: 'playable' },
-  { id: 32, gameId: 'cryptogram', name: 'Cipher Break', chapter: 4, difficulty: 9, skill: 'Language', origin: 'New', timeLimitSec: 480, seed: 4232, isBoss: false, status: 'playable' },
+  { id: 32, gameId: 'sigil-sequence', name: 'Sigil Sequence', chapter: 4, difficulty: 9, skill: 'Memory', origin: 'New', timeLimitSec: 480, seed: 4232, isBoss: false, status: 'playable' },
   { id: 33, gameId: 'equation-pyramid', name: 'Equation Pyramid', chapter: 4, difficulty: 9, skill: 'Arithmetic Logic', origin: 'S2', timeLimitSec: 600, seed: 4233, isBoss: false, status: 'playable' },
   { id: 34, gameId: 'zombie-virus', name: 'Zombie Virus', chapter: 4, difficulty: 8, skill: 'Simulation', origin: 'New', timeLimitSec: 540, seed: 4234, isBoss: false, status: 'playable' },
   { id: 35, gameId: 'magic-square-49', name: 'Magic Square 49', chapter: 4, difficulty: 9, skill: 'Mathematical Logic', origin: 'S3', timeLimitSec: 720, seed: 4235, isBoss: false, status: 'playable' },
