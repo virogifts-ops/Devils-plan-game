@@ -2,8 +2,8 @@ import { mulberry32 } from '../engine/rng';
 
 const shuffle = <T,>(a: T[], r: () => number) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 
-// Chamber 1: recall a sequence in reverse.
-export function sigilSequence(seed: number, length = 8, cells = 16): number[] {
+// Chamber 2: recall a five-sigil sequence in reverse.
+export function sigilSequence(seed: number, length = 5, cells = 16): number[] {
   const r = mulberry32(seed + 11); const out: number[] = [];
   while (out.length < length) { const c = Math.floor(r() * cells); if (c !== out[out.length - 1]) out.push(c); }
   return out;
