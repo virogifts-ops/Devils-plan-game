@@ -1105,3 +1105,6 @@ html{touch-action:pan-x pan-y}
 @keyframes treasure-copy-in{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
 @keyframes treasure-final-fade{to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.hidden-treasure-opening *{animation-duration:.01ms!important;animation-iteration-count:1!important}.hidden-treasure-opening{animation:none;opacity:1}.treasure-fade-to-final{animation:none;opacity:0}}
+
+.victory-restart-button{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;margin-top:10px;padding:13px 18px;border:1px solid #d7b85d66;border-radius:12px;background:#17130c;color:#e8d49b;font:800 11px 'DM Mono',monospace;letter-spacing:.1em;cursor:pointer;transition:background .2s,border-color .2s}
+.victory-restart-button:hover{background:#2a2112;border-color:#e8c96d}
