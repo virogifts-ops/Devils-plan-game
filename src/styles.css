@@ -1003,3 +1003,18 @@ html{touch-action:pan-x pan-y}
 @keyframes zvDot{0%{opacity:0;transform:scale(0)}70%{opacity:1;transform:scale(1.5)}100%{opacity:1;transform:scale(1)}}
 @keyframes zvPulse{0%,100%{opacity:1}50%{opacity:.55}}
 @media(prefers-reduced-motion:reduce){.zv-row,.zv-dot{animation:none;opacity:1;transform:none}}
+
+/* Paid auto-clear: confirmation and five-heart sacrifice sequence */
+.auto-clear-confirm-panel{border-color:#9b2525;box-shadow:0 0 55px #d0181833,inset 0 0 35px #8d111111}
+.auto-clear-icon{color:#ff625a;background:#4b1115;border-color:#a52b2b}
+.auto-clear-confirm-panel h2 em{background:linear-gradient(180deg,#ff8b7e,#c4161c 58%,#760b10);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.auto-clear-confirm-panel .hint-cost-line strong:last-child{color:#ff625a}
+.auto-clear-confirm-panel .primary-button{background:linear-gradient(135deg,#a9151b,#650b10);border-color:#e0443d;box-shadow:0 0 22px #c4161c44}
+.auto-clear-slice-overlay{z-index:250}
+.auto-clear-slice-card{border-color:#a52b2b;box-shadow:0 0 60px #d0181844}
+.auto-clear-sliced-hearts{display:flex;justify-content:center;gap:10px;margin:22px 0 18px}
+.auto-clear-sliced-heart{position:relative;display:inline-block;color:#e32b32;font-size:34px;line-height:1;text-shadow:0 0 16px #ff283d88;animation:auto-clear-slice 1.15s cubic-bezier(.2,.75,.25,1) both;transform-origin:center}
+.auto-clear-sliced-heart::after{content:"";position:absolute;left:48%;top:-5%;height:115%;width:2px;background:#fff2e9;box-shadow:0 0 7px #ff7777;transform:rotate(20deg);opacity:0;animation:auto-clear-blade .48s ease-out .38s both}
+@keyframes auto-clear-slice{0%{opacity:0;transform:translateY(-18px) scale(1.35)}25%{opacity:1;transform:translateY(0) scale(1)}48%{filter:brightness(2)}100%{opacity:.16;transform:translateY(18px) rotate(18deg) scale(.72);filter:grayscale(.8)}}
+@keyframes auto-clear-blade{0%{opacity:0;transform:translateY(-24px) rotate(20deg)}35%{opacity:1}100%{opacity:0;transform:translateY(28px) rotate(20deg)}}
+@media(prefers-reduced-motion:reduce){.auto-clear-sliced-heart,.auto-clear-sliced-heart::after{animation-duration:.01ms!important;animation-iteration-count:1!important}}
