@@ -1055,3 +1055,11 @@ html{touch-action:pan-x pan-y}
 @keyframes victory-confetti-fall{0%{top:-20px;transform:rotate(0)}100%{top:110%;transform:rotate(720deg)}}
 @media(max-height:700px){.victory-puzzle-reveal{top:4%;width:min(66vw,360px)}.victory-trophy{font-size:clamp(76px,20vh,120px)}.victory-trophy-stage{margin-top:0}.campaign-victory-copy{margin-top:6px}.campaign-victory-copy h1{font-size:clamp(26px,6vh,38px)}.campaign-victory-copy>strong{margin:7px 0 10px}}
 @media(prefers-reduced-motion:reduce){.victory-puzzle-piece,.victory-trophy-stage,.victory-trophy,.victory-trophy-glow,.victory-gold-halo,.campaign-victory-copy,.victory-coin,.victory-confetti i{animation:none!important;opacity:1;transform:none}}
+
+/* Keep page content clear of the fixed top bars (never tucked under) */
+.game-shell{padding-top:calc(100px + env(safe-area-inset-top,0px))!important}
+.prison-screen,.bonus-screen{padding-top:calc(112px + env(safe-area-inset-top,0px))!important}
+.briefing-overlay{display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:calc(100px + env(safe-area-inset-top,0px))!important;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))!important}
+.briefing-overlay>*{margin-top:auto;margin-bottom:auto;flex:none}
+.game-topbar,.challenge-topbar{height:84px;min-height:84px;overflow:hidden}
+.game-content{padding-top:12px!important}
