@@ -103,8 +103,8 @@ function CountCubes({seed,difficulty=7,advanced=false,onWin,onLose,hintRef}:{see
  const timeLimit=advanced?180:90;const [secondsLeft,setSecondsLeft]=useState(timeLimit);
  const [paused,setPaused]=useState(false);
  const [message,setMessage]=useState('Study the sculpture as it turns. Work out the cubes hidden behind the visible faces.');
- useEffect(()=>{if(tries>0||secondsLeft<=0)return;const timer=window.setInterval(()=>setSecondsLeft(v=>Math.max(0,v-1)),1000);return()=>window.clearInterval(timer);},[tries,secondsLeft]);
- useEffect(()=>{if(secondsLeft===0&&tries===0){setTries(1);setMessage(`Time is up. You did not count the hidden cubes before the ${timeLimit/60}-minute limit.`);onLose?.();}},[secondsLeft,tries,onLose]);
+ useEffect(()=>{if(tries>=3||secondsLeft<=0)return;const timer=window.setInterval(()=>setSecondsLeft(v=>Math.max(0,v-1)),1000);return()=>window.clearInterval(timer);},[tries,secondsLeft]);
+ useEffect(()=>{if(secondsLeft===0&&tries<3){setTries(3);setMessage(`Time is up. You used ${tries} of 3 answers. The trial is over.`);onLose?.();}},[secondsLeft,tries,onLose]);
  const cube=advanced?36:30;
  const cubes=useMemo(()=>heights.flatMap((height,index)=>{
   const x=index%side,y=Math.floor(index/side);
@@ -112,14 +112,14 @@ function CountCubes({seed,difficulty=7,advanced=false,onWin,onLose,hintRef}:{see
  }),[heights,side]);
  function submit(){
   const n=Number(answer);
-  if(!answer||!Number.isInteger(n)||tries>0)return;
+  if(!answer||!Number.isInteger(n)||tries>=3||secondsLeft===0)return;
   if(n===total){setMessage('Correct. You reconstructed the hidden volume.');onWin();}
-  else{setTries(1);setMessage(`Incorrect. The sculpture contained ${total} cubes. The trial is over.`);onLose?.();}
+  else{const next=tries+1;setTries(next);setMessage(next>=3?'Third incorrect answer. The trial is over.':`Not quite. ${3-next} ${3-next===1?'attempt':'attempts'} remaining. Recount the hidden stacks and try again.`);if(next>=3)onLose?.();}
  }
  const face=(name:string,transform:string)=> <span className={`cube-face ${name}`} style={{transform}}/>;
  return <>
   <div className="panel-intro"><strong>{advanced?'COUNT THE CUBES — ADVANCED':'COUNT THE CUBES'}</strong></div>
-  <p className="instruction">{advanced?'This 6 × 6 sculpture is built from four identical 3 × 3 chunks. The stack heights repeat in the same pattern in each chunk. Work out one chunk, then multiply by four. You have three minutes and one attempt.':'A solid sculpture made from unit cubes is rotating slowly. Count every cube, including those hidden behind the visible faces. You have one attempt.'}</p>
+  <p className="instruction">{advanced?'This 6 × 6 sculpture is built from four identical 3 × 3 chunks. The stack heights repeat in the same pattern in each chunk. Work out one chunk, then multiply by four. You have three minutes and three attempts.':'A solid sculpture made from unit cubes is rotating slowly. Count every cube, including those hidden behind the visible faces. You have one attempt.'}</p>
   <style>{`
    .cube-scene{height:410px;max-width:100%;width:100%;display:grid;place-items:center;perspective:850px;overflow:hidden;background:radial-gradient(ellipse at center,#33443b 0%,#17231e 72%);border:1px solid #596b5e;border-radius:14px;margin:14px auto}
    .cube-rotator{position:relative;top:42px;width:1px;height:1px;transform-style:preserve-3d;animation:cube-slow-turn 26s linear infinite}
@@ -150,9 +150,9 @@ function CountCubes({seed,difficulty=7,advanced=false,onWin,onLose,hintRef}:{see
   <div className="cube-timer" role="timer" aria-live="off"><span>TIME REMAINING</span><strong className={secondsLeft<=10?'urgent':''}>{String(Math.floor(secondsLeft/60)).padStart(2,'0')}:{String(secondsLeft%60).padStart(2,'0')}</strong></div>
   <div className="timer-track"><div className="timer-fill" style={{width:`${secondsLeft/timeLimit*100}%`}}/></div>
   <button className="subtle-button" onClick={()=>setPaused(v=>!v)}>{paused?'RESUME ROTATION':'PAUSE ROTATION'}</button>
-  <div className="number-entry"><input type="number" inputMode="numeric" value={answer} onChange={e=>setAnswer(e.target.value)} placeholder="Total number of cubes"/><button className="primary-button" disabled={!answer||tries>0||secondsLeft===0} onClick={submit}>SUBMIT</button></div>
+  <div className="number-entry"><input type="number" inputMode="numeric" value={answer} onChange={e=>setAnswer(e.target.value)} placeholder="Total number of cubes"/><button className="primary-button" disabled={!answer||tries>=3||secondsLeft===0} onClick={submit}>SUBMIT</button></div>
   <p className="instruction" aria-live="polite">{message}</p>
-  <p className="instruction">ONE ATTEMPT · {Math.floor(timeLimit/60)} MINUTES · {side*side} STACKS · INSPECT ALL ANGLES BEFORE ANSWERING</p>
+  <p className="instruction">3 ATTEMPTS · {Math.floor(timeLimit/60)} MINUTES · {side*side} STACKS · INSPECT ALL ANGLES BEFORE ANSWERING · {Math.max(0,3-tries)} LEFT</p>
  </>;
 }
 function EquationPyramid({seed,onWin,onLose,hintRef}:{seed:number;onWin:()=>void;onLose?:()=>void;hintRef?:HintRef}) {
