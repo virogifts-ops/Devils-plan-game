@@ -1,6 +1,49 @@
 export type InstructionSection = { heading: string; steps: string[] };
 
 export const gameInstructions: Record<string, { objective: string; controls: string; sections: InstructionSection[]; win: string; mistakes?: string }> = {
+  'perfect-sequence': {
+    objective: 'Place the eight numbered cards in perfect ascending order.',
+    controls: 'Tap the cards from 1 through 8. A correct card locks into the sequence. You can make two mistakes before the trial ends.',
+    sections: [{ heading: 'READ THE CARDS', steps: ['The cards are shuffled every attempt.', 'Find the smallest number first, then continue one number at a time.', 'A correct choice turns green and cannot be selected again.'] }],
+    win: 'Select all eight cards in ascending order.'
+  },
+  'impostor': {
+    objective: 'Identify the one card that breaks the pattern shared by the other five.',
+    controls: 'Study the six symbol cards and tap the one that does not belong. You have two incorrect choices.',
+    sections: [{ heading: 'FIND THE ODD CARD', steps: ['Five cards share the same symbol pattern.', 'One card has a different symbol. Ignore the card positions and compare the symbols.', 'Tap the impostor to expose it.'] }],
+    win: 'Identify the single card with the different symbol.'
+  },
+  'colour-conspiracy': {
+    objective: 'Complete the four-by-four symbol grid so every row and column contains each symbol exactly once.',
+    controls: 'Tap an empty square, then choose its symbol from the four buttons. Press CHECK GRID when complete.',
+    sections: [{ heading: 'BREAK THE COLOUR CODE', steps: ['Every row must contain ◆ ● ▲ ■ exactly once.', 'Every column must also contain each of the four symbols exactly once.', 'The fixed green squares are clues. Use both the row and column to work out each missing symbol.'] }],
+    win: 'Fill every square correctly within three checks.'
+  },
+  'memory-dealer': {
+    objective: 'Memorise the positions of four star cards, then find all four after the cards turn over.',
+    controls: 'Study the twelve cards for six seconds. When they turn over, tap the four positions that showed a star.',
+    sections: [{ heading: 'THE DEALER’S MEMORY TEST', steps: ['Four of the twelve cards show a star. Memorise where they are.', 'After six seconds all cards turn face down.', 'Choose the four star positions. You cannot change a selection.'] }],
+    win: 'Find all four star cards.'
+  },
+  'domino-code': {
+    objective: 'Build a chain using all six dominoes, matching the touching numbers.',
+    controls: 'Tap any domino to start. Then tap a remaining domino with a number matching the open end of your chain.',
+    sections: [{ heading: 'CONNECT THE ENDS', steps: ['The first domino can be any tile.', 'Each new tile must touch the previous tile at a matching number.', 'A domino may be reversed automatically when its other end is the match.', 'Use every domino exactly once.'] }],
+    win: 'Place all six dominoes in one unbroken matching chain.'
+  },
+  'dealers-grid': {
+    objective: 'Complete the missing cards in a three-by-three grid using the row and column totals.',
+    controls: 'Tap a missing square, choose a number card from 1 to 9, then press CHECK GRID.',
+    sections: [{ heading: 'THE DEALER’S TABLE', steps: ['Use each number from 1 to 9 exactly once.', 'The row totals and column totals are shown below the grid.', 'The visible cards are fixed. Work out which numbers make every row and column add up to its target.'] }],
+    win: 'Complete the grid so every row and column has the correct total.'
+  },
+  'entanglement': {
+    objective: 'Untangle the six linked pieces by putting them back in their correct order.',
+    controls: 'Tap one lettered link, then tap another slot to swap their positions. You have eighteen swaps.',
+    sections: [{ heading: 'UNRAVEL THE LINKS', steps: ['The six links have become mixed up.', 'Select one link, then select the position you want to swap it with.', 'The correct order runs from A to F. Plan your swaps carefully.'] }],
+    win: 'Arrange all six links in A–F order within eighteen swaps.'
+  },
+
   'memory-poker': {
     objective: 'Memorise 16 playing cards, then choose the two that make the strongest five-card poker hand with the three shared cards.',
     controls: 'Study the 4 × 4 card grid for 20 seconds. When the cards turn over, tap two lettered positions and lock in your choice. You are playing against a rival; first to three hand wins takes the match.',
