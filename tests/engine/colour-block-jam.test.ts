@@ -20,7 +20,7 @@ describe('Colour Block Jam engine',()=>{
   expect(result.moved).toBe(1);expect(result.pieces.find(p=>p.id==='test')?.col).toBe(2);expect(result.cleared).toBe(false);
  });
  it('rejects diagonal, zero-distance and invalid step requests',()=>{
-  const state=[piece()];
+  const state=[piece({})];
   expect(slideColourBlockPiece(state,'test',1,1,1)).toMatchObject({moved:0,cleared:false});
   expect(slideColourBlockPiece(state,'test',0,0,1)).toMatchObject({moved:0,cleared:false});
   expect(slideColourBlockPiece(state,'test',0,-1,0)).toMatchObject({moved:0,cleared:false});
