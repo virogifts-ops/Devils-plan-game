@@ -218,7 +218,7 @@ export default function App() {
     document.addEventListener('visibilitychange',onVisibility);
     window.addEventListener('pagehide',pause);
     window.addEventListener('pageshow',resume);
-    if(document.visibilityState==='hidden')pause();else resume();
+    if(document.visibilityState==='hidden'||goldTrialActive())pause();else resume();
     return()=>{window.removeEventListener('gold-trial',onGoldTrial);document.removeEventListener('visibilitychange',onVisibility);window.removeEventListener('pagehide',pause);window.removeEventListener('pageshow',resume);};
   },[campaignComplete]);
 
