@@ -73,7 +73,7 @@ export function conduitPuzzle(seed: number): { solution: number[]; start: number
     solution[e.i] |= e.d.bit; solution[e.j] |= e.d.back; seen.add(e.j);
   }
   const start = solution.map(m => { let v = m; for (let k = Math.floor(r() * 4); k > 0; k--) v = rotate(v); return v; });
-  if (conduitSolved(start)) start[SOURCE] = rotate(start[SOURCE]);
+  if (conduitSolved(start)) { const scramble = start.findIndex(mask => rotate(mask) !== mask); if (scramble >= 0) start[scramble] = rotate(start[scramble]); }
   return { solution, start };
 }
 export function fedTiles(tiles: number[]): Set<number> {
