@@ -43,8 +43,8 @@ function Alcoves({ seed, onSolve }: { seed: number; onSolve: () => void }) {
     else { penaliseTrial(60); playSound('wrong'); setMsg('The alcoves stay shut. 60 seconds lost.'); }
   }
   return <><p>{msg}</p><div className="gt-alcoves">{[0, 1, 2, 3, 4].map(i => <div key={i}><small>{i + 1}</small>
-    <button onClick={() => setRelics(cycle(relics, i))}><b>{relics[i] < 0 ? '?' : RELIC_ICONS[relics[i]]}</b><span>{relics[i] < 0 ? 'RELIC' : RELICS[relics[i]]}</span></button>
-    <button onClick={() => setSeals(cycle(seals, i))}><span>{seals[i] < 0 ? 'SEAL' : SEALS[seals[i]]}</span></button>
+    <button type="button" aria-label={`Alcove ${i + 1} relic: ${relics[i] < 0 ? 'unselected' : RELICS[relics[i]]}`} onClick={() => setRelics(current => cycle(current, i))}><b>{relics[i] < 0 ? '?' : RELIC_ICONS[relics[i]]}</b><span>{relics[i] < 0 ? 'RELIC' : RELICS[relics[i]]}</span></button>
+    <button type="button" aria-label={`Alcove ${i + 1} seal: ${seals[i] < 0 ? 'unselected' : SEALS[seals[i]]}`} onClick={() => setSeals(current => cycle(current, i))}><span>{seals[i] < 0 ? 'SEAL' : SEALS[seals[i]]}</span></button>
   </div>)}</div><ul className="gt-clues">{puzzle.clues.map((c, i) => <li key={i}>{clueText(c)}</li>)}</ul>
     <button className="primary-button full" disabled={!full} onClick={submit}>{full ? 'OPEN THE ALCOVES' : 'PLACE ALL TEN, NO REPEATS'}</button></>;
 }
