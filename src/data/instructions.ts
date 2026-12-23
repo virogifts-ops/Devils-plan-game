@@ -178,7 +178,7 @@ export const gameInstructions: Record<string, { objective: string; controls: str
   },
   'count-the-cubes-hard': {
     objective: 'Spot the repeating 3 × 3 stack pattern in a 6 × 6 sculpture and use it to calculate the total.',
-    controls: 'Inspect the sculpture and count the stacks in one 3 × 3 chunk. The same chunk appears four times. Multiply your chunk total by four and enter the answer. You have five minutes and one attempt.',
+    controls: 'Inspect the sculpture and count the stacks in one 3 × 3 chunk. The same chunk appears four times. Multiply your chunk total by four and enter the answer. You have three minutes and one attempt.',
     sections: [
       { heading: '1 · SPOT THE REPEATING CHUNK', steps: ['The 6 × 6 board is made from four identical 3 × 3 chunks.', 'Each chunk uses the same stack-height pattern: 1, 2, 3 / 2, 3, 1 / 3, 1, 2.', 'You do not need to count all 36 stacks separately.'] },
       { heading: '2 · CALCULATE THE TOTAL', steps: ['Add the nine stack heights in one 3 × 3 chunk.', 'Multiply that subtotal by four because the chunk repeats four times.', 'Use the rotating view to confirm the four sections match.'] },
@@ -188,21 +188,21 @@ export const gameInstructions: Record<string, { objective: string; controls: str
   },
   'count-the-cubes': {
     objective: 'Count every individual cube across a dense field of vertical stacks.',
-    controls: 'Inspect all 25 stacks as the sculpture rotates, add their heights and enter the grand total within 90 seconds. You have one attempt.',
+    controls: 'Inspect all 25 stacks as the sculpture rotates, add their heights and enter the grand total within 90 seconds. You have three attempts; the timer continues between attempts.',
     sections: [
       { heading: '1 · COUNT THE FIELD', steps: ['The board contains a 5 × 5 field of separate stacks.', 'Each stack contains between three and seven cubes. The stacks are deliberately varied.', 'Count each stack from bottom to top, keep a running subtotal and make sure you have included all 25 stacks.'] },
-      { heading: '2 · SUBMIT THE TOTAL', steps: ['Enter one whole-number total.', 'You have 90 seconds and one attempt, so check your running total before submitting.'] }
+      { heading: '2 · SUBMIT THE TOTAL', steps: ['Enter one whole-number total.', 'You have 90 seconds and three attempts. The first two incorrect totals allow a retry; the third incorrect total ends the trial.'] }
     ],
     win: 'Submit the exact total number of cubes.'
   },
   'equation-pyramid': {
-    objective: 'Find the missing numbers in an equation pyramid.',
-    controls: 'Enter the two missing bottom-row values, then press CHECK PYRAMID.',
+    objective: 'Find seven missing bricks in a six-level equation pyramid.',
+    controls: 'Type the seven missing values directly into their positions in the pyramid, then press CHECK PYRAMID. You have 45 seconds and three checks.',
     sections: [
       { heading: '1 · UNDERSTAND THE RULE', steps: ['Every brick is the sum of the two bricks directly beneath it.', 'Work upwards from the bottom row: add neighbouring values to calculate the brick above them.'] },
-      { heading: '2 · COMPLETE THE PYRAMID', steps: ['Two values in the bottom row are hidden.', 'Use the visible upper bricks and the addition rule to work out both missing values.', 'Enter both values and check them together.'] }
+      { heading: '2 · COMPLETE THE PYRAMID', steps: ['Seven bricks are hidden across the six levels.', 'Use addition and subtraction across the pyramid. Missing bricks depend on one another across different levels, so work both upwards and backwards.', 'Enter all seven values and check them together. Three incorrect checks end the trial. Hints are disabled for this challenge.'] }
     ],
-    win: 'Enter both missing numbers correctly.'
+    win: 'Enter all seven missing numbers correctly within 45 seconds.'
   },
   'cooperative-puzzle': {
     objective: 'Fill the whole silhouette with all of the pentomino pieces, with no gaps and no overlaps.',
@@ -357,16 +357,16 @@ export const gameInstructions: Record<string, { objective: string; controls: str
   },
   'montage': {
     objective: 'Memorise a montage of faces and identify the two positions containing the repeated face.',
-    controls: 'Study the nine faces for eight seconds. When they disappear, tap the two positions where the same face appeared, then press CHECK MATCH.',
+    controls: 'Study all twelve portraits for ten seconds. When they turn over, match all six pairs before the 45-second matching timer expires.',
     sections: [
-      { heading: '1 · STUDY THE MONTAGE', steps: ['Nine different-looking face tiles appear in a 3×3 grid.', 'One face appears twice. Memorise the faces and their exact positions before the timer ends.'] },
-      { heading: '2 · FIND THE DUPLICATE', steps: ['All faces disappear and the tiles become numbered.', 'Tap the two positions that held the identical face. You can change your selections before checking.'] }
+      { heading: '1 · STUDY THE MONTAGE', steps: ['Twelve human portraits appear in a 4 × 3 grid. There are six pairs of identical faces, shuffled into different positions.', 'You have ten seconds to memorise all six pairs and their positions.'] },
+      { heading: '2 · FIND THE DUPLICATE', steps: ['The portraits turn face down. Turn over two at a time to find matching faces.', 'Find all six pairs. Each correct pair stays matched; unmatched portraits turn face down again.'] }
     ],
-    win: 'Select both positions that contained the repeated face.'
+    win: 'Match all six pairs before the 45-second timer expires.'
   },
   'hexagon': {
     objective: 'Memorise the numbers in a hexagonal layout, then select three positions whose hidden values add to the target.',
-    controls: 'Study the 19 numbered hexagons for 30 seconds. When the numbers disappear, tap exactly three positions that add up to the target total, then press CHECK THREE AREAS.',
+    controls: 'Study the 19 numbered hexagons for 30 seconds. When the numbers disappear, tap exactly three positions that add up to the target total, then press LOCK IN ANSWER.',
     sections: [
       { heading: '1 · MEMORISE THE HEXAGON', steps: ['The board contains 19 numbered hexagons. Each number stays in the same position during the memory phase.', 'You have 30 seconds. Memorise both the values and where they sit in the hexagon.', 'You cannot select or mark positions during this phase.'] },
       { heading: '2 · RECALL THE THREE NUMBERS', steps: ['After 30 seconds, all numbers disappear and a target total appears.', 'Tap exactly three hexagons that you remember. Their hidden values must add up to the target.', 'Tap a selected hexagon again to deselect it. You can change your three choices before checking.'] }
@@ -424,10 +424,10 @@ export const gameInstructions: Record<string, { objective: string; controls: str
   },
   'zombie-virus': {
     objective: 'Calculate the infected population after each round of a spreading outbreak.',
-    controls: 'Enter the infected total at the end of every round, then press RUN SIMULATION. You have three tries.',
+    controls: 'You have 60 seconds to enter the infected total at the end of every round, then press RUN SIMULATION. If time expires, the simulation runs automatically with any blank answers treated as incorrect.',
     sections: [
       { heading: '1 · SPREAD AND RECOVERY', steps: ['The starting number, the infection rate and the number of recoveries change every attempt. Read the rules shown.', 'Each round: add the new infections, then subtract the recoveries. The numbers stay small, so you can do it on your own.','After you press RUN SIMULATION, the outbreak plays back round by round. Rounds you got right show a tick; wrong ones show a cross.'] },
-      { heading: '2 · THE QUARANTINE', steps: ['At the end of one particular round a quarantine removes extra infected people. Apply it only in that round.', 'Every round builds on the previous total, so one slip carries forward.'] }
+      { heading: '2 · THE QUARANTINE', steps: ['At the end of one particular round a quarantine removes extra infected people. Apply it only in that round. Any incorrect or missing round total fails the trial and costs one life.', 'Every round builds on the previous total, so one slip carries forward.'] }
     ],
     win: 'Submit the correct infected total for every round.'
   },
