@@ -9,8 +9,8 @@ export const gameInstructions: Record<string, { objective: string; controls: str
   },
   'impostor': {
     objective: 'Identify the one card that breaks the pattern shared by the other five.',
-    controls: 'Study the six symbol cards and tap the one that does not belong. You have two incorrect choices.',
-    sections: [{ heading: 'FIND THE ODD CARD', steps: ['Five cards share the same symbol pattern.', 'One card has a different symbol. Ignore the card positions and compare the symbols.', 'Tap the impostor to expose it.'] }],
+    controls: 'Study the six symbol cards and tap the one that does not belong. You have three incorrect choices.',
+    sections: [{ heading: 'FIND THE ODD CARD', steps: ['Five cards share the same symbol pattern.', 'One card has a different symbol. Ignore the card positions and compare the symbols.', 'You may make two wrong choices; the third wrong choice ends the trial. Tap the impostor to expose it.'] }],
     win: 'Identify the single card with the different symbol.'
   },
   'colour-conspiracy': {
