@@ -269,7 +269,7 @@ describe('Equation Traffic Light',()=>{
 
 describe('Cursed Grid and Zombie Virus',()=>{
  it('cursed grids have exactly one consistent answer, one cell per row and column',()=>{for(let seed=1;seed<=30;seed++)for(const n of [4,5] as const){const p=generateCursedGrid(seed*97,n);expect(countConsistent(p.size,p.cells,p.safeRows,p.safeCols)).toBe(1);expect(new Set(p.cursed.map(i=>i%p.size)).size).toBe(p.size);expect(new Set(p.cursed.map(i=>Math.floor(i/p.size))).size).toBe(p.size);}});
- it('zombie rounds are positive, deterministic and vary by seed',()=>{const a=generateZombies(5),b=generateZombies(5);expect(a.expected).toEqual(b.expected);expect(a.expected).toEqual(simulateZombies(a.rules));expect(a.expected.every(v=>v>0)).toBe(true);for(let i=0;i<200;i++){expect(Math.max(...generateZombies(i).expected)).toBeLessThanOrEqual(150);}expect(new Set(Array.from({length:20},(_,i)=>generateZombies(i).expected.join())).size).toBeGreaterThan(5);});
+ it('zombie rounds are five, positive, deterministic and vary by seed',()=>{const a=generateZombies(5),b=generateZombies(5);expect(a.rules.rounds).toBe(5);expect(a.expected).toHaveLength(5);expect(a.expected).toEqual(b.expected);expect(a.expected).toEqual(simulateZombies(a.rules));expect(a.expected.every(v=>v>0)).toBe(true);for(let i=0;i<200;i++){const puzzle=generateZombies(i);expect(puzzle.expected).toHaveLength(5);expect(Math.max(...puzzle.expected)).toBeLessThanOrEqual(150);}expect(new Set(Array.from({length:20},(_,i)=>generateZombies(i).expected.join())).size).toBeGreaterThan(5);});
 });
 
 describe('Halloween Monster',()=>{
