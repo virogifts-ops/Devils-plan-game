@@ -56,10 +56,10 @@ export function generateZombies(seed: number): ZombiePuzzle {
   const rng = () => { x += 0x6D2B79F5; let t = x; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const int = (lo: number, hi: number) => lo + Math.floor(rng() * (hi - lo + 1));
   for (let i = 0; i < 100; i++) {
-    const rules: ZombieRules = { start: int(2, 4), infect: int(2, 3), recover: int(1, 3), quarantineRound: int(2, 4), quarantine: int(3, 8), rounds: 5 };
+    const rules: ZombieRules = { start: int(2, 3), infect: int(1, 2), recover: int(1, 2), quarantineRound: int(2, 4), quarantine: int(2, 5), rounds: 5 };
     const expected = simulateZombies(rules);
-    if (expected.every(v => v > 0 && v < 5000)) return { rules, expected };
+    if (expected.every(v => v > 0 && v <= 150)) return { rules, expected };
   }
-  const rules: ZombieRules = { start: 2, infect: 2, recover: 1, quarantineRound: 3, quarantine: 4, rounds: 5 };
+  const rules: ZombieRules = { start: 2, infect: 1, recover: 1, quarantineRound: 3, quarantine: 3, rounds: 5 };
   return { rules, expected: simulateZombies(rules) };
 }

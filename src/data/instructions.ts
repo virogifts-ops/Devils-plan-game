@@ -383,7 +383,7 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     objective: 'Calculate the infected population after each round of a spreading outbreak.',
     controls: 'Enter the infected total at the end of every round, then press RUN SIMULATION. You have three tries.',
     sections: [
-      { heading: '1 · SPREAD AND RECOVERY', steps: ['The starting number, the infection rate and the number of recoveries change every attempt. Read the rules shown.', 'Each round: add the new infections, then subtract the recoveries.'] },
+      { heading: '1 · SPREAD AND RECOVERY', steps: ['The starting number, the infection rate and the number of recoveries change every attempt. Read the rules shown.', 'Each round: add the new infections, then subtract the recoveries. The numbers stay small, so you can do it on your own.','After you press RUN SIMULATION, the outbreak plays back round by round. Rounds you got right show a tick; wrong ones show a cross.'] },
       { heading: '2 · THE QUARANTINE', steps: ['At the end of one particular round a quarantine removes extra infected people. Apply it only in that round.', 'Every round builds on the previous total, so one slip carries forward.'] }
     ],
     win: 'Submit the correct infected total for every round.'
