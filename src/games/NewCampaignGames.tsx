@@ -231,6 +231,7 @@ function KnightsRouteGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
     const row=Math.floor(cell/size),col=cell%size,isStart=start===cell,isGoal=target===cell,isBlock=obstacles.has(cell),light=(row+col)%2===0;
     return <div className={`knights-route-square ${isStart?'knight-start':isGoal?'knight-goal':isBlock?'knight-block':''}`} key={cell} role="img" aria-label={isStart?'Knight starting square':isGoal?'Destination':isBlock?'Blocked square':'Open square'} style={{aspectRatio:'1',minWidth:0,padding:0,borderRadius:3,border:'1px solid #718277',background:isBlock?'#101512':isStart?'#d5dfc9':isGoal?'#d2b777':light?'#a9b89f':'#536b5a',color:isStart?'#17231d':'#fff',fontSize:isStart?23:17,fontWeight:900,display:'grid',placeItems:'center',userSelect:'none'}}>{isStart?'♞':isGoal?'◎':isBlock?'■':''}</div>;
    })}
+   <svg className="knights-route-demo-trail" viewBox="0 0 360 360" aria-hidden="true"><polyline points="76,29 170,76"/></svg><div className="knights-route-demo-knight" aria-hidden="true">♞</div>
   </div>
   <p className="instruction" style={{textAlign:'center'}}>♞ START · ◎ DESTINATION · ■ BLOCKED SQUARE</p>
   <p className="instruction" aria-live="polite">{message}</p>
