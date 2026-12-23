@@ -12,7 +12,7 @@ import { miniSudoku, conflicts as sudokuConflicts, SUDOKU_SIZE } from './mini-su
 import { COLOUR_BLOCK_INITIAL_PIECES, slideColourBlockPiece, type ColourBlockPiece, type ColourBlockSide } from './colour-block-jam/engine';
 import { playSound } from '../audio';
 import { PerfectSequence, Impostor, SigilSequence, MemoryDealer, DominoCode, DealersGrid, Entanglement } from './SelectedPuzzleGames';
-import { magicSquareGrid } from './magic-square';
+import { magicSquareGrid, magicSquareHiddenCells } from './magic-square';
 
 /** A game registers one of these so the hint button can describe the puzzle the player is actually looking at. */
 export type HintProvider = (tier: 1 | 2 | 3) => string;
@@ -210,9 +210,7 @@ function EquationPyramid({seed,onWin,onLose,hintRef}:{seed:number;onWin:()=>void
 }
 function MagicSquare({seed,onWin,onLose,hintRef}:{seed:number;onWin:()=>void;onLose?:()=>void;hintRef?:HintRef}) {
  const grid=useMemo(()=>magicSquareGrid(seed),[seed]);
- const hidden=useMemo(()=>{const r=rngFor(seed);const lines:number[][]=[];for(let i=0;i<7;i++){lines.push(Array.from({length:7},(_,k)=>i*7+k),Array.from({length:7},(_,k)=>k*7+i));}lines.push(Array.from({length:7},(_,k)=>k*8),Array.from({length:7},(_,k)=>k*6+6));
-  // Only keep blank sets that can be recovered one line at a time, so the puzzle always has a pure-arithmetic solution.
-  for(;;){const s=new Set<number>();while(s.size<8)s.add(Math.floor(r()*49));const left=new Set(s);let moved=true;while(moved&&left.size){moved=false;for(const l of lines){const u=l.filter(i=>left.has(i));if(u.length===1){left.delete(u[0]);moved=true;}}}if(!left.size)return [...s];}},[seed]);
+ const hidden=useMemo(()=>magicSquareHiddenCells(seed),[seed]);
  if(hintRef)hintRef.current=(_tier)=>{
   const left=hidden.filter(i=>answers[i]===undefined||answers[i]===''||Number(answers[i])!==grid[i]);
   if(!left.length)return 'Every blank already matches.';
