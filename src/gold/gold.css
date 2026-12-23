@@ -1,4 +1,11 @@
-.gold-overlay{position:fixed;inset:0;z-index:300;display:flex;overflow-y:auto;padding:24px 16px;background:rgba(4,2,3,.95);backdrop-filter:blur(10px)}
+.gold-overlay{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;overflow-y:auto;padding:24px 16px;background:rgba(4,2,3,.95);backdrop-filter:blur(10px)}
+.gold-overlay.gold-piece{overflow:hidden;padding:env(safe-area-inset-top,12px) 16px env(safe-area-inset-bottom,12px);background:transparent;backdrop-filter:none;pointer-events:none}
+.gold-overlay.gold-piece .gold-piece-card{width:auto;max-width:min(260px,calc(100vw - 40px));margin:auto;padding:10px 18px 13px;border:1px solid #d8ad35;border-radius:16px;background:radial-gradient(ellipse at 50% 35%,#493512 0%,#1b140b 72%);box-shadow:0 0 18px #ffd95a88,0 0 48px #ffd95a55;animation:goldPiecePop 1.8s ease both}
+.gold-overlay.gold-piece .gold-stage{height:72px;width:100px;margin:0 auto;overflow:visible}
+.gold-overlay.gold-piece .gold-rays{width:150px;height:150px;animation:goldSpin 5s linear infinite}
+.gold-overlay.gold-piece .gold-piece{width:48px;height:48px;filter:drop-shadow(0 0 9px #ffcf3a);animation:goldPieceFloat 1.8s ease both}
+.gold-overlay.gold-piece .gold-stage i{width:4px;height:4px;animation:goldSpark .75s ease-out both}
+.gold-overlay.gold-piece .gold-piece-card small{display:block;font:10px 'DM Mono',monospace;letter-spacing:1.4px;color:#ffe28a;white-space:nowrap}
 .gold-card{margin:auto;width:min(100%,420px);text-align:center;color:#d6c9b0;padding:22px;border:1px solid #c9a227;border-radius:5px;background:linear-gradient(160deg,#231b12,#0d0a09);box-shadow:0 0 40px #c9a22744;animation:goldIn .4s ease both}
 .gold-card h2{font:900 28px/1.15 'Cinzel',serif;color:#ffd95a;margin:8px 0}.gold-card small{font:11px 'DM Mono',monospace;letter-spacing:2px;text-transform:uppercase}
 .gold-stage{position:relative;height:220px;display:grid;place-items:center;overflow:hidden}
@@ -37,9 +44,11 @@
 .gt-fragments{display:flex;gap:8px;justify-content:center}.gt-fragments div{border:1px solid #c9a227;border-radius:5px;padding:10px;display:grid;gap:4px}
 .gt-fragments small{font-size:9px}.gt-fragments b{font:28px 'DM Mono',monospace;letter-spacing:4px;color:#ffd95a}.gt-inscription{font-family:'Cinzel',serif}
 @keyframes goldIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+@keyframes goldPiecePop{0%{opacity:0;transform:scale(.72)}18%{opacity:1;transform:scale(1)}72%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.94)}}
+@keyframes goldPieceFloat{0%{opacity:0;transform:translateY(-12px) scale(.65)}24%{opacity:1;transform:translateY(0) scale(1.08)}45%,75%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-4px) scale(.92)}}
 @keyframes goldSpin{to{transform:rotate(360deg)}}
 @keyframes goldDrop{0%{opacity:0;transform:translateY(-140px) rotate(-260deg) scale(.3)}100%{opacity:1;transform:none}}
 @keyframes goldSpark{0%{opacity:1;transform:rotate(var(--a)) translateX(20px)}100%{opacity:0;transform:rotate(var(--a)) translateX(130px)}}
 @keyframes goldGather{0%{opacity:0;transform:translate(var(--x),var(--y)) rotate(-180deg)}30%{opacity:1}100%{opacity:0;transform:translate(0,0) scale(.3)}}
 @keyframes goldKey{0%{opacity:0;transform:scale(.2) rotateY(720deg)}100%{opacity:1;transform:scale(1) rotateY(0)}}
-@media(prefers-reduced-motion:reduce){.gold-card,.gold-piece,.gold-scroll,.gold-key,.gold-message,.gold-rays{animation:none}.gold-gather,.gold-stage i{display:none}}
+@media(prefers-reduced-motion:reduce){.gold-card,.gold-piece,.gold-scroll,.gold-key,.gold-message,.gold-rays{animation:none}.gold-gather,.gold-stage i{display:none}.gold-overlay.gold-piece .gold-piece-card{animation:none}.gold-overlay.gold-piece .gold-piece{animation:none;opacity:1}}
