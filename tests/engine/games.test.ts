@@ -22,6 +22,7 @@ import {zoo as zooGame} from '../../src/games/zoo';
 import {rulesRace} from '../../src/games/rules-race';
 import {numberWall} from '../../src/games/number-wall';
 import {balanceMancala} from '../../src/games/balance-mancala';
+import {COUNT_CUBES_RULES,generateCountCubeHeights} from '../../src/games/count-cubes';
 import {divineTest} from '../../src/games/divine-test';
 import {levels} from '../../src/data/levels';
 import {createTimer,pauseTimer,resumeTimer,addTimerPenalty,remainingTimerMs,isTimerExpired} from '../../src/engine/timer';
@@ -184,6 +185,28 @@ describe('regression: gameplay bugs found in play-testing',()=>{
   expect(distinct(seed=>virusGame.generate(seed,{npcCount:6,virusCount:2,statementsPerNpc:2}))).toBeGreaterThan(20);
   expect(distinct(seed=>lightsOut.generate(seed,{size:5}))).toBeGreaterThan(20);
   expect(distinct(seed=>secretNumber.generate(seed,{min:1,max:100,maxGuesses:10}))).toBeGreaterThan(20);
+ });
+ it('keeps Count the Cubes attempts, clocks and generated stack heights aligned with each version',()=>{
+  expect(COUNT_CUBES_RULES.normal).toMatchObject({timeLimitSec:90,maxAttempts:3,cubeSize:30});
+  expect(COUNT_CUBES_RULES.advanced).toMatchObject({timeLimitSec:180,maxAttempts:1,cubeSize:36});
+  for(let seed=0;seed<200;seed++){
+   const normal=generateCountCubeHeights(seed,5);
+   expect(normal).toHaveLength(25);
+   expect(normal.every(height=>height>=3&&height<=7)).toBe(true);
+   const advanced=generateCountCubeHeights(seed,6,true);
+   expect(advanced).toHaveLength(36);
+   expect(advanced.every(height=>height>=1&&height<=3)).toBe(true);
+   for(let y=0;y<3;y++)for(let x=0;x<3;x++){
+    expect(advanced[y*6+x]).toBe(advanced[y*6+x+3]);
+    expect(advanced[y*6+x]).toBe(advanced[(y+3)*6+x]);
+    expect(advanced[y*6+x]).toBe(advanced[(y+3)*6+x+3]);
+   }
+  }
+ });
+ it('does not award a Mancala draw as a player victory',()=>{
+  const draw={pits:Array(14).fill(0),currentPlayer:0 as const,phase:'won' as const,winner:null};
+  expect(balanceMancala.isWon(draw)).toBe(false);
+  expect(balanceMancala.isLost(draw)).toBe(true);
  });
  it('Mancala can start with the AI and with a different seed count',()=>{
   const ai=balanceMancala.generate(1,{stonesPerPit:5,aiDepth:4,aiFirst:true});expect(ai.currentPlayer).toBe(1);expect(ai.pits[0]).toBe(5);
