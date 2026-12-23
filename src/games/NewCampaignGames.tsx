@@ -624,6 +624,7 @@ function ZombieVirusGame({seed,onWin,onLose,hintRef}:{seed:number;onWin:()=>void
  const {rules,expected}=useMemo(()=>generateZombies(seed),[seed]);
  if(hintRef)hintRef.current=tier=>{const step=(i:number)=>{const before=i===0?rules.start:expected[i-1];const q=i+1===rules.quarantineRound?" − "+rules.quarantine+" (quarantine)":"";return "Round "+(i+1)+": "+before+" + "+before+" × "+rules.infect+" − "+rules.recover+q+" = "+expected[i];};return tier===1?step(0)+". Use that as the start of round 2.":tier===2?[0,1,2].map(step).join(". ")+".":"The totals are "+expected.join(", ")+ ".";};
  const [answers,setAnswers]=useState<string[]>(()=>Array(expected.length).fill(""));
+ const [secondsLeft,setSecondsLeft]=useState(60);
  const [submitted,setSubmitted]=useState(false);
  const [revealCount,setRevealCount]=useState(0);
  const [reviewSeconds,setReviewSeconds]=useState(0);
@@ -632,6 +633,17 @@ function ZombieVirusGame({seed,onWin,onLose,hintRef}:{seed:number;onWin:()=>void
  const outcomeRef=useRef<{onWin:()=>void;onLose?:()=>void}>({onWin,onLose});
  outcomeRef.current={onWin,onLose};
  const breakdown=useMemo(()=>{let before=rules.start;return expected.map((_,i)=>{const newInfections=before*rules.infect;const afterInfection=before+newInfections;const afterRecovery=afterInfection-rules.recover;const quarantine=i+1===rules.quarantineRound?rules.quarantine:0;const final=afterRecovery-quarantine;const row={round:i+1,before,newInfections,afterInfection,recoveries:rules.recover,afterRecovery,quarantine,final};before=final;return row;});},[rules,expected]);
+ useEffect(()=>{
+  if(submitted)return;
+  const timer=window.setInterval(()=>setSecondsLeft(v=>Math.max(0,v-1)),1000);
+  return()=>window.clearInterval(timer);
+ },[submitted]);
+ useEffect(()=>{
+  if(secondsLeft!==0||submitted)return;
+  setReplay({key:Date.now(),vals:answers.map(v=>v.trim()===""?0:Number(v))});
+  setRevealCount(0);setReviewSeconds(0);setSubmitted(true);
+  setMessage("Time is up. The outbreak simulation will now run before the result is revealed.");
+ },[secondsLeft,submitted,answers]);
  useEffect(()=>{
   if(!submitted||!replay)return;
   let shown=0;
@@ -661,6 +673,7 @@ function ZombieVirusGame({seed,onWin,onLose,hintRef}:{seed:number;onWin:()=>void
  return <>
   <style>{".zv-tree-scroll{overflow-x:auto;padding:4px 2px 12px;overscroll-behavior-x:contain}.zv-tree{display:grid;grid-template-columns:repeat(5,minmax(154px,1fr));gap:14px;min-width:826px;align-items:stretch}.zv-round-column{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 8px;border:1px solid #526c5b;border-radius:12px;background:#17251f;min-width:0}.zv-round-column:not(:last-child)::after{content:'➜';position:absolute;right:-15px;top:19px;z-index:2;color:#e3c77e;font-size:18px;text-shadow:0 1px 5px #111}.zv-round-heading{font-size:11px;letter-spacing:1px;color:#e4d4ad;font-weight:900;margin-bottom:2px}.zv-node{position:relative;width:100%;padding:8px 6px;text-align:center;border:1px solid #526c5b;border-radius:8px;background:#202f28;color:#f0eee4;font-size:11px;line-height:1.4}.zv-node:not(:last-child)::after{content:'↓';position:absolute;left:calc(50% - 5px);bottom:-16px;color:#d9c99f;font-size:15px;z-index:1}.zv-node b{display:block;font-size:18px;color:#f0d38c;margin-top:3px}.zv-node.infection{background:#382522;border-color:#a6534d}.zv-node.recovery{background:#20372a;border-color:#649b72}.zv-node.quarantine{background:#382f20;border-color:#b08a4b}.zv-node.final{background:#26382e;border:2px solid #d0ad63}.zv-row{animation:zvReveal .45s ease both}.zv-people{display:flex;align-items:center;justify-content:center;gap:3px;flex-wrap:wrap;font-size:17px;min-height:25px}.zv-people b{font-size:11px;color:#f0d38c}.zv-none{color:#87968a}@keyframes zvReveal{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}"}</style>
   <p className="instruction">Start with {rules.start} infected people. Each infected person infects {rules.infect} new {rules.infect===1?"person":"people"} per round. Then {rules.recover} infected {rules.recover===1?"person recovers":"people recover"}. Round {rules.quarantineRound} also quarantines {rules.quarantine}. Enter the infected total at the end of every round.</p>
+  <div style={{display:"flex",justifyContent:"center",alignItems:"center",gap:8,margin:"14px auto",padding:"9px 14px",width:"fit-content",borderRadius:10,border:"1px solid #b08a4b",background:"#26382e",color:"#f1c978",fontWeight:900,letterSpacing:1}}><span>ROUND CLOCK</span><span style={{fontSize:23,fontVariantNumeric:"tabular-nums"}}>{Math.floor(secondsLeft/60)}:{String(secondsLeft%60).padStart(2,"0")}</span></div>
   <div style={{display:"grid",gridTemplateColumns:"repeat(5,minmax(0,1fr))",gap:6,maxWidth:420,margin:"18px auto"}}>{answers.map((v,i)=><label key={i} style={{display:"grid",gap:6,textAlign:"center",color:"#fff"}}><strong style={{fontSize:11}}>ROUND {i+1}</strong><input type="number" inputMode="numeric" min="0" value={v} disabled={submitted} onChange={e=>setAnswers(a=>a.map((x,j)=>j===i?e.target.value:x))} placeholder="?" style={{minWidth:0,width:"100%",textAlign:"center"}}/></label>)}</div>
   {submitted&&replay&&<div className="zv-board" key={replay.key} aria-live="polite">
    <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8,margin:"12px 0",padding:"10px 12px",borderRadius:9,background:"#26382e",border:"1px solid #718675"}}><strong style={{fontSize:12,letterSpacing:1,color:"#e7d8b4"}}>OUTBREAK LIVE FEED</strong><strong style={{fontSize:12,color:"#f1c978"}}>{revealCount<expected.length?"ROUND "+revealCount+"/"+expected.length:reviewSeconds>0?"REVIEW "+reviewSeconds+"s":"SIMULATION ENDED"}</strong></div>
