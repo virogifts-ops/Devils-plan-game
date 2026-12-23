@@ -805,7 +805,7 @@ function DeductionGridGame({seed,onWin,hintRef}:{seed:number;onWin:()=>void;hint
  </div>;
 }
 
-export function NewCampaignGame({gameId,seed,difficulty=7,onWin,onLose,hintRef}:Props) {
+export function NewCampaignGame({gameId,seed,difficulty=7,onWin,onLose,onWrongGuess,hintRef}:Props) {
  if(gameId==='nine-mens-morris')return <MorrisGame seed={seed} onWin={onWin} onLose={onLose}/>;
  if(gameId==='wall-go')return <WallGoGame seed={seed} onWin={onWin} onLose={onLose}/>;
  if(gameId==='laying-grass')return <LayingGrassGame seed={seed} onWin={onWin}/>;

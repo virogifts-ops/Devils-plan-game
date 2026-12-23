@@ -16,15 +16,18 @@ export function CryptogramGame({ seed, onWin, onLose, hintRef }: { seed: number;
   const [message, setMessage] = useState('Three letters are already decoded to get you started. Read the tips below if you are not sure where to begin.');
 
   if (hintRef) {
-    // Each hint decodes real letters for you (never the whole saying). They are the most common letters you have not got right yet.
+    // Each hint decodes real letters for you (never the whole saying): the most common letters you do not have right yet.
+    // The counts are cumulative, so a later hint still helps if you never typed in the earlier ones.
     const wrongOnes = plainFrequencies(puzzle.plain).map(([l]) => l).filter(l => guess[puzzle.key[l]] !== l);
-    const reveal = (n: number, skip: number) => wrongOnes.slice(skip, skip + n).map(l => `coded ${puzzle.key[l]} = ${l}`);
-    const list = (n: number, skip: number) => { const r = reveal(n, skip); return r.length ? r.join(', ') : 'every remaining letter is already right — press CHECK'; };
-    hintRef.current = tier => tier === 1
-      ? `Three letters decoded: ${list(3, 0)}. Type them in and look at which words start to appear.`
-      : tier === 2
-        ? `Three more letters decoded: ${list(3, 3)}. The saying is about ${puzzle.theme}.`
-        : `Four more letters decoded: ${list(4, 6)}. Fill them in and the rest should fall into place.`;
+    const list = (n: number) => wrongOnes.slice(0, n).map(l => `coded ${puzzle.key[l]} = ${l}`).join(', ');
+    hintRef.current = tier => {
+      if (!wrongOnes.length) return 'Every letter you have entered so far is correct. Fill in any empty coded letters, then press CHECK THE CODE.';
+      return tier === 1
+        ? `Three letters decoded: ${list(3)}. Enter them and look at which words start to appear.`
+        : tier === 2
+          ? `Five letters decoded: ${list(5)}. The saying is about ${puzzle.theme}.`
+          : `Seven letters decoded: ${list(7)}. Enter them and the remaining words should become readable.`;
+    };
   }
 
   const lost = tries >= MAX_CRYPTOGRAM_TRIES && !done;
