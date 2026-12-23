@@ -105,7 +105,7 @@ function CountCubes({seed,difficulty=7,advanced=false,active=true,onWin,onLose,h
  const timeLimit=advanced?180:90;const maxAttempts=advanced?1:3;const [secondsLeft,setSecondsLeft]=useState(timeLimit);
  const [paused,setPaused]=useState(false);
  const [message,setMessage]=useState('Study the sculpture as it turns. Work out the cubes hidden behind the visible faces.');
- useEffect(()=>{if(!active||tries>=maxAttempts||secondsLeft<=0)return;const timer=window.setInterval(()=>{if(document.visibilityState!=='hidden')setSecondsLeft(v=>Math.max(0,v-1));},1000);return()=>window.clearInterval(timer);},[active,tries,secondsLeft,maxAttempts]);
+ useEffect(()=>{if(!active)return;const timer=window.setInterval(()=>{if(document.visibilityState==='hidden')return;setSecondsLeft(current=>{if(current<=1){window.clearInterval(timer);return 0;}return current-1;});},1000);return()=>window.clearInterval(timer);},[active]);
  const onLoseRef=useRef(onLose);onLoseRef.current=onLose;const timeoutReported=useRef(false);
  useEffect(()=>{if(secondsLeft===0&&tries<maxAttempts&&!timeoutReported.current){timeoutReported.current=true;setTries(maxAttempts);setMessage(`Time is up. You used ${tries} of ${maxAttempts} answers. The trial is over.`);onLoseRef.current?.();}},[secondsLeft,tries,maxAttempts]);
  const cube=advanced?36:30;
