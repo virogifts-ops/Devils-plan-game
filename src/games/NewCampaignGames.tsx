@@ -17,7 +17,7 @@ import { magicSquareGrid, magicSquareHiddenCells } from './magic-square';
 /** A game registers one of these so the hint button can describe the puzzle the player is actually looking at. */
 export type HintProvider = (tier: 1 | 2 | 3) => string;
 type HintRef = { current: HintProvider | null };
-type Props = { gameId: string; seed: number; difficulty?: number; onWin: () => void; onLose?: () => void; onWrongGuess?: () => boolean; hintRef?: HintRef };
+type Props = { gameId: string; seed: number; difficulty?: number; active?: boolean; onWin: () => void; onLose?: () => void; onWrongGuess?: () => boolean; hintRef?: HintRef };
 const rngFor = (seed:number) => { let x=seed>>>0; return () => { x+=0x6D2B79F5; let t=x; t=Math.imul(t^(t>>>15),t|1); t^=t+Math.imul(t^(t>>>7),t|61); return ((t^(t>>>14))>>>0)/4294967296; }; };
 function knightTour(seed:number,target:number) {
  // Build eight guaranteed-valid variations from a complete 5×5 knight tour:
@@ -77,7 +77,7 @@ function TheHeist({seed,difficulty=6,onWin,onLose,cinematic=false}:{seed:number;
  <p className="instruction">GUARDS: {guards.map((g,i)=>'Guard '+(i+1)+' at '+label(g)).join(' · ')}. They move after every step. Avoid red G squares.</p>
  </>;
 }
-function CountCubes({seed,difficulty=7,advanced=false,onWin,onLose,hintRef}:{seed:number;difficulty?:number;advanced?:boolean;onWin:()=>void;onLose?:()=>void;hintRef?:HintRef}) {
+function CountCubes({seed,difficulty=7,advanced=false,active=true,onWin,onLose,hintRef}:{seed:number;difficulty?:number;advanced?:boolean;active?:boolean;onWin:()=>void;onLose?:()=>void;hintRef?:HintRef}) {
  // The advanced variant expands the field and increases the range of stack heights.
  // The full volume exists, but perspective hides many cubes; rotation helps inspection.
  const side=advanced?6:(difficulty>=7?5:4);
@@ -95,18 +95,19 @@ function CountCubes({seed,difficulty=7,advanced=false,onWin,onLose,hintRef}:{see
    const x=i%side,y=Math.floor(i/side);
    const centre=(side-1)/2;
    const ridge=Math.max(0,Math.ceil(3-Math.abs(x-centre)-Math.abs(y-centre)));
-   return 3+Math.floor(r()*3)+Math.floor(ridge/2);
+   return 3+Math.floor(r()*4)+Math.min(1,Math.floor(ridge/2));
   });
  },[seed,side,advanced]);
  const total=heights.reduce((sum,h)=>sum+h,0);
  if(hintRef)hintRef.current=tier=>{const rows=Array.from({length:side},(_,y)=>heights.slice(y*side,y*side+side).reduce((a,b)=>a+b,0));return tier===1?`The grid is ${side} × ${side} stacks. Work out each stack\u2019s height, add them row by row, then add the row totals. Hidden stacks are at least 1 high.`:tier===2?`Row by row the stacks hold ${rows.join(', ')} cubes. Add those together.`:`The total number of cubes is ${total}.`;};
  const [answer,setAnswer]=useState('');
  const [tries,setTries]=useState(0);
- const timeLimit=advanced?180:90;const [secondsLeft,setSecondsLeft]=useState(timeLimit);
+ const timeLimit=advanced?180:90;const maxAttempts=advanced?1:3;const [secondsLeft,setSecondsLeft]=useState(timeLimit);
  const [paused,setPaused]=useState(false);
  const [message,setMessage]=useState('Study the sculpture as it turns. Work out the cubes hidden behind the visible faces.');
- useEffect(()=>{if(tries>=3||secondsLeft<=0)return;const timer=window.setInterval(()=>setSecondsLeft(v=>Math.max(0,v-1)),1000);return()=>window.clearInterval(timer);},[tries,secondsLeft]);
- useEffect(()=>{if(secondsLeft===0&&tries<3){setTries(3);setMessage(`Time is up. You used ${tries} of 3 answers. The trial is over.`);onLose?.();}},[secondsLeft,tries,onLose]);
+ useEffect(()=>{if(!active||tries>=maxAttempts||secondsLeft<=0)return;const timer=window.setInterval(()=>{if(document.visibilityState!=='hidden')setSecondsLeft(v=>Math.max(0,v-1));},1000);return()=>window.clearInterval(timer);},[active,tries,secondsLeft,maxAttempts]);
+ const onLoseRef=useRef(onLose);onLoseRef.current=onLose;const timeoutReported=useRef(false);
+ useEffect(()=>{if(secondsLeft===0&&tries<maxAttempts&&!timeoutReported.current){timeoutReported.current=true;setTries(maxAttempts);setMessage(`Time is up. You used ${tries} of ${maxAttempts} answers. The trial is over.`);onLoseRef.current?.();}},[secondsLeft,tries,maxAttempts]);
  const cube=advanced?36:30;
  const cubes=useMemo(()=>heights.flatMap((height,index)=>{
   const x=index%side,y=Math.floor(index/side);
@@ -114,9 +115,9 @@ function CountCubes({seed,difficulty=7,advanced=false,onWin,onLose,hintRef}:{see
  }),[heights,side]);
  function submit(){
   const n=Number(answer);
-  if(!answer||!Number.isInteger(n)||tries>=3||secondsLeft===0)return;
+  if(!answer||!Number.isInteger(n)||tries>=maxAttempts||secondsLeft===0)return;
   if(n===total){setMessage('Correct. You reconstructed the hidden volume.');onWin();}
-  else{const next=tries+1;setTries(next);setMessage(next>=3?'Third incorrect answer. The trial is over.':`Not quite. ${3-next} ${3-next===1?'attempt':'attempts'} remaining. Recount the hidden stacks and try again.`);if(next>=3)onLose?.();}
+  else{const next=tries+1;setTries(next);setMessage(next>=maxAttempts?(advanced?'Incorrect answer. The trial is over.':'Third incorrect answer. The trial is over.'):`Not quite. ${maxAttempts-next} ${maxAttempts-next===1?'attempt':'attempts'} remaining. Recount the hidden stacks and try again.`);if(next>=maxAttempts)onLose?.();}
  }
  const face=(name:string,transform:string)=> <span className={`cube-face ${name}`} style={{transform}}/>;
  return <>
@@ -154,10 +155,10 @@ function CountCubes({seed,difficulty=7,advanced=false,onWin,onLose,hintRef}:{see
   <button className="subtle-button" onClick={()=>setPaused(v=>!v)}>{paused?'RESUME ROTATION':'PAUSE ROTATION'}</button>
   <div className="number-entry"><input type="number" inputMode="numeric" value={answer} onChange={e=>setAnswer(e.target.value)} placeholder="Total number of cubes"/><button className="primary-button" disabled={!answer||tries>=3||secondsLeft===0} onClick={submit}>SUBMIT</button></div>
   <p className="instruction" aria-live="polite">{message}</p>
-  <p className="instruction">3 ATTEMPTS · {Math.floor(timeLimit/60)} MINUTES · {side*side} STACKS · INSPECT ALL ANGLES BEFORE ANSWERING · {Math.max(0,3-tries)} LEFT</p>
+  <p className="instruction">{maxAttempts} ATTEMPT{maxAttempts===1?'':'S'} · {Math.floor(timeLimit/60)} MINUTES · {side*side} STACKS · INSPECT ALL ANGLES BEFORE ANSWERING · {Math.max(0,maxAttempts-tries)} LEFT</p>
  </>;
 }
-function EquationPyramid({seed,onWin,onLose,hintRef}:{seed:number;onWin:()=>void;onLose?:()=>void;hintRef?:HintRef}) {
+function EquationPyramid({seed,active=true,onWin,onLose,hintRef}:{seed:number;active?:boolean;onWin:()=>void;onLose?:()=>void;hintRef?:HintRef}) {
  const vals=useMemo(()=>{
   const r=rngFor(seed);
   const base=Array.from({length:6},()=>3+Math.floor(r()*13));
@@ -191,7 +192,7 @@ function EquationPyramid({seed,onWin,onLose,hintRef}:{seed:number;onWin:()=>void
  const [secondsLeft,setSecondsLeft]=useState(45);const expiredRef=useRef(false);const onLoseRef=useRef(onLose);onLoseRef.current=onLose;
  // Keep the interval mounted for the whole puzzle. Parent callbacks can change identity on render;
  // putting onLose in the interval effect dependencies would restart the countdown.
- useEffect(()=>{const timer=window.setInterval(()=>{setSecondsLeft(current=>{if(current<=1){window.clearInterval(timer);if(!expiredRef.current){expiredRef.current=true;setMessage('Time is up. The pyramid challenge has ended.');onLoseRef.current?.();}return 0;}return current-1;});},1000);return()=>window.clearInterval(timer);},[]);
+ useEffect(()=>{if(!active)return;const timer=window.setInterval(()=>{if(document.visibilityState==='hidden')return;setSecondsLeft(current=>{if(current<=1){window.clearInterval(timer);if(!expiredRef.current){expiredRef.current=true;setMessage('Time is up. The pyramid challenge has ended.');onLoseRef.current?.();}return 0;}return current-1;});},1000);return()=>window.clearInterval(timer);},[active]);
  if(hintRef)hintRef.current=tier=>{
   const target=blanks.map(p=>vals[p.r][p.c]);
   const first=blanks[0];
@@ -656,7 +657,7 @@ function CursedGridGame({seed,difficulty=8,onWin,onLose,hintRef}:{seed:number;di
  </>;
 }
 
-function ZombieVirusGame({seed,onWin,onLose,hintRef}:{seed:number;onWin:()=>void;onLose?:()=>void;hintRef?:HintRef}) {
+function ZombieVirusGame({seed,active=true,onWin,onLose,hintRef}:{seed:number;active?:boolean;onWin:()=>void;onLose?:()=>void;hintRef?:HintRef}) {
  const {rules,expected}=useMemo(()=>generateZombies(seed),[seed]);
  if(hintRef)hintRef.current=tier=>{const step=(i:number)=>{const before=i===0?rules.start:expected[i-1];const q=i+1===rules.quarantineRound?" − "+rules.quarantine+" (quarantine)":"";return "Round "+(i+1)+": "+before+" + "+before+" × "+rules.infect+" − "+rules.recover+q+" = "+expected[i];};return tier===1?step(0)+". Use that as the start of round 2.":tier===2?[0,1,2].map(step).join(". ")+".":"The totals are "+expected.join(", ")+ ".";};
  const [answers,setAnswers]=useState<string[]>(()=>Array(expected.length).fill(""));
@@ -670,10 +671,10 @@ function ZombieVirusGame({seed,onWin,onLose,hintRef}:{seed:number;onWin:()=>void
  outcomeRef.current={onWin,onLose};
  const breakdown=useMemo(()=>{let before=rules.start;return expected.map((_,i)=>{const newInfections=before*rules.infect;const afterInfection=before+newInfections;const afterRecovery=afterInfection-rules.recover;const quarantine=i+1===rules.quarantineRound?rules.quarantine:0;const final=afterRecovery-quarantine;const row={round:i+1,before,newInfections,afterInfection,recoveries:rules.recover,afterRecovery,quarantine,final};before=final;return row;});},[rules,expected]);
  useEffect(()=>{
-  if(submitted)return;
-  const timer=window.setInterval(()=>setSecondsLeft(v=>Math.max(0,v-1)),1000);
+  if(submitted||!active)return;
+  const timer=window.setInterval(()=>{if(document.visibilityState!=='hidden')setSecondsLeft(v=>Math.max(0,v-1));},1000);
   return()=>window.clearInterval(timer);
- },[submitted]);
+ },[submitted,active]);
  useEffect(()=>{
   if(secondsLeft!==0||submitted)return;
   setReplay({key:Date.now(),vals:answers.map(v=>v.trim()===""?0:Number(v))});
@@ -741,7 +742,7 @@ function EquationTrafficLightGame({seed,difficulty=7,onWin,onLose,hintRef}:{seed
  return <><p className="instruction">{hard?'Four different colours represent four different whole numbers from 1 to 9. Equations mix adding, subtracting and multiplying; only one set of values fits them all.':'Each colour is a different whole number from 1 to 9. The equations mix adding, subtracting and multiplying; only one set of values fits them all.'}</p><div className="logic-challenge-card">{puzzle.equations.map((eq,i)=><p key={i}>{eq.terms.map((t,k)=><React.Fragment key={k}>{k>0&&` ${eq.op} `}<strong style={{color:colour(puzzle.names[t])}}>{puzzle.names[t]}</strong></React.Fragment>)} = <strong>{eq.total}</strong></p>)}</div><div style={{display:'grid',gridTemplateColumns:`repeat(${puzzle.names.length},minmax(0,1fr))`,gap:8}}>{puzzle.names.map((name,i)=><label key={name} style={{display:'grid',gap:5,textAlign:'center',fontWeight:800,fontSize:12,color:colour(name)}}>{name}<input type="number" min="1" max="9" inputMode="numeric" value={values[i]} onChange={e=>setValues(v=>v.map((x,j)=>i===j?e.target.value:x))} aria-label={name}/></label>)}</div><button className="primary-button full" disabled={values.some(v=>v==='')||tries>=3} onClick={submit}>CHECK SIGNALS</button><p className="instruction" aria-live="polite">{message} · CHECKS {tries}/3</p></>;
 }
 
-function HexagonMemoryGame({seed=1,onWin,onLose}:{seed?:number;difficulty?:number;onWin:()=>void;onLose?:()=>void}) {
+function HexagonMemoryGame({seed=1,active=true,onWin,onLose}:{seed?:number;difficulty?:number;active?:boolean;onWin:()=>void;onLose?:()=>void}) {
  const cells=useMemo(()=>{const r=rngFor(seed+731);const coords=[[-2,0],[-2,1],[-2,2],[-1,-1],[-1,0],[-1,1],[-1,2],[0,-2],[0,-1],[0,0],[0,1],[0,2],[1,-2],[1,-1],[1,0],[1,1],[2,-2],[2,-1],[2,0]];return coords.map(([q,s],i)=>({q,s,value:1+Math.floor(r()*9),i}));},[seed]);
  const solution=useMemo(()=>{const r=rngFor(seed+991);const order=Array.from({length:19},(_,i)=>i).sort(()=>r()-.5);return order.slice(0,3);},[seed]);
  const target=solution.reduce((n,i)=>n+cells[i].value,0);
@@ -750,7 +751,7 @@ function HexagonMemoryGame({seed=1,onWin,onLose}:{seed?:number;difficulty?:numbe
  const [seconds,setSeconds]=useState(30);
  const [selected,setSelected]=useState<number[]>([]);
  const [message,setMessage]=useState('Memorise the numbers and their positions. The hexagon will go blank after 30 seconds.');
- useEffect(()=>{if(phase!=='memorise')return;const id=window.setInterval(()=>setSeconds(v=>{if(v<=1){window.clearInterval(id);setPhase('recall');setMessage('Now select THREE areas whose hidden numbers add up to the target.');return 0;}return v-1;}),1000);return()=>window.clearInterval(id);},[phase]);
+ useEffect(()=>{if(phase!=='memorise'||!active)return;const id=window.setInterval(()=>{if(document.visibilityState==='hidden')return;setSeconds(v=>{if(v<=1){window.clearInterval(id);setPhase('recall');setMessage('Now select THREE areas whose hidden numbers add up to the target.');return 0;}return v-1;});},1000);return()=>window.clearInterval(id);},[phase,active]);
  const toggle=(i:number)=>{if(phase!=='recall')return;setSelected(v=>v.includes(i)?v.filter(x=>x!==i):v.length<3?[...v,i]:v);};
  const submit=()=>{if(selected.length!==3||phase!=='recall')return;const sum=selected.reduce((n,i)=>n+cells[i].value,0);const passed=sum===target;setOutcome(passed?'passed':'failed');setPhase('done');setMessage(passed?'PASS — correct. Your three remembered areas match the target total.':`FAIL — your selected areas total ${sum}, not ${target}. The trial has ended.`);if(passed)onWin();else onLose?.();};
  const rows=[3,4,5,4,3];let index=0;
@@ -775,7 +776,7 @@ function BlindGomokuGame({seed=1,onWin,onLose}:{seed?:number;onWin:()=>void;onLo
  function play(i:number){if(ended||board[i]!==0)return;const b=board.slice();b[i]=1;if(wins(b,i,1)){setBoard(b);setEnded(true);setMessage('Five of your stones in a row. You win.');onWin();return;}const ai=aiMove(b);if(ai<0){setBoard(b);setEnded(true);setMessage('The board is full. Draw.');onLose?.();return;}b[ai]=2;setBoard(b);if(wins(b,ai,2)){setEnded(true);setMessage('The opponent made five in a row. Trial failed.');onLose?.();return;}setTurn(v=>v+1);setMessage('Your turn. All stones look identical — keep track of your own placements.');}
  return <><div style={{display:'flex',justifyContent:'space-between',padding:'10px 12px',border:'1px solid #6b705f',borderRadius:9,background:'#252d28',color:'#fff'}}><strong>BLIND GOMOKU</strong><strong>TURN {turn+1}</strong></div><p className="instruction">Take turns placing stones. Every stone looks identical after placement. Remember which ones are yours. Make an unbroken line of five of your own stones to win.</p><div style={{display:'grid',gridTemplateColumns:'repeat(9,minmax(0,1fr))',gap:3,maxWidth:390,margin:'14px auto',padding:7,background:'#b58a55',borderRadius:8}}>{board.map((v,i)=><button key={i} disabled={ended||v!==0} onClick={()=>play(i)} aria-label={`Board position ${i+1}`} style={{aspectRatio:'1',padding:0,border:'1px solid #785a36',borderRadius:3,background:v?'#d7bd8d':'#e6d1a7',color:'#25221d',fontSize:'clamp(12px,3vw,20px)',fontWeight:900}}>{v?'●':''}</button>)}</div><p className="instruction" aria-live="polite">{message}</p></>;
 }
-function MontageGame({seed=1,onWin,onLose}:{seed?:number;onWin:()=>void;onLose?:()=>void}) {
+function MontageGame({seed=1,active=true,onWin,onLose}:{seed?:number;active?:boolean;onWin:()=>void;onLose?:()=>void}) {
  const people=[
   {skin:'#9b6248',hair:'#25201e',shirt:'#b58a45',style:0,detail:0},
   {skin:'#e0b58f',hair:'#5b3427',shirt:'#496b54',style:1,detail:1},
@@ -793,8 +794,9 @@ function MontageGame({seed=1,onWin,onLose}:{seed?:number;onWin:()=>void;onLose?:
  const [attempts,setAttempts]=useState(0);
  const [busy,setBusy]=useState(false);
  const [message,setMessage]=useState('Study all 12 portraits. There are six pairs of identical people. Remember where each face is.');
- useEffect(()=>{if(phase!=='study')return;const id=window.setInterval(()=>setSeconds(v=>{if(v<=1){window.clearInterval(id);setPhase('play');setMessage('Find all six matching pairs. Turn over two portraits at a time.');return 0;}return v-1;}),1000);return()=>window.clearInterval(id);},[phase]);
- useEffect(()=>{if(phase!=='play')return;const id=window.setInterval(()=>setRemaining(v=>{if(v<=1){window.clearInterval(id);setPhase('done');setMessage('Time is up. The montage was not fully matched.');onLose?.();return 0;}return v-1;}),1000);return()=>window.clearInterval(id);},[phase,onLose]);
+ const onLoseRef=useRef(onLose);onLoseRef.current=onLose;
+ useEffect(()=>{if(phase!=='study'||!active)return;const id=window.setInterval(()=>{if(document.visibilityState==='hidden')return;setSeconds(v=>{if(v<=1){window.clearInterval(id);setPhase('play');setMessage('Find all six matching pairs. Turn over two portraits at a time.');return 0;}return v-1;});},1000);return()=>window.clearInterval(id);},[phase,active]);
+ useEffect(()=>{if(phase!=='play'||!active)return;const id=window.setInterval(()=>{if(document.visibilityState==='hidden')return;setRemaining(v=>{if(v<=1){window.clearInterval(id);setPhase('done');setMessage('Time is up. The montage was not fully matched.');onLoseRef.current?.();return 0;}return v-1;});},1000);return()=>window.clearInterval(id);},[phase,active]);
  function choose(i:number){if(phase!=='play'||busy||matched.includes(i)||flipped.includes(i))return;const next=[...flipped,i];setFlipped(next);if(next.length===2){setAttempts(v=>v+1);setBusy(true);if(layout[next[0]].id===layout[next[1]].id){const found=[...matched,...next];setMatched(found);setFlipped([]);setBusy(false);if(found.length===12){setPhase('done');setMessage('Every face matched. Montage complete!');onWin();}}else{window.setTimeout(()=>{setFlipped([]);setBusy(false);},850);}}}
  function Portrait({person}:{person:typeof people[number]}){return <svg viewBox="0 0 100 112" width="100%" height="100%" aria-hidden="true">
   <defs><linearGradient id="portraitBg" x2="0" y2="1"><stop stopColor="#526d56"/><stop offset="1" stopColor="#263d32"/></linearGradient><linearGradient id="faceShade" x2="1" y2="1"><stop stopColor={person.skin}/><stop offset="1" stopColor="#8a5745"/></linearGradient></defs>
@@ -996,11 +998,11 @@ function DeductionGridGame({seed,onWin,hintRef}:{seed:number;onWin:()=>void;hint
  </div>;
 }
 
-export function NewCampaignGame({gameId,seed,difficulty=7,onWin,onLose,onWrongGuess,hintRef}:Props) {
+export function NewCampaignGame({gameId,seed,difficulty=7,active=true,onWin,onLose,onWrongGuess,hintRef}:Props) {
  if(gameId==='perfect-sequence')return <PerfectSequence seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
  if(gameId==='impostor')return <Impostor seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
  if(gameId==='colour-conspiracy')return <SigilSequence seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
- if(gameId==='memory-dealer')return <MemoryDealer seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
+ if(gameId==='memory-dealer')return <MemoryDealer seed={seed} difficulty={difficulty} active={active} onWin={onWin} onLose={onLose}/>;
  if(gameId==='domino-code')return <DominoCode seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
  if(gameId==='dealers-grid')return <DealersGrid seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
  if(gameId==='entanglement')return <Entanglement seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
@@ -1008,13 +1010,13 @@ export function NewCampaignGame({gameId,seed,difficulty=7,onWin,onLose,onWrongGu
  if(gameId==='wall-go')return <WallGoGame seed={seed} onWin={onWin} onLose={onLose}/>;
  if(gameId==='laying-grass')return <LayingGrassGame seed={seed} onWin={onWin}/>;
  if(gameId==='equation-traffic-light')return <EquationTrafficLightGame seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
- if(gameId==='hexagon')return <HexagonMemoryGame seed={seed} onWin={onWin} onLose={onLose}/>;
+ if(gameId==='hexagon')return <HexagonMemoryGame seed={seed} active={active} onWin={onWin} onLose={onLose}/>;
  if(gameId==='blind-gomoku')return <BlindGomokuGame seed={seed} onWin={onWin} onLose={onLose}/>;
- if(gameId==='montage')return <MontageGame seed={seed} onWin={onWin} onLose={onLose}/>;
+ if(gameId==='montage')return <MontageGame seed={seed} active={active} onWin={onWin} onLose={onLose}/>;
  if(gameId==='prison-break')return <PrisonBreakGame seed={seed} onWin={onWin} onLose={onLose} onWrongGuess={onWrongGuess} hintRef={hintRef}/>;
  if(gameId==='cursed-grid')return <CursedGridGame seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
  if(gameId==='cryptogram')return <CryptogramGame seed={seed} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
- if(gameId==='zombie-virus')return <ZombieVirusGame seed={seed} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
+ if(gameId==='zombie-virus')return <ZombieVirusGame seed={seed} active={active} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
  if(gameId==='colour-block-jam')return <ColourBlockJamGame seed={seed} onWin={onWin} onLose={onLose}/>;
  if(gameId==='sniper-holdem')return <SniperHoldem seed={seed} onWin={onWin} onLose={onLose}/>;
  if(['death-room-gauntlet','gauntlet-two','devils-plan-finale'].includes(gameId))return <ChapterThreeGame gameId={gameId} seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose} hintRef={hintRef}/>
@@ -1023,10 +1025,10 @@ export function NewCampaignGame({gameId,seed,difficulty=7,onWin,onLose,onWrongGu
  if(gameId==='knights-route')return <KnightsRouteGame onWin={onWin} onLose={onLose}/>;
  if(gameId==='gyul-hap')return <DeductionGridGame seed={seed} onWin={onWin} hintRef={hintRef}/>;
  if(gameId==='treasure-island'||gameId==='the-heist')return <TheHeist seed={seed} difficulty={difficulty} cinematic={gameId==='the-heist'} onWin={onWin} onLose={onLose}/>;
- if(gameId==='count-the-cubes')return <CountCubes seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
- if(gameId==='count-the-cubes-hard')return <CountCubes seed={seed} difficulty={difficulty} advanced onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
+ if(gameId==='count-the-cubes')return <CountCubes seed={seed} difficulty={difficulty} active={active} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
+ if(gameId==='count-the-cubes-hard')return <CountCubes seed={seed} difficulty={difficulty} advanced active={active} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
  if(gameId==='cooperative-puzzle')return <PentominoGame seed={seed} difficulty={difficulty} onWin={onWin} hintRef={hintRef}/>;
- if(gameId==='equation-pyramid')return <EquationPyramid seed={seed} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
+ if(gameId==='equation-pyramid')return <EquationPyramid seed={seed} active={active} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
  if(gameId==='magic-square-49')return <MagicSquare seed={seed} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
  if(gameId==='time-attack-sudoku')return <TimeAttackSudoku seed={seed} onWin={onWin} hintRef={hintRef}/>;
  if(gameId==='halloween-monster')return <HalloweenGame seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
