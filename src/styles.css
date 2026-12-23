@@ -1156,3 +1156,8 @@ body{position:fixed!important;top:0;right:0;bottom:0;left:0;height:auto!importan
     max-height:calc(100dvh - 16px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
   }
 }
+
+
+/* Champion finale: animate the trophy itself once; do not stack a stage-rise and trophy-bounce. */
+.campaign-victory-screen .victory-trophy-stage{animation:none!important;}
+.campaign-victory-screen .victory-trophy{animation:victory-trophy-rise 1.2s cubic-bezier(.16,1,.3,1) .6s 1 both!important;}
