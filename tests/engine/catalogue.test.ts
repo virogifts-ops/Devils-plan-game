@@ -23,7 +23,7 @@ describe('full campaign catalogue', () => {
   });
 
   it('gives every campaign level a positive individual time limit', () => {
-    expect(levels.every(level => Number.isFinite(level.timeLimitSec) && level.timeLimitSec > 0)).toBe(true);
+    expect(levels.every(level => Number.isFinite(level.timeLimitSec) && (level.timeLimitSec ?? 0) > 0)).toBe(true);
   });
 
   it('routes every campaign game through a declared renderer and result path', () => {

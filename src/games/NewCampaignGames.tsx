@@ -88,7 +88,7 @@ function CountCubes({seed,difficulty=7,advanced=false,active=true,onWin,onLose,h
  if(hintRef)hintRef.current=tier=>{const rows=Array.from({length:side},(_,y)=>heights.slice(y*side,y*side+side).reduce((a,b)=>a+b,0));return tier===1?`The grid is ${side} × ${side} stacks. Work out each stack\u2019s height, add them row by row, then add the row totals. Hidden stacks are at least 1 high.`:tier===2?`Row by row the stacks hold ${rows.join(', ')} cubes. Add those together.`:`The total number of cubes is ${total}.`;};
  const [answer,setAnswer]=useState('');
  const [tries,setTries]=useState(0);
- const rules=advanced?COUNT_CUBES_RULES.advanced:COUNT_CUBES_RULES.normal;const timeLimit=rules.timeLimitSec;const maxAttempts=rules.maxAttempts;const [secondsLeft,setSecondsLeft]=useState(timeLimit);
+ const rules=advanced?COUNT_CUBES_RULES.advanced:COUNT_CUBES_RULES.normal;const timeLimit=rules.timeLimitSec;const maxAttempts=rules.maxAttempts;const [secondsLeft,setSecondsLeft]=useState<number>(timeLimit);
  const [paused,setPaused]=useState(false);
  const [message,setMessage]=useState('Study the sculpture as it turns. Work out the cubes hidden behind the visible faces.');
  useEffect(()=>{if(!active)return;const timer=window.setInterval(()=>{if(document.visibilityState==='hidden')return;setSecondsLeft(current=>{if(current<=1){window.clearInterval(timer);return 0;}return current-1;});},1000);return()=>window.clearInterval(timer);},[active]);
