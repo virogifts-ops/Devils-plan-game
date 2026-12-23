@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { chapters, levels } from '../../src/data/levels';
 import { gameInstructions } from '../../src/data/instructions';
 import { NEW_CAMPAIGN_GAME_IDS, NEW_CAMPAIGN_GAME_LOSS_IDS, LEGACY_CAMPAIGN_GAME_IDS } from '../../src/engine/campaign-game-outcomes';
+import { CAMPAIGN_TIME_SEC, capCampaignDeadline } from '../../src/engine/campaign-clock';
 
 describe('full campaign catalogue', () => {
   it('contains fifty sequential, playable levels across five ten-level chapters', () => {
@@ -12,6 +13,17 @@ describe('full campaign catalogue', () => {
     for (const chapter of chapters) {
       expect(levels.filter(level => level.chapter === chapter.id)).toHaveLength(10);
     }
+  });
+
+  it('uses a 30-minute campaign clock and caps old deadlines without adding time', () => {
+    expect(CAMPAIGN_TIME_SEC).toBe(30 * 60);
+    expect(capCampaignDeadline(null, 1000)).toBeNull();
+    expect(capCampaignDeadline(1000 + 10 * 60 * 1000, 1000)).toBe(1000 + 10 * 60 * 1000);
+    expect(capCampaignDeadline(1000 + 60 * 60 * 1000, 1000)).toBe(1000 + 30 * 60 * 1000);
+  });
+
+  it('gives every campaign level a positive individual time limit', () => {
+    expect(levels.every(level => Number.isFinite(level.timeLimitSec) && level.timeLimitSec > 0)).toBe(true);
   });
 
   it('routes every campaign game through a declared renderer and result path', () => {
