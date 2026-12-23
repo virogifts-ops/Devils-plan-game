@@ -105,7 +105,7 @@ export default function App() {
   const progressRef = useRef(progress);
   progressRef.current = progress;
   const [showIntro, setShowIntro] = useState(() => !safeGet('devils-plan-intro-seen'));
-  const [showOpening, setShowOpening] = useState(() => !safeGet('devils-plan-intro-seen'));
+  const [showOpening, setShowOpening] = useState(() => !safeGet('devils-plan-intro-seen') || new URLSearchParams(window.location.search).has('opening'));
   const [showGameOver, setShowGameOver] = useState(false);
   const [showPrisonIntro, setShowPrisonIntro] = useState(false);
   const [showJailSlam, setShowJailSlam] = useState(false);
