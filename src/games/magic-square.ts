@@ -23,3 +23,33 @@ export function magicSquareGrid(seed: number): number[] {
   }
   return out;
 }
+
+/** Select eight blanks that can all be recovered from a row, column or long diagonal. */
+export function magicSquareHiddenCells(seed: number): number[] {
+  const r = rngFor(seed);
+  const lines: number[][] = [];
+  for (let i = 0; i < 7; i++) {
+    lines.push(Array.from({ length: 7 }, (_, k) => i * 7 + k));
+    lines.push(Array.from({ length: 7 }, (_, k) => k * 7 + i));
+  }
+  lines.push(Array.from({ length: 7 }, (_, k) => k * 8));
+  lines.push(Array.from({ length: 7 }, (_, k) => k * 6 + 6));
+  for (let attempt = 0; attempt < 10000; attempt++) {
+    const blanks = new Set<number>();
+    while (blanks.size < 8) blanks.add(Math.floor(r() * 49));
+    const left = new Set(blanks);
+    let moved = true;
+    while (moved && left.size) {
+      moved = false;
+      for (const line of lines) {
+        const unknown = line.filter(cell => left.has(cell));
+        if (unknown.length === 1) {
+          left.delete(unknown[0]);
+          moved = true;
+        }
+      }
+    }
+    if (!left.size) return [...blanks];
+  }
+  throw new Error('Could not generate a solvable Magic Square blank layout');
+}
