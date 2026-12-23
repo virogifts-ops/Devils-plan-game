@@ -434,15 +434,15 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     mistakes: 'You cannot move diagonally or through walls. Guards move after each action, including disabling security. The exit remains locked until both keycards are collected and security is disabled.'
   },
   'wall-go': {
-    objective: 'Control more territory than the rival by moving your counters and building permanent walls.',
-    controls: 'First place your two extra gold counters. On each turn, tap one of your gold counters, tap a highlighted destination up to two squares away, then choose NORTH, EAST, SOUTH or WEST to build a wall beside it.',
+    objective: 'Cut the board into rooms and own more land than the rival by moving counters and building permanent walls.',
+    controls: 'Tap one of your gold counters, tap a highlighted neighbouring square to move there, then tap UP, LEFT, RIGHT or DOWN to build a wall on that side of the square you moved to.',
     sections: [
-      { heading: '1 · PLACE YOUR COUNTERS', steps: ['Each side has four counters. Two are already on the board; place your two remaining gold counters when prompted.', 'The rival places its counters between your two placements.'] },
-      { heading: '2 · MOVE A COUNTER', steps: ['Move one gold counter one or two squares horizontally or vertically. A two-square move may turn one corner.', 'You cannot move through another counter, through a wall or off the board.'] },
-      { heading: '3 · BUILD A WALL', steps: ['After moving, you must build one wall on an open side of the square where your counter stopped.', 'Walls are permanent, block both players and cannot be built on the outside edge or over another wall.'] },
-      { heading: '4 · WIN THE TERRITORY', steps: ['A connected region scores for you only if it contains at least one of your counters and no rival counters.', 'The match ends when no region contains both sides. The player with the larger total territory wins.'] }
+      { heading: '1 · THE BOARD', steps: ['The board is 7×7. You have two gold counters and the rival has two red counters, already in place.', 'You move first. There is no setup phase.'] },
+      { heading: '2 · MOVE ONE SQUARE', steps: ['Move one gold counter exactly ONE square up, down, left or right. No diagonals, no jumping, and you cannot stay still.', 'You cannot move onto a counter or through a wall. Squares you can reach are highlighted.', 'Changed your mind? Use UNDO MOVE before you build the wall.'] },
+      { heading: '3 · BUILD A WALL', steps: ['After moving you must build one wall on an open side of the square you just moved to. Green walls are yours, red walls are the rival’s.', 'Walls are permanent, block both players, and cannot go on the outer edge or on an existing wall.'] },
+      { heading: '4 · SCORING LAND', steps: ['Walls split the board into separate rooms. A room scores for you only if it holds at least one of your counters and none of the rival’s, and it scores one point per square.', 'Until the walls separate the two sides, nothing is scored. Green tint shows your land, red tint the rival’s, grey is still shared.', 'The match ends when no room contains both sides (or neither side can move). The bigger total wins. A tie goes to whoever has the largest single room; if that ties too, it is a draw.'] }
     ],
-    win: 'Finish the match with more enclosed territory than the computer rival.',
-    mistakes: 'You must move a counter before placing a wall. A wall must touch the square where your counter finished. You cannot move through counters or existing walls.'
+    win: 'Finish with more land than the rival, using the largest single room as the tie-break.',
+    mistakes: 'You must move before building a wall, and the wall must touch the square you moved to. You cannot move through counters or walls, and a draw counts as neither a win nor a loss, so you can replay it.'
   },
 };
