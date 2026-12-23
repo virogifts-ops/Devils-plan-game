@@ -10,9 +10,9 @@ export function GoldPanel() {
   return <div className="gold-panel">
     {gold.key && <div className="gold-held">🗝 KEY OF VICTORY HELD · ALL TRIALS OPEN</div>}
     {gold.pieces > 0 && <div className="gold-count"><PieceIcon className="gold-mini" /> {gold.pieces}</div>}
-    {gold.pieces >= PIECES_NEEDED && !gold.key && <div className="gold-message"><p>“Ten fragments of gold remember the shape of a door. Surrender every one, and you may stand before it. Fifteen minutes. Four chambers. One key.”</p>
+    {gold.pieces >= PIECES_NEEDED && !gold.trial && <div className="gold-message"><p>{gold.key ? 'The Key of Victory is yours. Collect ten more pieces whenever you want to replay the four vault chambers.' : 'Ten fragments of gold remember the shape of a door. Surrender every one, and you may stand before it. Fifteen minutes. Four chambers. One key.'}</p>
       {!confirm ? <button className="primary-button full" onClick={() => setConfirm(true)}>EXCHANGE MY PIECES</button>
-        : <><p>All {gold.pieces} pieces will be spent, win or lose. The campaign clock is paused while you are inside.</p><button className="primary-button full" onClick={() => { setConfirm(false); startTrial(); }}>ENTER THE GILDED VAULT</button><button className="subtle-button" onClick={() => setConfirm(false)}>NOT YET</button></>}
+        : <><p>All {gold.pieces} pieces will be spent, win or lose. The campaign clock is paused while you are inside. {gold.key ? 'Your existing key will remain yours if you fail.' : ''}</p><button className="primary-button full" onClick={() => { setConfirm(false); startTrial(); }}>ENTER THE GILDED VAULT</button><button className="subtle-button" onClick={() => setConfirm(false)}>NOT YET</button></>}
     </div>}
     {GOLD_TEST && <details className="gold-test"><summary>TESTER CONTROLS</summary><div>
       <button onClick={() => goldOnLevelClear({ stars: 5, firstClear: true, chapter: 1, chapterCleared: false, newChapter: false, allFive: false })}>Level clear</button>
