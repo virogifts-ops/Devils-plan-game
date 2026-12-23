@@ -81,7 +81,7 @@ export const pentominoPuzzle: GameModule<PentominoState, PentominoConfig, Pentom
     const rng = mulberry32(seed);
     const ids = Object.keys(PENTOMINOES);
     const shuffle = <T>(list: T[]): T[] => { const a = [...list]; for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(rng() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a; };
-    for (let attempt = 0; attempt < 500; attempt++) {
+    for (let attempt = 0; attempt < 5000; attempt++) {
       // Grow a silhouette by gluing pieces edge-to-edge, so a solution exists by construction.
       const chosen = shuffle(ids).slice(0, cfg.pieces);
       const filled = new Map<string, string>();
@@ -131,11 +131,10 @@ export const pentominoPuzzle: GameModule<PentominoState, PentominoConfig, Pentom
       const pieces = shuffle(chosen);
       return { rows, cols, board, pieces, placements: Object.fromEntries(pieces.map(id => [id, null])), solution, phase: 'play' };
     }
-    // Fallback: a plain 5 x 4 block built from I, P, U and L-free shapes is not guaranteed, so use a fixed known tiling.
-    const solution: Placement[] = [{ piece: 'I', orientation: 0, row: 0, col: 0 }, { piece: 'L', orientation: 0, row: 0, col: 1 }];
-    const board = Array<boolean>(5 * 3).fill(false);
-    solution.forEach(p => cellsOf(p).forEach(([r, c]) => { board[r * 3 + c] = true; }));
-    return { rows: 5, cols: 3, board, pieces: ['I', 'L'], placements: { I: null, L: null }, solution, phase: 'play' };
+    // Never silently offer a puzzle with fewer pieces than requested. The larger
+    // search budget above should find a connected, hole-free silhouette; if it
+    // cannot, fail loudly so the level is not presented with invalid rules.
+    throw new Error(`Unable to generate a solvable pentomino silhouette with ${cfg.pieces} pieces for seed ${seed}`);
   },
   reduce(s, a) {
     if (s.phase === 'won' || !s.pieces.includes(a.piece)) return s;
