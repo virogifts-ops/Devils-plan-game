@@ -614,13 +614,46 @@ function CursedGridGame({seed,difficulty=8,onWin,onLose,hintRef}:{seed:number;di
   return tier===1?`Add each full row and subtract its gold safe total. The cursed value in each row is: ${values.map((v,r)=>`row ${r+1} = ${v}`).join(', ')}. In each row look for that number, then check its column.`:tier===2?`The cursed cell in row 1 is at ${cell(puzzle.cursed[0])} and in row 2 at ${cell(puzzle.cursed[1])}.`:`The cursed cells are: ${puzzle.cursed.map(cell).join('; ')}.`;};
  const [selected,setSelected]=useState<number[]>([]);const [tries,setTries]=useState(0);
  const [message,setMessage]=useState(`Exactly one cell in each row and column is cursed. Select the ${n} cursed cells.`);
- function submit(){if(selected.length!==n||tries>=3)return;if(puzzle.cursed.every(i=>selected.includes(i))){setMessage('Correct. Every cursed value matches both its row and column clue.');onWin();return;}const next=tries+1;setTries(next);setSelected([]);setMessage(next>=3?'Three checks used. The cursed cells remain unidentified.':'Not quite. A cursed value must fit its row clue and its column clue at the same time.');if(next>=3)onLose?.();}
- return <><p className="instruction">Each row and each column hides exactly one cursed cell. The safe total is the sum of the row or column <em>without</em> its cursed cell. Add up each full row and column, subtract the safe total, and see which cell could be the cursed one.</p>
- <div style={{display:'grid',gridTemplateColumns:`repeat(${n+1},minmax(0,1fr))`,gap:6,width:'min(100%,360px)',margin:'18px auto',alignItems:'center'}}>
-  {puzzle.cells.flatMap((value,i)=>{const r=Math.floor(i/n),c=i%n;const cell=<button key={i} onClick={()=>setSelected(v=>v.includes(i)?v.filter(x=>x!==i):v.length<n?[...v,i]:v)} aria-pressed={selected.includes(i)} style={{aspectRatio:'1',borderRadius:8,border:selected.includes(i)?'3px solid #e0c98f':'1px solid #829184',background:selected.includes(i)?'#657e69':'#293a32',color:'#fff',fontSize:24,fontWeight:800}}>{value}</button>;return c===n-1?[cell,<strong key={'r'+r} style={{color:'#e0c98f',textAlign:'center',fontSize:14}}>{puzzle.safeRows[r]}</strong>]:[cell];})}
-  {puzzle.safeCols.map((v,c)=><strong key={'c'+c} style={{color:'#e0c98f',textAlign:'center',fontSize:14}}>{v}</strong>)}<span/>
+ function submit(){if(selected.length!==n||tries>=3)return;if(puzzle.cursed.every(i=>selected.includes(i))){setMessage('The curse is broken. Every cursed cell has been found.');onWin();return;}const next=tries+1;setTries(next);setSelected([]);setMessage(next>=3?'The curse consumes the grid. Three checks used.':'The runes flare — that pattern is not right. Find one cursed cell in every row and column.');if(next>=3)onLose?.();}
+ return <>
+ <style>{`
+ .cg-scene{position:relative;isolation:isolate;overflow:hidden;margin:12px auto 16px;padding:17px 12px 16px;border:1px solid #78424b;border-radius:16px;background:radial-gradient(ellipse at 50% 42%,#42202d 0%,#21131f 48%,#100e18 100%);box-shadow:inset 0 0 42px #a22b4526,0 12px 28px #0007}
+ .cg-scene:before,.cg-scene:after{content:"";position:absolute;inset:-35%;z-index:-1;pointer-events:none;border-radius:50%;border:1px solid #bd536344;animation:cg-ritual 12s linear infinite}
+ .cg-scene:after{inset:-22%;border-color:#d4a65b33;animation-duration:18s;animation-direction:reverse}
+ @keyframes cg-ritual{to{transform:rotate(360deg)}}
+ .cg-heading{text-align:center;color:#f0d2c2;font-weight:1000;letter-spacing:3px;font-size:clamp(17px,5vw,22px);text-shadow:0 0 8px #e64b6b,0 0 22px #a52a4b;margin:0 0 5px}
+ .cg-subtitle{text-align:center;color:#d19aa1;font-size:10px;letter-spacing:2px;font-weight:900;margin-bottom:14px}
+ .cg-sigil{display:flex;align-items:center;justify-content:center;gap:10px;color:#c65a70;font-size:15px;margin-bottom:12px;text-shadow:0 0 12px #f03b62}
+ .cg-board{position:relative;display:grid;grid-template-columns:repeat(${n+1},minmax(0,1fr));gap:7px;width:min(100%,370px);margin:0 auto;align-items:center}
+ .cg-tile{position:relative;aspect-ratio:1;border:1px solid #80505d!important;border-radius:9px!important;background:linear-gradient(145deg,#392330,#201923)!important;color:#f7e9e5!important;font-size:clamp(19px,5.5vw,25px)!important;font-weight:900!important;box-shadow:inset 0 1px #ffffff12,0 4px 0 #100d15,0 6px 12px #0006;transition:transform .18s,border-color .18s,box-shadow .18s;overflow:hidden}
+ .cg-tile:before{content:"";position:absolute;inset:3px;border:1px solid #b95b6b33;border-radius:6px;pointer-events:none}
+ .cg-tile:after{content:"";position:absolute;inset:-50%;background:linear-gradient(110deg,transparent 42%,#ffb5c51b 50%,transparent 58%);transform:translateX(-70%);animation:cg-shimmer 5s ease-in-out infinite}
+ @keyframes cg-shimmer{0%,65%,100%{transform:translateX(-70%)}85%{transform:translateX(70%)}}
+ .cg-tile.selected{transform:translateY(-3px) scale(1.035);border:2px solid #ffcc77!important;background:radial-gradient(circle at 50% 40%,#a33a53,#492332)!important;box-shadow:0 0 7px #ff557b,0 0 20px #e63c65a8,inset 0 0 15px #ff9e7433,0 4px 0 #170d16}
+ .cg-total{color:#e6bd78;text-align:center;font-size:14px;font-weight:1000;text-shadow:0 0 9px #d28d42}
+ .cg-total-label{text-align:center;color:#b9858d;font-size:8px;letter-spacing:1px;font-weight:900}
+ .cg-status{display:flex;justify-content:center;gap:7px;margin:12px 0 0}
+ .cg-heart{width:9px;height:9px;border-radius:50%;background:#df526e;box-shadow:0 0 9px #f34c6d}
+ .cg-heart.spent{background:#49303c;box-shadow:none}
+ .cg-board-hint{color:#d5a3a7;text-align:center;font-size:10px;letter-spacing:1.1px;font-weight:800;margin-top:13px}
+ @media(prefers-reduced-motion:reduce){.cg-scene:before,.cg-scene:after,.cg-tile:after{animation:none}}
+ `}</style>
+ <div className="cg-scene">
+  <div className="cg-heading">THE CURSED GRID</div>
+  <div className="cg-subtitle">✦ THE WARD IS BREAKING · FIND THE CURSE ✦</div>
+  <div className="cg-sigil" aria-hidden="true"><span>☽</span><span>⛧</span><span>☾</span></div>
+  <div className="cg-board">
+   {puzzle.cells.flatMap((value,i)=>{const r=Math.floor(i/n),c=i%n;const active=selected.includes(i);const cell=<button key={i} className={`cg-tile ${active?'selected':''}`} onClick={()=>setSelected(v=>v.includes(i)?v.filter(x=>x!==i):v.length<n?[...v,i]:v)} aria-pressed={active} aria-label={`Row ${r+1}, column ${c+1}, value ${value}${active?', marked as cursed':''}`}>{active?<><span aria-hidden="true">✦</span>{value}</>:value}</button>;return c===n-1?[cell,<div key={'r'+r}><div className="cg-total">{puzzle.safeRows[r]}</div><div className="cg-total-label">WARD</div></div>]:[cell];})}
+   {puzzle.safeCols.map((v,c)=><div key={'c'+c}><div className="cg-total">{v}</div><div className="cg-total-label">WARD</div></div>)}<span/>
+  </div>
+  <div className="cg-board-hint">SELECT ${n} CELLS · ONE CURSE PER ROW & COLUMN</div>
+  <div className="cg-status" aria-label={`${tries} of 3 checks used`}>{Array.from({length:3},(_,i)=><span key={i} className={`cg-heart ${i<tries?'spent':''}`}/>)}</div>
  </div>
- <p className="instruction">SELECTED {selected.length}/{n} · SAFE TOTALS SHOWN GOLD AT THE END OF EACH ROW AND UNDER EACH COLUMN</p><button className="primary-button full" disabled={selected.length!==n||tries>=3} onClick={submit}>CHECK CURSED CELLS</button><p className="instruction" aria-live="polite">{message} · CHECKS {tries}/3</p></>;
+ <p className="instruction">Each row and column hides exactly one cursed cell. The gold WARD number is the safe total: add the row or column, then subtract its ward total to reveal the cursed value. Find the matching cell in every row and column.</p>
+ <p className="instruction">MARKED AS CURSED: {selected.length}/{n} · CHECKS LEFT: {3-tries}</p>
+ <button className="primary-button full" disabled={selected.length!==n||tries>=3} onClick={submit}>BREAK THE CURSE</button>
+ <p className="instruction" aria-live="polite">{message}</p>
+ </>;
 }
 
 function ZombieVirusGame({seed,onWin,onLose,hintRef}:{seed:number;onWin:()=>void;onLose?:()=>void;hintRef?:HintRef}) {
