@@ -62,7 +62,6 @@ function TheHeist({seed,difficulty=6,onWin,onLose,cinematic=false}:{seed:number;
  function advance(nextPlayer:number,action:'move'|'disable'='move'){setCaughtFlash(false);const nextTurn=turn+1,nextGuards=patrols.map(route=>route[nextTurn%route.length]),caught=nextGuards.includes(nextPlayer);setTurn(nextTurn);setGuards(nextGuards);if(caught){const count=alarms+1;setCaughtFlash(true);playSound('wrong');setAlarms(count);setPlayer(start);const failure=heistFailureReason(count,nextTurn,moveLimit);setMessage(failure==='alarms'?'Three alarms: the heist has failed.':failure==='moves'?'Move limit reached after the guard caught you. The heist has failed.':'A guard caught you. You return to A1; keycards stay collected. Study the red guard squares and choose another route.');if(failure){setFinished(true);onLose?.();}return;}setPlayer(nextPlayer);if(action==='disable'){setSecurityOff(true);if(nextTurn>=moveLimit){setMessage('Security disabled, but you used your final move. Heist failed.');setFinished(true);onLose?.();}else setMessage('Security disabled! Now reach the EXIT at G7.');return;}if(keyCells.includes(nextPlayer)&&!keys.includes(nextPlayer)){const next=[...keys,nextPlayer];setKeys(next);setMessage(next.length===2?'Both keycards collected. Go to the purple console at D2 and press DISABLE SECURITY.':'Keycard collected at '+label(nextPlayer)+'. Now collect the other one at '+label(keyCells.find(k=>!next.includes(k))!)+'.');}else setMessage('Move '+nextTurn+'/'+moveLimit+'. Guards moved too. Check their red squares.');if(nextPlayer===exit){if(keys.length===2&&securityOff){setMessage('You escaped with both keycards and security disabled. Heist complete.');setFinished(true);onWin();return;}setMessage('Exit locked. Collect both keycards and disable security at D2 first.');}if(nextTurn>=moveLimit){setMessage('Move limit reached. Heist failed.');setFinished(true);onLose?.();}}
  function move(cell:number){if(finished||turn>=moveLimit)return;const r=Math.floor(player/side),c=player%side,nr=Math.floor(cell/side),nc=cell%side;if(Math.abs(r-nr)+Math.abs(c-nc)!==1){setMessage('Move exactly one square: up, down, left or right. Tap a square directly beside YOU.');return;}if(wallCells.has(cell)){setMessage('That square is a wall (■). Move around it.');return;}if(cell===24&&keys.length<2){setMessage('The checkpoint at D4 is locked. Collect both keycards first.');return;}if(guards.includes(cell)){setMessage('A guard is standing there. Do not move onto a red G square.');return;}advance(cell);}
  function disableSecurity(){if(finished||securityOff)return;if(player!==switchCell){setMessage('The purple console is at D2. Move YOU onto D2 first.');return;}if(keys.length<2){setMessage('The console needs both keycards. Collect B6 and E2 first.');return;}advance(player,'disable');}
- function reset(){setPlayer(start);setGuards(patrols.map(route=>route[0]));setTurn(0);setKeys([]);setSecurityOff(false);setAlarms(0);setFinished(false);setMessage('Restarted. You begin at A1. Collect the blue keycards at B6 and E2.');}
  return <>
  <div className="panel-intro"><strong>THE HEIST</strong><span> · {difficulty>=10?'ADVANCED SECURITY':'SECURITY FACILITY'}</span></div>
  <div style={{padding:12,border:'1px solid #74634a',borderRadius:8,margin:'10px 0',background:'#211d18'}}><strong style={{fontSize:12}}>YOUR OBJECTIVE — IN ORDER</strong><ol style={{margin:'8px 0 0',paddingLeft:20,fontSize:13,lineHeight:1.7}}><li>{keys.includes(keyCells[0])?'✓':'○'} Collect keycard at B6.</li><li>{keys.includes(keyCells[1])?'✓':'○'} Collect keycard at E2.</li><li>{securityOff?'✓':'○'} Stand on D2 and press DISABLE SECURITY.</li><li>{player===exit&&securityOff?'✓':'○'} Reach EXIT at G7.</li></ol></div>
@@ -75,7 +74,7 @@ function TheHeist({seed,difficulty=6,onWin,onLose,cinematic=false}:{seed:number;
  <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:6,fontSize:11,margin:'8px 0 12px'}}><span>GOLD YOU = your position</span><span>RED G = guard</span><span>BLUE KEY = keycard</span><span>PURPLE SYS = console</span><span>GOLD EXIT = escape</span><span>BLACK ■ = wall</span></div>
 
  <p className="instruction" aria-live="polite">{message}</p>
- <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}><button className="primary-button" onClick={disableSecurity} disabled={finished||securityOff||player!==switchCell||keys.length<2}>DISABLE SECURITY</button><button className="subtle-button" onClick={reset}>RESTART HEIST</button></div>
+ <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}><button className="primary-button" onClick={disableSecurity} disabled={finished||securityOff||player!==switchCell||keys.length<2}>DISABLE SECURITY</button></div>
  <p className="instruction">GUARDS: {guards.map((g,i)=>'Guard '+(i+1)+' at '+label(g)).join(' · ')}. They move after every step. Avoid red G squares.</p>
  </>;
 }
@@ -569,11 +568,6 @@ function ColourBlockJamGame({seed,onWin}:{seed:number;onWin:()=>void;onLose?:()=
   const result=applySlide(p.id,direction[0],direction[1],1);
   if(result.moved){setMoves(v=>v+1);if(!result.cleared)setMessage(p.name+' moved one square.');}
  };
- const reset=()=>{
-  drag.current=null;setPieces(makeColourBlockLayout(seed));
-  setSelected('yellow-a');setMoves(0);setFinished(false);
-  setMessage('Puzzle reset. Clear all 23 shapes; remember that the green exit is wider.');
- };
  return <>
   <p className="instruction"><strong>MISSION:</strong> Clear all 23 pieces through the matching colour exit. Red exits left, blue exits right, yellow exits at the top and green exits at the bottom. Red, blue and yellow exits are two squares wide; green is three squares wide. Pieces slide horizontally or vertically, cannot rotate, jump or overlap, and only clear when they enter their own exit from the correct direction.</p>
   <div className="cbj-status"><span><b>{pieces.length}</b> PIECES LEFT</span><span><b>{moves}</b> MOVES</span><span>{selectedPiece?<><i style={{backgroundColor:selectedPiece.colour}}/>{selectedPiece.name} SELECTED</>:'SELECT A PIECE'}</span></div>
@@ -590,7 +584,7 @@ function ColourBlockJamGame({seed,onWin}:{seed:number;onWin:()=>void;onLose?:()=
    })}
   </div></div>
   <p className="cbj-help" aria-live="polite">{message}</p>
-  <div className="cbj-controls"><span>DRAG OR USE ARROW KEYS · FOUR DIRECTIONS · NO ROTATION</span><button type="button" className="subtle-button" onClick={reset} disabled={moves===0&&pieces.length===COLOUR_BLOCK_INITIAL_PIECES.length}>RESET</button></div>
+  <div className="cbj-controls"><span>DRAG OR USE ARROW KEYS · FOUR DIRECTIONS · NO ROTATION</span></div>
   <p className="instruction">A piece only leaves when it reaches its matching exit while moving outwards. Green has a three-square opening; red, blue and yellow have two-square openings. Moving along the edge or into the wrong exit will not remove it.</p>
  </>;
 }
