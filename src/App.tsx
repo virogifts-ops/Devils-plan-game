@@ -212,7 +212,7 @@ export default function App() {
     const persist=(next:SavedProgress)=>{progressRef.current=next;safeSet('devils-plan-progress',JSON.stringify(next));void writeCampaign(next);setProgress(next);};
     const pause=()=>{const latest=progressRef.current;if(!latest.campaignDeadline||latest.campaignPausedAt||campaignComplete)return;persist({...latest,campaignPausedAt:Date.now()});};
     const resume=()=>{if(goldTrialActive())return;const latest=progressRef.current;if(!latest.campaignDeadline||!latest.campaignPausedAt)return;const next={...latest,campaignDeadline:latest.campaignDeadline+Math.max(0,Date.now()-latest.campaignPausedAt),campaignPausedAt:null};persist(next);setCampaignSecondsLeft(Math.max(0,Math.ceil((next.campaignDeadline!-Date.now())/1000)));};
-    const onVisibility=()=>{if(document.visibilityState==='hidden')pause();else resume();};
+    const onVisibility=()=>{if(document.visibilityState==='hidden'||goldTrialActive())pause();else resume();};
     const onGoldTrial=()=>{if(goldTrialActive())pause();else resume();};
     window.addEventListener('gold-trial',onGoldTrial);
     document.addEventListener('visibilitychange',onVisibility);
