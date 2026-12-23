@@ -360,7 +360,7 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     controls: 'Study all twelve portraits for ten seconds. When they turn over, match all six pairs before the 45-second matching timer expires.',
     sections: [
       { heading: '1 · STUDY THE MONTAGE', steps: ['Twelve human portraits appear in a 4 × 3 grid. There are six pairs of identical faces, shuffled into different positions.', 'You have ten seconds to memorise all six pairs and their positions.'] },
-      { heading: '2 · FIND THE DUPLICATE', steps: ['The portraits turn face down. Turn over two at a time to find matching faces.', 'Find all six pairs. Each correct pair stays matched; unmatched portraits turn face down again.'] }
+      { heading: '2 · MATCH ALL SIX PAIRS', steps: ['The portraits turn face down. Turn over two at a time to find matching faces.', 'Each correct pair stays matched; unmatched portraits turn face down again. Find all six pairs before time expires.'] }
     ],
     win: 'Match all six pairs before the 45-second timer expires.'
   },
