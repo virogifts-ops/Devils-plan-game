@@ -960,3 +960,7 @@ html{touch-action:pan-x pan-y}
 .life-counter-cracking::after{content:"";position:absolute;inset:0;background:linear-gradient(125deg,transparent 0 43%,#fff 45% 48%,transparent 50%);clip-path:polygon(43% 0,56% 0,49% 38%,67% 51%,42% 100%,46% 59%,31% 45%);pointer-events:none}
 @keyframes life-counter-shatter{0%{opacity:1;transform:scale(1)}24%{opacity:1;transform:scale(1.24) rotate(-8deg)}48%{opacity:.9;transform:scale(.9) rotate(9deg)}100%{opacity:0;transform:translateY(13px) rotate(24deg) scale(.12)}}
 @media(prefers-reduced-motion:reduce){.life-counter-cracking{animation:none!important;opacity:1;transform:none}}
+/* Secondary action button (was unstyled and showed as a white block) */
+.secondary-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#342e2e;color:#e4dccf;border:1px solid #5c5252;border-radius:3px;padding:12px 14px;font:500 10px 'DM Mono',monospace;letter-spacing:1.2px;transition:.2s}
+.secondary-button:hover:not(:disabled){background:#443b3b;border-color:var(--gold)}
+.secondary-button:disabled{opacity:.4;cursor:not-allowed}

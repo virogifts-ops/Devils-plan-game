@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { MAX_CRYPTOGRAM_TRIES } from './cryptogramConfig';
-import { decodeWith, frequencies, generateCryptogram, lettersIn } from './cryptogram';
+import { decodeWith, frequencies, generateCryptogram, lettersIn, plainFrequencies } from './cryptogram';
 
 type HintRef = { current: ((tier: 1 | 2 | 3) => string) | null };
 
@@ -8,19 +8,23 @@ export function CryptogramGame({ seed, onWin, onLose, hintRef }: { seed: number;
   const puzzle = useMemo(() => generateCryptogram(seed), [seed]);
   const cipherLetters = useMemo(() => lettersIn(puzzle.cipher), [puzzle]);
   const freq = useMemo(() => frequencies(puzzle.cipher), [puzzle]);
-  const [guess, setGuess] = useState<Record<string, string>>({});
-  const [selected, setSelected] = useState<string | null>(freq[0]?.[0] ?? null);
+  const [guess, setGuess] = useState<Record<string, string>>(() => ({ ...puzzle.given }));
+  const [showTips, setShowTips] = useState(false);
+  const [selected, setSelected] = useState<string | null>(freq.find(f => !puzzle.given[f[0]])?.[0] ?? null);
   const [tries, setTries] = useState(0);
   const [done, setDone] = useState(false);
-  const [message, setMessage] = useState('Every letter has been swapped for a different one. Tap a letter in the code, then tap what you think it really is.');
+  const [message, setMessage] = useState('Three letters are already decoded to get you started. Read the tips below if you are not sure where to begin.');
 
   if (hintRef) {
-    const firstWord = puzzle.plain.split(' ')[0];
+    // Each hint decodes real letters for you (never the whole saying). They are the most common letters you have not got right yet.
+    const wrongOnes = plainFrequencies(puzzle.plain).map(([l]) => l).filter(l => guess[puzzle.key[l]] !== l);
+    const reveal = (n: number, skip: number) => wrongOnes.slice(skip, skip + n).map(l => `coded ${puzzle.key[l]} = ${l}`);
+    const list = (n: number, skip: number) => { const r = reveal(n, skip); return r.length ? r.join(', ') : 'every remaining letter is already right — press CHECK'; };
     hintRef.current = tier => tier === 1
-      ? `The saying is about ${puzzle.theme}. In English the most common letter is E, then T, A, O — compare that with the cipher letter that appears most often.`
+      ? `Three letters decoded: ${list(3, 0)}. Type them in and look at which words start to appear.`
       : tier === 2
-        ? `The first word is “${firstWord}”. Use it to fix those letters everywhere they appear.`
-        : `The full saying is: ${puzzle.plain}.`;
+        ? `Three more letters decoded: ${list(3, 3)}. The saying is about ${puzzle.theme}.`
+        : `Four more letters decoded: ${list(4, 6)}. Fill them in and the rest should fall into place.`;
   }
 
   const lost = tries >= MAX_CRYPTOGRAM_TRIES && !done;
@@ -30,6 +34,7 @@ export function CryptogramGame({ seed, onWin, onLose, hintRef }: { seed: number;
 
   function assign(plainLetter: string) {
     if (done || lost || !selected) return;
+    if (puzzle.given[selected]) { setMessage('That letter was given to you and is locked.'); return; }
     setGuess(cur => {
       const next: Record<string, string> = {};
       for (const [c, p] of Object.entries(cur)) if (p !== plainLetter && c !== selected) next[c] = p; // one plain letter per cipher letter
@@ -42,7 +47,7 @@ export function CryptogramGame({ seed, onWin, onLose, hintRef }: { seed: number;
     setMessage('');
   }
   function clearSelected() {
-    if (done || lost || !selected) return;
+    if (done || lost || !selected || puzzle.given[selected]) return;
     setGuess(cur => { const next = { ...cur }; delete next[selected]; return next; });
   }
   function check() {
@@ -54,10 +59,11 @@ export function CryptogramGame({ seed, onWin, onLose, hintRef }: { seed: number;
       onWin();
       return;
     }
-    const right = cipherLetters.filter(l => guess[l] === Object.keys(puzzle.key).find(k => puzzle.key[k] === l)).length;
+    const mine = cipherLetters.filter(l => !puzzle.given[l]);
+    const right = mine.filter(l => guess[l] === Object.keys(puzzle.key).find(k => puzzle.key[k] === l)).length;
     const n = tries + 1;
     setTries(n);
-    setMessage(n >= MAX_CRYPTOGRAM_TRIES ? 'The code stays locked. Too many wrong answers.' : `Not yet — ${right} of ${cipherLetters.length} letters are correct. ${MAX_CRYPTOGRAM_TRIES - n} wrong check${MAX_CRYPTOGRAM_TRIES - n === 1 ? '' : 's'} left.`);
+    setMessage(n >= MAX_CRYPTOGRAM_TRIES ? 'The code stays locked. Too many wrong answers.' : `Not yet — ${right} of your ${mine.length} guesses are correct. ${MAX_CRYPTOGRAM_TRIES - n} wrong check${MAX_CRYPTOGRAM_TRIES - n === 1 ? '' : 's'} left.`);
     if (n >= MAX_CRYPTOGRAM_TRIES) onLose?.();
   }
 
@@ -71,11 +77,19 @@ export function CryptogramGame({ seed, onWin, onLose, hintRef }: { seed: number;
           return <button key={ci} onClick={() => !done && !lost && setSelected(ch)} aria-label={`Coded letter ${ch}${g ? `, guessed ${g}` : ''}`}
             style={{ width: 24, padding: '3px 0', textAlign: 'center', border: '1px solid ' + (isSel ? '#e0b84a' : '#5a5050'), background: isSel ? '#3a3220' : '#1b1717', borderRadius: 3, color: '#eee5d7' }}>
             <span style={{ display: 'block', font: "10px 'DM Mono',monospace", color: '#a09890' }}>{ch}</span>
-            <span style={{ display: 'block', font: "700 16px 'DM Mono',monospace", minHeight: 20, color: done ? '#7bd88f' : '#e0b84a' }}>{g ?? '·'}</span>
+            <span style={{ display: 'block', font: "700 16px 'DM Mono',monospace", minHeight: 20, color: done || puzzle.given[ch] ? '#7bd88f' : '#e0b84a' }}>{g ?? '·'}</span>
           </button>;
         })}
       </div>)}
     </div>
+    <button className="subtle-button" onClick={() => setShowTips(v => !v)} aria-expanded={showTips}>{showTips ? 'HIDE' : 'SHOW'} TIPS: WHERE TO START</button>
+    {showTips && <div style={{ border: '1px solid #4a4040', borderRadius: 5, padding: 12, margin: '6px 0 12px', fontSize: 12, lineHeight: 1.7, color: '#c9c1b6', textAlign: 'left' }}>
+      <strong>1 · Use the three green letters.</strong> They are decoded for you everywhere in the message. Look at the words they sit in.<br />
+      <strong>2 · Find the busiest coded letter.</strong> It is listed under the keypad, and is probably E, T, A or O.<br />
+      <strong>3 · Study short words.</strong> A one-letter word is A or I. Common two-letter words: OF, TO, IN, IS, IT, BE, AS, AT, NO, ON, OR. Common three-letter words: THE, AND, BUT, ONE, NOT, YOU, ARE.<br />
+      <strong>4 · Use the pattern.</strong> THE is three different letters where the middle one is probably H; a word like ALL or SEE has a repeated letter. No letter ever stands for itself.<br />
+      <strong>5 · Guess, then look.</strong> A good guess makes other words readable. If a word turns into nonsense, clear the letter and try another.
+    </div>}
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(9,1fr)', gap: 5, margin: '8px 0' }}>
       {'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(l => <button key={l} onClick={() => assign(l)} disabled={done || lost || !selected}
         style={{ height: 40, border: '1px solid #534949', borderRadius: 3, background: used.has(l) ? '#262121' : '#342e2e', color: used.has(l) ? '#7f776f' : '#eee5d7', font: "16px 'DM Mono',monospace" }}>{l}</button>)}
@@ -84,7 +98,7 @@ export function CryptogramGame({ seed, onWin, onLose, hintRef }: { seed: number;
       <span>MOST COMMON CODED LETTERS: {freq.slice(0, 5).map(([l, n]) => `${l}×${n}`).join('  ')}</span>
     </div>
     <div style={{ display: 'flex', gap: 8 }}>
-      <button className="secondary-button" style={{ flex: 1, padding: 12 }} onClick={clearSelected} disabled={done || lost}>CLEAR SELECTED</button>
+      <button className="secondary-button" style={{ flex: 1, padding: 12 }} onClick={clearSelected} disabled={done || lost}>CLEAR THIS LETTER</button>
       <button className="primary-button" style={{ flex: 2 }} onClick={check} disabled={!filled || done || lost}>CHECK THE CODE</button>
     </div>
     <p className="instruction" aria-live="polite">{message}</p>

@@ -6,6 +6,8 @@ export interface CryptogramPuzzle {
   theme: string;
   /** plain letter -> cipher letter */
   key: Record<string, string>;
+  /** Letters shown to the player from the start: cipher letter -> plain letter. */
+  given: Record<string, string>;
 }
 
 export const PHRASES: { text: string; theme: string }[] = [
@@ -36,12 +38,22 @@ export function generateCryptogram(seed: number): CryptogramPuzzle {
   const key: Record<string, string> = {};
   letters.forEach((l, i) => { key[l] = shuffled[i]; });
   const cipher = phrase.text.split('').map(ch => (key[ch] ?? ch)).join('');
-  return { plain: phrase.text, cipher, theme: phrase.theme, key };
+  // Start the player off with three decoded letters: the 2nd, 4th and 6th most common letters of the saying.
+  const ranked = plainFrequencies(phrase.text).map(([l]) => l);
+  const given: Record<string, string> = {};
+  for (const idx of [1, 3, 5]) { const l = ranked[idx]; if (l) given[key[l]] = l; }
+  return { plain: phrase.text, cipher, theme: phrase.theme, key, given };
 }
 
 /** Decode the cipher with the player's cipher->plain guesses; unknown letters become '_'. */
 export function decodeWith(cipher: string, guess: Record<string, string>): string {
   return cipher.split('').map(ch => (ch === ' ' ? ' ' : (guess[ch] ?? '_'))).join('');
+}
+
+export function plainFrequencies(plain: string): [string, number][] {
+  const counts: Record<string, number> = {};
+  for (const ch of plain) if (ch !== ' ') counts[ch] = (counts[ch] ?? 0) + 1;
+  return Object.entries(counts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 }
 
 export function lettersIn(cipher: string): string[] {
