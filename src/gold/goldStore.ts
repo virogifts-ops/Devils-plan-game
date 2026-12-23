@@ -37,6 +37,14 @@ export const getGold = () => state;
 export const getQueue = () => queue;
 function save(patch: Partial<Gold>) { state = { ...state, ...patch }; try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* storage unavailable */ } emit(); }
 function push(p: Popup) { queue = [...queue, p]; emit(); }
+function awardPieces(count: number, source: string) {
+  if (count <= 0) return;
+  const nextPieces = state.pieces + count;
+  const shouldShowChoice = nextPieces >= PIECES_NEEDED && !state.messageSeen;
+  save({ pieces: nextPieces, messageSeen: shouldShowChoice ? true : state.messageSeen });
+  push({ kind: 'piece', count, source });
+  if (shouldShowChoice) push({ kind: 'message' });
+}
 export function dismissPopup() { queue = queue.slice(1); emit(); }
 
 export function goldEnabled(): boolean {
