@@ -1113,3 +1113,46 @@ html{touch-action:pan-x pan-y}
 html,body{height:100%!important;min-height:0!important}
 body{position:fixed!important;top:0;right:0;bottom:0;left:0;height:auto!important}
 .footer{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))!important}
+
+
+/* Reliable full-length instruction scrolling, including iOS Safari */
+.briefing-overlay{
+  display:flex;
+  align-items:flex-start;
+  justify-content:center;
+  overflow-x:hidden;
+  overflow-y:auto;
+  padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px));
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-y:contain;
+  box-sizing:border-box;
+}
+.briefing-panel{
+  flex:0 0 auto;
+  min-height:0;
+  max-height:calc(100vh - 24px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+  max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+  margin-top:auto;
+  margin-bottom:auto;
+  overflow-x:hidden;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-y:contain;
+  scroll-padding-bottom:24px;
+  box-sizing:border-box;
+}
+.briefing-footer{
+  position:sticky;
+  bottom:0;
+  flex-shrink:0;
+  z-index:3;
+}
+@media(max-width:520px){
+  .briefing-overlay{
+    padding:calc(8px + env(safe-area-inset-top,0px)) 8px calc(8px + env(safe-area-inset-bottom,0px));
+  }
+  .briefing-panel{
+    max-height:calc(100vh - 16px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+    max-height:calc(100dvh - 16px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+  }
+}
