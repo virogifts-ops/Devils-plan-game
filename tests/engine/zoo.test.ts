@@ -30,7 +30,10 @@ function clueMatches(clue: ZooState['clues'][number], assignment: Record<string,
   if (clue.kind === 'in') return assignment[clue.a] === clue.habitat;
   if (clue.kind === 'not') return assignment[clue.a] !== clue.habitat;
   if (clue.kind === 'same') return assignment[clue.a] === assignment[clue.b!];
-  return assignment[clue.a] !== assignment[clue.b!];
+  if (clue.kind === 'different') return assignment[clue.a] !== assignment[clue.b!];
+  const aIn = assignment[clue.a] === clue.habitat;
+  const bIn = assignment[clue.b!] === clue.habitat;
+  return clue.kind === 'one' ? aIn !== bIn : !aIn && !bIn;
 }
 
 describe('Zoo habitat deduction', () => {
