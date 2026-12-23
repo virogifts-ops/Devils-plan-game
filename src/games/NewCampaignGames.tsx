@@ -156,12 +156,51 @@ function CountCubes({seed,difficulty=7,advanced=false,onWin,onLose,hintRef}:{see
  </>;
 }
 function EquationPyramid({seed,onWin,onLose,hintRef}:{seed:number;onWin:()=>void;onLose?:()=>void;hintRef?:HintRef}) {
- const vals=useMemo(()=>{const r=rngFor(seed);const b=Array.from({length:4},()=>2+Math.floor(r()*8));const rows=[b];while(rows[rows.length-1].length>1){const prev=rows[rows.length-1];rows.push(prev.slice(0,-1).map((v,i)=>v+prev[i+1]));}return rows;},[seed]);
- const blanks=[{r:0,c:1},{r:0,c:3}];
- if(hintRef)hintRef.current=tier=>{const missing=blanks.map(b=>vals[0][b.c]);return tier===1?`The brick above the first missing number is ${vals[1][0]} and its other support is ${vals[0][0]}, so the first missing number is ${vals[1][0]} − ${vals[0][0]}. Do the same for the second one using the bricks on its right.`:tier===2?`The first missing brick is ${missing[0]}. Use it with the row above to find the second one.`:`The missing bricks are ${missing[0]} and ${missing[1]}.`;};
- const [answers,setAnswers]=useState(['','']);const [tries,setTries]=useState(0);const [message,setMessage]=useState('Every brick is the sum of the two bricks directly beneath it.');
- function submit(){if(answers.some(x=>x===''))return;const ok=answers.every((v,i)=>Number(v)===vals[0][blanks[i].c]);if(ok){onWin();setMessage('Both missing bricks are correct.');}else{const next=tries+1;setTries(next);setMessage(`Not quite. ${Math.max(0,3-next)} attempts remain. Check the two supporting bricks and work upwards.`);if(next>=3)onLose?.();}setAnswers(['','']);}
- return <><p className="instruction">Each brick equals the sum of the two bricks directly beneath it. Find the two missing numbers in the bottom row.</p><div style={{display:'flex',flexDirection:'column',alignItems:'center',gap:7,margin:'20px auto'}}>{[...vals].reverse().map((row,ri)=>{const actualRow=3-ri;return <div key={ri} className="equation-brick-row" style={{display:'flex',gap:6}}>{row.map((v,c)=>{const blank=actualRow===0&&blanks.some(b=>b.c===c);return <div key={c} className={`equation-brick ${blank?'equation-brick-missing':''}`} style={{width:54,height:43,display:'grid',placeItems:'center',border:'1px solid #829184',borderRadius:6,background:blank?'#263b32':'#a6b39e',color:blank?'#fff':'#18251d',fontWeight:800,animationDelay:`${(ri*4+c)*55}ms`}}>{blank?'?':v}</div>;})}</div>;})}</div><div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}>{blanks.map((_,i)=><input key={i} type="number" inputMode="numeric" value={answers[i]} onChange={e=>setAnswers(a=>a.map((v,j)=>j===i?e.target.value:v))} placeholder={`Missing ${i+1}`}/>)}</div><button className="primary-button full" disabled={answers.some(x=>x==='')||tries>=3} onClick={submit}>CHECK PYRAMID</button><p className="instruction" aria-live="polite">{message} · CHECKS USED {tries}</p></>;
+ const vals=useMemo(()=>{
+  const r=rngFor(seed);
+  const base=Array.from({length:6},()=>3+Math.floor(r()*13));
+  const rows=[base];
+  while(rows[rows.length-1].length>1){const prev=rows[rows.length-1];rows.push(prev.slice(0,-1).map((v,i)=>v+prev[i+1]));}
+  return rows;
+ },[seed]);
+ const blanks=useMemo(()=>{
+  const r=rngFor(seed+7919);
+  const all=vals.flatMap((row,ri)=>row.map((_,c)=>({r:ri,c}))).filter(p=>p.r<5);
+  // Hide seven bricks across the pyramid. Only accept sets that can be solved
+  // by repeatedly applying the addition rule forwards or backwards.
+  for(let attempt=0;attempt<500;attempt++){
+   const pool=[...all];const chosen:{r:number;c:number}[]=[];
+   while(chosen.length<7&&pool.length){const i=Math.floor(r()*pool.length);chosen.push(pool.splice(i,1)[0]);}
+   const missing=new Set(chosen.map(p=>p.r+':'+p.c));
+   let progress=true;
+   while(progress&&missing.size){
+    progress=false;
+    for(let ri=0;ri<5;ri++)for(let c=0;c<vals[ri+1].length;c++){
+     const keys=[ri+':'+c,ri+':'+(c+1),(ri+1)+':'+c];
+     const unknown=keys.filter(k=>missing.has(k));
+     if(unknown.length===1){missing.delete(unknown[0]);progress=true;}
+    }
+   }
+   if(!missing.size)return chosen.sort((a,b)=>a.r-b.r||a.c-b.c);
+  }
+  return [{r:0,c:1},{r:0,c:4},{r:1,c:1},{r:2,c:1},{r:3,c:0},{r:3,c:2},{r:4,c:0}];
+ },[vals,seed]);
+ const [answers,setAnswers]=useState<string[]>(()=>blanks.map(()=>''));const [tries,setTries]=useState(0);const [message,setMessage]=useState('Every brick is the sum of the two bricks directly beneath it. Work both upwards and backwards.');
+ if(hintRef)hintRef.current=tier=>{
+  const target=blanks.map(p=>vals[p.r][p.c]);
+  const first=blanks[0],last=blanks[blanks.length-1];
+  if(tier===1)return 'Look for a visible brick with exactly one missing support or child. You can subtract as well as add: missing lower brick = upper brick − its known partner.';
+  if(tier===2)return `Start at row ${first.r+1}, position ${first.c+1}. Its value is ${target[0]}. Then use the same subtraction rule to unlock neighbouring bricks.`;
+  return 'Missing values from bottom to top: '+blanks.map((p,i)=>`row ${p.r+1}, position ${p.c+1} = ${target[i]}`).join('; ')+'.';
+ };
+ function submit(){
+  if(answers.some(x=>x===''))return;
+  const ok=answers.every((v,i)=>Number(v)===vals[blanks[i].r][blanks[i].c]);
+  if(ok){onWin();setMessage('All seven missing bricks are correct. The pyramid is complete.');}
+  else{const next=tries+1;setTries(next);setMessage(`Not quite. ${Math.max(0,3-next)} attempts remain. Check each relationship — a missing lower brick can be found by subtraction.`);if(next>=3)onLose?.();}
+  setAnswers(blanks.map(()=>'')); 
+ }
+ return <><p className="instruction">Every brick is the sum of the two bricks directly beneath it. Complete the seven missing bricks in this six-level pyramid. You may need to work upwards AND backwards using subtraction.</p><div style={{display:'flex',flexDirection:'column',alignItems:'center',gap:5,margin:'16px auto'}}>{[...vals].reverse().map((row,ri)=>{const actualRow=5-ri;return <div key={ri} className="equation-brick-row" style={{display:'flex',gap:4}}>{row.map((v,c)=>{const blank=blanks.some(p=>p.r===actualRow&&p.c===c);return <div key={c} className={`equation-brick ${blank?'equation-brick-missing':''}`} style={{width:Math.min(48,Math.floor(310/row.length)),height:39,display:'grid',placeItems:'center',border:'1px solid #829184',borderRadius:6,background:blank?'#263b32':'#a6b39e',color:blank?'#fff':'#18251d',fontWeight:800,fontSize:row.length>4?12:14,animationDelay:`${(ri*6+c)*45}ms`}}>{blank?'?':v}</div>;})}</div>;})}</div><div style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:7}}>{blanks.map((p,i)=><input key={i} type="number" inputMode="numeric" value={answers[i]} onChange={e=>setAnswers(a=>a.map((v,j)=>j===i?e.target.value:v))} placeholder={`Row ${p.r+1} · ${p.c+1}`}/>)}</div><button className="primary-button full" disabled={answers.some(x=>x==='')||tries>=3} onClick={submit}>CHECK PYRAMID</button><p className="instruction" aria-live="polite">{message} · 7 MISSING BRICKS · CHECKS USED {tries}/3</p></>;
 }
 function MagicSquare({seed,onWin,onLose,hintRef}:{seed:number;onWin:()=>void;onLose?:()=>void;hintRef?:HintRef}) {
  const grid=useMemo(()=>{const n=7,a=Array.from({length:n},()=>Array(n).fill(0));let r=0,c=Math.floor(n/2);for(let k=1;k<=n*n;k++){a[r][c]=k;const nr=(r-1+n)%n,nc=(c+1)%n;if(a[nr][nc])r=(r+1)%n;else{r=nr;c=nc;}}
