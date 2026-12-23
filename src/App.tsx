@@ -76,8 +76,6 @@ export default function App() {
   const [activeLevel, setActiveLevelRaw] = useState<number | null>(null);
   const [soundEnabled, setSoundEnabled] = useState<boolean>(() => getAudioEnabled());
   const [lifeCounterCracking,setLifeCounterCracking]=useState(false);
-  const previousLivesForFx=useRef(progress.lives);
-  useEffect(()=>{if(progress.lives<previousLivesForFx.current){setLifeCounterCracking(true);const timer=window.setTimeout(()=>setLifeCounterCracking(false),760);previousLivesForFx.current=progress.lives;return()=>window.clearTimeout(timer);}previousLivesForFx.current=progress.lives;},[progress.lives]);
   const toggleSound = () => { const next = !soundEnabled; setAudioEnabled(next); setSoundEnabled(next); };
   const [replaySalt, setReplaySalt] = useState(0);
   // Track visits per trial, not just cleared trials: every return must generate a fresh puzzle.
@@ -107,6 +105,8 @@ export default function App() {
     setActiveLevelRaw(id);
   };
   const [progress, setProgress] = useState<SavedProgress>(loadProgress);
+  const previousLivesForFx=useRef(progress.lives);
+  useEffect(()=>{if(progress.lives<previousLivesForFx.current){setLifeCounterCracking(true);const timer=window.setTimeout(()=>setLifeCounterCracking(false),760);previousLivesForFx.current=progress.lives;return()=>window.clearTimeout(timer);}previousLivesForFx.current=progress.lives;},[progress.lives]);
   const [campaignWarning, setCampaignWarning] = useState<number | null>(null);
   const campaignComplete = levels.every(level => progress.completed.includes(level.id));
   const progressRef = useRef(progress);
