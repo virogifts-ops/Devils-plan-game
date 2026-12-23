@@ -188,7 +188,7 @@ function EquationPyramid({seed,onWin,onLose,hintRef}:{seed:number;onWin:()=>void
  const [answers,setAnswers]=useState<string[]>(()=>blanks.map(()=>''));const [tries,setTries]=useState(0);const [message,setMessage]=useState('Every brick is the sum of the two bricks directly beneath it. Work both upwards and backwards.');
  if(hintRef)hintRef.current=tier=>{
   const target=blanks.map(p=>vals[p.r][p.c]);
-  const first=blanks[0],last=blanks[blanks.length-1];
+  const first=blanks[0];
   if(tier===1)return 'Look for a visible brick with exactly one missing support or child. You can subtract as well as add: missing lower brick = upper brick − its known partner.';
   if(tier===2)return `Start at row ${first.r+1}, position ${first.c+1}. Its value is ${target[0]}. Then use the same subtraction rule to unlock neighbouring bricks.`;
   return 'Missing values from bottom to top: '+blanks.map((p,i)=>`row ${p.r+1}, position ${p.c+1} = ${target[i]}`).join('; ')+'.';
