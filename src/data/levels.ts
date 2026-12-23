@@ -40,7 +40,7 @@ export const levels: LevelDef[] = [
   { id: 24, gameId: 'halloween-monster', name: 'Halloween Monster — Three Rounds', chapter: 3, difficulty: 6, skill: 'Tactical Combat', origin: 'S2', timeLimitSec: 360, seed: 4224, isBoss: false, status: 'playable' },
   { id: 25, gameId: 'colour-block-jam', name: 'Colour Block Jam', chapter: 3, difficulty: 7, skill: 'Spatial Planning', origin: 'New', timeLimitSec: 360, seed: 4225, isBoss: false, status: 'playable' },
   { id: 26, gameId: 'knights-route', name: "Knight's Route", chapter: 3, difficulty: 7, skill: 'Strategy', origin: 'S3', timeLimitSec: 480, seed: 4226, isBoss: false, status: 'playable' },
-  { id: 27, gameId: 'domino-code', name: 'Domino Code', chapter: 3, difficulty: 10, skill: 'Sequencing', origin: 'New', timeLimitSec: 360, seed: 4227, isBoss: false, status: 'playable' },
+  { id: 27, gameId: 'domino-code', name: 'Domino Code', chapter: 3, difficulty: 10, skill: 'Sequencing', origin: 'New', timeLimitSec: 30, seed: 4227, isBoss: false, status: 'playable' },
   { id: 28, gameId: 'prison-break', name: 'Prison Break', chapter: 3, difficulty: 8, skill: 'Planning', origin: 'New', timeLimitSec: 480, seed: 4228, isBoss: false, status: 'playable' },
   { id: 29, gameId: 'count-the-cubes-hard', name: 'Count the Cubes — Advanced', chapter: 3, difficulty: 9, skill: 'Spatial Perception', origin: 'New', timeLimitSec: 300, seed: 4229, isBoss: false, status: 'playable' },
   { id: 30, gameId: 'death-room-gauntlet', name: 'The Death Room — Gauntlet', chapter: 3, difficulty: 8, skill: 'Mixed', origin: 'S2/S3', timeLimitSec: 600, seed: 4230, isBoss: true, status: 'playable' },
