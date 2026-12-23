@@ -10,6 +10,7 @@ export function CryptogramGame({ seed, onWin, onLose, hintRef }: { seed: number;
   const cipherLetters = useMemo(() => lettersIn(puzzle.cipher), [puzzle]);
   const freq = useMemo(() => frequencies(puzzle.cipher), [puzzle]);
   const [guess, setGuess] = useState<Record<string, string>>(() => ({ ...puzzle.given }));
+  const [undoStack, setUndoStack] = useState<Record<string, string>[]>([]);
   const [showTips, setShowTips] = useState(false);
   const [helperWord, setHelperWord] = useState<number | null>(null);
   const [selected, setSelected] = useState<string | null>(freq.find(f => !puzzle.given[f[0]])?.[0] ?? null);
@@ -40,6 +41,7 @@ export function CryptogramGame({ seed, onWin, onLose, hintRef }: { seed: number;
   function assign(plainLetter: string) {
     if (done || lost || !selected) return;
     if (puzzle.given[selected]) { setMessage('That letter was given to you and is locked.'); return; }
+    setUndoStack(stack => [...stack, { ...guess }]);
     setGuess(cur => {
       const next: Record<string, string> = {};
       for (const [c, p] of Object.entries(cur)) if (p !== plainLetter && c !== selected) next[c] = p; // one plain letter per cipher letter
@@ -53,6 +55,7 @@ export function CryptogramGame({ seed, onWin, onLose, hintRef }: { seed: number;
   }
   function applyWord(cipherWord: string, plainWord: string) {
     if (done || lost) return;
+    setUndoStack(stack => [...stack, { ...guess }]);
     setGuess(cur => {
       const next: Record<string, string> = { ...cur };
       cipherWord.split('').forEach((c, i) => {
@@ -66,7 +69,14 @@ export function CryptogramGame({ seed, onWin, onLose, hintRef }: { seed: number;
   }
   function clearSelected() {
     if (done || lost || !selected || puzzle.given[selected]) return;
+    setUndoStack(stack => [...stack, { ...guess }]);
     setGuess(cur => { const next = { ...cur }; delete next[selected]; return next; });
+  }
+  function undo() {
+    if (done || lost || undoStack.length === 0) return;
+    setGuess({ ...undoStack[undoStack.length - 1] });
+    setUndoStack(stack => stack.slice(0, -1));
+    setMessage('Undone. Your previous letter or word-helper action has been restored.');
   }
   function check() {
     if (!filled || done || lost) return;
@@ -134,7 +144,8 @@ export function CryptogramGame({ seed, onWin, onLose, hintRef }: { seed: number;
     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10, letterSpacing: 1, margin: '6px 0 12px', color: '#a09890', fontFamily: "'DM Mono',monospace" }}>
       <span>MOST COMMON CODED LETTERS: {freq.slice(0, 5).map(([l, n]) => `${l}×${n}`).join('  ')}</span>
     </div>
-    <div style={{ display: 'flex', gap: 8 }}>
+    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+      <button className="secondary-button undo-button" style={{ flex: 1, padding: 12 }} onClick={undo} disabled={done || lost || undoStack.length === 0}>UNDO LAST ACTION</button>
       <button className="secondary-button" style={{ flex: 1, padding: 12 }} onClick={clearSelected} disabled={done || lost}>CLEAR THIS LETTER</button>
       <button className="primary-button" style={{ flex: 2 }} onClick={check} disabled={!filled || done || lost}>CHECK THE CODE</button>
     </div>
