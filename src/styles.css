@@ -815,3 +815,24 @@ html{touch-action:pan-x pan-y}
 @keyframes blackbox-bounce{0%{opacity:0;transform:scale(.2)}35%{opacity:1;transform:scale(1.45)}100%{opacity:0;transform:scale(.35)}}
 @keyframes blackbox-entry-pulse{0%,100%{box-shadow:0 0 0 rgba(103,209,255,0)}50%{box-shadow:0 0 12px rgba(103,209,255,.35);border-color:#8bdfff}}
 @media(prefers-reduced-motion:reduce){.blackbox-board,.blackbox-perimeter-entry:not(.fired),.blackbox-laser-path,.blackbox-bounce-pulse{animation:none!important;transition:none!important;opacity:1;stroke-dashoffset:0}}
+
+
+/* Scales of Truth: spring-loaded brass balance with embossed coin discs. */
+.scale-visual{position:relative;height:205px;max-width:520px;margin:14px auto 20px;perspective:700px;overflow:hidden;border:1px solid #66533a;border-radius:16px;background:radial-gradient(ellipse at 50% 25%,#34424a 0%,#1b252b 55%,#10171c 100%);box-shadow:inset 0 0 30px #0009,0 10px 25px #0005}
+.scale-base{position:absolute;bottom:12px;left:50%;width:42%;height:13px;transform:translateX(-50%);border-radius:50%;background:linear-gradient(180deg,#e4c27c,#76532c 55%,#302216);box-shadow:0 5px 10px #0009}
+.scale-pillar{position:absolute;left:50%;bottom:22px;width:13px;height:112px;transform:translateX(-50%);background:linear-gradient(90deg,#49351e,#f0cf88 38%,#8a6634 70%,#382616);clip-path:polygon(50% 0,100% 100%,0 100%);filter:drop-shadow(0 3px 3px #0008)}
+.scale-beam{position:absolute;left:7%;top:43px;width:86%;height:9px;transform-origin:50% 50%;border-radius:8px;background:linear-gradient(180deg,#ffe4a5,#b48643 45%,#5b3d1f);box-shadow:0 2px 7px #0009;transition:transform 850ms cubic-bezier(.18,1.35,.32,1)}
+.scale-beam::after{content:"";position:absolute;left:50%;top:-7px;width:24px;height:24px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff0bf,#c0914e 58%,#563a20);border:1px solid #f3d99d}
+.scale-chain{position:absolute;top:5px;width:2px;height:45px;background:linear-gradient(90deg,#5c4529,#e4c17d,#614625)}
+.scale-chain.left{left:12%}.scale-chain.right{right:12%}
+.scale-pan{position:absolute;top:46px;width:31%;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;padding:7px 5px 8px;border:2px solid #c29a59;border-top:0;border-radius:0 0 48% 48%;background:linear-gradient(180deg,#9a713c33,#372719dd);box-shadow:inset 0 -7px 12px #0007,0 5px 9px #0008}
+.scale-pan.left{left:0}.scale-pan.right{right:0}
+.scale-pan strong{font:700 8px 'DM Mono';letter-spacing:1px;color:#f0d59b}
+.scale-pan>div{display:flex;justify-content:center;flex-wrap:wrap;gap:3px;max-width:100%}
+.scale-disc{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1px solid #f4d38a;background:radial-gradient(circle at 32% 25%,#fff0bd 0%,#d8a94f 28%,#98642b 65%,#4d3219 100%);box-shadow:inset 0 1px 2px #fff9,inset 0 -3px 4px #563513,0 2px 3px #000a;color:#382511;font:700 9px 'DM Mono'}
+.scale-cap{position:absolute;left:50%;bottom:120px;width:24px;height:24px;transform:translateX(-50%);border-radius:50%;border:2px solid #e5c17e;background:radial-gradient(circle at 35% 30%,#fff1c4,#b17d3e 55%,#4b3019);box-shadow:0 2px 8px #0009;pointer-events:none}
+.coin-button{background:radial-gradient(circle at 32% 25%,#fff0bd,#d4a34e 32%,#8c5d29 72%,#3e2816);border:2px solid #edca7d;color:#3a2817;box-shadow:inset 0 2px 3px #fff9,inset 0 -4px 6px #543314,0 4px 7px #0008;text-shadow:0 1px #fff5;transition:transform .16s ease,box-shadow .16s ease}
+.coin-button:active{transform:translateY(2px) scale(.96);box-shadow:inset 0 2px 4px #0006}
+.coin-button.coin-left,.coin-button.coin-right{border-color:#fff0c0;filter:brightness(1.08)}
+@media(max-width:420px){.scale-visual{height:190px}.scale-beam{top:40px}.scale-pan{top:43px;width:34%}.scale-disc{width:19px;height:19px;font-size:8px}.scale-pillar{height:102px}.scale-cap{bottom:111px}}
+@media(prefers-reduced-motion:reduce){.scale-beam,.coin-button{transition:none!important}}
