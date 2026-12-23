@@ -1,3 +1,4 @@
+import { magicSquareGrid } from '../../src/games/magic-square';
 import { generateHalloween, playRound, rivalChoice, suggestAction, validAction, aliveLanes, monstersLeft } from '../../src/games/halloween';
 import { generateCursedGrid, countConsistent, generateZombies, simulateZombies } from '../../src/games/cursed-grid';
 import { generateTrafficLight, countSolutions as trafficSolutions } from '../../src/games/traffic-light';
@@ -269,4 +270,18 @@ describe('Color Link solvability',()=>{
 describe('Hints are specific and escalate',()=>{
  it('Color Link hints name real squares and a full route at the last tier',()=>{const st=colorLink.generate(7919,{size:6});expect(colorLink.hint(st,1).text).toMatch(/Pair \d/);expect(colorLink.hint(st,3).text).toMatch(/follows \d+ → \d+/);});
  it('Pentomino hints give a region, then a cell, then an exact placement',()=>{const st=pentominoPuzzle.generate(11,{pieces:6});expect(pentominoPuzzle.hint(st,1).text).toMatch(/Piece [A-Z] fits in the/);expect(pentominoPuzzle.hint(st,2).text).toMatch(/row \d+, column \d+/);expect(pentominoPuzzle.hint(st,3).action).toBeDefined();});
+});
+
+describe('Magic Square 100-point puzzle', () => {
+ it('keeps every row, column and long diagonal at exactly 100 across seeded orientations', () => {
+  for (let seed = 0; seed < 200; seed++) {
+   const grid = magicSquareGrid(seed);
+   expect(grid).toHaveLength(49);
+   expect(grid.every(value => value === 14 || value === 15)).toBe(true);
+   for (let row = 0; row < 7; row++) expect(grid.slice(row * 7, row * 7 + 7).reduce((a, b) => a + b, 0)).toBe(100);
+   for (let col = 0; col < 7; col++) expect(grid.filter((_, i) => i % 7 === col).reduce((a, b) => a + b, 0)).toBe(100);
+   expect(Array.from({length:7}, (_, i) => grid[i * 8]).reduce((a, b) => a + b, 0)).toBe(100);
+   expect(Array.from({length:7}, (_, i) => grid[i * 6 + 6]).reduce((a, b) => a + b, 0)).toBe(100);
+  }
+ });
 });
