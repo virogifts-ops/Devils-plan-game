@@ -1,79 +1,93 @@
-import { useEffect, useMemo, useReducer, useState } from 'react';
+import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { pentominoPuzzle, orientationCells, orientationCount, canPlace, occupied } from './index';
 import type { Placement } from './index';
 
 const reducer = pentominoPuzzle.reduce;
-
-function Mini({ piece, orientation }: { piece: string; orientation: number }) {
-  const cells = orientationCells(piece, orientation);
-  const rows = Math.max(...cells.map(c => c[0])) + 1, cols = Math.max(...cells.map(c => c[1])) + 1;
-  return <span className="pento-mini" style={{ gridTemplateColumns: `repeat(${cols},9px)`, gridTemplateRows: `repeat(${rows},9px)` }}>
-    {Array.from({ length: rows * cols }, (_, i) => <i key={i} className={cells.some(([r, c]) => r * cols + c === i) ? 'on' : ''} />)}
-  </span>;
+const palette=['#8eaf83','#c5a66d','#7f9fb0','#b78c9b','#c18e68','#8c91bd'];
+type DragState={piece:string;pointerId:number;origin:'tray'|'board';x:number;y:number;anchor:number|null};
+function Mini({piece,orientation}:{piece:string;orientation:number}) {
+ const cells=orientationCells(piece,orientation),rows=Math.max(...cells.map(c=>c[0]))+1,cols=Math.max(...cells.map(c=>c[1]))+1;
+ return <span style={{display:'grid',gridTemplateColumns:`repeat(${cols},11px)`,gap:2,pointerEvents:'none'}}>{Array.from({length:rows*cols},(_,i)=>{const on=cells.some(([r,c])=>r*cols+c===i);return <i key={i} style={{width:11,height:11,borderRadius:2,background:on?'currentColor':'transparent',opacity:on?1:0,border:on?'1px solid #ffffff55':'1px solid transparent'}}/>;})}</span>;
 }
-
-export function PentominoGame({ seed, difficulty = 9, onWin, hintRef }: { seed: number; difficulty?: number; onWin: () => void; hintRef?: { current: ((tier: 1 | 2 | 3) => string) | null } }) {
-  const pieceCount = difficulty >= 9 ? 6 : 5;
-  const initial = useMemo(() => pentominoPuzzle.generate(seed, { pieces: pieceCount }), [seed, pieceCount]);
-  const [state, dispatch] = useReducer(reducer, initial);
-  const [selected, setSelected] = useState<string | null>(null);
-  const [orient, setOrient] = useState<Record<string, number>>({});
-  const [message, setMessage] = useState('Select a piece, turn or flip it, then tap the board square where its first square should go.');
-  const won = pentominoPuzzle.isWon(state);
-  if (hintRef) hintRef.current = tier => pentominoPuzzle.hint(state, tier).text ?? 'Look for the tightest corner of the silhouette.';
-  useEffect(() => { if (won) onWin(); }, [won]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const taken = occupied(state);
-  const toneOf = (id: string) => state.pieces.indexOf(id) % 6;
-  const placedCount = state.pieces.filter(id => state.placements[id]).length;
-
-  function cycle(id: string, dir: 1 | -1) {
-    const n = orientationCount(id);
-    setOrient(o => ({ ...o, [id]: (((o[id] ?? 0) + dir) % n + n) % n }));
-  }
-  function tap(index: number) {
-    const r = Math.floor(index / state.cols), c = index % state.cols;
-    const owner = taken.get(index);
-    if (owner) {
-      const p = state.placements[owner]!;
-      dispatch({ type: 'REMOVE', piece: owner });
-      setSelected(owner); setOrient(o => ({ ...o, [owner]: p.orientation }));
-      setMessage(`Piece ${owner} picked up. Tap a square to place it again.`);
-      return;
-    }
-    if (!selected) { setMessage('Choose a piece from the tray first.'); return; }
-    if (!state.board[index]) { setMessage('That square is outside the shape.'); return; }
-    const o = orient[selected] ?? 0, first = orientationCells(selected, o)[0];
-    const placement: Placement = { piece: selected, orientation: o, row: r - first[0], col: c - first[1] };
-    if (!canPlace(state, placement)) { setMessage('That does not fit: it leaves the shape or overlaps another piece. Try turning it or tapping a different square.'); return; }
-    dispatch({ type: 'PLACE', ...placement });
-    setSelected(null);
-    setMessage(placedCount + 1 === state.pieces.length ? 'Every piece fits the silhouette.' : `Piece ${selected} placed.`);
-  }
-
-  return <>
-    <p className="instruction">Fill the whole silhouette with all {state.pieces.length} pieces, no gaps and no overlaps. Pieces can be turned and flipped. Tap a placed piece to pick it up.</p>
-    <div className="pento-board" style={{ gridTemplateColumns: `repeat(${state.cols},1fr)`, maxWidth: state.cols * 46 }} role="grid" aria-label="Silhouette">
-      {state.board.map((on, i) => {
-        const owner = taken.get(i);
-        return on || owner
-          ? <button key={i} className={`pento-cell ${owner ? `tone-${toneOf(owner)} filled` : 'hole'}`} onClick={() => tap(i)} aria-label={owner ? `Piece ${owner}` : 'Empty square'}>{owner ?? ''}</button>
-          : <span key={i} className="pento-void" />;
-      })}
-    </div>
-    <div className="pento-tray">
-      {state.pieces.map(id => {
-        const placed = !!state.placements[id];
-        return <button key={id} disabled={placed} className={`pento-piece${selected === id ? ' selected' : ''}`} onClick={() => { setSelected(id); setMessage(`Piece ${id} selected.`); }} aria-label={`Piece ${id}`}>
-          <b>{id}</b><Mini piece={id} orientation={orient[id] ?? 0} />
-        </button>;
-      })}
-    </div>
-    <div className="pento-actions">
-      <button className="subtle-button" disabled={!selected} onClick={() => selected && cycle(selected, 1)}>ROTATE / FLIP</button>
-      <button className="subtle-button" disabled={!selected} onClick={() => selected && cycle(selected, -1)}>PREVIOUS SHAPE</button>
-    </div>
-    <p className="memory-progress">{placedCount} / {state.pieces.length} PIECES PLACED</p>
-    <p className="instruction" aria-live="polite">{message}</p>
-  </>;
+export function PentominoGame({seed,difficulty=9,onWin,hintRef}:{seed:number;difficulty?:number;onWin:()=>void;hintRef?:{current:((tier:1|2|3)=>string)|null}}) {
+ const pieceCount=difficulty>=9?6:5;
+ const initial=useMemo(()=>pentominoPuzzle.generate(seed,{pieces:pieceCount}),[seed,pieceCount]);
+ const [state,dispatch]=useReducer(reducer,initial);
+ const [selected,setSelected]=useState<string|null>(null);
+ const [orient,setOrient]=useState<Record<string,number>>({});
+ const [drag,setDrag]=useState<DragState|null>(null);
+ const [message,setMessage]=useState('Drag a piece from the rack onto the matching silhouette. Rotate or flip it to make it fit.');
+ const [flash,setFlash]=useState<{cells:number[];valid:boolean}|null>(null);
+ const rootRef=useRef<HTMLDivElement|null>(null),boardRef=useRef<HTMLDivElement|null>(null),flashTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
+ const won=pentominoPuzzle.isWon(state),taken=occupied(state),placedCount=state.pieces.filter(id=>state.placements[id]).length;
+ useEffect(()=>{if(won)onWin();},[won,onWin]);
+ if(hintRef)hintRef.current=tier=>pentominoPuzzle.hint(state,tier).text??'Try the tightest corner of the silhouette.';
+ function anchorAt(x:number,y:number):number|null {
+  const rect=boardRef.current?.getBoundingClientRect();if(!rect||x<rect.left||y<rect.top||x>rect.right||y>rect.bottom)return null;
+  const col=Math.min(state.cols-1,Math.floor((x-rect.left)/(rect.width/state.cols))),row=Math.min(state.rows-1,Math.floor((y-rect.top)/(rect.height/state.rows)));
+  return row*state.cols+col;
+ }
+ function shape(id:string,orientation=orient[id]??0){return orientationCells(id,orientation);}
+ function previewCells(anchor:number|null,id=selected):number[] {
+  if(anchor===null||id===null)return [];
+  const row=Math.floor(anchor/state.cols),col=anchor%state.cols;
+  return shape(id).map(([r,c])=>{const rr=row+r,cc=col+c;return rr>=state.rows||cc>=state.cols?-1:rr*state.cols+cc;});
+ }
+ function startDrag(id:string,origin:'tray'|'board',e:React.PointerEvent) {
+  if(state.phase==='won')return;e.preventDefault();setSelected(id);
+  if(origin==='board')dispatch({type:'REMOVE',piece:id});
+  const point={x:e.clientX,y:e.clientY};
+  setDrag({piece:id,pointerId:e.pointerId,origin,...point,anchor:anchorAt(e.clientX,e.clientY)});
+  try{rootRef.current?.setPointerCapture(e.pointerId);}catch{}
+ }
+ function moveDrag(e:React.PointerEvent) {
+  if(!drag||drag.pointerId!==e.pointerId)return;
+  setDrag({...drag,x:e.clientX,y:e.clientY,anchor:anchorAt(e.clientX,e.clientY)});
+ }
+ function finishDrag(e:React.PointerEvent) {
+  if(!drag||drag.pointerId!==e.pointerId)return;
+  const anchor=anchorAt(e.clientX,e.clientY),cells=previewCells(anchor,drag.piece);
+  const row=anchor===null?-1:Math.floor(anchor/state.cols),col=anchor===null?-1:anchor%state.cols;
+  const placement:Placement={piece:drag.piece,orientation:orient[drag.piece]??0,row,col};
+  const valid=anchor!==null&&canPlace(state,placement);
+  setDrag(null);
+  if(valid){dispatch({type:'PLACE',...placement});setSelected(drag.piece);setMessage('Nice fit. Keep arranging the remaining pieces.');setFlash({cells,valid:true});}
+  else{setMessage('That placement does not fit. Try another spot, or rotate or flip the piece.');setFlash({cells:cells.filter(i=>i>=0),valid:false});}
+  if(flashTimer.current)clearTimeout(flashTimer.current);flashTimer.current=setTimeout(()=>setFlash(null),420);
+ }
+ function rotate(direction:1|-1) {
+  if(!selected)return;const count=orientationCount(selected),next=((orient[selected]??0)+direction+count)%count;
+  const placed=state.placements[selected];
+  if(placed){const candidate={...placed,orientation:next};if(canPlace(state,candidate)){dispatch({type:'PLACE',...candidate});setOrient(v=>({...v,[selected]:next}));setMessage('Piece rotated in place.');return;}dispatch({type:'REMOVE',piece:selected});setMessage('Piece picked up. Drop it into a new position after rotating.');}
+  setOrient(v=>({...v,[selected]:next}));
+ }
+ function flip(){if(!selected)return;const count=orientationCount(selected);rotate(1);setMessage('Turn through the available orientations to find the reflected shape.');}
+ const ghost=drag?shape(drag.piece):null,candidate=drag?previewCells(drag.anchor,drag.piece):[],legal=!!drag&&drag.anchor!==null&&canPlace(state,{piece:drag.piece,orientation:orient[drag.piece]??0,row:Math.floor(drag.anchor/state.cols),col:drag.anchor%state.cols});
+ return <div ref={rootRef} tabIndex={0} onPointerMove={moveDrag} onPointerUp={finishDrag} onPointerCancel={()=>setDrag(null)} style={{position:'relative',outline:'none',userSelect:'none',touchAction:'pan-y'}}>
+ <style>{`
+ .pb-board{display:grid;gap:3px;margin:14px auto;width:min(100%,390px);background:#18241f;padding:5px;border:1px solid #637969;border-radius:12px;box-shadow:0 8px 24px #0006}
+ .pb-cell,.pb-void{aspect-ratio:1;min-width:0;min-height:0;border-radius:4px}
+ .pb-void{background:transparent}
+ .pb-cell{border:1px dashed #68796c;background:#26382e;touch-action:none;cursor:grab;transition:background .1s,transform .1s}
+ .pb-cell.filled{border:1px solid #ffffff55}
+ .pb-cell.preview{outline:2px solid #78d28d;outline-offset:-2px;filter:brightness(1.3)}
+ .pb-cell.invalid{outline:2px solid #f06a70;outline-offset:-2px;background:#7c3037}
+ .pb-rack{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:440px;margin:14px auto;min-height:84px}
+ .pb-piece{min-width:72px;min-height:72px;padding:8px;border-radius:10px;border:1px solid #657c6c;background:#263b30;color:#c4d9bd;display:grid;place-items:center;gap:5px;touch-action:none;cursor:grab;box-shadow:0 4px 0 #142018;transition:transform .15s,opacity .15s}
+ .pb-piece.selected{border:2px solid #e4c77d;box-shadow:0 0 14px #d8b96a66,0 4px 0 #142018;transform:translateY(-2px)}
+ .pb-piece.placed{opacity:.45}
+ .pb-controls{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin:12px auto}
+ .pb-controls button{min-width:58px;min-height:48px;border-radius:24px;border:1px solid #ddc78e;background:#263b30;color:#fff;font-size:23px}
+ @media(prefers-reduced-motion:reduce){.pb-cell,.pb-piece{transition:none}}
+ `}</style>
+ <p className="instruction">Drag each piece from the rack onto the silhouette. Pieces snap to the grid. Green shows a valid fit; red shows an overlap or a piece outside the shape. You can also drag a placed piece to move it.</p>
+ <div ref={boardRef} className="pb-board" style={{gridTemplateColumns:`repeat(${state.cols},minmax(0,1fr))`,maxWidth:Math.min(390,state.cols*48)}}>
+ {state.board.map((on,i)=>{const owner=taken.get(i),isCandidate=candidate.includes(i),flashCell=flash?.cells.includes(i);const colour=owner?palette[state.pieces.indexOf(owner)%palette.length]:isCandidate?(legal?'#55c879':'#e15d5d'):flashCell?(flash!.valid?'#55c879':'#e15d5d'):undefined;return on?<div key={i} className={`pb-cell ${owner?'filled':''} ${isCandidate?(legal?'preview':'invalid'):''}`} onPointerDown={e=>{if(owner)startDrag(owner,'board',e);}} style={{background:colour??'#30483b',cursor:owner?'grab':'default'}} aria-label={owner?`Piece ${owner}`:'Empty silhouette square'}/>:<span key={i} className="pb-void"/>;})}
+ </div>
+ <div className="pb-rack">{state.pieces.map(id=>{const placed=!!state.placements[id],orientation=orient[id]??0;return <button key={id} type="button" disabled={placed} onPointerDown={e=>{if(!placed)startDrag(id,'tray',e);}} onClick={()=>{setSelected(id);setMessage(`Piece ${id} selected. Drag it onto the silhouette.`);}} className={`pb-piece ${selected===id?'selected':''} ${placed?'placed':''}`} style={{color:palette[state.pieces.indexOf(id)%palette.length]}}><Mini piece={id} orientation={orientation}/><small>{placed?'PLACED':id}</small></button>;})}</div>
+ <div className="pb-controls"><button type="button" aria-label="Rotate piece" disabled={!selected} onPointerDown={e=>e.stopPropagation()} onClick={()=>rotate(1)}>↻</button><button type="button" aria-label="Flip piece" disabled={!selected} onPointerDown={e=>e.stopPropagation()} onClick={flip}>⇋</button><span className="instruction" style={{alignSelf:'center'}}>ROTATE / FLIP SELECTED PIECE</span></div>
+ <p className="memory-progress">{placedCount} / {state.pieces.length} PIECES PLACED</p>
+ <p className="instruction" aria-live="polite">{message}</p>
+ {ghost&&drag&&<div aria-hidden="true" style={{position:'fixed',left:drag.x,top:drag.y,transform:'translate(-50%,-50%)',pointerEvents:'none',zIndex:9998,opacity:.9,filter:'drop-shadow(0 5px 8px #0008)'}}><Mini piece={drag.piece} orientation={orient[drag.piece]??0}/></div>}
+ </div>;
 }
