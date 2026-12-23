@@ -73,7 +73,7 @@ The campaign map contains 50 sequential trials across five chapters. Every level
 
 ## Campaign rules
 
-- Trials unlock in order. The campaign has a 60-minute clock that pauses while the app is in the background.
+- Trials unlock in order. The campaign has a 30-minute clock that pauses while the app is in the background.
 - Hints cost 1 life and require confirmation. Auto-clearing a trial costs 5 lives. Clearing a whole chapter earns 5 lives.
 - Five failures on one trial can send you to the Secret Prison. A failed prison attempt or an expired campaign clock resets the campaign.
 - Replaying a trial deals a fresh puzzle where the game supports seeded variation.
