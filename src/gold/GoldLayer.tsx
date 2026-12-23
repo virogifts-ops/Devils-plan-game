@@ -58,8 +58,7 @@ export function GoldLayer() {
   return createPortal(<>
     {active && <GoldTrial trial={gold.trial!} />}
     {popup && <div className={`gold-overlay gold-${popup.kind}`} role={popup.kind === 'piece' ? 'status' : 'dialog'} aria-modal={popup.kind === 'piece' ? undefined : true} key={queue.length + popup.kind} style={{ position: 'fixed', top: 0, right: 0, bottom: 0, left: 0, zIndex: 2147483000 }}>
-      {popup.kind === 'piece' && <div className="gold-card gold-piece-card"><div className="gold-stage"><div className="gold-rays" /><PieceIcon className="gold-piece" />{Array.from({ length: 14 }, (_, i) => <i key={i} style={{ ['--a' as string]: `${i * 26}deg`, animationDelay: `${.15 + (i % 4) * .06}s` }} />)}</div>
-        <small>{popup.count > 1 ? `${popup.count} GOLD PIECES FOUND` : 'GOLD PIECE FOUND'}</small></div>}
+      {popup.kind === 'piece' && <div className="gold-piece-reward" aria-label={popup.count > 1 ? `${popup.count} gold pieces found` : 'Gold piece found'}><PieceIcon className="gold-piece" /></div>}
       {popup.kind === 'clue' && <div className="gold-card"><div className="gold-scroll">✦</div><small>A WHISPER FROM THE DEALER</small><h2>A CLUE</h2><p>{popup.text}</p><button className="primary-button" onClick={dismissPopup}>REMEMBERED</button></div>}
       {popup.kind === 'message' && <div className="gold-card"><PieceIcon className="gold-piece" /><small>THE PIECES ARE STIRRING</small><h2>{PIECES_NEEDED} MAKE A DOOR</h2><p>A hidden message has appeared on the campaign board, above the trials.</p><button className="primary-button" onClick={dismissPopup}>I WILL LOOK</button></div>}
       {popup.kind === 'key' && <div className="gold-card"><div className="gold-stage"><div className="gold-rays" />{[0, 1, 2, 3].map(i => <PieceIcon key={i} className={`gold-gather g${i}`} />)}
