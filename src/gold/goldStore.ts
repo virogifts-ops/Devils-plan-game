@@ -57,36 +57,38 @@ const roll = (chance: number) => GOLD_TEST || Math.random() < chance;
 
 const TAP_SPOTS = ['hero', 'trials', 'leaderboard', 'mastery', 'footer', 'oath', 'c1', 'c2', 'c3', 'c4', 'c5'];
 const TAP_PATTERN_COUNT = SECRETS.length;
-function makeTapPatterns(excluded: string[] = []): Record<string, string[]> {
-  const spots = [...TAP_SPOTS];
+const containsSequence = (whole: string[], part: string[]) =>
+  part.length <= whole.length && whole.some((_, i) => whole.slice(i, i + part.length).join(',') === part.join(','));
+export function makeTapPatterns(excluded: string[] = []): Record<string, string[]> {
   const patterns: Record<string, string[]> = {};
-  for (const secret of SECRETS) {
-    // Mix single-location repetitions with ordered multi-location combinations.
-    const multi = Math.random() < 0.58;
+  const previous = new Set(excluded);
+  const current: string[][] = [];
+  const create = () => {
     const length = 2 + Math.floor(Math.random() * 4); // 2–5 taps
     const sequence: string[] = [];
-    if (!multi) {
-      const spot = spots[Math.floor(Math.random() * spots.length)];
+    if (Math.random() >= 0.58) {
+      const spot = TAP_SPOTS[Math.floor(Math.random() * TAP_SPOTS.length)];
       for (let i = 0; i < length; i++) sequence.push(spot);
     } else {
       while (sequence.length < length) {
-        const spot = spots[Math.floor(Math.random() * spots.length)];
+        const spot = TAP_SPOTS[Math.floor(Math.random() * TAP_SPOTS.length)];
         if (sequence.length === 0 || spot !== sequence[sequence.length - 1]) sequence.push(spot);
       }
     }
-    patterns[secret.id] = sequence;
-  }
-  // Avoid accidental duplicate recipes within the same campaign.
-  const seen = new Set<string>(excluded);
-  for (const id of Object.keys(patterns)) {
-    let key = patterns[id].join(',');
-    while (seen.has(key)) {
-      const sequence = patterns[id];
-      const spot = spots[Math.floor(Math.random() * spots.length)];
-      sequence[sequence.length - 1] = spot;
-      key = sequence.join(',');
+    return sequence;
+  };
+  for (const secret of SECRETS) {
+    let sequence = create();
+    // A shorter recipe must not fire midway through a longer recipe (or vice versa).
+    // Otherwise one randomly generated secret can make another impossible to discover.
+    for (let attempt = 0; attempt < 500; attempt++) {
+      const key = sequence.join(',');
+      const overlapsCurrent = current.some(other => containsSequence(sequence, other) || containsSequence(other, sequence));
+      if (!previous.has(key) && !overlapsCurrent) break;
+      sequence = create();
     }
-    seen.add(key);
+    patterns[secret.id] = sequence;
+    current.push(sequence);
   }
   return patterns;
 }
