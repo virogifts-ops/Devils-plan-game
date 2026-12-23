@@ -182,9 +182,9 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     sections: [
       { heading: '1 · SPOT THE REPEATING CHUNK', steps: ['The 6 × 6 board is made from four identical 3 × 3 chunks.', 'Each chunk uses the same stack-height pattern: 1, 2, 3 / 2, 3, 1 / 3, 1, 2.', 'You do not need to count all 36 stacks separately.'] },
       { heading: '2 · CALCULATE THE TOTAL', steps: ['Add the nine stack heights in one 3 × 3 chunk.', 'Multiply that subtotal by four because the chunk repeats four times.', 'Use the rotating view to confirm the four sections match.'] },
-      { heading: '3 · SUBMIT THE TOTAL', steps: ['Enter one whole-number total.', 'You have five minutes and one attempt. An incorrect answer ends the trial.'] }
+      { heading: '3 · SUBMIT THE TOTAL', steps: ['Enter one whole-number total.', 'You have three minutes and one attempt. An incorrect answer ends the trial.'] }
     ],
-    win: 'Use the repeating pattern to calculate and submit the exact total within five minutes.'
+    win: 'Use the repeating pattern to calculate and submit the exact total within three minutes.'
   },
   'count-the-cubes': {
     objective: 'Count every individual cube across a dense field of vertical stacks.',
@@ -356,7 +356,7 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     win: 'Make an unbroken line of five of your own stones before the opponent.'
   },
   'montage': {
-    objective: 'Memorise a montage of faces and identify the two positions containing the repeated face.',
+    objective: 'Memorise twelve human portraits and match all six pairs of identical faces.',
     controls: 'Study all twelve portraits for ten seconds. When they turn over, match all six pairs before the 45-second matching timer expires.',
     sections: [
       { heading: '1 · STUDY THE MONTAGE', steps: ['Twelve human portraits appear in a 4 × 3 grid. There are six pairs of identical faces, shuffled into different positions.', 'You have ten seconds to memorise all six pairs and their positions.'] },
