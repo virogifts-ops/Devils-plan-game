@@ -18,8 +18,8 @@ export function PerfectSequence({seed,onWin,onLose}:Props){
 }
 
 export function Impostor({seed,onWin,onLose}:Props){
- const data=useMemo(()=>{const r=rng(seed),shape=['◆','●','▲','■'][Math.floor(r()*4)],colour=['#d9aa4c','#6fa7c5','#bd7180','#8db77a'][Math.floor(r()*4)],odd=Math.floor(r()*6);return Array.from({length:6},(_,i)=>i===odd?{shape:['◆','●','▲','■'].filter(s=>s!==shape)[Math.floor(r()*3)],colour,number:1+Math.floor(r()*4)}:{shape,colour,number:1+Math.floor(r()*4)}).map((x,i)=>({...x,number:i===odd?x.number:3}));},[seed]);
- const odd=data.findIndex((x,i)=>data.some((y,j)=>j!==i&&y.shape!==x.shape));const [picked,setPicked]=useState<number|null>(null),[message,setMessage]=useState('Five cards share a hidden pattern. Find the one impostor.');
+ const puzzle=useMemo(()=>{const r=rng(seed),shape=['◆','●','▲','■'][Math.floor(r()*4)],colour=['#d9aa4c','#6fa7c5','#bd7180','#8db77a'][Math.floor(r()*4)],odd=Math.floor(r()*6);const cards=Array.from({length:6},(_,i)=>i===odd?{shape:['◆','●','▲','■'].filter(s=>s!==shape)[Math.floor(r()*3)],colour,number:1+Math.floor(r()*4)}:{shape,colour,number:3});return{cards,odd};},[seed]);
+ const data=puzzle.cards,odd=puzzle.odd;const [picked,setPicked]=useState<number|null>(null),[message,setMessage]=useState('Five cards share a hidden pattern. Find the one impostor.');
  const [tries,setTries]=useState(0);
  const choose=(i:number)=>{if(picked!==null)return;setPicked(i);if(i===odd){setMessage('Impostor exposed. You spotted the odd card.');onWin();}else{const n=tries+1;setTries(n);setMessage('That card belongs. Look for the one with a different symbol.');if(n>=2)onLose?.();else setPicked(null);}};
  return <div style={shell}><div style={{...grid,gridTemplateColumns:'repeat(3,minmax(0,1fr))'}}>{data.map((x,i)=><button key={i} onClick={()=>choose(i)} style={{...tile,minHeight:92,display:'grid',placeItems:'center',gap:2}}><span style={{fontSize:30,color:x.colour}}>{x.shape}</span><small style={{fontSize:10,letterSpacing:2}}>CARD {i+1}</small></button>)}</div><Status>{message} · {Math.max(0,2-tries)} wrong choices remaining</Status></div>;
@@ -43,11 +43,11 @@ export function MemoryDealer({seed,onWin,onLose}:Props){
 }
 
 export function DominoCode({seed,onWin,onLose}:Props){
- const puzzle=useMemo(()=>{const r=rng(seed),chain=Array.from({length:6},(_,i)=>[i+1,((i+1)%6)+1]);return shuffle(chain.map((v)=>r()>.5?[...v].reverse():v),r);},[seed]);
+ const puzzle=useMemo(()=>shuffle(Array.from({length:6},(_,i)=>[i+1,i+2]),rng(seed)),[seed]);
  const [placed,setPlaced]=useState<number[]>([]),[message,setMessage]=useState('Build one unbroken domino chain. The touching ends must show the same number.');
  const [wrong,setWrong]=useState(0);
  const end=placed.length? puzzle[placed[placed.length-1]][1]:null;
- const tap=(i:number)=>{if(placed.includes(i))return;const d=puzzle[i];if(placed.length===0){setPlaced([i]);return;}if(d[0]===end||d[1]===end){const next=[...placed,i];setPlaced(next);if(next.length===6){setMessage('The domino chain is complete.');onWin();}}else{const n=wrong+1;setWrong(n);setMessage('Those ends do not match. Try a domino with '+end+'.');if(n>=3)onLose?.();}};
+ const tap=(i:number)=>{if(placed.includes(i))return;const d=puzzle[i];if(placed.length===0){if(d[0]!==1){setMessage('Start with the domino that has 1 at its left end.');return;}setPlaced([i]);return;}if(d[0]===end){const next=[...placed,i];setPlaced(next);if(next.length===6){setMessage('The domino chain is complete.');onWin();}}else{const n=wrong+1;setWrong(n);setMessage('Those ends do not match. Try a domino with '+end+'.');if(n>=3)onLose?.();}};
  return <div style={shell}><div style={{display:'flex',justifyContent:'center',gap:5,flexWrap:'wrap',minHeight:54,alignItems:'center'}}>{placed.map(i=><span key={i} style={{...tile,display:'inline-flex',alignItems:'center',padding:'8px 10px',minHeight:38}}>{puzzle[i].join(' | ')}</span>)}</div><div style={{...grid,gridTemplateColumns:'repeat(3,minmax(0,1fr))'}}>{puzzle.map((d,i)=><button key={i} disabled={placed.includes(i)} onClick={()=>tap(i)} style={{...tile,opacity:placed.includes(i)?.25:1}}>{d[0]} : {d[1]}</button>)}</div><Status>{message} · {placed.length}/6 dominoes placed · {3-wrong} mistakes left</Status><button style={button} onClick={()=>{setPlaced([]);setWrong(0);setMessage('Chain reset. Start with any domino.');}}>RESET CHAIN</button></div>;
 }
 
