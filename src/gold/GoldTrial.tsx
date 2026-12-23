@@ -3,7 +3,7 @@ import { playSound } from '../audio';
 import { GOLD_TEST, advanceTrial, endTrial, penaliseTrial, type Trial } from './goldStore';
 import { RELICS, SEALS, SOURCE, alcovePuzzle, clueHolds, clueText, conduitPuzzle, conduitSolved, fedTiles, rotate, sigilSequence, vaultWord } from './trialPuzzles';
 
-const NAMES = ['THE SIGILS', 'THE ALCOVES', 'THE CONDUITS', 'THE LAST LOCK'];
+const NAMES = ['THE ALCOVES', 'THE SIGILS', 'THE CONDUITS', 'THE LAST LOCK'];
 const RELIC_ICONS = ['♛', '†', '◉', '☾', '§'];
 
 function Sigils({ seed, onSolve }: { seed: number; onSolve: () => void }) {
@@ -12,7 +12,7 @@ function Sigils({ seed, onSolve }: { seed: number; onSolve: () => void }) {
   const [lit, setLit] = useState(-1);
   const [phase, setPhase] = useState<'ready' | 'show' | 'input'>('ready');
   const [n, setN] = useState(0);
-  const [msg, setMsg] = useState('Eight sigils will light one after another. Enter them in REVERSE order. A mistake costs 30 seconds and changes the sequence.');
+  const [msg, setMsg] = useState('Five sigils will light one after another. Enter them in REVERSE order. A mistake costs 30 seconds and changes the sequence.');
   useEffect(() => {
     if (phase !== 'show') return;
     const timers = seq.flatMap((c, i) => [window.setTimeout(() => { setLit(c); playSound('tick'); }, 500 + i * 750), window.setTimeout(() => setLit(-1), 500 + i * 750 + 500)]);
@@ -76,7 +76,7 @@ export function GoldTrial({ trial }: { trial: Trial }) {
   useEffect(() => { const t = window.setInterval(() => setNow(Date.now()), 500); return () => window.clearInterval(t); }, []);
   const left = Math.max(0, Math.ceil((trial.deadline - now) / 1000));
   const solve = () => { playSound('correct'); if (trial.stage >= 3) endTrial(true); else advanceTrial(); };
-  const Chamber = [Sigils, Alcoves, Conduits, LastLock][trial.stage] ?? LastLock;
+  const Chamber = [Alcoves, Sigils, Conduits, LastLock][trial.stage] ?? LastLock;
   return <div className="gt-screen" role="dialog" aria-modal="true" aria-label="The Gilded Vault">
     <header><span>CHAMBER {trial.stage + 1}/4</span><strong className={left <= 60 ? 'urgent' : ''}>{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</strong><button onClick={() => setQuit(true)}>ABANDON</button></header>
     <section>
