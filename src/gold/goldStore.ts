@@ -78,9 +78,16 @@ export function goldOnBonusWin() { if (!goldEnabled()) return; if (roll(0.8)) aw
 export function goldOnPrisonEscape() { if (!goldEnabled()) return; awardPieces(3, 'Prison escaped'); maybeClue(); }
 
 export const TRIAL_SECONDS = 15 * 60;
+export function exchangePiecesForLives(): boolean {
+  if (state.pieces < PIECES_NEEDED || state.trial) return false;
+  const pieces = state.pieces - PIECES_NEEDED;
+  save({ pieces, messageSeen: pieces >= PIECES_NEEDED });
+  return true;
+}
 export function startTrial() {
   if (state.pieces < PIECES_NEEDED || state.trial) return;
-  save({ pieces: 0, messageSeen: false, trial: { seed: Math.floor(Math.random() * 1e9), deadline: Date.now() + TRIAL_SECONDS * 1000, stage: 0 } });
+  const pieces = state.pieces - PIECES_NEEDED;
+  save({ pieces, messageSeen: pieces >= PIECES_NEEDED, trial: { seed: Math.floor(Math.random() * 1e9), deadline: Date.now() + TRIAL_SECONDS * 1000, stage: 0 } });
 }
 export function advanceTrial() { if (state.trial) save({ trial: { ...state.trial, stage: state.trial.stage + 1 } }); }
 export function penaliseTrial(seconds: number) { if (state.trial) save({ trial: { ...state.trial, deadline: state.trial.deadline - seconds * 1000 } }); }
