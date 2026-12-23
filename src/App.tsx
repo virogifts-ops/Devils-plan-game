@@ -5,6 +5,7 @@ import { AVATAR_VARIANTS, SKIN_COUNT, castFor, contestantNumber } from './art/sh
 import { chapters, levels } from './data/levels';
 import { scoreRun } from './engine/scoring';
 import { NEW_CAMPAIGN_GAME_IDS, NEW_CAMPAIGN_GAME_LOSS_IDS } from './engine/campaign-game-outcomes';
+import { CAMPAIGN_TIME_SEC, capCampaignDeadline } from './engine/campaign-clock';
 import { readCampaign, writeCampaign } from './store/database';
 import { fragmentsOfMemory, MAX_WRONG_CHECKS } from './games/fragments-of-memory';
 import { MemoryPoker } from './games/MemoryPoker';
@@ -49,7 +50,6 @@ const loadAvatar = (): PlayerAvatar => { try { const v = JSON.parse(safeGet('dev
 const RIVALS = ['Aster', 'Briar', 'Cedar', 'Dahlia', 'Ember', 'Flint', 'Hollis', 'Indigo', 'Juniper', 'Kestrel'];
 
 type SavedProgress = { completed: number[]; stars: Record<number, number>; bestTimes: Record<number, number>; failedAttempts: Record<number, number>; hintsUsed?: Record<number, number>; campaignDeadline: number | null; campaignPausedAt?: number | null; campaignWarnings?: number[]; lives: number; chaptersRewarded: number[]; inPrison: boolean; prisonAttempted: boolean };
-const CAMPAIGN_TIME_SEC = 30 * 60;
 const LEADERBOARD_API = 'https://devils-plan-leaderboard.virogifts.workers.dev/api';
 const getPlayerId = () => { try { let id=safeGet('devils-plan-player-id'); if(!id){id=crypto.randomUUID();safeSet('devils-plan-player-id',id);} return id; } catch { return crypto.randomUUID(); } };
 const formatClock = (seconds: number) => `${String(Math.floor(Math.max(0,seconds)/60)).padStart(2,'0')}:${String(Math.max(0,seconds)%60).padStart(2,'0')}`;
@@ -70,8 +70,7 @@ const loadProgress = (): SavedProgress => {
   const flag = 'devils-plan-clock-cap-20261224';
   if (safeGet(flag) === '1') return;
   const saved = loadProgress();
-  const cap = Date.now() + CAMPAIGN_TIME_SEC * 1000;
-  const deadline = saved.campaignDeadline === null ? null : Math.min(saved.campaignDeadline, cap);
+  const deadline = capCampaignDeadline(saved.campaignDeadline, Date.now());
   const refreshed: SavedProgress = { ...saved, campaignDeadline: deadline, campaignPausedAt: null };
   safeSet('devils-plan-progress', JSON.stringify(refreshed));
   void writeCampaign(refreshed);
