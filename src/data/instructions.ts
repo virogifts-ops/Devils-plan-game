@@ -214,10 +214,10 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     win: 'Place every piece so the silhouette is completely covered.'
   },
   'magic-square-49': {
-    objective: 'Complete a 7 × 7 magic square using the numbers 1 to 49.',
+    objective: 'Complete a 7 × 7 magic square in which every row, column and long diagonal totals 100.',
     controls: 'Fill the eight empty cells with whole numbers, then press CHECK MAGIC SQUARE.',
     sections: [
-      { heading: '1 · UNDERSTAND THE MAGIC TOTAL', steps: ['Every number from 1 to 49 is used exactly once.', 'Each row and each column must add to 175.', 'The two long diagonals must also add to 175.'] },
+      { heading: '1 · UNDERSTAND THE MAGIC TOTAL', steps: ['The grid uses positive whole numbers, with eight cells hidden.', 'Each row and each column must add to 100.', 'The two long diagonals must also add to 100.'] },
       { heading: '2 · COMPLETE THE GRID', steps: ['Eight cells are hidden. The other 41 numbers are fixed clues.', 'Use the row, column and diagonal totals to calculate the missing values.', 'Enter all eight numbers before checking the square.'] }
     ],
     win: 'Enter all eight missing numbers correctly.'
