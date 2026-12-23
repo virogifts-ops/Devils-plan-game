@@ -22,13 +22,13 @@ export const gameInstructions: Record<string, { objective: string; controls: str
   'memory-dealer': {
     objective: 'Memorise four Queens in a deck of playing cards, then find them after the cards turn over.',
     controls: 'Study twelve playing cards for eight seconds. When they turn over, tap the four positions that showed a Queen.',
-    sections: [{ heading: 'THE DEALER’S MEMORY TEST', steps: ['Four Queens are mixed into a twelve-card hand. Memorise their positions.', 'After six seconds all cards turn face down.', 'Choose the four Queen positions. You cannot change a selection.'] }],
+    sections: [{ heading: 'THE DEALER’S MEMORY TEST', steps: ['Four Queens are mixed into a twelve-card hand. Memorise their positions.', 'After eight seconds all cards turn face down.', 'Choose the four Queen positions. You cannot change a selection.'] }],
     win: 'Find all four Queens.'
   },
   'domino-code': {
     objective: 'Build a chain using all nine dominoes, matching the touching pips.',
     controls: 'Tap a domino to add it to the chain. Rotate tiles when the matching end is facing the wrong way.',
-    sections: [{ heading: 'CONNECT THE ENDS', steps: ['Start with any domino.', 'Each new tile must touch the previous tile at a matching number.', 'Match the open end. Rotate a tile if its matching number is on the opposite side.', 'Use all nine dominoes exactly once.'] }],
+    sections: [{ heading: 'CONNECT THE ENDS', steps: ['Start with the domino marked FIRST. Its direction is fixed.', 'Each new tile must touch the previous tile at a matching number.', 'Match the open end. Rotate a tile if its matching number is on the opposite side.', 'Use all nine dominoes exactly once.'] }],
     win: 'Place all nine dominoes in one unbroken matching chain.'
   },
   'dealers-grid': {
