@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { MAX_CRYPTOGRAM_TRIES } from './cryptogramConfig';
-import { decodeWith, frequencies, generateCryptogram, lettersIn, plainFrequencies } from './cryptogram';
+import { candidateWords, decodeWith, frequencies, generateCryptogram, lettersIn, plainFrequencies } from './cryptogram';
+import { COMMON_WORDS } from './cryptogramWords';
 
 type HintRef = { current: ((tier: 1 | 2 | 3) => string) | null };
 
@@ -10,6 +11,7 @@ export function CryptogramGame({ seed, onWin, onLose, hintRef }: { seed: number;
   const freq = useMemo(() => frequencies(puzzle.cipher), [puzzle]);
   const [guess, setGuess] = useState<Record<string, string>>(() => ({ ...puzzle.given }));
   const [showTips, setShowTips] = useState(false);
+  const [helperWord, setHelperWord] = useState<number | null>(null);
   const [selected, setSelected] = useState<string | null>(freq.find(f => !puzzle.given[f[0]])?.[0] ?? null);
   const [tries, setTries] = useState(0);
   const [done, setDone] = useState(false);
@@ -49,6 +51,19 @@ export function CryptogramGame({ seed, onWin, onLose, hintRef }: { seed: number;
     setSelected(after);
     setMessage('');
   }
+  function applyWord(cipherWord: string, plainWord: string) {
+    if (done || lost) return;
+    setGuess(cur => {
+      const next: Record<string, string> = { ...cur };
+      cipherWord.split('').forEach((c, i) => {
+        if (puzzle.given[c]) return;
+        for (const k of Object.keys(next)) if (next[k] === plainWord[i] && k !== c) delete next[k];
+        next[c] = plainWord[i];
+      });
+      return next;
+    });
+    setMessage(`Tried ${plainWord}. If other words now look wrong, that guess was probably not right — clear a letter and try another.`);
+  }
   function clearSelected() {
     if (done || lost || !selected || puzzle.given[selected]) return;
     setGuess(cur => { const next = { ...cur }; delete next[selected]; return next; });
@@ -85,13 +100,32 @@ export function CryptogramGame({ seed, onWin, onLose, hintRef }: { seed: number;
         })}
       </div>)}
     </div>
+    <div style={{ border: '1px solid #4a4040', borderRadius: 5, padding: 10, margin: '6px 0 10px' }}>
+      <div style={{ font: "10px 'DM Mono',monospace", letterSpacing: 1.5, color: 'var(--gold)', marginBottom: 8 }}>WORD HELPER · TAP A CODED WORD TO SEE WORDS THAT COULD FIT IT</div>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+        {words.map((w, wi) => <button key={wi} onClick={() => setHelperWord(helperWord === wi ? null : wi)} disabled={done || lost}
+          style={{ padding: '5px 8px', border: '1px solid ' + (helperWord === wi ? '#e0b84a' : '#5a5050'), background: helperWord === wi ? '#3a3220' : '#1b1717', borderRadius: 3, color: '#eee5d7', font: "12px 'DM Mono',monospace", letterSpacing: 1 }}>
+          {w.split('').map(c => guess[c] ?? '·').join('')}<span style={{ color: '#8a8279', marginLeft: 6 }}>{w}</span></button>)}
+      </div>
+      {helperWord !== null && words[helperWord] && (() => {
+        const w = words[helperWord];
+        const options = candidateWords(w, guess, COMMON_WORDS);
+        return <div style={{ marginTop: 10 }}>
+          <div style={{ fontSize: 11, color: '#a09890', marginBottom: 6 }}>{w.length}-letter word{w.length === 1 ? '' : ' (same letter pattern and consistent with your guesses)'}:</div>
+          {options.length === 0
+            ? <div style={{ fontSize: 12, color: '#c9c1b6' }}>No common word fits. One of your earlier guesses may be wrong — try clearing a letter.</div>
+            : <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>{options.map(o => <button key={o} className="secondary-button" style={{ padding: '7px 10px' }} onClick={() => applyWord(w, o)}>{o}</button>)}</div>}
+        </div>;
+      })()}
+    </div>
     <button className="subtle-button" onClick={() => setShowTips(v => !v)} aria-expanded={showTips}>{showTips ? 'HIDE' : 'SHOW'} TIPS: WHERE TO START</button>
     {showTips && <div style={{ border: '1px solid #4a4040', borderRadius: 5, padding: 12, margin: '6px 0 12px', fontSize: 12, lineHeight: 1.7, color: '#c9c1b6', textAlign: 'left' }}>
       <strong>1 · Use the three green letters.</strong> They are decoded for you everywhere in the message. Look at the words they sit in.<br />
       <strong>2 · Find the busiest coded letter.</strong> It is listed under the keypad, and is probably E, T, A or O.<br />
       <strong>3 · Study short words.</strong> A one-letter word is A or I. Common two-letter words: OF, TO, IN, IS, IT, BE, AS, AT, NO, ON, OR. Common three-letter words: THE, AND, BUT, ONE, NOT, YOU, ARE.<br />
       <strong>4 · Use the pattern.</strong> THE is three different letters where the middle one is probably H; a word like ALL or SEE has a repeated letter. No letter ever stands for itself.<br />
-      <strong>5 · Guess, then look.</strong> A good guess makes other words readable. If a word turns into nonsense, clear the letter and try another.
+      <strong>5 · Use the WORD HELPER.</strong> Tap any coded word and it lists real words that fit its pattern and your guesses so far. Tap one to try it.<br />
+      <strong>6 · Guess, then look.</strong> A good guess makes other words readable. If a word turns into nonsense, clear the letter and try another.
     </div>}
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(9,1fr)', gap: 5, margin: '8px 0' }}>
       {'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(l => <button key={l} onClick={() => assign(l)} disabled={done || lost || !selected}

@@ -65,3 +65,35 @@ export function frequencies(cipher: string): [string, number][] {
   for (const ch of cipher) if (ch !== ' ') counts[ch] = (counts[ch] ?? 0) + 1;
   return Object.entries(counts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 }
+
+/** Words that have the same repeat pattern as `word` (e.g. LETTER -> ABCCBD). */
+export function patternOf(word: string): string {
+  const seen: Record<string, string> = {};
+  let next = 0;
+  return word.split('').map(ch => (seen[ch] ??= String.fromCharCode(65 + next++))).join('');
+}
+
+/**
+ * Common words that could be the plain text of one coded word, given the guesses so far.
+ * A word fits if it has the same repeat pattern, matches letters already guessed, never uses a letter
+ * that is already assigned to a different coded letter, and never leaves a letter as itself.
+ */
+export function candidateWords(cipherWord: string, guess: Record<string, string>, words: string[], limit = 12): string[] {
+  const pattern = patternOf(cipherWord);
+  const taken = new Map<string, string>(); // plain letter -> coded letter that owns it
+  for (const [c, p] of Object.entries(guess)) taken.set(p, c);
+  const out: string[] = [];
+  for (const w of words) {
+    if (w.length !== cipherWord.length || patternOf(w) !== pattern) continue;
+    let ok = true;
+    for (let i = 0; i < w.length && ok; i++) {
+      const c = cipherWord[i], p = w[i];
+      if (c === p) ok = false;
+      else if (guess[c] !== undefined) ok = guess[c] === p;
+      else if (taken.has(p)) ok = false;
+    }
+    if (ok) out.push(w);
+    if (out.length >= limit) break;
+  }
+  return out;
+}
