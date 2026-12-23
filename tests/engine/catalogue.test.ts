@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { chapters, levels } from '../../src/data/levels';
 import { gameInstructions } from '../../src/data/instructions';
+import { NEW_CAMPAIGN_GAME_IDS, NEW_CAMPAIGN_GAME_LOSS_IDS, LEGACY_CAMPAIGN_GAME_IDS } from '../../src/engine/campaign-game-outcomes';
 
 describe('full campaign catalogue', () => {
   it('contains fifty sequential, playable levels across five ten-level chapters', () => {
@@ -10,6 +11,21 @@ describe('full campaign catalogue', () => {
     expect(chapters).toHaveLength(5);
     for (const chapter of chapters) {
       expect(levels.filter(level => level.chapter === chapter.id)).toHaveLength(10);
+    }
+  });
+
+  it('routes every campaign game through a declared renderer and result path', () => {
+    const newIds = new Set<string>(NEW_CAMPAIGN_GAME_IDS);
+    const legacyIds = new Set<string>(LEGACY_CAMPAIGN_GAME_IDS);
+    const lossIds = new Set<string>(NEW_CAMPAIGN_GAME_LOSS_IDS);
+    expect(newIds.size).toBe(NEW_CAMPAIGN_GAME_IDS.length);
+    expect(legacyIds.size).toBe(LEGACY_CAMPAIGN_GAME_IDS.length);
+    expect([...lossIds].every(id => newIds.has(id))).toBe(true);
+    for (const level of levels) {
+      expect(newIds.has(level.gameId) || legacyIds.has(level.gameId), `Unwired campaign game: ${level.gameId}`).toBe(true);
+    }
+    for (const id of ['the-heist', 'hexagon', 'blind-gomoku', 'montage']) {
+      expect(lossIds.has(id), `Missing loss callback registration: ${id}`).toBe(true);
     }
   });
 
