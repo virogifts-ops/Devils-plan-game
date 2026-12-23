@@ -388,14 +388,16 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     ],
     win: 'Submit the correct infected total for every round.'
   },
-  'lie-detector': {
-    objective: 'Identify the only person whose statement can be true while the other two statements are false.',
-    controls: 'Tap the person you believe is telling the truth, then press IDENTIFY THE LIAR.',
+  'cryptogram': {
+    objective: 'Decode a hidden saying that has been scrambled with a letter-swap code.',
+    controls: 'Tap a coded letter at the top, then tap the letter you think it stands for. Press CHECK THE CODE when every coded letter has a guess.',
     sections: [
-      { heading: '1 · ONE TRUE STATEMENT', steps: ['Exactly one of A, B and C is telling the truth.', 'A says B is lying. B says C is lying. C says A and B are both lying.'] },
-      { heading: '2 · TEST EACH POSSIBILITY', steps: ['Assume A is the only truth-teller and check whether B and C would then be false.', 'Repeat for B and C.', 'Keep the possibility that produces exactly one true statement.'] }
+      { heading: '1 · HOW THE CODE WORKS', steps: ['Every letter of the alphabet was replaced by a different letter, and the same swap is used everywhere. No letter stands for itself.', 'Tapping a coded letter highlights every copy of it in the message.'] },
+      { heading: '2 · FIND THE PATTERN', steps: ['Look for the coded letter that appears most often — it is probably E, T, A or O.', 'Short words such as A, I, THE, AND and TO are good first guesses, and double letters are often LL, SS, EE or OO.', 'Each letter of the alphabet can be used for only one coded letter, so choosing it again moves it.'] },
+      { heading: '3 · CHECK YOUR ANSWER', steps: ['When every coded letter has a guess, press CHECK THE CODE. You are told how many letters are right but not which ones.', 'You can make 3 wrong checks. The third one loses the trial.'] }
     ],
-    win: 'Select the only consistent truth-teller.'
+    win: 'Decode the whole saying correctly before the timer runs out and before you use all 3 checks.',
+    mistakes: 'A wrong check costs one of your 3 chances. Hints cost a life, so use your own deduction first.'
   },
   'time-attack-sudoku': {
     objective: 'Solve a fresh 6 × 6 Sudoku with very few clues before the timer runs out.',

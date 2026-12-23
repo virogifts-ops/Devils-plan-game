@@ -1,0 +1,93 @@
+import { useMemo, useState } from 'react';
+import { MAX_CRYPTOGRAM_TRIES } from './cryptogramConfig';
+import { decodeWith, frequencies, generateCryptogram, lettersIn } from './cryptogram';
+
+type HintRef = { current: ((tier: 1 | 2 | 3) => string) | null };
+
+export function CryptogramGame({ seed, onWin, onLose, hintRef }: { seed: number; onWin: () => void; onLose?: () => void; hintRef?: HintRef }) {
+  const puzzle = useMemo(() => generateCryptogram(seed), [seed]);
+  const cipherLetters = useMemo(() => lettersIn(puzzle.cipher), [puzzle]);
+  const freq = useMemo(() => frequencies(puzzle.cipher), [puzzle]);
+  const [guess, setGuess] = useState<Record<string, string>>({});
+  const [selected, setSelected] = useState<string | null>(freq[0]?.[0] ?? null);
+  const [tries, setTries] = useState(0);
+  const [done, setDone] = useState(false);
+  const [message, setMessage] = useState('Every letter has been swapped for a different one. Tap a letter in the code, then tap what you think it really is.');
+
+  if (hintRef) {
+    const firstWord = puzzle.plain.split(' ')[0];
+    hintRef.current = tier => tier === 1
+      ? `The saying is about ${puzzle.theme}. In English the most common letter is E, then T, A, O — compare that with the cipher letter that appears most often.`
+      : tier === 2
+        ? `The first word is “${firstWord}”. Use it to fix those letters everywhere they appear.`
+        : `The full saying is: ${puzzle.plain}.`;
+  }
+
+  const lost = tries >= MAX_CRYPTOGRAM_TRIES && !done;
+  const used = new Set(Object.values(guess));
+  const filled = cipherLetters.every(l => guess[l]);
+  const words = puzzle.cipher.split(' ');
+
+  function assign(plainLetter: string) {
+    if (done || lost || !selected) return;
+    setGuess(cur => {
+      const next: Record<string, string> = {};
+      for (const [c, p] of Object.entries(cur)) if (p !== plainLetter && c !== selected) next[c] = p; // one plain letter per cipher letter
+      next[selected] = plainLetter;
+      return next;
+    });
+    const order = freq.map(f => f[0]);
+    const after = order.slice(order.indexOf(selected) + 1).find(l => !guess[l] && l !== selected) ?? order.find(l => !guess[l] && l !== selected) ?? selected;
+    setSelected(after);
+    setMessage('');
+  }
+  function clearSelected() {
+    if (done || lost || !selected) return;
+    setGuess(cur => { const next = { ...cur }; delete next[selected]; return next; });
+  }
+  function check() {
+    if (!filled || done || lost) return;
+    const decoded = decodeWith(puzzle.cipher, guess);
+    if (decoded === puzzle.plain) {
+      setDone(true);
+      setMessage('Decoded. The message reads: ' + puzzle.plain + '.');
+      onWin();
+      return;
+    }
+    const right = cipherLetters.filter(l => guess[l] === Object.keys(puzzle.key).find(k => puzzle.key[k] === l)).length;
+    const n = tries + 1;
+    setTries(n);
+    setMessage(n >= MAX_CRYPTOGRAM_TRIES ? 'The code stays locked. Too many wrong answers.' : `Not yet — ${right} of ${cipherLetters.length} letters are correct. ${MAX_CRYPTOGRAM_TRIES - n} wrong check${MAX_CRYPTOGRAM_TRIES - n === 1 ? '' : 's'} left.`);
+    if (n >= MAX_CRYPTOGRAM_TRIES) onLose?.();
+  }
+
+  return <div style={{ maxWidth: 480, margin: '0 auto' }}>
+    <p className="instruction">Decode the hidden saying. Each letter of the alphabet was swapped for a different one — the same swap everywhere. Tap a coded letter (all copies light up), then tap the letter you think it is.</p>
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '14px 18px', justifyContent: 'center', margin: '16px 0' }} aria-label="Coded message">
+      {words.map((word, wi) => <div key={wi} style={{ display: 'flex', gap: 3 }}>
+        {word.split('').map((ch, ci) => {
+          const isSel = selected === ch;
+          const g = guess[ch];
+          return <button key={ci} onClick={() => !done && !lost && setSelected(ch)} aria-label={`Coded letter ${ch}${g ? `, guessed ${g}` : ''}`}
+            style={{ width: 24, padding: '3px 0', textAlign: 'center', border: '1px solid ' + (isSel ? '#e0b84a' : '#5a5050'), background: isSel ? '#3a3220' : '#1b1717', borderRadius: 3, color: '#eee5d7' }}>
+            <span style={{ display: 'block', font: "10px 'DM Mono',monospace", color: '#a09890' }}>{ch}</span>
+            <span style={{ display: 'block', font: "700 16px 'DM Mono',monospace", minHeight: 20, color: done ? '#7bd88f' : '#e0b84a' }}>{g ?? '·'}</span>
+          </button>;
+        })}
+      </div>)}
+    </div>
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(9,1fr)', gap: 5, margin: '8px 0' }}>
+      {'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(l => <button key={l} onClick={() => assign(l)} disabled={done || lost || !selected}
+        style={{ height: 40, border: '1px solid #534949', borderRadius: 3, background: used.has(l) ? '#262121' : '#342e2e', color: used.has(l) ? '#7f776f' : '#eee5d7', font: "16px 'DM Mono',monospace" }}>{l}</button>)}
+    </div>
+    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10, letterSpacing: 1, margin: '6px 0 12px', color: '#a09890', fontFamily: "'DM Mono',monospace" }}>
+      <span>MOST COMMON CODED LETTERS: {freq.slice(0, 5).map(([l, n]) => `${l}×${n}`).join('  ')}</span>
+    </div>
+    <div style={{ display: 'flex', gap: 8 }}>
+      <button className="secondary-button" style={{ flex: 1, padding: 12 }} onClick={clearSelected} disabled={done || lost}>CLEAR SELECTED</button>
+      <button className="primary-button" style={{ flex: 2 }} onClick={check} disabled={!filled || done || lost}>CHECK THE CODE</button>
+    </div>
+    <p className="instruction" aria-live="polite">{message}</p>
+    <div style={{ textAlign: 'center', fontSize: 10, letterSpacing: 1, color: '#a09890', fontFamily: "'DM Mono',monospace" }}>WRONG CHECKS: {tries} / {MAX_CRYPTOGRAM_TRIES}</div>
+  </div>;
+}

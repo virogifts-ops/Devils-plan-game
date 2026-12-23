@@ -3,6 +3,7 @@ import { generateCursedGrid, countConsistent, generateZombies, simulateZombies }
 import { generateTrafficLight, countSolutions as trafficSolutions } from '../../src/games/traffic-light';
 import { pentominoPuzzle, orientationCount, orientations, canPlace } from '../../src/games/pentomino';
 import {describe,expect,it} from 'vitest';
+import {generateCryptogram,decodeWith,lettersIn,PHRASES} from '../../src/games/cryptogram';
 import {fragmentsOfMemory} from '../../src/games/fragments-of-memory';
 import {secretCode} from '../../src/games/secret-code';
 import {blackBox,MAX_SHOTS} from '../../src/games/black-box';
@@ -92,6 +93,7 @@ describe('regression: gameplay bugs found in play-testing',()=>{
   s=fragmentsOfMemory.reduce(s,{type:'PLACE',cell:3,fragment:s.target[3]});expect(s.lastCheck?.wrong).toEqual([3]);
   s=fragmentsOfMemory.reduce(s,{type:'CHECK'});expect(fragmentsOfMemory.isWon(s)).toBe(true);
  });
+ it('cryptograms are seeded, never map a letter to itself, and decode with the true key',()=>{for(let seed=1;seed<=60;seed++){const p=generateCryptogram(seed*131);expect(generateCryptogram(seed*131)).toEqual(p);expect(p.plain.length).toBe(p.cipher.length);for(const [plain,cipher] of Object.entries(p.key))expect(plain).not.toBe(cipher);expect(new Set(Object.values(p.key)).size).toBe(26);const guess:Record<string,string>={};for(const [plain,cipher] of Object.entries(p.key))guess[cipher]=plain;expect(decodeWith(p.cipher,guess)).toBe(p.plain);expect(lettersIn(p.cipher).length).toBeGreaterThan(10);}expect(new Set(Array.from({length:60},(_,i)=>generateCryptogram(i*977+5).plain)).size).toBeGreaterThan(5);expect(PHRASES.every(x=>/^[A-Z ]+$/.test(x.text))).toBe(true);});
  it('Fragments of Memory is lost after three wrong complete boards',()=>{let s=fragmentsOfMemory.reduce(fragmentsOfMemory.generate(4101,{size:3,previewMs:5000}),{type:'START',now:0});s.target.forEach((t,i)=>{s=fragmentsOfMemory.reduce(s,{type:'PLACE',cell:i,fragment:i===0?(t+1)%6:t});});for(let n=1;n<=3;n++){expect(fragmentsOfMemory.isLost(s)).toBe(false);s=fragmentsOfMemory.reduce(s,{type:'CHECK'});expect(s.wrongChecks).toBe(n);}expect(fragmentsOfMemory.isLost(s)).toBe(true);expect(fragmentsOfMemory.reduce(s,{type:'CHECK'})).toBe(s);});
  it('Fragments of Memory does not count a check on an incomplete board as a strike',()=>{let s=fragmentsOfMemory.reduce(fragmentsOfMemory.generate(4101,{size:3,previewMs:5000}),{type:'START',now:0});s=fragmentsOfMemory.reduce(s,{type:'CHECK'});expect(s.wrongChecks).toBe(0);expect(fragmentsOfMemory.isLost(s)).toBe(false);});
  it('Fragments of Memory ignores a check before the memorise phase ends',()=>{const s=fragmentsOfMemory.generate(4101,{size:4,previewMs:8000});expect(fragmentsOfMemory.reduce(s,{type:'CHECK'})).toBe(s);});

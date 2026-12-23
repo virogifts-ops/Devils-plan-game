@@ -4,6 +4,7 @@ import { MorrisGame } from './MorrisGame';
 import { WallGoGame } from './WallGoGame';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { PentominoGame } from './pentomino/PentominoGame';
+import { CryptogramGame } from './Cryptogram';
 import { HalloweenGame } from './halloween/HalloweenGame';
 import { generateTrafficLight } from './traffic-light';
 import { generateCursedGrid, generateZombies } from './cursed-grid';
@@ -656,15 +657,6 @@ function PrisonBreakGame({seed=1,onWin,onLose,hintRef}:{seed?:number;onWin:()=>v
  function submit(){if(!/^\\d{4}$/.test(code)||new Set(code).size!==4||tries>=6){setMessage('Enter exactly four different digits.');return;}if(code===puzzle.secret){setMessage('The prison door unlocks. You found the only code consistent with all five tests.');onWin();return;}const n=tries+1;setTries(n);setCode('');setMessage(n>=6?'The lock remains sealed.':'Incorrect code. Recheck all five test results together.');if(n>=6)onLose?.();}
  return <><p className="instruction">Crack the four-digit exit code. Digits cannot repeat and the first digit cannot be zero. Each test gives the exact number of digits in the correct position and the exact number present in the wrong position.</p><div style={{display:'grid',gap:7,maxWidth:430,margin:'16px auto'}}>{puzzle.clues.map(({guess,feedback})=><div key={guess} style={{display:'grid',gridTemplateColumns:'90px 1fr',gap:10,alignItems:'center',padding:10,border:'1px solid #607267',borderRadius:7,background:'#24332b'}}><strong style={{fontSize:22,letterSpacing:5,textAlign:'center'}}>{guess}</strong><span className="instruction">{feedback[0]} correct and in the right place; {feedback[1]} correct but in the wrong place.</span></div>)}</div><div className="number-entry"><input type="text" inputMode="numeric" maxLength={4} value={code} onChange={e=>setCode(e.target.value.replace(/[^0-9]/g,'').slice(0,4))} placeholder="Four-digit code" aria-label="Four-digit prison code"/><button className="primary-button" disabled={code.length!==4||tries>=6} onClick={submit}>UNLOCK</button></div><p className="instruction" aria-live="polite">{message} · ATTEMPTS {tries}/6</p></>;
 }
-function LieDetectorGame({onWin,onLose,hintRef}:{onWin:()=>void;onLose?:()=>void;hintRef?:HintRef}) {
- const [choice,setChoice]=useState('');const [tries,setTries]=useState(0);const [message,setMessage]=useState('Exactly one person is telling the truth. Identify them.');
- if(hintRef)hintRef.current=tier=>tier===1?'Test A first: if A is truthful then B is lying, so B’s claim that C is lying is false, which makes C truthful. That is two truth-tellers, so A cannot be it.':tier===2?'Test C next: if C is truthful then A and B are both lying. But A says B is lying, and A is lying, so B is not lying. That contradicts C, so C cannot be it.':'The only person who can be telling the truth is B. Select B.';
- const statements=[['A','“B is lying.”'],['B','“C is lying.”'],['C','“A and B are both lying.”']];
- function submit(){if(!choice||tries>=3)return;if(choice==='B'){setMessage('Correct. B is the only consistent truth-teller.');onWin();return;}const n=tries+1;setTries(n);setChoice('');setMessage(n>=3?'The truth-teller escaped detection.':'Not consistent. Assume only that person is truthful and test the other two statements.');if(n>=3)onLose?.();}
- return <><p className="instruction">Exactly one statement is true and exactly two are false. Choose the only person whose statement can be true without contradiction.</p><div style={{display:'grid',gap:8,maxWidth:420,margin:'16px auto'}}>{statements.map(([person,claim])=><button key={person} className={choice===person?'primary-button':'secondary-button'} onClick={()=>setChoice(person)} aria-pressed={choice===person} style={{padding:14,textAlign:'left'}}><strong>{person}</strong> — {claim}</button>)}</div><button className="primary-button full" disabled={!choice||tries>=3} onClick={submit}>IDENTIFY THE LIAR</button><p className="instruction" aria-live="polite">{message} · CHECKS {tries}/3</p></>;
-}
-
-
 function ChapterThreeGame({gameId,seed,difficulty:_difficulty=7,onWin,onLose,hintRef}:{gameId:string;seed:number;difficulty?:number;onWin:()=>void;onLose?:()=>void;hintRef?:HintRef}) {
  const v=seed%7;
  const red=2+(v%4), amber=red+2, green=9-red;
@@ -798,7 +790,7 @@ export function NewCampaignGame({gameId,seed,difficulty=7,onWin,onLose,hintRef}:
  if(gameId==='montage')return <MontageGame seed={seed} onWin={onWin} onLose={onLose}/>;
  if(gameId==='prison-break')return <PrisonBreakGame seed={seed} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
  if(gameId==='cursed-grid')return <CursedGridGame seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
- if(gameId==='lie-detector')return <LieDetectorGame onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
+ if(gameId==='cryptogram')return <CryptogramGame seed={seed} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
  if(gameId==='zombie-virus')return <ZombieVirusGame seed={seed} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
  if(gameId==='colour-block-jam')return <ColourBlockJamGame seed={seed} onWin={onWin} onLose={onLose}/>;
  if(gameId==='sniper-holdem')return <SniperHoldem seed={seed} onWin={onWin} onLose={onLose}/>;
