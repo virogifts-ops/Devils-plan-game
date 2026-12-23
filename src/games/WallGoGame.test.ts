@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aiMove, area, choices, compareScores, compareTerritory, dest, edge, ended, groups, initial, moves, wall } from './WallGoGame';
+import { aiMove, area, choices, compareScores, compareTerritory, dest, edge, ended, groups, initial, isWallGoPlayerWinner, moves, wall } from './WallGoGame';
 
 const at=(r:number,c:number)=>r*7+c;
 const blank=()=>Array(49).fill(null) as ( 'p'|'a'|null )[];
@@ -66,6 +66,7 @@ describe('Wall Go rules',()=>{
   });
   it('breaks equal total territory by largest individual region',()=>{expect(compareScores(12,12,8,6)).toBe('p');expect(compareScores(12,12,6,8)).toBe('a');});
   it('draws only when total and largest-region scores both tie',()=>{expect(compareScores(12,12,6,6)).toBe('draw');});
+  it('does not treat a drawn match as a campaign victory',()=>{expect(isWallGoPlayerWinner('draw')).toBe(false);expect(isWallGoPlayerWinner('p')).toBe(true);});
   it('uses the territory count to decide before the largest-region tie-break',()=>{const b=blank();b[at(0,0)]='p';b[at(0,6)]='a';const w={h:[],v:Array.from({length:7},(_,r)=>`${r},2`)};expect(compareTerritory(b,w)).toBe('a');});
   it('returns a draw when both sides share the only region',()=>{const b=blank();b[at(0,0)]='p';b[at(0,6)]='a';expect(compareTerritory(b,{h:[],v:[]})).toBe('draw');});
   it('generates deterministic legal AI moves with a valid wall',()=>{
