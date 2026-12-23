@@ -921,3 +921,25 @@ html{touch-action:pan-x pan-y}
 @keyframes knight-piece-bob{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-4px) scale(1.05)}}
 @media(max-width:420px){.knight-tour-board,.knights-route-board{transform:rotateX(11deg)}.knight-tour-trail polyline{stroke-width:10}}
 @media(prefers-reduced-motion:reduce){.knight-tour-board,.knights-route-board,.knight-tour-trail polyline,.knight-tour-piece{animation:none!important;transition:none!important}}
+
+
+/* Cinematic trial completion, chapter briefings and cracking life icons. */
+.trial-cleared-overlay{perspective:1100px}
+.trial-cleared-popup{position:relative;overflow:hidden;transform-origin:50% 0;animation:cleared-card-slam .72s cubic-bezier(.16,1.25,.3,1) both}
+.cleared-stamp{position:absolute;z-index:5;top:39%;left:50%;padding:8px 16px;transform:translate(-50%,-50%) rotate(-12deg) scale(2.8);border:4px double #f5d68f;border-radius:5px;color:#f7dc9e;background:#7b2928e8;box-shadow:0 5px 18px #000b,inset 0 0 0 2px #f5d68f55;font:900 clamp(21px,6vw,30px) 'Cinzel',serif;letter-spacing:.13em;text-shadow:0 2px #341615;opacity:0;animation:cleared-stamp-slam .62s .18s cubic-bezier(.15,1.35,.25,1) forwards}
+.boss-cleared::before{content:"";position:absolute;left:50%;top:50%;width:min(88vw,520px);aspect-ratio:1;transform:translate(-50%,-50%);border:16px double #b9975e;border-radius:50%;background:repeating-conic-gradient(from 0deg,#8d7044 0 8deg,#252b2c 8deg 16deg);box-shadow:0 0 0 12px #1a2226,0 0 50px #d1a45b99;animation:boss-vault-open 1.5s cubic-bezier(.2,.8,.2,1) both}
+.boss-cleared .trial-cleared-popup{z-index:1}
+.boss-cleared .cleared-stamp{background:#243a37;border-color:#b8d6b5;color:#e0f4d7}
+.chapter-intro-card{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(145deg,#182b25,#101a18 60%,#282116)!important;border-color:#c6a568!important;box-shadow:0 22px 65px #000b,0 0 34px #c5a35a22}
+.chapter-intro-card::before{content:"";position:absolute;z-index:-1;inset:-40%;background:conic-gradient(from 20deg,transparent 0 35%,#d9bd7a12 42%,transparent 52% 100%);animation:chapter-light-sweep 5s ease-in-out infinite}
+.chapter-intro-card .briefing-emblem{animation:chapter-emblem-rise .8s cubic-bezier(.2,1.2,.3,1) both}
+.chapter-intro-card .briefing-eyebrow{color:#e7c77f;letter-spacing:.2em}
+.heart-shatter{position:relative;display:inline-block;color:#ff626b;text-shadow:0 0 9px #ff344b;transform-origin:50% 60%;animation:heart-shatter .72s cubic-bezier(.2,.7,.3,1) both}
+.heart-shatter::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 0 42%,#fff 44% 47%,transparent 49%);clip-path:polygon(44% 0,56% 0,48% 39%,65% 50%,43% 100%,47% 58%,32% 45%);opacity:.9}
+@keyframes cleared-card-slam{0%{opacity:0;transform:translateY(-34px) rotateX(24deg) scale(.92)}65%{opacity:1;transform:translateY(5px) rotateX(-3deg) scale(1.02)}100%{opacity:1;transform:translateY(0) rotateX(0) scale(1)}}
+@keyframes cleared-stamp-slam{0%{opacity:0;transform:translate(-50%,-50%) rotate(-12deg) scale(2.8)}65%{opacity:1;transform:translate(-50%,-50%) rotate(-12deg) scale(.86)}82%{transform:translate(-50%,-50%) rotate(-12deg) scale(1.08)}100%{opacity:1;transform:translate(-50%,-50%) rotate(-12deg) scale(1)}}
+@keyframes boss-vault-open{0%{opacity:0;transform:translate(-50%,-50%) rotate(-50deg) scale(.2);filter:brightness(2)}45%{opacity:1;transform:translate(-50%,-50%) rotate(8deg) scale(1.08)}100%{opacity:.5;transform:translate(-50%,-50%) rotate(0) scale(1.25);filter:brightness(1)}}
+@keyframes chapter-light-sweep{0%,100%{transform:translateX(-10%) rotate(0)}50%{transform:translateX(10%) rotate(30deg)}}
+@keyframes chapter-emblem-rise{0%{opacity:0;transform:translateY(18px) scale(.7)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes heart-shatter{0%{opacity:1;transform:scale(1)}28%{opacity:1;transform:scale(1.25) rotate(-9deg)}55%{opacity:.8;transform:translate(-3px,3px) rotate(10deg) scale(.9)}100%{opacity:0;transform:translate(5px,17px) rotate(28deg) scale(.12)}}
+@media(prefers-reduced-motion:reduce){.trial-cleared-popup,.cleared-stamp,.boss-cleared::before,.chapter-intro-card::before,.chapter-intro-card .briefing-emblem,.heart-shatter{animation:none!important;transition:none!important;opacity:1;transform:none}}
