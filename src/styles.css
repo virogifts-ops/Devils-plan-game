@@ -876,3 +876,13 @@ html{touch-action:pan-x pan-y}
 @keyframes heist-caught-flash{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
 @media(max-width:420px){.heist-cinematic .heist-board{transform:rotateX(17deg) scale(.98)}.heist-cinematic .heist-guard-cell::after{width:220%;height:220%}}
 @media(prefers-reduced-motion:reduce){.heist-cinematic .heist-board,.heist-cinematic .heist-guard-cell::after,.heist-cinematic .heist-thief-cell,.heist-scene.caught::after{animation:none!important;transition:none!important}}
+
+
+/* Lights Out: glowing bulb tiles with a touch-origin ripple. */
+.light-cell{position:relative;isolation:isolate;overflow:visible;border-radius:50%;border:1px solid #46525b;background:radial-gradient(circle at 50% 42%,#34404a 0 24%,#1b242b 48%,#0c1116 75%);box-shadow:inset 0 0 12px #000b,0 3px 7px #0008;transition:filter .18s,transform .18s}
+.light-cell::before{content:"";position:absolute;left:50%;top:50%;width:38%;height:38%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 35% 30%,#82929a,#35434d 72%);box-shadow:0 0 7px #78909c44}
+.light-cell.light-on{border-color:#ffe09b;background:radial-gradient(circle at 50% 40%,#fff8d8 0 15%,#ffda7d 27%,#d18b3c 55%,#57391d 100%);box-shadow:0 0 10px #ffca6b99,0 0 24px #ffb34766,inset 0 0 0 3px #fff2,inset 0 -8px 12px #633d1a}
+.light-cell.light-on::before{background:radial-gradient(circle at 35% 30%,#fff,#fff0a5 48%,#ffbd55 100%);box-shadow:0 0 15px #ffe29a,0 0 26px #ffc15c}
+.light-cell.ripple-source::after{content:"";position:absolute;inset:-5px;border:2px solid #ffe2a1;border-radius:50%;pointer-events:none;animation:lights-ripple .58s ease-out both}
+@keyframes lights-ripple{0%{opacity:.95;transform:scale(.55)}100%{opacity:0;transform:scale(1.65)}}
+@media(prefers-reduced-motion:reduce){.light-cell,.light-cell.ripple-source::after{animation:none!important;transition:none!important}}
