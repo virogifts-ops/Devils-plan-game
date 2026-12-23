@@ -61,7 +61,7 @@ export function PentominoGame({seed,difficulty=9,onWin,hintRef}:{seed:number;dif
   if(placed){const candidate={...placed,orientation:next};if(canPlace(state,candidate)){dispatch({type:'PLACE',...candidate});setOrient(v=>({...v,[selected]:next}));setMessage('Piece rotated in place.');return;}dispatch({type:'REMOVE',piece:selected});setMessage('Piece picked up. Drop it into a new position after rotating.');}
   setOrient(v=>({...v,[selected]:next}));
  }
- function flip(){if(!selected)return;const count=orientationCount(selected);rotate(1);setMessage('Turn through the available orientations to find the reflected shape.');}
+ function flip(){if(!selected)return;const count=orientationCount(selected),current=orient[selected]??0,target=(current+Math.max(1,Math.floor(count/2)))%count,placed=state.placements[selected];if(placed){const candidate={...placed,orientation:target};if(canPlace(state,candidate)){dispatch({type:'PLACE',...candidate});setOrient(v=>({...v,[selected]:target}));setMessage('Piece flipped in place.');return;}dispatch({type:'REMOVE',piece:selected});setMessage('Piece picked up. Drop it into a new position after flipping.');}setOrient(v=>({...v,[selected]:target}));}
  const ghost=drag?shape(drag.piece):null,candidate=drag?previewCells(drag.anchor,drag.piece):[],legal=!!drag&&drag.anchor!==null&&canPlace(state,{piece:drag.piece,orientation:orient[drag.piece]??0,row:Math.floor(drag.anchor/state.cols),col:drag.anchor%state.cols});
  return <div ref={rootRef} tabIndex={0} onPointerMove={moveDrag} onPointerUp={finishDrag} onPointerCancel={()=>setDrag(null)} style={{position:'relative',outline:'none',userSelect:'none',touchAction:'pan-y'}}>
  <style>{`
