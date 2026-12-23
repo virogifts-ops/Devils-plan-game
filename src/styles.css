@@ -970,3 +970,6 @@ html{touch-action:pan-x pan-y}
 .bonus-life-reward .escape-heart-cloud span:nth-child(2){margin-left:0;top:52%}
 .bonus-life-reward .escape-heart-cloud span:nth-child(3){margin-left:68px;top:57%}
 .bonus-life-reward .escape-victory-copy{margin-top:clamp(130px,28vh,220px)}
+
+/* Keep the bonus puzzle clear of the fixed top banner, including short landscape screens. */
+.bonus-screen{padding-top:calc(100px + env(safe-area-inset-top,0px))!important}
