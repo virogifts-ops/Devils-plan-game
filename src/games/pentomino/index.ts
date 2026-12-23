@@ -76,7 +76,7 @@ export const orientationCells = (id: string, orientation: number): Cell[] => ORI
 
 export const pentominoPuzzle: GameModule<PentominoState, PentominoConfig, PentominoAction> = {
   id: 'cooperative-puzzle',
-  meta: { name: 'Cooperative Puzzle', chapter: 4, difficulty: 9, skills: ['planning', 'logic'], origin: 'S1' },
+  meta: { name: 'Puzzle Board', chapter: 4, difficulty: 9, skills: ['planning', 'logic'], origin: 'S1' },
   generate(seed, cfg) {
     const rng = mulberry32(seed);
     const ids = Object.keys(PENTOMINOES);
