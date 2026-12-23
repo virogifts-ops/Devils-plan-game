@@ -13,7 +13,8 @@ import { COLOUR_BLOCK_INITIAL_PIECES, slideColourBlockPiece, type ColourBlockPie
 import { playSound } from '../audio';
 import { COUNT_CUBES_RULES, generateCountCubeHeights } from './count-cubes';
 import { heistFailureReason } from './heist-rules';
-import { PerfectSequence, Impostor, SigilSequence, MemoryDealer, DominoCode, DealersGrid, Entanglement } from './SelectedPuzzleGames';
+import { PerfectSequence, Impostor, SigilSequence, MemoryDealer, DominoCode, DealersGrid } from './SelectedPuzzleGames';
+import { Entanglement } from './Entanglement3D';
 import { magicSquareGrid, magicSquareHiddenCells } from './magic-square';
 
 /** A game registers one of these so the hint button can describe the puzzle the player is actually looking at. */

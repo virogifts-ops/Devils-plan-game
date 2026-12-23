@@ -38,10 +38,14 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     win: 'Complete the grid so every row and column has the correct total.'
   },
   'entanglement': {
-    objective: 'Untangle the six linked pieces by putting them back in their correct order.',
-    controls: 'Tap one lettered link, then tap another slot to swap their positions. You have eighteen swaps.',
-    sections: [{ heading: 'UNRAVEL THE LINKS', steps: ['The six links have become mixed up.', 'Select one link, then select the position you want to swap it with.', 'The correct order runs from A to F. Plan your swaps carefully.'] }],
-    win: 'Arrange all six links in A–F order within eighteen swaps.'
+    objective: 'Bring twelve entangled orbs home on a turning 3D shape.',
+    controls: 'Drag to turn the shape. Tap an orb, then an orb linked to it, to swap them.',
+    sections: [
+      { heading: '1 · ENTANGLED TWINS', steps: ['Each colour has two orbs, marked + and −, sitting on opposite sides of the shape.', 'Whenever you swap two orbs, the two orbs directly opposite swap as well.'] },
+      { heading: '2 · HOME POSITIONS', steps: ['The ring around each corner shows the colour that belongs there, and its small badge shows + or −.', 'The ring turns solid when the right orb is home.'] }
+    ],
+    win: 'Get all twelve orbs home within 24 moves and before the timer ends.',
+    mistakes: 'Using all 24 moves loses the trial. Reset restores the orbs but does not give moves back.'
   },
 
   'memory-poker': {
