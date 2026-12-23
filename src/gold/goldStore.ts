@@ -64,7 +64,8 @@ export function makeTapPatterns(excluded: string[] = []): Record<string, string[
   const previous = new Set(excluded);
   const current: string[][] = [];
   const create = () => {
-    const length = 2 + Math.floor(Math.random() * 4); // 2–5 taps
+    const lengthRoll = Math.random();
+    const length = lengthRoll < 0.62 ? 2 : lengthRoll < 0.84 ? 3 : lengthRoll < 0.95 ? 4 : 5; // Usually 2; occasional 3–5 tap recipes.
     const sequence: string[] = [];
     if (Math.random() >= 0.58) {
       const spot = TAP_SPOTS[Math.floor(Math.random() * TAP_SPOTS.length)];
