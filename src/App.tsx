@@ -26,7 +26,7 @@ import { divineTest } from './games/divine-test';
 import { JailSlam } from './JailSlam';
 import { GoldPanel } from './gold/GoldPanel';
 import { GoldLayer } from './gold/GoldLayer';
-import { goldOnBonusWin, goldOnLevelClear, goldOnPrisonEscape, goldTrialActive, hasGoldKey, subscribeGold } from './gold/goldStore';
+import { beginGoldCampaign, goldOnBonusWin, goldOnLevelClear, goldOnPrisonEscape, goldTrialActive, hasGoldKey, subscribeGold } from './gold/goldStore';
 import { OpeningSequence } from './OpeningSequence';
 import { NewCampaignGame, type HintProvider } from './games/NewCampaignGames';
 import { gameInstructions } from './data/instructions';
@@ -224,6 +224,7 @@ export default function App() {
 
   useEffect(()=>{const deadline=progress.campaignDeadline;if(!deadline){setCampaignSecondsLeft(CAMPAIGN_TIME_SEC);campaignExpired.current=false;return;}if(campaignComplete)return;if(progress.campaignPausedAt||document.visibilityState==='hidden'){const pausedAt=progress.campaignPausedAt||Date.now();setCampaignSecondsLeft(Math.max(0,Math.ceil((deadline-pausedAt)/1000)));return;}const tick=()=>{if(document.visibilityState==='hidden')return;const remaining=Math.max(0,Math.ceil((deadline-Date.now())/1000));setCampaignSecondsLeft(remaining);if(remaining===0&&!campaignExpired.current){campaignExpired.current=true;rotatePrisonPuzzleHistory();const reset:SavedProgress={completed:[],stars:{},bestTimes:{},failedAttempts:{},campaignDeadline:null,campaignPausedAt:null,campaignWarnings:[],lives:12,chaptersRewarded:[],inPrison:false,prisonAttempted:false};progressRef.current=reset;safeSet('devils-plan-progress',JSON.stringify(reset));void writeCampaign(reset);setProgress(reset);setActiveLevel(null);setGameOverReason('clock');setShowGameOver(true);return;}const latest=progressRef.current;const threshold=remaining<=300?300:remaining<=900?900:null;if(threshold&&!((latest.campaignWarnings||[]).includes(threshold))){const warnings=[...(latest.campaignWarnings||[]),threshold];const next={...latest,campaignWarnings:warnings};progressRef.current=next;setProgress(next);safeSet('devils-plan-progress',JSON.stringify(next));void writeCampaign(next);setCampaignWarning(threshold);}};tick();const timer=window.setInterval(tick,1000);return()=>window.clearInterval(timer);},[progress.campaignDeadline,progress.campaignPausedAt,campaignComplete]);
   function startNewCampaign(){
+    beginGoldCampaign(crypto.randomUUID());
      setShowCampaignBoard(false);
     rotatePrisonPuzzleHistory();
     setCampaignWarning(null);
