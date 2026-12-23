@@ -945,3 +945,16 @@ html{touch-action:pan-x pan-y}
 .scale-pan strong{font-size:10px;letter-spacing:.8px;color:#fff4d5;text-shadow:0 1px 2px #160d05,0 0 5px #000; font-weight:800}
 .scale-disc{color:#160e06;font-size:11px;font-weight:900;text-shadow:0 1px 0 #fff9,0 0 1px #fff; border-color:#fff0bd; box-shadow:inset 0 1px 3px #fff,inset 0 -3px 4px #4b2d0b,0 2px 4px #000b}
 @media(max-width:420px){.scale-pan strong{font-size:9px}.scale-disc{font-size:10px}}
+
+
+/* Knight's Tour board presentation; kept separate from the restored Knights Route board. */
+.knight-tour-board{perspective:950px;transform:rotateX(15deg);transform-style:preserve-3d;box-shadow:0 20px 22px #0009,inset 0 0 0 4px #252c2d;transition:transform .3s ease}
+.knight-tour-square{box-shadow:inset 0 1px 0 #ffffff35,0 2px 2px #0005}
+.knight-tour-square.visited{box-shadow:inset 0 0 15px #aaffc955,0 0 10px #46e58b77}
+.knight-tour-trail{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;overflow:visible}
+.knight-tour-trail polyline{fill:none;stroke:#7effb0;stroke-width:13;stroke-linecap:round;stroke-linejoin:round;opacity:.65;filter:drop-shadow(0 0 7px #38ff9a);stroke-dasharray:900;stroke-dashoffset:0;animation:knight-trail-glow 2s ease-in-out infinite}
+.knight-tour-piece{position:absolute;z-index:4;display:grid;place-items:center;pointer-events:none;transition:left 300ms cubic-bezier(.2,1.25,.35,1),top 300ms cubic-bezier(.2,1.25,.35,1);filter:drop-shadow(0 0 7px #ffd36a) drop-shadow(0 3px 3px #000);font-size:clamp(30px,9vw,52px);color:#f6c84b;text-shadow:0 1px 3px #111;animation:knight-piece-bob 1.8s ease-in-out infinite}
+@keyframes knight-trail-glow{0%,100%{opacity:.42}50%{opacity:.9}}
+@keyframes knight-piece-bob{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-4px) scale(1.05)}}
+@media(max-width:420px){.knight-tour-board{transform:rotateX(11deg)}.knight-tour-trail polyline{stroke-width:10}}
+@media(prefers-reduced-motion:reduce){.knight-tour-board,.knight-tour-trail polyline,.knight-tour-piece{animation:none!important;transition:none!important}}
