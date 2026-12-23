@@ -36,12 +36,33 @@ export function ColourConspiracy({seed,onWin,onLose}:Props){
 
 export function MemoryDealer({seed,onWin,onLose}:Props){
  const suits=['♠','♥','♦','♣'];
- const cards=useMemo(()=>{const r=rng(seed),targetRank=12;const deck=Array.from({length:12},(_,i)=>({id:i,rank:i<4?targetRank:2+Math.floor(r()*10),suit:suits[i%4]}));return shuffle(deck,r);},[seed]);
- const [revealed,setRevealed]=useState(true),[selected,setSelected]=useState<number[]>([]),[seconds,setSeconds]=useState(8),[message,setMessage]=useState('Memorise the four Queens. Every card is a real playing-card face.');
- useEffect(()=>{if(!revealed)return;const t=window.setInterval(()=>setSeconds(s=>{if(s<=1){window.clearInterval(t);setRevealed(false);setMessage('The cards are face down. Find all four Queens.');return 0;}return s-1;}),1000);return()=>window.clearInterval(t);},[revealed]);
- const tap=(i:number)=>{if(revealed||selected.includes(i)||selected.length===4)return;const next=[...selected,i];setSelected(next);if(next.length===4){const correct=next.every(n=>cards[n].rank===12);if(correct){setMessage('All four Queens found.');onWin();}else{setMessage('That hand is incorrect.');onLose?.();}}};
+ const rankLabel=(rank:number)=>rank===14?'Ace':rank===13?'King':rank===12?'Queen':rank===11?'Jack':String(rank);
+ const cards=useMemo(()=>{const r=rng(seed);const deck=shuffle(suits.flatMap(suit=>Array.from({length:13},(_,i)=>({id:i+'-'+suit,rank:i+2,suit}))),r);return deck.slice(0,12);},[seed]);
+ const challenge=useMemo(()=>{
+  const options:{label:string;pairs:number[][]}[]=[];
+  for(const rank of Array.from(new Set(cards.map(c=>c.rank)))){
+   const matches=cards.map((c,i)=>c.rank===rank?i:-1).filter(i=>i>=0);
+   if(matches.length>=2)options.push({label:`FIND TWO ${rankLabel(rank).toUpperCase()}S`,pairs:matches.flatMap((a,i)=>matches.slice(i+1).map(b=>[a,b]))});
+  }
+  for(const suit of suits){
+   const matches=cards.map((c,i)=>c.suit===suit?i:-1).filter(i=>i>=0);
+   if(matches.length>=2)options.push({label:`FIND TWO ${suit} CARDS`,pairs:matches.flatMap((a,i)=>matches.slice(i+1).map(b=>[a,b]))});
+  }
+  for(const rank of Array.from(new Set(cards.map(c=>c.rank)))){
+   for(const suit of suits){
+    const rankCards=cards.map((c,i)=>c.rank===rank?i:-1).filter(i=>i>=0);
+    const suitCards=cards.map((c,i)=>c.suit===suit?i:-1).filter(i=>i>=0);
+    const pairs=rankCards.flatMap(a=>suitCards.filter(b=>a!==b).map(b=>[a,b]));
+    if(pairs.length)options.push({label:`FIND ONE ${rankLabel(rank).toUpperCase()} AND ONE ${suit}`,pairs});
+   }
+  }
+  return options[Math.floor(rng(seed+7919)()*options.length)];
+ },[cards,seed]);
+ const [revealed,setRevealed]=useState(true),[selected,setSelected]=useState<number[]>([]),[seconds,setSeconds]=useState(8),[message,setMessage]=useState('Memorise the cards.');
+ useEffect(()=>{if(!revealed)return;const t=window.setInterval(()=>setSeconds(s=>{if(s<=1){window.clearInterval(t);setRevealed(false);setMessage(challenge.label+'.');return 0;}return s-1;}),1000);return()=>window.clearInterval(t);},[revealed,challenge.label]);
+ const tap=(i:number)=>{if(revealed||selected.includes(i)||selected.length===2)return;const next=[...selected,i];setSelected(next);if(next.length===2){const key=[...next].sort((a,b)=>a-b).join(',');const correct=challenge.pairs.some(pair=>[...pair].sort((a,b)=>a-b).join(',')===key);if(correct){setMessage('Correct. You found the requested cards.');onWin();}else{setMessage('That selection is incorrect.');onLose?.();}}};
  const red=(s:string)=>s==='♥'||s==='♦';
- return <div style={shell}><div style={{textAlign:'center',color:'#f3d88b',fontWeight:900}}>{revealed?'MEMORISE THE QUEENS · '+seconds+'s':'FIND THE FOUR QUEENS'}</div><div style={{...grid,gridTemplateColumns:'repeat(4,minmax(0,1fr))'}}>{cards.map((c,i)=><button key={c.id} disabled={revealed||selected.includes(i)} onClick={()=>tap(i)} style={{...tile,minHeight:92,borderRadius:9,background:revealed?'linear-gradient(145deg,#fffdf5,#e5dfce)':selected.includes(i)?'#285b3b':'linear-gradient(145deg,#183d31,#0c1b16)',color:revealed?(red(c.suit)?'#b52b35':'#17231e'):'#f5e8bd',border:'2px solid #c8ad70',position:'relative',fontFamily:'Georgia,serif',fontSize:22}}>{revealed?<><span style={{position:'absolute',top:4,left:7,fontSize:14,lineHeight:1}}>{c.rank===12?'Q':c.rank===11?'J':c.rank===10?'10':c.rank}</span><span style={{fontSize:31}}>{c.suit}</span><span style={{position:'absolute',bottom:3,right:7,fontSize:14,transform:'rotate(180deg)'}}>{c.rank===12?'Q':c.rank===11?'J':c.rank===10?'10':c.rank}</span></>:selected.includes(i)?'✓':'🂠'}</button>)}</div><Status>{message} · {selected.length}/4 selected</Status></div>;
+ return <div style={shell}><div style={{textAlign:'center',color:'#f3d88b',fontWeight:900}}>{revealed?'MEMORISE THE CARDS · '+seconds+'s':challenge.label}</div><div style={{...grid,gridTemplateColumns:'repeat(4,minmax(0,1fr))'}}>{cards.map((c,i)=><button key={c.id} disabled={revealed||selected.length===2||selected.includes(i)} onClick={()=>tap(i)} style={{...tile,minHeight:92,borderRadius:9,background:revealed?'linear-gradient(145deg,#fffdf5,#e5dfce)':selected.includes(i)?'#285b3b':'linear-gradient(145deg,#183d31,#0c1b16)',color:revealed?(red(c.suit)?'#b52b35':'#17231e'):'#f5e8bd',border:'2px solid #c8ad70',position:'relative',fontFamily:'Georgia,serif',fontSize:22}}>{revealed?<><span style={{position:'absolute',top:4,left:7,fontSize:14,lineHeight:1}}>{c.rank===14?'A':c.rank===13?'K':c.rank===12?'Q':c.rank===11?'J':c.rank}</span><span style={{fontSize:31}}>{c.suit}</span><span style={{position:'absolute',bottom:3,right:7,fontSize:14,transform:'rotate(180deg)'}}>{c.rank===14?'A':c.rank===13?'K':c.rank===12?'Q':c.rank===11?'J':c.rank}</span></>:selected.includes(i)?'✓':'🂠'}</button>)}</div><Status>{message} · {selected.length}/2 selected</Status></div>;
 }
 export function DominoCode({seed,onWin,onLose}:Props){
  const puzzle=useMemo(()=>{const r=rng(seed);const route=[1+Math.floor(r()*6)];while(route.length<10){let n=1+Math.floor(r()*6);while(n===route[route.length-1])n=1+Math.floor(r()*6);route.push(n);}const tiles=route.slice(0,9).map((a,i)=>({id:i,a,b:route[i+1],start:i===0}));return shuffle(tiles.map(t=>t.start?t:(r()<0.5?{...t,a:t.b,b:t.a}:t)),r);},[seed]);
