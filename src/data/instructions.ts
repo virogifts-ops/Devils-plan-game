@@ -14,10 +14,10 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     win: 'Identify the single card with the different symbol.'
   },
   'colour-conspiracy': {
-    objective: 'Memorise and repeat a five-sigil sequence in the correct order.',
-    controls: 'Press SHOW FIVE SIGILS and watch the five positions light up. When they stop, tap those same positions in the same order.',
-    sections: [{ heading: 'THE SIGIL SEQUENCE', steps: ['The game tells you only to watch and memorise. Five sigils will light up one after another.', 'When the sequence ends, all sigils look the same again.', 'Tap the five positions in the exact order you saw them. One incorrect choice ends the attempt.'] }],
-    win: 'Repeat all five sigils in the correct order.'
+    objective: 'Memorise five differently coloured sigil flashes, then repeat their positions in reverse order.',
+    controls: 'Press SHOW FIVE SIGILS and watch each sigil light up in its own distinct colour. When they stop, tap the positions in reverse order.',
+    sections: [{ heading: 'THE SIGIL SEQUENCE', steps: ['The game tells you only to watch and memorise. Five sigils will light up one after another, each in a different colour.', 'When the sequence ends, all sigils look the same again.', 'Tap the five positions in the exact opposite order to the one shown. One incorrect choice ends the attempt.'] }],
+    win: 'Repeat all five sigils in reverse order.'
   },
   'memory-dealer': {
     objective: 'Memorise a twelve-card hand, then find two cards that match a surprise instruction.',
