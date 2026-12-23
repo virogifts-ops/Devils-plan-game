@@ -904,3 +904,20 @@ html{touch-action:pan-x pan-y}
 .magic-square-blank:focus{outline:2px solid #f0d18a;outline-offset:1px}
 @keyframes magic-stone-set{0%{opacity:0;transform:translateY(-10px) rotateX(20deg)}75%{opacity:1;transform:translateY(2px) rotateX(-3deg)}100%{opacity:1;transform:translateY(0) rotateX(0)}}
 @media(prefers-reduced-motion:reduce){.magic-square-stone,.magic-square-blank{animation:none!important}}
+
+
+/* Knight boards: raised chessboard, animated piece and luminous visited trail. */
+.knight-tour-board,.knights-route-board{perspective:950px;transform:rotateX(15deg);transform-style:preserve-3d;box-shadow:0 20px 22px #0009,inset 0 0 0 4px #252c2d;transition:transform .3s ease}
+.knight-tour-square{box-shadow:inset 0 1px 0 #ffffff35,0 2px 2px #0005}
+.knight-tour-square.visited{box-shadow:inset 0 0 15px #aaffc955,0 0 10px #46e58b77}
+.knight-tour-trail{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;overflow:visible}
+.knight-tour-trail polyline{fill:none;stroke:#7effb0;stroke-width:13;stroke-linecap:round;stroke-linejoin:round;opacity:.65;filter:drop-shadow(0 0 7px #38ff9a);stroke-dasharray:900;stroke-dashoffset:0;animation:knight-trail-glow 2s ease-in-out infinite}
+.knight-tour-piece{position:absolute;z-index:4;display:grid;place-items:center;pointer-events:none;transition:left 300ms cubic-bezier(.2,1.25,.35,1),top 300ms cubic-bezier(.2,1.25,.35,1);filter:drop-shadow(0 0 7px #ffd36a) drop-shadow(0 3px 3px #000);font-size:clamp(30px,9vw,52px);color:#f6c84b;text-shadow:0 1px 3px #111;animation:knight-piece-bob 1.8s ease-in-out infinite}
+.knights-route-board{box-shadow:0 18px 20px #0009,inset 0 0 0 4px #25312b}
+.knights-route-square{box-shadow:inset 0 1px 0 #ffffff22,0 2px 2px #0006}
+.knights-route-square.knight-start{box-shadow:inset 0 0 15px #ffe39a,0 0 12px #e9c46c}
+.knights-route-square.knight-goal{box-shadow:inset 0 0 14px #fff0ad,0 0 13px #f3d47c}
+@keyframes knight-trail-glow{0%,100%{opacity:.42}50%{opacity:.9}}
+@keyframes knight-piece-bob{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-4px) scale(1.05)}}
+@media(max-width:420px){.knight-tour-board,.knights-route-board{transform:rotateX(11deg)}.knight-tour-trail polyline{stroke-width:10}}
+@media(prefers-reduced-motion:reduce){.knight-tour-board,.knights-route-board,.knight-tour-trail polyline,.knight-tour-piece{animation:none!important;transition:none!important}}
