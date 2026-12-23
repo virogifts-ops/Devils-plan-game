@@ -622,20 +622,64 @@ function CursedGridGame({seed,difficulty=8,onWin,onLose,hintRef}:{seed:number;di
 
 function ZombieVirusGame({seed,onWin,onLose,hintRef}:{seed:number;onWin:()=>void;onLose?:()=>void;hintRef?:HintRef}) {
  const {rules,expected}=useMemo(()=>generateZombies(seed),[seed]);
- if(hintRef)hintRef.current=tier=>{const step=(i:number)=>{const before=i===0?rules.start:expected[i-1];const q=i+1===rules.quarantineRound?` − ${rules.quarantine} (quarantine)`:'';return `Round ${i+1}: ${before} + ${before} × ${rules.infect} − ${rules.recover}${q} = ${expected[i]}`;};return tier===1?`${step(0)}. Use that as the start of round 2.`:tier===2?`${[0,1,2].map(step).join('. ')}.`:`The totals are ${expected.join(', ')}.`;};
- const [answers,setAnswers]=useState<string[]>(()=>Array(expected.length).fill(''));
+ if(hintRef)hintRef.current=tier=>{const step=(i:number)=>{const before=i===0?rules.start:expected[i-1];const q=i+1===rules.quarantineRound?" − "+rules.quarantine+" (quarantine)":"";return "Round "+(i+1)+": "+before+" + "+before+" × "+rules.infect+" − "+rules.recover+q+" = "+expected[i];};return tier===1?step(0)+". Use that as the start of round 2.":tier===2?[0,1,2].map(step).join(". ")+".":"The totals are "+expected.join(", ")+ ".";};
+ const [answers,setAnswers]=useState<string[]>(()=>Array(expected.length).fill(""));
  const [submitted,setSubmitted]=useState(false);
  const [revealCount,setRevealCount]=useState(0);
+ const [reviewSeconds,setReviewSeconds]=useState(0);
  const [replay,setReplay]=useState<{key:number;vals:number[]}|null>(null);
- const [message,setMessage]=useState('Work out the infected total at the end of each round. Mind the recovery and the quarantine.');
+ const [message,setMessage]=useState("Work out the infected total at the end of each round. Watch how infection, recovery and quarantine change the outbreak.");
  const outcomeRef=useRef<{onWin:()=>void;onLose?:()=>void}>({onWin,onLose});
  outcomeRef.current={onWin,onLose};
  const breakdown=useMemo(()=>{let before=rules.start;return expected.map((_,i)=>{const newInfections=before*rules.infect;const afterInfection=before+newInfections;const afterRecovery=afterInfection-rules.recover;const quarantine=i+1===rules.quarantineRound?rules.quarantine:0;const final=afterRecovery-quarantine;const row={round:i+1,before,newInfections,afterInfection,recoveries:rules.recover,afterRecovery,quarantine,final};before=final;return row;});},[rules,expected]);
- useEffect(()=>{if(!submitted)return;let shown=0;let finishTimer:number|undefined;const interval=window.setInterval(()=>{shown+=1;setRevealCount(shown);if(shown>=expected.length){window.clearInterval(interval);finishTimer=window.setTimeout(()=>{const correct=expected.every((v,i)=>Number(replay?.vals[i])===v);if(correct){setMessage('Simulation complete. Every round is correct — containment successful!');outcomeRef.current.onWin();}else{setMessage('Simulation complete. One or more round totals were incorrect. You lose a life.');outcomeRef.current.onLose?.();}},1000);}},1150);return()=>{window.clearInterval(interval);if(finishTimer!==undefined)window.clearTimeout(finishTimer);};},[submitted,expected,replay]);
- function submit(){if(answers.some(x=>x.trim()==='')||submitted)return;setReplay({key:Date.now(),vals:answers.map(Number)});setRevealCount(0);setSubmitted(true);setMessage('Simulation running… watch each round unfold.');}
- return <><p className="instruction">Start with {rules.start} infected people. Each infected person creates {rules.infect} new infection{rules.infect===1?'':'s'} per round. Then {rules.recover} infected {rules.recover===1?'person recovers':'people recover'}. Round {rules.quarantineRound} also has a quarantine that removes {rules.quarantine}. Enter the infected total at the end of every round.</p><div style={{display:'grid',gridTemplateColumns:'repeat(5,minmax(0,1fr))',gap:6,maxWidth:420,margin:'18px auto'}}>{answers.map((v,i)=><label key={i} style={{display:'grid',gap:6,textAlign:'center',color:'#fff'}}><strong style={{fontSize:11}}>ROUND {i+1}</strong><input type="number" inputMode="numeric" min="0" value={v} disabled={submitted} onChange={e=>setAnswers(a=>a.map((x,j)=>j===i?e.target.value:x))} placeholder="?" style={{minWidth:0,width:'100%',textAlign:'center'}}/></label>)}</div>{submitted&&replay&&<div className="zv-board" key={replay.key} aria-live="polite">{breakdown.slice(0,revealCount).map((round,i)=>{const entered=replay.vals[i];const ok=entered===round.final;return <div key={i} className={`zv-row ${ok?'ok':'bad'}`} style={{display:'block',padding:'10px 12px',marginBottom:8,border:'1px solid #75684f',borderRadius:8,background:'#17251f',opacity:1,animation:'zvRow .35s ease both'}}><div style={{display:'flex',justifyContent:'space-between',gap:8,alignItems:'center'}}><strong style={{color:'#e4d4ad'}}>ROUND {round.round}</strong><strong style={{color:ok?'#91d5a3':'#f18b7d'}}>YOUR ANSWER: {entered} · {ok?'CORRECT':'INCORRECT'}</strong></div><div style={{fontSize:12,lineHeight:1.8,marginTop:5,color:'#f0eee4'}}>Starting infected: <b>{round.before}</b><br/>New infections ({round.before} × {rules.infect}): <b>+{round.newInfections}</b><br/>After infection: <b>{round.afterInfection}</b><br/>Recoveries: <b>−{round.recoveries}</b>{round.quarantine>0&&<><br/>Quarantine: <b>−{round.quarantine}</b></>}<div style={{borderTop:'1px solid #66786b',marginTop:5,paddingTop:5,fontWeight:900,color:'#e3c77e'}}>FINAL INFECTED: {round.final}</div></div></div>;})}</div>}<button className="primary-button full" disabled={answers.some(x=>x.trim()==='')||submitted} onClick={submit}>{submitted?'SIMULATION RUNNING…':'RUN SIMULATION'}</button><p className="instruction" aria-live="polite">{message}{submitted&&revealCount<expected.length?` · ROUND ${revealCount}/${expected.length}`:''}</p></>;
+ useEffect(()=>{
+  if(!submitted||!replay)return;
+  let shown=0;
+  let countdownTimer:number|undefined;
+  const revealTimer=window.setInterval(()=>{
+   shown+=1;setRevealCount(shown);
+   if(shown>=expected.length){
+    window.clearInterval(revealTimer);
+    setMessage("The outbreak has finished. Review the final scene before the result is revealed.");
+    setReviewSeconds(10);
+    let remaining=10;
+    countdownTimer=window.setInterval(()=>{
+     remaining-=1;setReviewSeconds(remaining);
+     if(remaining<=0){
+      if(countdownTimer!==undefined)window.clearInterval(countdownTimer);
+      const correct=expected.every((v,i)=>Number(replay.vals[i])===v);
+      if(correct){setMessage("Simulation complete. Every round is correct — containment successful!");outcomeRef.current.onWin();}
+      else{setMessage("Simulation complete. One or more round totals were incorrect. You lose a life.");outcomeRef.current.onLose?.();}
+     }
+    },1000);
+   }
+  },1800);
+  return()=>{window.clearInterval(revealTimer);if(countdownTimer!==undefined)window.clearInterval(countdownTimer);};
+ },[submitted,expected,replay]);
+ function submit(){if(answers.some(x=>x.trim()==="")||submitted)return;setReplay({key:Date.now(),vals:answers.map(Number)});setRevealCount(0);setReviewSeconds(0);setSubmitted(true);setMessage("Outbreak in progress… watch the infection spread and the response teams work.");}
+ const people=(count:number,emoji:string,limit=5)=><span className="zv-people">{Array.from({length:Math.min(limit,count)},(_,i)=><span key={i}>{emoji}</span>)}{count>limit&&<b>+" + (count-limit) + "</b>}{count===0&&<span className="zv-none">—</span>}</span>;
+ return <>
+  <style>{".zv-scene{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}.zv-event{min-width:0;padding:10px;border-radius:10px;background:#1b2b25;border:1px solid #526c5b;overflow:hidden}.zv-event strong{display:block;font-size:10px;letter-spacing:1px;color:#d9c99f;margin-bottom:7px}.zv-people{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:20px;min-height:30px}.zv-people b{font-size:12px;color:#f0d38c}.zv-none{color:#87968a}.zv-event.infection{border-color:#a6534d;background:#382522}.zv-event.recovery{border-color:#649b72;background:#20372a}.zv-event.quarantine{border-color:#b08a4b;background:#382f20}.zv-event.population{grid-column:1/-1;background:#202b29}.zv-flow{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:18px}.zv-flow span{display:inline-block;animation:zvMove .8s ease both}.zv-row{animation:zvReveal .45s ease both}@keyframes zvMove{0%{transform:translateX(-12px) scale(.7);opacity:.2}65%{transform:translateX(3px) scale(1.12)}100%{transform:translateX(0) scale(1);opacity:1}}@keyframes zvReveal{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}@media(max-width:360px){.zv-scene{grid-template-columns:1fr}.zv-event.population{grid-column:auto}}"}</style>
+  <p className="instruction">Start with {rules.start} infected people. Each infected person infects {rules.infect} new {rules.infect===1?"person":"people"} per round. Then {rules.recover} infected {rules.recover===1?"person recovers":"people recover"}. Round {rules.quarantineRound} also quarantines {rules.quarantine}. Enter the infected total at the end of every round.</p>
+  <div style={{display:"grid",gridTemplateColumns:"repeat(5,minmax(0,1fr))",gap:6,maxWidth:420,margin:"18px auto"}}>{answers.map((v,i)=><label key={i} style={{display:"grid",gap:6,textAlign:"center",color:"#fff"}}><strong style={{fontSize:11}}>ROUND {i+1}</strong><input type="number" inputMode="numeric" min="0" value={v} disabled={submitted} onChange={e=>setAnswers(a=>a.map((x,j)=>j===i?e.target.value:x))} placeholder="?" style={{minWidth:0,width:"100%",textAlign:"center"}}/></label>)}</div>
+  {submitted&&replay&&<div className="zv-board" key={replay.key} aria-live="polite">
+   <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8,margin:"12px 0",padding:"10px 12px",borderRadius:9,background:"#26382e",border:"1px solid #718675"}}><strong style={{fontSize:12,letterSpacing:1,color:"#e7d8b4"}}>OUTBREAK LIVE FEED</strong><strong style={{fontSize:12,color:"#f1c978"}}>{revealCount<expected.length?"ROUND "+revealCount+"/"+expected.length:reviewSeconds>0?"REVIEW "+reviewSeconds+"s":"SIMULATION ENDED"}</strong></div>
+   {breakdown.slice(0,revealCount).map((round,i)=>{const entered=replay.vals[i];const ok=entered===round.final;return <div key={i} className="zv-row" style={{padding:12,marginBottom:10,border:"1px solid #75684f",borderRadius:10,background:"#17251f"}}>
+    <div style={{display:"flex",justifyContent:"space-between",gap:8,alignItems:"center"}}><strong style={{color:"#e4d4ad"}}>ROUND {round.round}</strong><strong style={{fontSize:11,color:ok?"#91d5a3":"#f18b7d"}}>YOUR ANSWER: {entered} · {ok?"CORRECT":"INCORRECT"}</strong></div>
+    <div className="zv-scene">
+     <div className="zv-event infection"><strong>1 · INFECTION SPREADS</strong><div className="zv-flow"><span>🧍</span><span>➡️</span><span>🧟</span><span style={{fontSize:12,color:"#f0d38c"}}>× {round.newInfections}</span></div><div style={{fontSize:11,color:"#eadfd0",marginTop:5}}>{round.before} infected people spread the virus to {round.newInfections} more.</div></div>
+     <div className="zv-event recovery"><strong>2 · PEOPLE RECOVER</strong><div className="zv-flow"><span>🧟</span><span>➡️</span><span>🧍‍⚕️</span><span style={{fontSize:12,color:"#a9d9b0"}}>× {round.recoveries}</span></div><div style={{fontSize:11,color:"#d9eadb",marginTop:5}}>{round.recoveries} infected {round.recoveries===1?"person is":"people are"} healed.</div></div>
+     {round.quarantine>0&&<div className="zv-event quarantine"><strong>3 · QUARANTINE ZONE</strong><div className="zv-flow"><span>🧟</span><span>➡️</span><span>🚧</span><span style={{fontSize:12,color:"#f0d38c"}}>× {round.quarantine}</span></div><div style={{fontSize:11,color:"#eadfcf",marginTop:5}}>{round.quarantine} infected {round.quarantine===1?"person is":"people are"} isolated from the public.</div></div>}
+     <div className="zv-event population"><strong>ROUND {round.round} · POPULATION REPORT</strong>{people(round.final,"🧟")}<div style={{fontSize:11,color:"#e9e6dc",marginTop:5}}>Infected remaining: <b>{round.final}</b></div></div>
+    </div>
+    <div style={{fontSize:12,lineHeight:1.8,marginTop:9,color:"#f0eee4"}}>Starting infected: <b>{round.before}</b> → after infection: <b>{round.afterInfection}</b> → after recovery: <b>{round.afterRecovery}</b>{round.quarantine>0&&<> → after quarantine: <b>{round.final}</b></>}<div style={{borderTop:"1px solid #66786b",marginTop:5,paddingTop:5,fontWeight:900,color:"#e3c77e"}}>FINAL INFECTED: {round.final}</div></div>
+   </div>;})}
+   {revealCount===expected.length&&<div style={{padding:14,marginTop:10,textAlign:"center",border:"1px solid #a98c53",borderRadius:10,background:"#292d25"}}><strong style={{display:"block",color:"#f0d38c",letterSpacing:1}}>OUTBREAK AFTERMATH</strong><div style={{fontSize:26,margin:"8px 0"}}>🧟　🚧　🧍‍⚕️</div><p className="instruction" style={{margin:0}}>The final infected count is <b>{expected[expected.length-1]}</b>. The simulation result will appear in {reviewSeconds} seconds.</p></div>}
+  </div>}
+  <button className="primary-button full" disabled={answers.some(x=>x.trim()==="")||submitted} onClick={submit}>{submitted?"SIMULATION RUNNING…":"RUN SIMULATION"}</button>
+  <p className="instruction" aria-live="polite">{message}{submitted&&revealCount<expected.length?" · ROUND "+revealCount+"/"+expected.length:""}</p>
+ </>;
 }
-
 function EquationTrafficLightGame({seed,difficulty=7,onWin,onLose,hintRef}:{seed:number;difficulty?:number;onWin:()=>void;onLose?:()=>void;hintRef?:HintRef}) {
  const hard=difficulty>=10;
  const puzzle=useMemo(()=>generateTrafficLight(seed,hard?4:3),[seed,hard]);
