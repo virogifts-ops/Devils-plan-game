@@ -20,10 +20,10 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     win: 'Fill every square correctly within three checks.'
   },
   'memory-dealer': {
-    objective: 'Memorise four Queens in a deck of playing cards, then find them after the cards turn over.',
-    controls: 'Study twelve playing cards for eight seconds. When they turn over, tap the four positions that showed a Queen.',
-    sections: [{ heading: 'THE DEALER’S MEMORY TEST', steps: ['Four Queens are mixed into a twelve-card hand. Memorise their positions.', 'After eight seconds all cards turn face down.', 'Choose the four Queen positions. You cannot change a selection.'] }],
-    win: 'Find all four Queens.'
+    objective: 'Memorise a twelve-card hand, then find two cards that match a surprise instruction.',
+    controls: 'Study the twelve playing cards for eight seconds. The cards then turn face down and a challenge appears. Tap the two positions that satisfy it.',
+    sections: [{ heading: 'THE DEALER’S MEMORY TEST', steps: ['At first, the only instruction is: MEMORISE THE CARDS. The game does not reveal what you will be asked to find.', 'After eight seconds, the cards turn face down and a randomly generated challenge appears, such as FIND TWO ACES or FIND ONE QUEEN AND ONE SPADE.', 'Select exactly two positions that satisfy the challenge. The task only asks for a small subset of the hand, never every card.'] }],
+    win: 'Find the two cards requested by the surprise challenge.'
   },
   'domino-code': {
     objective: 'Build a chain using all nine dominoes, matching the touching pips.',
