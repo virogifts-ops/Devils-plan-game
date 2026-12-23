@@ -54,6 +54,6 @@ export function MorrisGame({seed,onWin,onLose}:{seed:number;onWin:()=>void;onLos
   </div>
   <div style={{display:'flex',justifyContent:'center',gap:14,flexWrap:'wrap',fontSize:11,margin:'8px 0'}}><span>GOLD = YOU</span><span>RED = RIVAL</span><span>GOLD RING = SELECTED / CAPTURE</span></div>
   <p className="instruction" aria-live="polite">{capture?'MILL COMPLETE · TAP A HIGHLIGHTED RED PIECE TO CAPTURE.':placing?'PLACEMENT PHASE · YOU '+placed.p+'/9 · RIVAL '+placed.a+'/9':'YOUR MOVE · Select a gold piece, then a connected empty point.'}<br/>{message}</p>
-  <button className="subtle-button" onClick={()=>{setBoard(Array(24).fill(null));setPlaced({p:0,a:0});setRemoved({p:0,a:0});setSelected(null);setCapture(false);setFinished(false);randomRef.current=(seed>>>0)||1;setMessage('New board. Place one of your nine pieces on any empty point.');}}>RESTART BOARD</button>
+  
  </div>;
 }
