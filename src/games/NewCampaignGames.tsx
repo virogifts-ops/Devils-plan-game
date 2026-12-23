@@ -650,7 +650,10 @@ function ZombieVirusGame({seed,active=true,onWin,onLose,hintRef}:{seed:number;ac
  const [submitted,setSubmitted]=useState(false);
  const [revealCount,setRevealCount]=useState(0);
  const [reviewSeconds,setReviewSeconds]=useState(0);
+ const [reviewStarted,setReviewStarted]=useState(false);
  const [replay,setReplay]=useState<{key:number;vals:number[]}|null>(null);
+ const revealElapsedRef=useRef(0);
+ const resultReportedRef=useRef(false);
  const [message,setMessage]=useState("Work out the infected total at the end of each round. Watch how infection, recovery and quarantine change the outbreak.");
  const outcomeRef=useRef<{onWin:()=>void;onLose?:()=>void}>({onWin,onLose});
  outcomeRef.current={onWin,onLose};
@@ -663,34 +666,43 @@ function ZombieVirusGame({seed,active=true,onWin,onLose,hintRef}:{seed:number;ac
  useEffect(()=>{
   if(secondsLeft!==0||submitted)return;
   setReplay({key:Date.now(),vals:answers.map(v=>v.trim()===""?0:Number(v))});
-  setRevealCount(0);setReviewSeconds(0);setSubmitted(true);
+  setRevealCount(0);setReviewSeconds(0);setReviewStarted(false);revealElapsedRef.current=0;resultReportedRef.current=false;setSubmitted(true);
   setMessage("Time is up. The outbreak simulation will now run before the result is revealed.");
  },[secondsLeft,submitted,answers]);
  useEffect(()=>{
-  if(!submitted||!replay)return;
-  let shown=0;
-  let countdownTimer:number|undefined;
+  if(!submitted||!replay||!active||revealCount>=expected.length)return;
   const revealTimer=window.setInterval(()=>{
-   shown+=1;setRevealCount(shown);
-   if(shown>=expected.length){
-    window.clearInterval(revealTimer);
-    setMessage("The outbreak has finished. Review the final scene before the result is revealed.");
-    setReviewSeconds(10);
-    let remaining=10;
-    countdownTimer=window.setInterval(()=>{
-     remaining-=1;setReviewSeconds(remaining);
-     if(remaining<=0){
-      if(countdownTimer!==undefined)window.clearInterval(countdownTimer);
-      const correct=expected.every((v,i)=>Number(replay.vals[i])===v);
-      if(correct){setMessage("Simulation complete. Every round is correct — containment successful!");outcomeRef.current.onWin();}
-      else{setMessage("Simulation complete. One or more round totals were incorrect. You lose a life.");outcomeRef.current.onLose?.();}
-     }
-    },1000);
+   if(document.visibilityState==='hidden')return;
+   revealElapsedRef.current+=100;
+   if(revealElapsedRef.current>=1800){
+    revealElapsedRef.current-=1800;
+    setRevealCount(current=>Math.min(expected.length,current+1));
    }
-  },1800);
-  return()=>{window.clearInterval(revealTimer);if(countdownTimer!==undefined)window.clearInterval(countdownTimer);};
- },[submitted,expected,replay]);
- function submit(){if(answers.some(x=>x.trim()==="")||submitted)return;setReplay({key:Date.now(),vals:answers.map(Number)});setRevealCount(0);setReviewSeconds(0);setSubmitted(true);setMessage("Outbreak in progress… watch the infection spread and the response teams work.");}
+  },100);
+  return()=>window.clearInterval(revealTimer);
+ },[submitted,replay,active,revealCount,expected.length]);
+ useEffect(()=>{
+  if(submitted&&replay&&revealCount>=expected.length&&!reviewStarted){
+   setMessage("The outbreak has finished. Review the final scene before the result is revealed.");
+   setReviewSeconds(10);setReviewStarted(true);
+  }
+ },[submitted,replay,revealCount,expected.length,reviewStarted]);
+ useEffect(()=>{
+  if(!submitted||!replay||!active||!reviewStarted||reviewSeconds<=0)return;
+  const timer=window.setInterval(()=>{
+   if(document.visibilityState==='hidden')return;
+   setReviewSeconds(current=>Math.max(0,current-1));
+  },1000);
+  return()=>window.clearInterval(timer);
+ },[submitted,replay,active,reviewStarted,reviewSeconds]);
+ useEffect(()=>{
+  if(!submitted||!replay||!active||document.visibilityState==='hidden'||!reviewStarted||reviewSeconds!==0||resultReportedRef.current)return;
+  resultReportedRef.current=true;
+  const correct=expected.every((v,i)=>Number(replay.vals[i])===v);
+  if(correct){setMessage("Simulation complete. Every round is correct — containment successful!");outcomeRef.current.onWin();}
+  else{setMessage("Simulation complete. One or more round totals were incorrect. You lose a life.");outcomeRef.current.onLose?.();}
+ },[submitted,replay,active,reviewStarted,reviewSeconds,expected]);
+ function submit(){if(answers.some(x=>x.trim()==="")||submitted)return;setReplay({key:Date.now(),vals:answers.map(Number)});setRevealCount(0);setReviewSeconds(0);setReviewStarted(false);revealElapsedRef.current=0;resultReportedRef.current=false;setSubmitted(true);setMessage("Outbreak in progress… watch the infection spread and the response teams work.");}
  const people=(count:number,emoji:string,limit=5)=><span className="zv-people">{Array.from({length:Math.min(limit,count)},(_,i)=><span key={i}>{emoji}</span>)}{count>limit&&<b>+{count-limit}</b>}{count===0&&<span className="zv-none">—</span>}</span>;
  return <>
   <style>{".zv-tree-scroll{overflow-x:auto;padding:4px 2px 12px;overscroll-behavior-x:contain}.zv-tree{display:grid;grid-template-columns:repeat(5,minmax(154px,1fr));gap:14px;min-width:826px;align-items:stretch}.zv-round-column{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 8px;border:1px solid #526c5b;border-radius:12px;background:#17251f;min-width:0}.zv-round-column:not(:last-child)::after{content:'➜';position:absolute;right:-15px;top:19px;z-index:2;color:#e3c77e;font-size:18px;text-shadow:0 1px 5px #111}.zv-round-heading{font-size:11px;letter-spacing:1px;color:#e4d4ad;font-weight:900;margin-bottom:2px}.zv-node{position:relative;width:100%;padding:8px 6px;text-align:center;border:1px solid #526c5b;border-radius:8px;background:#202f28;color:#f0eee4;font-size:11px;line-height:1.4}.zv-node:not(:last-child)::after{content:'↓';position:absolute;left:calc(50% - 5px);bottom:-16px;color:#d9c99f;font-size:15px;z-index:1}.zv-node b{display:block;font-size:18px;color:#f0d38c;margin-top:3px}.zv-node.infection{background:#382522;border-color:#a6534d}.zv-node.recovery{background:#20372a;border-color:#649b72}.zv-node.quarantine{background:#382f20;border-color:#b08a4b}.zv-node.final{background:#26382e;border:2px solid #d0ad63}.zv-row{animation:zvReveal .45s ease both}.zv-people{display:flex;align-items:center;justify-content:center;gap:3px;flex-wrap:wrap;font-size:17px;min-height:25px}.zv-people b{font-size:11px;color:#f0d38c}.zv-none{color:#87968a}@keyframes zvReveal{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}"}</style>
