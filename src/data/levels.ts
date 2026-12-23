@@ -52,7 +52,7 @@ export const levels: LevelDef[] = [
   { id: 36, gameId: 'cursed-grid', name: 'Cursed Grid', chapter: 4, difficulty: 8, skill: 'Deduction', origin: 'New', timeLimitSec: 540, seed: 4236, isBoss: false, status: 'playable' },
   { id: 37, gameId: 'halloween-monster', name: 'Halloween Monster', chapter: 4, difficulty: 7, skill: 'Resource Mgmt', origin: 'S2', timeLimitSec: 480, seed: 4237, isBoss: false, status: 'playable' },
   { id: 38, gameId: 'time-attack-sudoku', name: 'Time Attack Sudoku', chapter: 4, difficulty: 9, skill: 'Logic', origin: 'New', timeLimitSec: 420, seed: 4238, isBoss: false, status: 'playable' },
-  { id: 39, gameId: 'cooperative-puzzle', name: 'Cooperative Puzzle', chapter: 4, difficulty: 9, skill: 'Spatial Reasoning', origin: 'S1', timeLimitSec: 600, seed: 4239, isBoss: false, status: 'playable' },
+  { id: 39, gameId: 'cooperative-puzzle', name: 'Puzzle Board', chapter: 4, difficulty: 9, skill: 'Spatial Reasoning', origin: 'S1', timeLimitSec: 600, seed: 4239, isBoss: false, status: 'playable' },
   { id: 40, gameId: 'equation-traffic-light', name: 'Equation Traffic Light II', chapter: 4, difficulty: 10, skill: 'Deduction', origin: 'S3', timeLimitSec: 720, seed: 4240, isBoss: true, status: 'playable' },
   { id: 41, gameId: 'montage', name: 'Montage', chapter: 5, difficulty: 10, skill: 'Visual Memory', origin: 'S1', timeLimitSec: 240, seed: 4241, isBoss: false, status: 'playable' },
   { id: 42, gameId: 'blind-gomoku', name: 'Blind Gomoku', chapter: 5, difficulty: 10, skill: 'Memory & Strategy', origin: 'S1', timeLimitSec: 720, seed: 4242, isBoss: false, status: 'playable' },
