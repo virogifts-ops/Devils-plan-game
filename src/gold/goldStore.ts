@@ -19,14 +19,14 @@ export const SECRETS: Array<{ id: SecretId; clue: string }> = [
 ];
 
 export type Trial = { seed: number; deadline: number; stage: number };
-export type Gold = { pieces: number; key: boolean; found: SecretId[]; perfectClaimed: number[]; trial: Trial | null; messageSeen: boolean; campaignId?: string; campaignFound?: SecretId[] };
+export type Gold = { pieces: number; key: boolean; found: SecretId[]; perfectClaimed: number[]; trial: Trial | null; messageSeen: boolean; campaignId?: string; campaignFound?: SecretId[]; tapPatterns?: Record<string, string[]> };
 export type Popup =
   | { kind: 'piece'; count: number; source: string }
   | { kind: 'clue'; text: string }
   | { kind: 'message' }
   | { kind: 'key' };
 
-const empty = (): Gold => ({ pieces: 0, key: false, found: [], perfectClaimed: [], trial: null, messageSeen: false, campaignId: '', campaignFound: [] });
+const empty = (): Gold => ({ pieces: 0, key: false, found: [], perfectClaimed: [], trial: null, messageSeen: false, campaignId: '', campaignFound: [], tapPatterns: {} });
 function load(): Gold { try { return { ...empty(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return empty(); } }
 let state: Gold = load();
 let queue: Popup[] = [];
@@ -47,22 +47,83 @@ export const hasGoldKey = () => goldEnabled() && state.key;
 export const goldTrialActive = () => goldEnabled() && !!state.trial;
 const roll = (chance: number) => GOLD_TEST || Math.random() < chance;
 
-export function awardPieces(count: number, source: string) {
-  const pieces = state.pieces + count;
-  save({ pieces });
-  push({ kind: 'piece', count, source });
-  if (pieces >= PIECES_NEEDED && !state.messageSeen) { save({ messageSeen: true }); push({ kind: 'message' }); }
+const TAP_SPOTS = ['hero', 'trials', 'leaderboard', 'mastery', 'footer', 'oath', 'c1', 'c2', 'c3', 'c4', 'c5'];
+const TAP_PATTERN_COUNT = SECRETS.length;
+function makeTapPatterns(): Record<string, string[]> {
+  const spots = [...TAP_SPOTS];
+  const patterns: Record<string, string[]> = {};
+  for (const secret of SECRETS) {
+    // Mix single-location repetitions with ordered multi-location combinations.
+    const multi = Math.random() < 0.58;
+    const length = 2 + Math.floor(Math.random() * 4); // 2–5 taps
+    const sequence: string[] = [];
+    if (!multi) {
+      const spot = spots[Math.floor(Math.random() * spots.length)];
+      for (let i = 0; i < length; i++) sequence.push(spot);
+    } else {
+      while (sequence.length < length) {
+        const spot = spots[Math.floor(Math.random() * spots.length)];
+        if (sequence.length === 0 || spot !== sequence[sequence.length - 1]) sequence.push(spot);
+      }
+    }
+    patterns[secret.id] = sequence;
+  }
+  // Avoid accidental duplicate recipes within the same campaign.
+  const seen = new Set<string>();
+  for (const id of Object.keys(patterns)) {
+    let key = patterns[id].join(',');
+    while (seen.has(key)) {
+      const sequence = patterns[id];
+      const spot = spots[Math.floor(Math.random() * spots.length)];
+      sequence[sequence.length - 1] = spot;
+      key = sequence.join(',');
+    }
+    seen.add(key);
+  }
+  return patterns;
+}
+export function ensureGoldCampaign() {
+  if (state.campaignId && state.tapPatterns && Object.keys(state.tapPatterns).length === TAP_PATTERN_COUNT) return;
+  save({ campaignId: state.campaignId || (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()), campaignFound: state.campaignFound || [], tapPatterns: makeTapPatterns() });
+}
+export function beginGoldCampaign(campaignId: string) {
+  if (!campaignId || state.campaignId === campaignId) return;
+  save({ campaignId, campaignFound: [], tapPatterns: makeTapPatterns() });
+}
+export function recordSecretTap(spot: string, history: string[]): { history: string[]; found: SecretId | null } {
+  ensureGoldCampaign();
+  const next = [...history, spot].slice(-5);
+  const patterns = state.tapPatterns || {};
+  const alreadyFound = state.campaignFound || [];
+  for (const secret of SECRETS) {
+    if (!GOLD_TEST && alreadyFound.includes(secret.id)) continue;
+    const pattern = patterns[secret.id] || [];
+    if (pattern.length && next.length >= pattern.length && next.slice(-pattern.length).join(',') === pattern.join(',')) {
+      findSecret(secret.id);
+      return { history: [], found: secret.id };
+    }
+  }
+  return { history: next, found: null };
+}
+function clueFor(id: SecretId): string {
+  const sequence = state.tapPatterns?.[id] || [];
+  const names: Record<string, string> = { hero: 'the welcome title', trials: 'The Trials heading', leaderboard: 'Leaderboard', mastery: 'Mastery Rating', footer: 'the footer message', oath: 'Trust No One', c1: 'Chapter 01', c2: 'Chapter 02', c3: 'Chapter 03', c4: 'Chapter 04', c5: 'Chapter 05' };
+  return `On the campaign board, tap ${sequence.map(s => names[s] || s).join(' → ')} in that exact order.`;
 }
 export function maybeClue() {
+  ensureGoldCampaign();
   if (!roll(0.02)) return;
-  const left = SECRETS.filter(s => !state.found.includes(s.id));
-  if (left.length) push({ kind: 'clue', text: left[Math.floor(Math.random() * left.length)].clue });
+  const left = SECRETS.filter(s => GOLD_TEST ? true : !(state.campaignFound || []).includes(s.id));
+  if (left.length) push({ kind: 'clue', text: clueFor(left[Math.floor(Math.random() * left.length)].id) });
 }
 export function findSecret(id: SecretId) {
-  // The test build lets a secret be found again and again.
-  if (!goldEnabled() || (!GOLD_TEST && state.found.includes(id))) return;
-  save({ found: [...new Set([...state.found, id])] });
+  if (!goldEnabled()) return;
+  const campaignFound = state.campaignFound || [];
+  // Test accounts may repeat discoveries; normal players get each generated recipe once per campaign.
+  if (!GOLD_TEST && campaignFound.includes(id)) return;
+  save({ found: [...new Set([...state.found, id])], campaignFound: GOLD_TEST ? campaignFound : [...campaignFound, id] });
   awardPieces(1, 'Secret discovered');
+  maybeClue();
 }
 export function goldOnLevelClear(r: { stars: number; firstClear: boolean; chapter: number; chapterCleared: boolean; newChapter: boolean; allFive: boolean }) {
   if (!goldEnabled() || (!GOLD_TEST && r.stars === 0)) return;
