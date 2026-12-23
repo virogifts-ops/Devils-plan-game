@@ -50,9 +50,9 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     sections: [
       { heading: '1 · MEMORISE THE GRID', steps: ['Sixteen cards from a standard deck are shown face up in a 4 × 4 grid for 20 seconds.', 'Remember both the value and suit of each card, and where it sits. Each position is labelled A to P once hidden.'] },
       { heading: '2 · BUILD YOUR POKER HAND', steps: ['Three shared cards are revealed below the grid. These are part of your final hand.', 'Choose two of the sixteen hidden positions. Those two cards plus the three shared cards make a five-card poker hand.', 'You have 60 seconds to select and lock in exactly two positions. You cannot change them after locking in.'] },
-      { heading: '3 · WIN THE DUEL', steps: ['Your cards are revealed and compared with the rival’s hand.', 'Hands rank from strongest to weakest: straight flush, four of a kind, full house, flush, straight, three of a kind, two pair, one pair, then high card.', 'If the hand categories match, compare the highest relevant card values and then kickers. Suits never break a tie.', 'Win three hands before the rival to clear the trial.'] }
+      { heading: '3 · WIN THE DUEL', steps: ['Your cards are revealed and compared with the rival’s hand.', 'Hands rank from strongest to weakest: straight flush, four of a kind, full house, flush, straight, three of a kind, two pair, one pair, then high card.', 'If the hand categories match, compare the highest relevant card values and then kickers. Suits never break a tie.', 'Reach three hand wins before the rival, or have more hand wins after all five hands. A tied score after five hands is a loss.'] }
     ],
-    win: 'Win three hands against the rival. The match ends when either player reaches three wins or five hands have been played.',
+    win: 'Reach three hand wins before the rival. If neither player reaches three, the player with more wins after five hands wins; a tied score is a loss.',
     mistakes: 'Choose two hidden positions only. The three shared cards are automatically included in your hand.'
   },
   'fragments-of-memory': {
