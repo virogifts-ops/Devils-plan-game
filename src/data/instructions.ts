@@ -20,16 +20,16 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     win: 'Fill every square correctly within three checks.'
   },
   'memory-dealer': {
-    objective: 'Memorise the positions of four star cards, then find all four after the cards turn over.',
-    controls: 'Study the twelve cards for six seconds. When they turn over, tap the four positions that showed a star.',
-    sections: [{ heading: 'THE DEALER’S MEMORY TEST', steps: ['Four of the twelve cards show a star. Memorise where they are.', 'After six seconds all cards turn face down.', 'Choose the four star positions. You cannot change a selection.'] }],
-    win: 'Find all four star cards.'
+    objective: 'Memorise four Queens in a deck of playing cards, then find them after the cards turn over.',
+    controls: 'Study twelve playing cards for eight seconds. When they turn over, tap the four positions that showed a Queen.',
+    sections: [{ heading: 'THE DEALER’S MEMORY TEST', steps: ['Four Queens are mixed into a twelve-card hand. Memorise their positions.', 'After six seconds all cards turn face down.', 'Choose the four Queen positions. You cannot change a selection.'] }],
+    win: 'Find all four Queens.'
   },
   'domino-code': {
-    objective: 'Build a chain using all six dominoes, matching the touching numbers.',
-    controls: 'Tap any domino to start. Then tap a remaining domino with a number matching the open end of your chain.',
-    sections: [{ heading: 'CONNECT THE ENDS', steps: ['Start with the domino that has 1 at its left end.', 'Each new tile must touch the previous tile at a matching number.', 'Each following domino must begin with the number at the open end of the chain.', 'Use every domino exactly once.'] }],
-    win: 'Place all six dominoes in one unbroken matching chain.'
+    objective: 'Build a chain using all nine dominoes, matching the touching pips.',
+    controls: 'Tap a domino to add it to the chain. Rotate tiles when the matching end is facing the wrong way.',
+    sections: [{ heading: 'CONNECT THE ENDS', steps: ['Start with any domino.', 'Each new tile must touch the previous tile at a matching number.', 'Match the open end. Rotate a tile if its matching number is on the opposite side.', 'Use all nine dominoes exactly once.'] }],
+    win: 'Place all nine dominoes in one unbroken matching chain.'
   },
   'dealers-grid': {
     objective: 'Complete the missing cards in a three-by-three grid using the row and column totals.',
