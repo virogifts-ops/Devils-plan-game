@@ -186,8 +186,10 @@ function EquationPyramid({seed,onWin,onLose,hintRef}:{seed:number;onWin:()=>void
   return [{r:0,c:1},{r:0,c:4},{r:1,c:1},{r:2,c:1},{r:3,c:0},{r:3,c:2},{r:4,c:0}];
  },[vals,seed]);
  const [answers,setAnswers]=useState<string[]>(()=>blanks.map(()=>''));const [tries,setTries]=useState(0);const [message,setMessage]=useState('Every brick is the sum of the two bricks directly beneath it. Work both upwards and backwards.');
- const [secondsLeft,setSecondsLeft]=useState(60);const expiredRef=useRef(false);
- useEffect(()=>{const timer=window.setInterval(()=>{setSecondsLeft(current=>{if(current<=1){window.clearInterval(timer);if(!expiredRef.current){expiredRef.current=true;setMessage('Time is up. The pyramid challenge has ended.');onLose?.();}return 0;}return current-1;});},1000);return()=>window.clearInterval(timer);},[onLose]);
+ const [secondsLeft,setSecondsLeft]=useState(60);const expiredRef=useRef(false);const onLoseRef=useRef(onLose);onLoseRef.current=onLose;
+ // Keep the interval mounted for the whole puzzle. Parent callbacks can change identity on render;
+ // putting onLose in the interval effect dependencies would restart the 60-second clock.
+ useEffect(()=>{const timer=window.setInterval(()=>{setSecondsLeft(current=>{if(current<=1){window.clearInterval(timer);if(!expiredRef.current){expiredRef.current=true;setMessage('Time is up. The pyramid challenge has ended.');onLoseRef.current?.();}return 0;}return current-1;});},1000);return()=>window.clearInterval(timer);},[]);
  if(hintRef)hintRef.current=tier=>{
   const target=blanks.map(p=>vals[p.r][p.c]);
   const first=blanks[0];
