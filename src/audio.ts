@@ -25,18 +25,20 @@ export function playSound(name: SoundName): (() => void) | undefined {
     const ctx = getContext(); if (!ctx) return undefined;
     const bus = ctx.createGain(); bus.gain.value = name === 'slam' ? 0.42 : 0.16; bus.connect(ctx.destination);
     const start = ctx.currentTime + 0.035;
+    let pending = 0;
+    const releaseBus = () => { pending -= 1; if (pending <= 0) { try { bus.disconnect(); } catch { /* already disconnected */ } } };
     const tone = (hz: number, offset: number, duration: number, volume = 0.3, type: OscillatorType = 'sine', endHz?: number) => {
       const osc = ctx.createOscillator(), gain = ctx.createGain(); osc.type = type; osc.frequency.setValueAtTime(hz, start + offset);
       if (endHz) osc.frequency.exponentialRampToValueAtTime(Math.max(1, endHz), start + offset + duration);
       gain.gain.setValueAtTime(0.0001, start + offset); gain.gain.exponentialRampToValueAtTime(volume, start + offset + 0.012);
-      gain.gain.exponentialRampToValueAtTime(0.0001, start + offset + duration); osc.connect(gain); gain.connect(bus); osc.start(start + offset); osc.stop(start + offset + duration + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + offset + duration); osc.connect(gain); gain.connect(bus); pending += 1; osc.onended = releaseBus; osc.start(start + offset); osc.stop(start + offset + duration + 0.03);
     };
     const noise = (offset: number, duration: number, volume: number) => {
       const buffer = ctx.createBuffer(1, Math.max(1, Math.floor(ctx.sampleRate * duration)), ctx.sampleRate), data = buffer.getChannelData(0);
       for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
       const source = ctx.createBufferSource(), filter = ctx.createBiquadFilter(), gain = ctx.createGain(); source.buffer = buffer; filter.type = 'lowpass'; filter.frequency.value = 2200;
       gain.gain.setValueAtTime(volume, start + offset); gain.gain.exponentialRampToValueAtTime(0.0001, start + offset + duration);
-      source.connect(filter); filter.connect(gain); gain.connect(bus); source.start(start + offset); source.stop(start + offset + duration + 0.02);
+      source.connect(filter); filter.connect(gain); gain.connect(bus); pending += 1; source.onended = releaseBus; source.start(start + offset); source.stop(start + offset + duration + 0.02);
     };
     switch (name) {
       case 'tap': tone(720, 0, 0.045, 0.12, 'triangle'); break;
