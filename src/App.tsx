@@ -48,7 +48,7 @@ const loadAvatar = (): PlayerAvatar => { try { const v = JSON.parse(safeGet('dev
 const RIVALS = ['Aster', 'Briar', 'Cedar', 'Dahlia', 'Ember', 'Flint', 'Hollis', 'Indigo', 'Juniper', 'Kestrel'];
 
 type SavedProgress = { completed: number[]; stars: Record<number, number>; bestTimes: Record<number, number>; failedAttempts: Record<number, number>; hintsUsed?: Record<number, number>; campaignDeadline: number | null; campaignPausedAt?: number | null; campaignWarnings?: number[]; lives: number; chaptersRewarded: number[]; inPrison: boolean; prisonAttempted: boolean };
-const CAMPAIGN_TIME_SEC = 30 * 60;
+const CAMPAIGN_TIME_SEC = 60 * 60;
 const LEADERBOARD_API = 'https://devils-plan-leaderboard.virogifts.workers.dev/api';
 const getPlayerId = () => { try { let id=safeGet('devils-plan-player-id'); if(!id){id=crypto.randomUUID();safeSet('devils-plan-player-id',id);} return id; } catch { return crypto.randomUUID(); } };
 const formatClock = (seconds: number) => `${String(Math.floor(Math.max(0,seconds)/60)).padStart(2,'0')}:${String(Math.max(0,seconds)%60).padStart(2,'0')}`;
