@@ -163,7 +163,7 @@ export const gameInstructions: Record<string, { objective: string; controls: str
   },
   'cooperative-puzzle': {
     objective: 'Fill the whole silhouette with all of the pentomino pieces, with no gaps and no overlaps.',
-    controls: 'Select a piece, use ROTATE / FLIP to change its shape, then tap the board square where its first square should go. Tap a placed piece to pick it up.',
+    controls: 'Drag pieces from the rack onto the silhouette. Drag placed pieces to move them. Use ROTATE and FLIP to change their shape.',
     sections: [
       { heading: '1 · READ THE SILHOUETTE', steps: ['The shape is different every attempt. Its area equals the combined area of all the pieces, so every square must be covered exactly once.', 'Look for corners and narrow gaps first: only one or two pieces can fill them.'] },
       { heading: '2 · PLACE THE PIECES', steps: ['Every piece can be turned and flipped; ROTATE / FLIP cycles through each distinct orientation.', 'The preview shows the shape. Its top-left square lands on the square you tap.', 'A placement is rejected if it leaves the silhouette or overlaps a piece. Pick pieces up and move them freely; only the timer can end the attempt.'] }
