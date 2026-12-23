@@ -14,10 +14,10 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     win: 'Identify the single card with the different symbol.'
   },
   'colour-conspiracy': {
-    objective: 'Complete the four-by-four symbol grid so every row and column contains each symbol exactly once.',
-    controls: 'Tap an empty square, then choose its symbol from the four buttons. Press CHECK GRID when complete.',
-    sections: [{ heading: 'BREAK THE COLOUR CODE', steps: ['Every row must contain ◆ ● ▲ ■ exactly once.', 'Every column must also contain each of the four symbols exactly once.', 'The fixed green squares are clues. Use both the row and column to work out each missing symbol.'] }],
-    win: 'Fill every square correctly within three checks.'
+    objective: 'Memorise and repeat a five-sigil sequence in the correct order.',
+    controls: 'Press SHOW FIVE SIGILS and watch the five positions light up. When they stop, tap those same positions in the same order.',
+    sections: [{ heading: 'THE SIGIL SEQUENCE', steps: ['The game tells you only to watch and memorise. Five sigils will light up one after another.', 'When the sequence ends, all sigils look the same again.', 'Tap the five positions in the exact order you saw them. One incorrect choice ends the attempt.'] }],
+    win: 'Repeat all five sigils in the correct order.'
   },
   'memory-dealer': {
     objective: 'Memorise a twelve-card hand, then find two cards that match a surprise instruction.',
