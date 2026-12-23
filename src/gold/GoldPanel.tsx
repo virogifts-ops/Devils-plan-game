@@ -1,18 +1,18 @@
 import { useState, useSyncExternalStore } from 'react';
 import { PieceIcon } from './GoldLayer';
-import { GOLD_TEST, PIECES_NEEDED, getGold, goldEnabled, goldOnBonusWin, goldOnLevelClear, goldOnPrisonEscape, startTrial, subscribeGold, testClue, testGive, testKey, testReset } from './goldStore';
+import { GOLD_TEST, PIECES_NEEDED, getGold, goldEnabled, goldOnBonusWin, goldOnLevelClear, goldOnPrisonEscape, exchangePiecesForLives, startTrial, subscribeGold, testClue, testGive, testKey, testReset } from './goldStore';
 
 /** Sits above the trials. The vault message stays hidden until ten pieces are held. */
-export function GoldPanel() {
+export function GoldPanel({ onExchangePieces }: { onExchangePieces: () => void }) {
   const gold = useSyncExternalStore(subscribeGold, getGold);
   const [confirm, setConfirm] = useState(false);
   if (!goldEnabled()) return null;
   return <div className="gold-panel">
     {gold.key && <div className="gold-held">🗝 KEY OF VICTORY HELD · ALL TRIALS OPEN</div>}
     {gold.pieces > 0 && <div className="gold-count"><PieceIcon className="gold-mini" /> {gold.pieces}</div>}
-    {gold.pieces >= PIECES_NEEDED && !gold.trial && <div className="gold-message"><p>{gold.key ? 'The Key of Victory is yours. Collect ten more pieces whenever you want to replay the four vault chambers.' : 'Ten fragments of gold remember the shape of a door. Surrender every one, and you may stand before it. Fifteen minutes. Four chambers. One key.'}</p>
-      {!confirm ? <button className="primary-button full" onClick={() => setConfirm(true)}>EXCHANGE MY PIECES</button>
-        : <><p>All {gold.pieces} pieces will be spent, win or lose. The campaign clock is paused while you are inside. {gold.key ? 'Your existing key will remain yours if you fail.' : ''}</p><button className="primary-button full" onClick={() => { setConfirm(false); startTrial(); }}>ENTER THE GILDED VAULT</button><button className="subtle-button" onClick={() => setConfirm(false)}>NOT YET</button></>}
+    {gold.pieces >= PIECES_NEEDED && !gold.trial && <div className="gold-message"><p>{gold.key ? 'You already hold the Key of Victory. You can still exchange pieces for lives or replay the secret levels.' : 'You have ten gold pieces. Choose a guaranteed life reward or risk them in the secret levels for a chance to win the Key of Victory and unlock the campaign.'}</p>
+      {!confirm ? <div className="gold-choice-buttons"><button className="primary-button full" onClick={() => { if (exchangePiecesForLives()) onExchangePieces(); }}>EXCHANGE 10 PIECES FOR 5 LIVES</button><button className="primary-button full" onClick={() => setConfirm(true)}>PLAY SECRET LEVELS · BIG PRIZE</button></div>
+        : <><p>Ten pieces will be spent to enter. You have 15 minutes to clear all four secret levels. If you fail, the ten pieces are not returned. {gold.key ? 'Your existing Key of Victory will remain yours.' : ''}</p><button className="primary-button full" onClick={() => { setConfirm(false); startTrial(); }}>ENTER THE SECRET LEVELS</button><button className="subtle-button" onClick={() => setConfirm(false)}>GO BACK</button></>}
     </div>}
     {GOLD_TEST && <details className="gold-test"><summary>TESTER CONTROLS</summary><div>
       <button onClick={() => goldOnLevelClear({ stars: 5, firstClear: true, chapter: 1, chapterCleared: false, newChapter: false, allFive: false })}>Level clear</button>
