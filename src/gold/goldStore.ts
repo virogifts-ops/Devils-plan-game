@@ -19,14 +19,14 @@ export const SECRETS: Array<{ id: SecretId; clue: string }> = [
 ];
 
 export type Trial = { seed: number; deadline: number; stage: number };
-export type Gold = { pieces: number; key: boolean; found: SecretId[]; perfectClaimed: number[]; trial: Trial | null; messageSeen: boolean; campaignId?: string; campaignFound?: SecretId[]; tapPatterns?: Record<string, string[]> };
+export type Gold = { pieces: number; key: boolean; found: SecretId[]; perfectClaimed: number[]; trial: Trial | null; messageSeen: boolean; campaignId?: string; campaignFound?: SecretId[]; tapPatterns?: Record<string, string[]>; usedTapPatterns?: string[] };
 export type Popup =
   | { kind: 'piece'; count: number; source: string }
   | { kind: 'clue'; text: string }
   | { kind: 'message' }
   | { kind: 'key' };
 
-const empty = (): Gold => ({ pieces: 0, key: false, found: [], perfectClaimed: [], trial: null, messageSeen: false, campaignId: '', campaignFound: [], tapPatterns: {} });
+const empty = (): Gold => ({ pieces: 0, key: false, found: [], perfectClaimed: [], trial: null, messageSeen: false, campaignId: '', campaignFound: [], tapPatterns: {}, usedTapPatterns: [] });
 function load(): Gold { try { return { ...empty(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return empty(); } }
 let state: Gold = load();
 let queue: Popup[] = [];
@@ -49,7 +49,7 @@ const roll = (chance: number) => GOLD_TEST || Math.random() < chance;
 
 const TAP_SPOTS = ['hero', 'trials', 'leaderboard', 'mastery', 'footer', 'oath', 'c1', 'c2', 'c3', 'c4', 'c5'];
 const TAP_PATTERN_COUNT = SECRETS.length;
-function makeTapPatterns(): Record<string, string[]> {
+function makeTapPatterns(excluded: string[] = []): Record<string, string[]> {
   const spots = [...TAP_SPOTS];
   const patterns: Record<string, string[]> = {};
   for (const secret of SECRETS) {
@@ -69,7 +69,7 @@ function makeTapPatterns(): Record<string, string[]> {
     patterns[secret.id] = sequence;
   }
   // Avoid accidental duplicate recipes within the same campaign.
-  const seen = new Set<string>();
+  const seen = new Set<string>(excluded);
   for (const id of Object.keys(patterns)) {
     let key = patterns[id].join(',');
     while (seen.has(key)) {
@@ -84,11 +84,11 @@ function makeTapPatterns(): Record<string, string[]> {
 }
 export function ensureGoldCampaign() {
   if (state.campaignId && state.tapPatterns && Object.keys(state.tapPatterns).length === TAP_PATTERN_COUNT) return;
-  save({ campaignId: state.campaignId || (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()), campaignFound: state.campaignFound || [], tapPatterns: makeTapPatterns() });
+  const used = state.usedTapPatterns || [];\n  save({ campaignId: state.campaignId || (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()), campaignFound: state.campaignFound || [], tapPatterns: makeTapPatterns(used), usedTapPatterns: used });
 }
 export function beginGoldCampaign(campaignId: string) {
   if (!campaignId || state.campaignId === campaignId) return;
-  save({ campaignId, campaignFound: [], tapPatterns: makeTapPatterns() });
+  const previous = Object.values(state.tapPatterns || {}).map(pattern => pattern.join(','));\n  const used = [...new Set([...(state.usedTapPatterns || []), ...previous])];\n  save({ campaignId, campaignFound: [], tapPatterns: makeTapPatterns(used), usedTapPatterns: used });
 }
 export function recordSecretTap(spot: string, history: string[]): { history: string[]; found: SecretId | null } {
   ensureGoldCampaign();
