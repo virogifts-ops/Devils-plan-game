@@ -894,3 +894,13 @@ html{touch-action:pan-x pan-y}
 .equation-brick-missing{background:linear-gradient(145deg,#43564b,#26382e 65%,#17231d)!important;color:#ffe3a0!important;border:1px dashed #e7c77f!important;box-shadow:inset 0 0 16px #0008,0 4px 0 #101b15,0 7px 10px #0008}
 @keyframes equation-brick-drop{0%{opacity:0;transform:translateY(-22px) rotateX(28deg) scale(.94)}65%{opacity:1;transform:translateY(3px) rotateX(-5deg)}100%{opacity:1;transform:translateY(0) rotateX(0)}}
 @media(prefers-reduced-motion:reduce){.equation-brick{animation:none!important}}
+
+
+/* Magic Square: numbered stone tablets with recessed answer slots. */
+.magic-square-board{perspective:900px;filter:drop-shadow(0 10px 10px #0008)}
+.magic-square-stone,.magic-square-blank{position:relative;border:1px solid #d5c8a7!important;background:linear-gradient(145deg,#d4c6a2 0%,#9c8e70 52%,#655b49 100%)!important;color:#211f19!important;box-shadow:inset 0 1px 0 #fff9,inset 0 -4px 7px #30271955,0 3px 0 #4a4030,0 5px 7px #0008;animation:magic-stone-set .55s cubic-bezier(.2,1.3,.35,1) both}
+.magic-square-stone{font-family:'Cinzel',serif;text-shadow:0 1px #fff8}
+.magic-square-blank{min-height:0;border:1px dashed #e5c987!important;background:linear-gradient(145deg,#273c32,#14231c)!important;color:#ffe0a0!important;box-shadow:inset 0 0 13px #000b,0 3px 0 #0b1510,0 5px 7px #0008;font-weight:800}
+.magic-square-blank:focus{outline:2px solid #f0d18a;outline-offset:1px}
+@keyframes magic-stone-set{0%{opacity:0;transform:translateY(-10px) rotateX(20deg)}75%{opacity:1;transform:translateY(2px) rotateX(-3deg)}100%{opacity:1;transform:translateY(0) rotateX(0)}}
+@media(prefers-reduced-motion:reduce){.magic-square-stone,.magic-square-blank{animation:none!important}}
