@@ -7,6 +7,16 @@ const NAMES = ['THE SIGILS', 'THE ALCOVES', 'THE CONDUITS', 'THE LAST LOCK'];
 const SEAL_COLOURS = ['#b3261e', '#111111', '#e9e2d5', '#c9a227', '#2b5fb8'];
 const RELIC_ICONS = ['♛', '†', '◉', '☾', '§'];
 
+// Drawn as SVG with its own fill, so no page style can strip the colour.
+const Seal = ({ colour, size = 26 }: { colour: number; size?: number }) => <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" style={{ flex: 'none', verticalAlign: 'middle' }}>
+  <circle cx="12" cy="12" r="10" style={{ fill: colour < 0 ? 'none' : SEAL_COLOURS[colour], stroke: '#f2d675', strokeWidth: 2, strokeDasharray: colour < 0 ? '3 3' : undefined }} /></svg>;
+
+// Puts a coloured seal beside every seal named in a clue.
+const withSeals = (text: string) => text.split(/((?:Red|Black|White|Gold|Blue) seal)/i).map((part, i) => {
+  const colour = SEALS.findIndex(s => `${s} seal`.toLowerCase() === part.toLowerCase());
+  return colour < 0 ? part : <span key={i} style={{ whiteSpace: 'nowrap' }}><Seal colour={colour} size={14} /> {part}</span>;
+});
+
 function Sigils({ seed, onSolve }: { seed: number; onSolve: () => void }) {
   const [round, setRound] = useState(0);
   const seq = useMemo(() => sigilSequence(seed + round * 101), [seed, round]);
@@ -45,8 +55,8 @@ function Alcoves({ seed, onSolve }: { seed: number; onSolve: () => void }) {
   }
   return <><p>{msg}</p><div className="gt-alcoves">{[0, 1, 2, 3, 4].map(i => <div key={i}><small>{i + 1}</small>
     <button onClick={() => setRelics(cycle(relics, i))}><b>{relics[i] < 0 ? '?' : RELIC_ICONS[relics[i]]}</b><span>{relics[i] < 0 ? 'RELIC' : RELICS[relics[i]]}</span></button>
-    <button onClick={() => setSeals(cycle(seals, i))}><i style={{ background: seals[i] < 0 ? 'transparent' : SEAL_COLOURS[seals[i]] }} /><span>{seals[i] < 0 ? 'SEAL' : SEALS[seals[i]]}</span></button>
-  </div>)}</div><ul className="gt-clues">{puzzle.clues.map((c, i) => <li key={i}>{clueText(c)}</li>)}</ul>
+    <button onClick={() => setSeals(cycle(seals, i))}><Seal colour={seals[i]} /><span>{seals[i] < 0 ? 'SEAL' : SEALS[seals[i]]}</span></button>
+  </div>)}</div><div className="gt-legend">{SEALS.map((name, i) => <span key={name}><Seal colour={i} size={18} /> {name}</span>)}</div><ul className="gt-clues">{puzzle.clues.map((c, i) => <li key={i}>{withSeals(clueText(c))}</li>)}</ul>
     <button className="primary-button full" disabled={!full} onClick={submit}>{full ? 'OPEN THE ALCOVES' : 'PLACE ALL TEN, NO REPEATS'}</button></>;
 }
 

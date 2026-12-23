@@ -28,7 +28,7 @@
 .gt-sigils button.lit{background:#ffd95a;color:#2b1f0c;box-shadow:0 0 22px #ffd95a}
 .gt-alcoves{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.gt-alcoves>div{display:grid;gap:4px}
 .gt-alcoves button{display:grid;justify-items:center;gap:2px;min-height:58px;padding:5px 0;background:#17110f;border:1px solid #6d5520;border-radius:5px;color:#fff;font-size:9px}
-.gt-alcoves b{font-size:22px;color:#ffd95a}.gt-alcoves i{width:22px;height:22px;border-radius:50%;border:1px solid #c9a227}
+.gt-alcoves b{font-size:22px;color:#ffd95a}.gt-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:10px;font-size:12px}
 .gt-clues{text-align:left;line-height:1.5;padding-left:20px}
 .gt-conduits{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;max-width:340px;margin:0 auto}
 .gt-conduits button{aspect-ratio:1;padding:0;background:#17110f;border:1px solid #3a2e18;touch-action:manipulation}
