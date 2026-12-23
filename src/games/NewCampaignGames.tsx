@@ -993,7 +993,7 @@ function DeductionGridGame({seed,onWin,hintRef}:{seed:number;onWin:()=>void;hint
 export function NewCampaignGame({gameId,seed,difficulty=7,active=true,onWin,onLose,onWrongGuess,hintRef}:Props) {
  if(gameId==='perfect-sequence')return <PerfectSequence seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
  if(gameId==='impostor')return <Impostor seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
- if(gameId==='colour-conspiracy')return <SigilSequence seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
+ if(gameId==='colour-conspiracy')return <SigilSequence seed={seed} difficulty={difficulty} active={active} onWin={onWin} onLose={onLose}/>;
  if(gameId==='memory-dealer')return <MemoryDealer seed={seed} difficulty={difficulty} active={active} onWin={onWin} onLose={onLose}/>;
  if(gameId==='domino-code')return <DominoCode seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
  if(gameId==='dealers-grid')return <DealersGrid seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
