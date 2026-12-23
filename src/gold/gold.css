@@ -49,3 +49,15 @@
 @keyframes goldKey{0%{opacity:0;transform:scale(.2) rotateY(720deg)}100%{opacity:1;transform:scale(1) rotateY(0)}}
 @keyframes goldPieceReward{0%{opacity:0;transform:scale(.9)}18%,72%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.96)}}
 @media(prefers-reduced-motion:reduce){.gold-card,.gold-piece,.gold-scroll,.gold-key,.gold-message,.gold-rays{animation:none}.gold-gather,.gold-stage i{display:none}.gold-overlay.gold-piece .gold-piece-reward{animation:none;opacity:1}.gold-overlay.gold-piece .gold-piece{animation:none;opacity:1}}
+
+/* Ten pieces circle in, merge in a flash, and come out as five hearts */
+.gc-piece{position:absolute;left:50%;top:50%;width:38px;height:38px;margin:-19px;opacity:0;animation:gcPiece 1.9s ease-in both}
+.gc-piece svg{width:100%;height:100%;filter:drop-shadow(0 0 6px #ffcf3a)}
+.gc-flash{position:absolute;width:60px;height:60px;border-radius:50%;background:radial-gradient(circle,#fff 0,#ffd95a 40%,transparent 70%);opacity:0;animation:gcFlash .8s 1.75s ease-out both}
+.gc-hearts{position:absolute;display:flex;gap:10px}
+.gc-hearts span{font-size:42px;color:#ff4a3a;text-shadow:0 0 16px #ff4a3a;opacity:0;animation:gcHeart .6s cubic-bezier(.2,.9,.3,1.6) both}
+.gold-lives h2{animation:goldIn .5s 3s ease both}
+@keyframes gcPiece{0%{opacity:0;transform:rotate(var(--a)) translateY(-135px) rotate(calc(-1 * var(--a))) scale(.4)}20%{opacity:1;transform:rotate(var(--a)) translateY(-90px) rotate(calc(-1 * var(--a))) scale(1)}65%{opacity:1;transform:rotate(calc(var(--a) + 200deg)) translateY(-80px) rotate(calc(-1 * var(--a) - 200deg))}100%{opacity:0;transform:rotate(calc(var(--a) + 360deg)) translateY(0) scale(.2)}}
+@keyframes gcFlash{0%{opacity:0;transform:scale(.2)}30%{opacity:1;transform:scale(3)}100%{opacity:0;transform:scale(5)}}
+@keyframes gcHeart{from{opacity:0;transform:scale(0) translateY(20px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.gc-piece,.gc-flash{display:none}.gc-hearts span,.gold-lives h2{animation:none;opacity:1}}

@@ -57,6 +57,12 @@ export function GoldLayer() {
     {active && <GoldTrial trial={gold.trial!} />}
     {popup && <div className={`gold-overlay gold-${popup.kind}`} role={popup.kind === 'piece' ? 'status' : 'dialog'} aria-modal={popup.kind === 'piece' ? undefined : true} key={queue.length + popup.kind} style={{ position: 'fixed', top: 0, right: 0, bottom: 0, left: 0, zIndex: 2147483000 }}>
       {popup.kind === 'piece' && <div className="gold-piece-reward" aria-label={popup.count > 1 ? `${popup.count} gold pieces found` : 'Gold piece found'}><PieceIcon className="gold-piece" /></div>}
+      {popup.kind === 'lives' && <div className="gold-card"><div className="gold-stage gold-convert">
+        <div className="gold-rays" />
+        {Array.from({ length: PIECES_NEEDED }, (_, i) => <span key={i} className="gc-piece" style={{ ['--a' as string]: `${i * 360 / PIECES_NEEDED}deg`, animationDelay: `${i * .08}s` }}><PieceIcon /></span>)}
+        <div className="gc-flash" />
+        <div className="gc-hearts">{[0, 1, 2, 3, 4].map(i => <span key={i} style={{ animationDelay: `${2.1 + i * .22}s` }}>♥</span>)}</div>
+      </div><small>{PIECES_NEEDED} GOLD PIECES CONVERTED</small><h2>+5 LIVES</h2><button className="primary-button" onClick={dismissPopup}>CONTINUE</button></div>}
       {popup.kind === 'clue' && <div className="gold-card"><div className="gold-scroll">✦</div><small>A WHISPER FROM THE DEALER</small><h2>A CLUE</h2><p>{popup.text}</p><button className="primary-button" onClick={dismissPopup}>REMEMBERED</button></div>}
       {popup.kind === 'message' && <div className="gold-card"><PieceIcon className="gold-piece" /><small>THE PIECES ARE STIRRING</small><h2>{PIECES_NEEDED} MAKE A DOOR</h2><p>A hidden message has appeared on the campaign board, above the trials.</p><button className="primary-button" onClick={dismissPopup}>I WILL LOOK</button></div>}
       {popup.kind === 'key' && <div className="gold-card"><div className="gold-stage"><div className="gold-rays" />{[0, 1, 2, 3].map(i => <PieceIcon key={i} className={`gold-gather g${i}`} />)}

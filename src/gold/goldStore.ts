@@ -24,7 +24,8 @@ export type Popup =
   | { kind: 'piece'; count: number; source: string }
   | { kind: 'clue'; text: string }
   | { kind: 'message' }
-  | { kind: 'key' };
+  | { kind: 'key' }
+  | { kind: 'lives' };
 
 const empty = (): Gold => ({ pieces: 0, key: false, found: [], perfectClaimed: [], trial: null, messageSeen: false, campaignId: '', campaignFound: [], tapPatterns: {}, usedTapPatterns: [] });
 function load(): Gold { try { return { ...empty(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return empty(); } }
@@ -157,6 +158,7 @@ export function exchangePiecesForLives(): boolean {
   if (state.pieces < PIECES_NEEDED || state.trial) return false;
   const pieces = state.pieces - PIECES_NEEDED;
   save({ pieces, messageSeen: pieces >= PIECES_NEEDED });
+  push({ kind: 'lives' });
   return true;
 }
 export function startTrial() {
