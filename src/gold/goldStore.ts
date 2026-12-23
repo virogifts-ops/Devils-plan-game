@@ -19,14 +19,14 @@ export const SECRETS: Array<{ id: SecretId; clue: string }> = [
 ];
 
 export type Trial = { seed: number; deadline: number; stage: number };
-export type Gold = { pieces: number; key: boolean; found: SecretId[]; perfectClaimed: number[]; trial: Trial | null; messageSeen: boolean };
+export type Gold = { pieces: number; key: boolean; found: SecretId[]; perfectClaimed: number[]; trial: Trial | null; messageSeen: boolean; campaignId?: string; campaignFound?: SecretId[] };
 export type Popup =
   | { kind: 'piece'; count: number; source: string }
   | { kind: 'clue'; text: string }
   | { kind: 'message' }
   | { kind: 'key' };
 
-const empty = (): Gold => ({ pieces: 0, key: false, found: [], perfectClaimed: [], trial: null, messageSeen: false });
+const empty = (): Gold => ({ pieces: 0, key: false, found: [], perfectClaimed: [], trial: null, messageSeen: false, campaignId: '', campaignFound: [] });
 function load(): Gold { try { return { ...empty(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return empty(); } }
 let state: Gold = load();
 let queue: Popup[] = [];
