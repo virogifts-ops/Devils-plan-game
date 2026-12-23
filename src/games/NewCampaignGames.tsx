@@ -776,12 +776,57 @@ function BlindGomokuGame({seed=1,onWin,onLose}:{seed?:number;onWin:()=>void;onLo
  return <><div style={{display:'flex',justifyContent:'space-between',padding:'10px 12px',border:'1px solid #6b705f',borderRadius:9,background:'#252d28',color:'#fff'}}><strong>BLIND GOMOKU</strong><strong>TURN {turn+1}</strong></div><p className="instruction">Take turns placing stones. Every stone looks identical after placement. Remember which ones are yours. Make an unbroken line of five of your own stones to win.</p><div style={{display:'grid',gridTemplateColumns:'repeat(9,minmax(0,1fr))',gap:3,maxWidth:390,margin:'14px auto',padding:7,background:'#b58a55',borderRadius:8}}>{board.map((v,i)=><button key={i} disabled={ended||v!==0} onClick={()=>play(i)} aria-label={`Board position ${i+1}`} style={{aspectRatio:'1',padding:0,border:'1px solid #785a36',borderRadius:3,background:v?'#d7bd8d':'#e6d1a7',color:'#25221d',fontSize:'clamp(12px,3vw,20px)',fontWeight:900}}>{v?'●':''}</button>)}</div><p className="instruction" aria-live="polite">{message}</p></>;
 }
 function MontageGame({seed=1,onWin,onLose}:{seed?:number;onWin:()=>void;onLose?:()=>void}) {
- const faces=['😀','😎','🤠','🥸','😈','🤖','👻','🥶','🤡','😺','🧛','🧟'];const layout=useMemo(()=>{const r=rngFor(seed+813);const pool=Array.from({length:12},(_,i)=>i).sort(()=>r()-.5).slice(0,8);const dup=pool[Math.floor(r()*pool.length)];const arr=[...pool,dup];for(let i=arr.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}return {arr,dup};},[seed]);
- const [phase,setPhase]=useState<'study'|'find'|'done'>('study');const [seconds,setSeconds]=useState(8);const [picked,setPicked]=useState<number[]>([]);const [message,setMessage]=useState('Study the 9 faces. One face appears twice. Find both copies when they disappear.');
- useEffect(()=>{if(phase!=='study')return;const id=window.setInterval(()=>setSeconds(v=>{if(v<=1){window.clearInterval(id);setPhase('find');setMessage('Which face appeared twice? Tap both matching positions.');return 0;}return v-1;}),1000);return()=>window.clearInterval(id);},[phase]);
- function choose(i:number){if(phase!=='find')return;setPicked(v=>v.includes(i)?v.filter(x=>x!==i):v.length<2?[...v,i]:v);}
- function submit(){if(picked.length!==2)return;const ok=picked.every(i=>layout.arr[i]===layout.dup);setPhase('done');if(ok){setMessage('Correct — you found both matching faces.');onWin();}else{setMessage('Not quite. The two matching faces were different positions.');onLose?.();}}
- return <><div style={{display:'flex',justifyContent:'space-between',padding:'10px 12px',border:'1px solid #6b705f',borderRadius:9,background:'#252d28',color:'#fff'}}><strong>{phase==='study'?'MEMORISE THE FACES':'FIND THE MATCH'}</strong><strong>{phase==='study'?`00:${String(seconds).padStart(2,'0')}`:phase==='find'?'TAP TWO':'COMPLETE'}</strong></div><p className="instruction">{phase==='study'?'Memorise the 9 faces and their positions. One face appears twice.':phase==='find'?'Tap the two positions that held the same face. The faces are now hidden.':'Round complete.'}</p><div style={{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:8,maxWidth:330,margin:'14px auto'}}>{layout.arr.map((face,i)=><button key={i} disabled={phase!=='find'} onClick={()=>choose(i)} style={{aspectRatio:'1',borderRadius:12,border:picked.includes(i)?'3px solid #f0d18a':'1px solid #718275',background:picked.includes(i)?'#526b58':'#34463b',color:'#fff',fontSize:phase==='study'?'clamp(32px,9vw,48px)':24}}>{phase==='study'?faces[face]:picked.includes(i)?'✓':String(i+1)}</button>)}</div>{phase==='find'&&<><p className="instruction" style={{textAlign:'center'}}>SELECTED {picked.length}/2</p><button className="primary-button full" disabled={picked.length!==2} onClick={submit}>CHECK MATCH</button></>}<p className="instruction" aria-live="polite">{message}</p></>;
+ const people=[
+  {skin:'#9b6248',hair:'#25201e',shirt:'#b58a45',style:0,detail:0},
+  {skin:'#e0b58f',hair:'#5b3427',shirt:'#496b54',style:1,detail:1},
+  {skin:'#bd8060',hair:'#171719',shirt:'#8c713d',style:2,detail:2},
+  {skin:'#f0c9a5',hair:'#c49a42',shirt:'#47627a',style:3,detail:0},
+  {skin:'#754a39',hair:'#30241f',shirt:'#9b7040',style:4,detail:1},
+  {skin:'#d49a76',hair:'#713f32',shirt:'#567b68',style:5,detail:2}
+ ];
+ const layout=useMemo(()=>{const r=rngFor(seed+813);const cards=people.flatMap((_,id)=>[{id,key:id+'a'},{id,key:id+'b'}]);for(let i=cards.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[cards[i],cards[j]]=[cards[j],cards[i]];}return cards;},[seed]);
+ const [phase,setPhase]=useState<'study'|'play'|'done'>('study');
+ const [seconds,setSeconds]=useState(10);
+ const [remaining,setRemaining]=useState(45);
+ const [flipped,setFlipped]=useState<number[]>([]);
+ const [matched,setMatched]=useState<number[]>([]);
+ const [attempts,setAttempts]=useState(0);
+ const [busy,setBusy]=useState(false);
+ const [message,setMessage]=useState('Study all 12 portraits. There are six pairs of identical people. Remember where each face is.');
+ useEffect(()=>{if(phase!=='study')return;const id=window.setInterval(()=>setSeconds(v=>{if(v<=1){window.clearInterval(id);setPhase('play');setMessage('Find all six matching pairs. Turn over two portraits at a time.');return 0;}return v-1;}),1000);return()=>window.clearInterval(id);},[phase]);
+ useEffect(()=>{if(phase!=='play')return;const id=window.setInterval(()=>setRemaining(v=>{if(v<=1){window.clearInterval(id);setPhase('done');setMessage('Time is up. The montage was not fully matched.');onLose?.();return 0;}return v-1;}),1000);return()=>window.clearInterval(id);},[phase,onLose]);
+ function choose(i:number){if(phase!=='play'||busy||matched.includes(i)||flipped.includes(i))return;const next=[...flipped,i];setFlipped(next);if(next.length===2){setAttempts(v=>v+1);setBusy(true);if(layout[next[0]].id===layout[next[1]].id){const found=[...matched,...next];setMatched(found);setFlipped([]);setBusy(false);if(found.length===12){setPhase('done');setMessage('Every face matched. Montage complete!');onWin();}}else{window.setTimeout(()=>{setFlipped([]);setBusy(false);},850);}}}
+ function Portrait({person}:{person:typeof people[number]}){return <svg viewBox="0 0 100 112" width="100%" height="100%" aria-hidden="true">
+  <defs><linearGradient id="portraitBg" x2="0" y2="1"><stop stopColor="#526d56"/><stop offset="1" stopColor="#263d32"/></linearGradient><linearGradient id="faceShade" x2="1" y2="1"><stop stopColor={person.skin}/><stop offset="1" stopColor="#8a5745"/></linearGradient></defs>
+  <rect width="100" height="112" rx="12" fill="url(#portraitBg)"/><circle cx="50" cy="48" r="39" fill="#d5b66b" opacity=".13"/>
+  <path d={person.style===0?'M13 112 Q16 78 50 78 Q84 78 87 112Z':person.style===1?'M8 112 Q17 75 50 77 Q83 75 92 112Z': 'M10 112 Q18 73 50 78 Q82 73 90 112Z'} fill={person.shirt}/>
+  <path d={person.style===2?'M22 47 Q13 4 50 8 Q88 5 78 51 L72 34 Q51 21 28 38Z':person.style===3?'M17 48 Q9 4 50 7 Q91 4 83 50 L75 28 Q49 17 25 34Z':person.style===4?'M17 47 Q14 10 50 8 Q87 9 83 49 L75 30 Q52 18 25 34Z':'M18 49 Q11 8 50 8 Q89 8 82 49 L74 29 Q50 19 26 34Z'} fill={person.hair}/>
+  <path d="M29 39 Q27 25 50 24 Q73 25 71 39 L68 68 Q63 84 50 86 Q37 84 32 68Z" fill="url(#faceShade)"/>
+  {person.style===1&&<path d="M27 44 Q19 24 36 16 M73 44 Q81 24 64 16" stroke={person.hair} strokeWidth="9" fill="none" strokeLinecap="round"/>}
+  {person.style===3&&<path d="M27 34 Q49 18 73 34" stroke={person.hair} strokeWidth="9" fill="none" strokeLinecap="round"/>}
+  <path d="M36 51 q5 -4 10 0 M55 51 q5 -4 10 0" stroke="#382b27" strokeWidth="2.6" fill="none" strokeLinecap="round"/>
+  <ellipse cx="41" cy="55" rx="2.1" ry="2.8" fill="#241f1c"/><ellipse cx="60" cy="55" rx="2.1" ry="2.8" fill="#241f1c"/>
+  <path d="M50 57 l-2 9 4 1" stroke="#85503f" strokeWidth="1.8" fill="none" strokeLinecap="round"/>
+  <path d="M42 72 Q50 78 59 71" stroke="#713e37" strokeWidth="2" fill="none" strokeLinecap="round"/>
+  {person.detail===1&&<path d="M31 48 Q50 42 69 48" stroke="#d8c18a" strokeWidth="3" fill="none"/>}
+  {person.detail===2&&<path d="M34 57 Q50 53 66 57" stroke="#d7c18b" strokeWidth="2" fill="none"/>}
+  <path d="M18 112 Q23 91 50 89 Q77 91 82 112" fill={person.shirt}/><path d="M39 89 L50 101 L61 89" fill="#d7bd7d" opacity=".9"/>
+ </svg>;}
+ return <div style={{border:'1px solid #8d7948',borderRadius:16,padding:12,background:'linear-gradient(155deg,#263d32,#17271f)',boxShadow:'inset 0 0 28px #b9984a18'}}>
+  <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'10px 12px',border:'1px solid #a78a4b',borderRadius:10,background:'#1d3026',color:'#f0d89a'}}>
+   <strong style={{letterSpacing:1.5}}>THE MONTAGE</strong><strong>{phase==='study'? 'STUDY 00:'+String(seconds).padStart(2,'0'):phase==='play'? 'TIME 00:'+String(remaining).padStart(2,'0'):'COMPLETE'}</strong>
+  </div>
+  <p className="instruction" style={{color:'#e3d5b2'}}>{phase==='study'?'Memorise the 12 illustrated faces and their positions. Each person appears exactly twice.':phase==='play'?'Turn over two cards. Match every person to their identical portrait before time runs out.':'Round complete.'}</p>
+  <div style={{display:'grid',gridTemplateColumns:'repeat(4,minmax(0,1fr))',gap:8,maxWidth:440,margin:'14px auto'}}>
+   {layout.map((card,i)=>{const shown=phase==='study'||flipped.includes(i)||matched.includes(i);return <button key={card.key} disabled={phase!=='play'||busy||matched.includes(i)||flipped.includes(i)} onClick={()=>choose(i)} aria-label={shown?'Portrait card':'Hidden portrait card'} style={{aspectRatio:'0.82',padding:3,borderRadius:11,border:matched.includes(i)?'2px solid #e5c36e':flipped.includes(i)?'2px solid #f2d68c':'1px solid #8f7948',background:matched.includes(i)?'#526a4e':shown?'#344b3b':'linear-gradient(145deg,#b49550,#68542e)',boxShadow:matched.includes(i)?'0 0 12px #d6b45b55':'0 3px 8px #0005',overflow:'hidden',position:'relative'}}>
+    {shown?<Portrait person={people[card.id]}/>:<div style={{height:'100%',display:'grid',placeItems:'center',border:'1px solid #e1c77f66',borderRadius:7,background:'repeating-linear-gradient(45deg,#314a39,#314a39 7px,#3c5743 7px,#3c5743 14px)'}}><span style={{fontFamily:'serif',fontSize:30,color:'#e4c477',textShadow:'0 2px 5px #000'}}>✦</span><small style={{color:'#f0dba4',letterSpacing:2}}>D.P.</small></div>}
+    {matched.includes(i)&&<span style={{position:'absolute',right:4,bottom:4,background:'#e4c477',color:'#253629',borderRadius:20,fontSize:10,fontWeight:900,padding:'2px 5px'}}>MATCH</span>}
+   </button>;})}
+  </div>
+  <div style={{display:'flex',justifyContent:'space-between',color:'#e5d6ad',fontSize:12,padding:'4px 2px'}}><span>PAIRS FOUND {matched.length/2}/6</span><span>MOVES {attempts}</span></div>
+  <div style={{height:6,borderRadius:8,background:'#18251d',overflow:'hidden',marginTop:7}}><div style={{height:'100%',width:(matched.length/12*100)+'%',background:'linear-gradient(90deg,#8d9c55,#e6c36d)',transition:'width .25s'}}/></div>
+  <p className="instruction" aria-live="polite" style={{color:'#e3d5b2',marginBottom:0}}>{message}</p>
+ </div>;
 }
 function PrisonBreakGame({seed=1,onWin,onLose,onWrongGuess,hintRef}:{seed?:number;onWin:()=>void;onLose?:()=>void;onWrongGuess?:()=>boolean;hintRef?:HintRef}) {
  const puzzle=useMemo(()=>{
