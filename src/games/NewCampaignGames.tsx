@@ -309,7 +309,11 @@ function grassShapeKey(cells:GrassCell[]):string {
 }
 function makeGrassPuzzle(seed:number): {pieces:GrassPiece[];size:number} {
  const rand=rngFor((seed||1)+Math.floor(Math.random()*1000000000));
- for(let count=5;count<=7;count++) {
+ // Vary the board and piece sizes on every attempt instead of always
+ // accepting the first successful 5x5 pentomino partition.
+ const sizes=[5,6,7];
+ for(let i=sizes.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[sizes[i],sizes[j]]=[sizes[j],sizes[i]];}
+ for(const count of sizes) {
   const size=count,total=size*size,edges:number[][]=[];
   for(let r=0;r<size;r++)for(let c=0;c<size;c++){const i=r*size+c;if(c<size-1)edges.push([i,i+1]);if(r<size-1)edges.push([i,i+size]);}
   for(let attempt=0;attempt<500;attempt++) {
