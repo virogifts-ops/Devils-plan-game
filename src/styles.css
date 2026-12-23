@@ -1018,3 +1018,7 @@ html{touch-action:pan-x pan-y}
 @keyframes auto-clear-slice{0%{opacity:0;transform:translateY(-18px) scale(1.35)}25%{opacity:1;transform:translateY(0) scale(1)}48%{filter:brightness(2)}100%{opacity:.16;transform:translateY(18px) rotate(18deg) scale(.72);filter:grayscale(.8)}}
 @keyframes auto-clear-blade{0%{opacity:0;transform:translateY(-24px) rotate(20deg)}35%{opacity:1}100%{opacity:0;transform:translateY(28px) rotate(20deg)}}
 @media(prefers-reduced-motion:reduce){.auto-clear-sliced-heart,.auto-clear-sliced-heart::after{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+
+
+/* Restart affordance: green glow signals the two free restarts. */
+.restart-icon-button{color:#a8efbd!important;border-color:#4b9a68!important;box-shadow:0 0 8px #39c96a66,0 0 18px #39c96a33,inset 0 0 8px #39c96a18;transition:box-shadow .2s ease,color .2s ease,border-color .2s ease}.restart-icon-button:hover{color:#d4ffe0!important;border-color:#75d994!important;box-shadow:0 0 12px #39c96a99,0 0 24px #39c96a55,inset 0 0 10px #39c96a28}.restart-confirm-panel .hint-confirm-icon{color:#a8efbd;text-shadow:0 0 18px #39c96a88}
