@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { alcovePuzzle, allArrangements, clueHolds, conduitPuzzle, conduitSolved, rotate, shiftWord, sigilSequence, vaultWord } from '../../src/gold/trialPuzzles';
 
 describe('Gilded Vault chambers', () => {
-  it('sigil sequences have eight steps with no immediate repeat', () => {
-    for (let s = 0; s < 30; s++) { const q = sigilSequence(s); expect(q).toHaveLength(8); expect(q.every((v, i) => i === 0 || v !== q[i - 1])).toBe(true); }
+  it('sigil sequences have five steps with no immediate repeat', () => {
+    for (let s = 0; s < 30; s++) { const q = sigilSequence(s); expect(q).toHaveLength(5); expect(q.every((v, i) => i === 0 || v !== q[i - 1])).toBe(true); }
   });
   it('alcove clues have exactly one solution', () => {
     const all = allArrangements();
