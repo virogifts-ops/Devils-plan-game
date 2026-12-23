@@ -34,7 +34,7 @@ export function generateCursedGrid(seed: number, size: 4 | 5): CursedPuzzle {
     const safeCols = Array.from({ length: size }, (_, c) => Array.from({ length: size }, (_, r) => cells[r * size + c]).reduce((a, b) => a + b, 0) - cells[perm.indexOf(c) * size + c]);
     if (countConsistent(size, cells, safeRows, safeCols) === 1) return { size, cells, cursed, safeRows, safeCols };
   }
-  return { size: 3, cells: [2, 9, 4, 5, 6, 3, 8, 1, 7], cursed: [0, 4, 8], safeRows: [13, 8, 9], safeCols: [13, 10, 7] };
+  throw new Error(`Unable to generate a unique ${size}×${size} Cursed Grid for seed ${seed}`);
 }
 
 export interface ZombieRules { start: number; infect: number; recover: number; quarantineRound: number; quarantine: number; rounds: number }
