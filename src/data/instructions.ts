@@ -28,7 +28,7 @@ export const gameInstructions: Record<string, { objective: string; controls: str
   'domino-code': {
     objective: 'Build a chain using all six dominoes, matching the touching numbers.',
     controls: 'Tap any domino to start. Then tap a remaining domino with a number matching the open end of your chain.',
-    sections: [{ heading: 'CONNECT THE ENDS', steps: ['The first domino can be any tile.', 'Each new tile must touch the previous tile at a matching number.', 'A domino may be reversed automatically when its other end is the match.', 'Use every domino exactly once.'] }],
+    sections: [{ heading: 'CONNECT THE ENDS', steps: ['Start with the domino that has 1 at its left end.', 'Each new tile must touch the previous tile at a matching number.', 'Each following domino must begin with the number at the open end of the chain.', 'Use every domino exactly once.'] }],
     win: 'Place all six dominoes in one unbroken matching chain.'
   },
   'dealers-grid': {
