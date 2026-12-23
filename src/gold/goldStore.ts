@@ -84,11 +84,14 @@ function makeTapPatterns(excluded: string[] = []): Record<string, string[]> {
 }
 export function ensureGoldCampaign() {
   if (state.campaignId && state.tapPatterns && Object.keys(state.tapPatterns).length === TAP_PATTERN_COUNT) return;
-  const used = state.usedTapPatterns || [];\n  save({ campaignId: state.campaignId || (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()), campaignFound: state.campaignFound || [], tapPatterns: makeTapPatterns(used), usedTapPatterns: used });
+  const used = state.usedTapPatterns || [];
+  save({ campaignId: state.campaignId || (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()), campaignFound: state.campaignFound || [], tapPatterns: makeTapPatterns(used), usedTapPatterns: used });
 }
 export function beginGoldCampaign(campaignId: string) {
   if (!campaignId || state.campaignId === campaignId) return;
-  const previous = Object.values(state.tapPatterns || {}).map(pattern => pattern.join(','));\n  const used = [...new Set([...(state.usedTapPatterns || []), ...previous])];\n  save({ campaignId, campaignFound: [], tapPatterns: makeTapPatterns(used), usedTapPatterns: used });
+  const previous = Object.values(state.tapPatterns || {}).map(pattern => pattern.join(','));
+  const used = [...new Set([...(state.usedTapPatterns || []), ...previous])];
+  save({ campaignId, campaignFound: [], tapPatterns: makeTapPatterns(used), usedTapPatterns: used });
 }
 export function recordSecretTap(spot: string, history: string[]): { history: string[]; found: SecretId | null } {
   ensureGoldCampaign();
