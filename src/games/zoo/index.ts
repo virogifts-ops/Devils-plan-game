@@ -3,7 +3,7 @@ import{mulberry32}from'../../engine/rng';
 
 export type Habitat='forest'|'water'|'savannah';
 export interface ZooAnimal{id:string;name:string;allowed:Habitat[]}
-export interface ZooClue{kind:'in'|'not'|'same'|'different';a:string;b?:string;habitat?:Habitat;text:string}
+export interface ZooClue{kind:'in'|'not'|'same'|'different'|'one'|'neither';a:string;b?:string;habitat?:Habitat;text:string}
 export interface ZooConfig{count?:number}
 export interface ZooState{animals:ZooAnimal[];clues:ZooClue[];solution:Record<string,Habitat>;assignments:Record<string,Habitat>;phase:'play'|'won'}
 export type ZooAction={type:'ASSIGN';animalId:string;habitat:Habitat};
@@ -30,7 +30,10 @@ function matches(clue:ZooClue,assignment:Record<string,Habitat>):boolean{
  if(clue.kind==='in')return assignment[clue.a]===clue.habitat;
  if(clue.kind==='not')return assignment[clue.a]!==clue.habitat;
  if(clue.kind==='same')return assignment[clue.a]===assignment[clue.b!];
- return assignment[clue.a]!==assignment[clue.b!];
+ if(clue.kind==='different')return assignment[clue.a]!==assignment[clue.b!];
+ const a=assignment[clue.a]===clue.habitat;
+ const b=assignment[clue.b!]===clue.habitat;
+ return clue.kind==='one'?(a!==b):(!a&&!b);
 }
 
 function candidates(animals:ZooAnimal[]):Record<string,Habitat>[] {
@@ -63,14 +66,30 @@ export const zoo:GameModule<ZooState,ZooConfig,ZooAction>={
   const solution=possible[Math.floor(rng()*possible.length)];
   const names=Object.fromEntries(animals.map(animal=>[animal.id,animal.name]));
   const pool:ZooClue[]=[];
+  // Prefer compound, deduction-style clues over direct animal-to-enclosure statements.
+  for(let i=0;i<animals.length;i++)for(let j=i+1;j<animals.length;j++){
+   const a=animals[i],b=animals[j];
+   const same=solution[a.id]===solution[b.id];
+   pool.push({kind:same?'same':'different',a:a.id,b:b.id,text:same
+    ?'The '+names[a.id]+' and '+names[b.id]+' occupy the same enclosure; they are never separated.'
+    :'The '+names[a.id]+' and '+names[b.id]+' must be housed apart.'});
+   for(const habitat of habitats){
+    const inA=solution[a.id]===habitat,inB=solution[b.id]===habitat;
+    if(inA!==inB)pool.push({kind:'one',a:a.id,b:b.id,habitat,text:'Of the '+names[a.id]+' and '+names[b.id]+', exactly one belongs in the '+zoneName[habitat]+' enclosure.'});
+    if(!inA&&!inB)pool.push({kind:'neither',a:a.id,b:b.id,habitat,text:'Neither the '+names[a.id]+' nor the '+names[b.id]+' can be placed in the '+zoneName[habitat]+' enclosure.'});
+   }
+  }
+  // Direct clues remain available as a fallback, but compound clues are considered first.
+  const direct:ZooClue[]=[];
   for(const animal of animals)for(const habitat of animal.allowed){
    const kind=solution[animal.id]===habitat?'in':'not';
-   pool.push({kind,a:animal.id,habitat,text:kind==='in'?names[animal.id]+' is in the '+zoneName[habitat]+' enclosure.':names[animal.id]+' is not in the '+zoneName[habitat]+' enclosure.'});
+   direct.push({kind,a:animal.id,habitat,text:kind==='in'
+    ?'The '+names[animal.id]+' has its home in the '+zoneName[habitat]+' enclosure.'
+    :'The '+names[animal.id]+' cannot be housed in the '+zoneName[habitat]+' enclosure.'});
   }
-  for(let i=0;i<animals.length;i++)for(let j=i+1;j<animals.length;j++){
-   const same=solution[animals[i].id]===solution[animals[j].id];
-   pool.push({kind:same?'same':'different',a:animals[i].id,b:animals[j].id,text:same?names[animals[i].id]+' shares an enclosure with '+names[animals[j].id]+'.':names[animals[i].id]+' and '+names[animals[j].id]+' are in different enclosures.'});
-  }
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
+  for(let i=direct.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[direct[i],direct[j]]=[direct[j],direct[i]];}
+  pool.push(...direct);
   for(let i=pool.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
   const clues:ZooClue[]=[];
   for(const clue of pool){const next=possible.filter(assignment=>matches(clue,assignment));if(next.length>0&&next.length<possible.length){clues.push(clue);possible=next;if(possible.length===1)break;}}
