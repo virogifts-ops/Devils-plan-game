@@ -906,20 +906,6 @@ html{touch-action:pan-x pan-y}
 @media(prefers-reduced-motion:reduce){.magic-square-stone,.magic-square-blank{animation:none!important}}
 
 
-/* Knight boards: raised chessboard, animated piece and luminous visited trail. */
-.knight-tour-board,.knights-route-board{perspective:950px;transform:rotateX(15deg);transform-style:preserve-3d;box-shadow:0 20px 22px #0009,inset 0 0 0 4px #252c2d;transition:transform .3s ease}
-.knight-tour-square{box-shadow:inset 0 1px 0 #ffffff35,0 2px 2px #0005}
-.knight-tour-square.visited{box-shadow:inset 0 0 15px #aaffc955,0 0 10px #46e58b77}
-.knight-tour-piece{position:absolute;z-index:4;display:grid;place-items:center;pointer-events:none;transition:left 300ms cubic-bezier(.2,1.25,.35,1),top 300ms cubic-bezier(.2,1.25,.35,1);filter:drop-shadow(0 0 7px #ffd36a) drop-shadow(0 3px 3px #000);font-size:clamp(30px,9vw,52px);color:#f6c84b;text-shadow:0 1px 3px #111;animation:knight-piece-bob 1.8s ease-in-out infinite}
-.knights-route-board{box-shadow:0 18px 20px #0009,inset 0 0 0 4px #25312b}
-.knights-route-square{box-shadow:inset 0 1px 0 #ffffff22,0 2px 2px #0006}
-.knights-route-square.knight-start{box-shadow:inset 0 0 15px #ffe39a,0 0 12px #e9c46c}
-.knights-route-square.knight-goal{box-shadow:inset 0 0 14px #fff0ad,0 0 13px #f3d47c}
-50%{opacity:.9}}
-@keyframes knight-piece-bob{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-4px) scale(1.05)}}
-@media(max-width:420px){.knight-tour-board,.knights-route-board{transform:rotateX(11deg)}}
-@media(prefers-reduced-motion:reduce){.knight-tour-board,.knights-route-board,.knight-tour-trail polyline,.knight-tour-piece{animation:none!important;transition:none!important}}
-
 
 /* Cinematic trial completion, chapter briefings and cracking life icons. */
 .trial-cleared-overlay{perspective:1100px}
@@ -942,15 +928,6 @@ html{touch-action:pan-x pan-y}
 @keyframes heart-shatter{0%{opacity:1;transform:scale(1)}28%{opacity:1;transform:scale(1.25) rotate(-9deg)}55%{opacity:.8;transform:translate(-3px,3px) rotate(10deg) scale(.9)}100%{opacity:0;transform:translate(5px,17px) rotate(28deg) scale(.12)}}
 @media(prefers-reduced-motion:reduce){.trial-cleared-popup,.cleared-stamp,.boss-cleared::before,.chapter-intro-card::before,.chapter-intro-card .briefing-emblem,.heart-shatter{animation:none!important;transition:none!important;opacity:1;transform:none}}
 
-
-/* A looping legal L-move demonstration on the route board (not the puzzle solution). */
-.knights-route-board{position:relative;overflow:visible}
-.knights-route-demo-trail{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;overflow:visible}
-.knights-route-demo-trail polyline{fill:none;stroke:#ffdb75;stroke-width:8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:100;stroke-dashoffset:0;opacity:.7;filter:drop-shadow(0 0 7px #ffca55);animation:route-trail-pulse 2.8s ease-in-out infinite}
-.knights-route-demo-knight{position:absolute;z-index:4;left:21%;top:8%;transform:translate(-50%,-50%);display:grid;place-items:center;width:12%;aspect-ratio:1;pointer-events:none;color:#f7d06c;font-size:clamp(24px,7vw,38px);line-height:1;text-shadow:0 0 8px #ffd36a,0 3px 4px #000;filter:drop-shadow(0 0 5px #ffd36a);animation:route-knight-leap 2.8s cubic-bezier(.25,.7,.25,1) infinite}
-@keyframes route-knight-leap{0%,12%{left:21%;top:8%;transform:translate(-50%,-50%) scale(1)}42%{left:47%;top:21%;transform:translate(-50%,-90%) scale(1.28)}55%,70%{left:47%;top:21%;transform:translate(-50%,-50%) scale(1)}100%{left:21%;top:8%;transform:translate(-50%,-50%) scale(1)}}
-@keyframes route-trail-pulse{0%,100%{opacity:.35}45%,65%{opacity:.9}}
-@media(prefers-reduced-motion:reduce){.knights-route-demo-trail polyline,.knights-route-demo-knight{animation:none!important;transition:none!important}}
 
 
 /* Animate the persistent lives-counter heart when the actual life total drops. */
