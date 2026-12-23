@@ -958,3 +958,8 @@ html{touch-action:pan-x pan-y}
 @keyframes knight-piece-bob{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-4px) scale(1.05)}}
 @media(max-width:420px){.knight-tour-board{transform:rotateX(11deg)}.knight-tour-trail polyline{stroke-width:10}}
 @media(prefers-reduced-motion:reduce){.knight-tour-board,.knight-tour-trail polyline,.knight-tour-piece{animation:none!important;transition:none!important}}
+
+/* Fragments of Memory: drag a colour onto a square */
+.memory-drag-ghost{position:fixed;z-index:80;width:52px;height:52px;margin:-76px 0 0 -26px;border-radius:50%;border:2px solid #fffced88;display:grid;place-items:center;font-size:22px;pointer-events:none;box-shadow:0 8px 22px #000a;opacity:.95}
+.memory-tile.drop-hover{outline:3px solid var(--gold);outline-offset:2px;transform:scale(1.06)}
+.palette-tile{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
