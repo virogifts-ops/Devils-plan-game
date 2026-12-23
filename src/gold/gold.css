@@ -16,6 +16,7 @@
 .gold-count,.gold-held{justify-self:start;padding:6px 12px;border:1px solid #c9a227;border-radius:5px;font:12px 'DM Mono',monospace;color:#ffd95a}
 .gold-message{padding:16px;border:1px solid #c9a227;border-radius:5px;background:linear-gradient(160deg,#231b12,#0d0a09);text-align:center;animation:goldIn 1.2s ease both}
 .gold-message p{font-family:'Cinzel',serif;line-height:1.6}
+.gold-choice-buttons{display:grid;gap:10px;margin-top:12px}.gold-choice-buttons .primary-button{white-space:normal;line-height:1.35}
 .gold-test summary{font:11px 'DM Mono',monospace;cursor:pointer}.gold-test div{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .gold-test button,.gt-skip{padding:8px 10px;background:#1d1614;border:1px dashed #776;color:#d6c9b0;border-radius:4px;font-size:12px}
 .hero h1,.section-heading h2,#global-leaderboard h2,.records-section .eyebrow,.footer span,.chapter-number{touch-action:manipulation;-webkit-user-select:none;user-select:none}
