@@ -1108,3 +1108,8 @@ html{touch-action:pan-x pan-y}
 
 .victory-restart-button{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;margin-top:10px;padding:13px 18px;border:1px solid #d7b85d66;border-radius:12px;background:#17130c;color:#e8d49b;font:800 11px 'DM Mono',monospace;letter-spacing:.1em;cursor:pointer;transition:background .2s,border-color .2s}
 .victory-restart-button:hover{background:#2a2112;border-color:#e8c96d}
+
+/* The page is exactly the visible screen, so the bottom of the scroll is never hidden under browser bars */
+html,body{height:100%!important;min-height:0!important}
+body{position:fixed!important;top:0;right:0;bottom:0;left:0;height:auto!important}
+.footer{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))!important}

@@ -59,8 +59,9 @@ export function maybeClue() {
   if (left.length) push({ kind: 'clue', text: left[Math.floor(Math.random() * left.length)].clue });
 }
 export function findSecret(id: SecretId) {
-  if (!goldEnabled() || state.found.includes(id)) return;
-  save({ found: [...state.found, id] });
+  // The test build lets a secret be found again and again.
+  if (!goldEnabled() || (!GOLD_TEST && state.found.includes(id))) return;
+  save({ found: [...new Set([...state.found, id])] });
   awardPieces(1, 'Secret discovered');
 }
 export function goldOnLevelClear(r: { stars: number; firstClear: boolean; chapter: number; chapterCleared: boolean; newChapter: boolean; allFive: boolean }) {
