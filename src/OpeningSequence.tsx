@@ -105,6 +105,7 @@ export function OpeningSequence({ onDone }: { onDone: () => void }) {
   const [buttonReady, setButtonReady] = useState(false);
   const stopMusic = useRef<(() => void) | undefined>(undefined);
   const finished = useRef(false);
+  const [leaving, setLeaving] = useState(false);
 
   useEffect(() => {
     if (!started) return;
@@ -118,13 +119,14 @@ export function OpeningSequence({ onDone }: { onDone: () => void }) {
     if (finished.current) return;
     finished.current = true;
     stopMusic.current?.();
-    onDone();
+    setLeaving(true);
+    window.setTimeout(onDone, 650);
   };
 
   return (
-    <main className={`opening ${started ? 'opening-started' : ''}`} aria-label="The Devil's Plan — Solo">
+    <main className={`opening ${started ? 'opening-started' : ''} ${leaving ? 'opening-leaving' : ''}`} aria-label="The Devil's Plan — Solo">
       <video className="opening-video" src={openingVideo} poster={openingPoster} autoPlay muted loop playsInline preload="auto" aria-hidden="true" />
-      <div className="opening-vignette" aria-hidden="true" />
+      <div className="opening-vignette" aria-hidden="true" /><div className="opening-dim" aria-hidden="true" />
       <div className="opening-embers" aria-hidden="true">
         {EMBERS.map((e, i) => (
           <span key={i} style={{ left: `${e.left}%`, width: e.size, height: e.size, animationDelay: `${e.delay}s`, animationDuration: `${e.duration}s`, ['--drift' as string]: `${e.drift}px` }} />
@@ -141,7 +143,7 @@ export function OpeningSequence({ onDone }: { onDone: () => void }) {
             <h1 className="opening-title" style={{ animationDelay: `${T_TITLE}s` }}>THE DEVIL’S<br /><em>PLAN</em></h1>
             <div className="opening-solo" style={{ animationDelay: `${T_SOLO}s` }}>SOLO</div>
             <p className="opening-line" style={{ animationDelay: `${T_LINE}s` }}>Fifty trials. Sixty minutes on the clock. Every puzzle has a solution — not every solution is obvious.</p>
-            <button className="primary-button opening-enter" style={{ visibility: buttonReady ? 'visible' : 'hidden' }} disabled={!buttonReady} onClick={finish}>ENTER THE GAME <ArrowRight size={16} /></button>
+            <button className="primary-button opening-enter" style={{ visibility: buttonReady ? "visible" : "hidden" }} disabled={!buttonReady} onClick={finish}>ENTER THE GAME <ArrowRight size={16} /></button>
             <span className="opening-foot" style={{ animationDelay: `${T_BUTTON}s` }}>YOUR PROGRESS IS SAVED ON THIS DEVICE</span>
           </div>
           <button className="opening-skip" onClick={finish}>SKIP</button>
