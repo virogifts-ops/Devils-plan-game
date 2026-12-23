@@ -11,6 +11,7 @@ import { generateCursedGrid, generateZombies } from './cursed-grid';
 import { miniSudoku, conflicts as sudokuConflicts, SUDOKU_SIZE } from './mini-sudoku';
 import { COLOUR_BLOCK_INITIAL_PIECES, slideColourBlockPiece, type ColourBlockPiece, type ColourBlockSide } from './colour-block-jam/engine';
 import { playSound } from '../audio';
+import { COUNT_CUBES_RULES, generateCountCubeHeights } from './count-cubes';
 import { PerfectSequence, Impostor, SigilSequence, MemoryDealer, DominoCode, DealersGrid, Entanglement } from './SelectedPuzzleGames';
 import { magicSquareGrid, magicSquareHiddenCells } from './magic-square';
 
@@ -81,34 +82,18 @@ function CountCubes({seed,difficulty=7,advanced=false,active=true,onWin,onLose,h
  // The advanced variant expands the field and increases the range of stack heights.
  // The full volume exists, but perspective hides many cubes; rotation helps inspection.
  const side=advanced?6:(difficulty>=7?5:4);
- const heights=useMemo(()=>{
-  if(advanced){
-   // Four identical 3×3 chunks. Each chunk repeats the same simple 1–3 stack pattern.
-   const pattern=[1,2,3,2,3,1,3,1,2];
-   return Array.from({length:side*side},(_,i)=>{
-    const x=i%side,y=Math.floor(i/side);
-    return pattern[(y%3)*3+(x%3)];
-   });
-  }
-  const r=rngFor(seed);
-  return Array.from({length:side*side},(_,i)=>{
-   const x=i%side,y=Math.floor(i/side);
-   const centre=(side-1)/2;
-   const ridge=Math.max(0,Math.ceil(3-Math.abs(x-centre)-Math.abs(y-centre)));
-   return 3+Math.floor(r()*4)+Math.min(1,Math.floor(ridge/2));
-  });
- },[seed,side,advanced]);
+ const heights=useMemo(()=>generateCountCubeHeights(seed,side,advanced),[seed,side,advanced]);
  const total=heights.reduce((sum,h)=>sum+h,0);
  if(hintRef)hintRef.current=tier=>{const rows=Array.from({length:side},(_,y)=>heights.slice(y*side,y*side+side).reduce((a,b)=>a+b,0));return tier===1?`The grid is ${side} × ${side} stacks. Work out each stack\u2019s height, add them row by row, then add the row totals. Hidden stacks are at least 1 high.`:tier===2?`Row by row the stacks hold ${rows.join(', ')} cubes. Add those together.`:`The total number of cubes is ${total}.`;};
  const [answer,setAnswer]=useState('');
  const [tries,setTries]=useState(0);
- const timeLimit=advanced?180:90;const maxAttempts=advanced?1:3;const [secondsLeft,setSecondsLeft]=useState(timeLimit);
+ const rules=advanced?COUNT_CUBES_RULES.advanced:COUNT_CUBES_RULES.normal;const timeLimit=rules.timeLimitSec;const maxAttempts=rules.maxAttempts;const [secondsLeft,setSecondsLeft]=useState(timeLimit);
  const [paused,setPaused]=useState(false);
  const [message,setMessage]=useState('Study the sculpture as it turns. Work out the cubes hidden behind the visible faces.');
  useEffect(()=>{if(!active)return;const timer=window.setInterval(()=>{if(document.visibilityState==='hidden')return;setSecondsLeft(current=>{if(current<=1){window.clearInterval(timer);return 0;}return current-1;});},1000);return()=>window.clearInterval(timer);},[active]);
  const onLoseRef=useRef(onLose);onLoseRef.current=onLose;const timeoutReported=useRef(false);
  useEffect(()=>{if(secondsLeft===0&&tries<maxAttempts&&!timeoutReported.current){timeoutReported.current=true;setTries(maxAttempts);setMessage(`Time is up. You used ${tries} of ${maxAttempts} answers. The trial is over.`);onLoseRef.current?.();}},[secondsLeft,tries,maxAttempts]);
- const cube=advanced?36:30;
+ const cube=rules.cubeSize;
  const cubes=useMemo(()=>heights.flatMap((height,index)=>{
   const x=index%side,y=Math.floor(index/side);
   return Array.from({length:height},(_,z)=>({x,y,z,key:`${x}-${y}-${z}`}));
