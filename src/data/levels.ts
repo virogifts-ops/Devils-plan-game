@@ -56,7 +56,7 @@ export const levels: LevelDef[] = [
   { id: 40, gameId: 'impostor', name: 'The Impostor', chapter: 4, difficulty: 10, skill: 'Visual Deduction', origin: 'New', timeLimitSec: 240, seed: 4240, isBoss: true, status: 'playable' },
   { id: 41, gameId: 'montage', name: 'Montage', chapter: 5, difficulty: 10, skill: 'Visual Memory', origin: 'S1', timeLimitSec: 240, seed: 4241, isBoss: false, status: 'playable' },
   { id: 42, gameId: 'blind-gomoku', name: 'Blind Gomoku', chapter: 5, difficulty: 10, skill: 'Memory & Strategy', origin: 'S1', timeLimitSec: 720, seed: 4242, isBoss: false, status: 'playable' },
-  { id: 43, gameId: 'colour-conspiracy', name: 'Colour Conspiracy', chapter: 5, difficulty: 10, skill: 'Visual Logic', origin: 'New', timeLimitSec: 480, seed: 4243, isBoss: false, status: 'playable' },
+  { id: 43, gameId: 'colour-conspiracy', name: 'Sigil Sequence', chapter: 5, difficulty: 7, skill: 'Memory', origin: 'New', timeLimitSec: 480, seed: 4243, isBoss: false, status: 'playable' },
   { id: 44, gameId: 'memory-dealer', name: 'Memory Dealer', chapter: 5, difficulty: 10, skill: 'Visual Memory', origin: 'New', timeLimitSec: 240, seed: 4244, isBoss: false, status: 'playable' },
   { id: 45, gameId: 'memory-poker', name: 'Memory Poker', chapter: 5, difficulty: 9, skill: 'Memory & Probability', origin: 'S3', timeLimitSec: 480, seed: 4245, isBoss: false, status: 'playable' },
   { id: 46, gameId: 'hexagon', name: 'Hexagon', chapter: 5, difficulty: 8, skill: 'Memory & Spatial Recall', origin: 'S1', timeLimitSec: 180, seed: 4246, isBoss: false, status: 'playable' },
