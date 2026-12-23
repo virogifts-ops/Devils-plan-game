@@ -424,9 +424,9 @@ export const gameInstructions: Record<string, { objective: string; controls: str
   },
   'zombie-virus': {
     objective: 'Calculate the infected population after each round of a spreading outbreak.',
-    controls: 'You have 60 seconds to enter the infected total at the end of every round, then press RUN SIMULATION. If time expires, the simulation runs automatically with any blank answers treated as incorrect.',
+    controls: 'You have 60 seconds to enter the infected total for all five rounds, then press RUN SIMULATION once. If time expires, the simulation runs automatically with any blank answers treated as incorrect.',
     sections: [
-      { heading: '1 · SPREAD AND RECOVERY', steps: ['The starting number, the infection rate and the number of recoveries change every attempt. Read the rules shown.', 'Each round: add the new infections, then subtract the recoveries. The numbers stay small, so you can do it on your own.','After you press RUN SIMULATION, the outbreak plays back round by round. Rounds you got right show a tick; wrong ones show a cross.'] },
+      { heading: '1 · SPREAD AND RECOVERY', steps: ['The starting number, the infection rate and the number of recoveries change every attempt. Read the rules shown.', 'Each round: add the new infections, then subtract the recoveries. The numbers stay small, so you can do it on your own.','You get one submission. After RUN SIMULATION, the outbreak plays back all five rounds. Correct totals show a tick; incorrect or missing totals show a cross and fail the trial.'] },
       { heading: '2 · THE QUARANTINE', steps: ['At the end of one particular round a quarantine removes extra infected people. Apply it only in that round. Any incorrect or missing round total fails the trial and costs one life.', 'Every round builds on the previous total, so one slip carries forward.'] }
     ],
     win: 'Submit the correct infected total for every round.'
