@@ -2,7 +2,7 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { playSound } from '../audio';
 import { GoldTrial } from './GoldTrial';
-import { PIECES_NEEDED, dismissPopup, findSecret, getGold, getQueue, goldEnabled, subscribeGold, type SecretId } from './goldStore';
+import { PIECES_NEEDED, dismissPopup, ensureGoldCampaign, getGold, getQueue, goldEnabled, recordSecretTap, subscribeGold } from './goldStore';
 import './gold.css';
 
 export function PieceIcon({ className = '' }: { className?: string }) {
@@ -22,22 +22,19 @@ function spotFor(el: Element): string | null {
   if (ch) return `c${Number(ch.textContent)}`;
   return null;
 }
-const DOUBLE: SecretId[] = ['hero', 'trials', 'leaderboard', 'mastery', 'footer'];
-const COMBOS: Array<[SecretId, string]> = [['combo-312', 'c3,c1,c2'], ['combo-countdown', 'c5,c4,c3,c2,c1'], ['combo-oath', 'oath,c1,oath']];
-
 function useSecretTaps() {
   useEffect(() => {
-    let last = { spot: '', at: 0 }; let history: string[] = [];
-    // pointerup, not click: iOS does not reliably send clicks for plain text, and a scroll cancels the pointer.
+    let history: string[] = [];
+    let lastAt = 0;
     const onTap = (e: Event) => {
       if (!goldEnabled() || !(e.target instanceof Element)) return;
-      const spot = spotFor(e.target); if (!spot) return;
+      const spot = spotFor(e.target);
+      if (!spot) return;
       const now = Date.now();
-      if (spot === last.spot && now - last.at < 600 && DOUBLE.includes(spot as SecretId)) findSecret(spot as SecretId);
-      history = now - last.at > 20000 ? [spot] : [...history, spot].slice(-6);
-      last = { spot, at: now };
-      const trail = `,${history.join(',')}`;
-      for (const [id, seq] of COMBOS) if (trail.endsWith(`,${seq}`)) { findSecret(id); history = []; }
+      if (now - lastAt > 12000) history = [];
+      const result = recordSecretTap(spot, history);
+      history = result.history;
+      lastAt = now;
     };
     document.addEventListener('pointerup', onTap, true);
     return () => document.removeEventListener('pointerup', onTap, true);
@@ -49,6 +46,7 @@ export function GoldLayer() {
   const queue = useSyncExternalStore(subscribeGold, getQueue);
   const popup = queue[0];
   useSecretTaps();
+  useEffect(() => { ensureGoldCampaign(); }, []);
   const active = goldEnabled() && !!gold.trial;
   useEffect(() => { window.dispatchEvent(new CustomEvent('gold-trial')); }, [active]);
   useEffect(() => { if (popup && popup.kind !== 'clue') playSound('win'); }, [popup]);
