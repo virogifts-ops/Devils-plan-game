@@ -1,17 +1,32 @@
 import { useEffect, useMemo, useState } from 'react';
 import { playSound } from '../audio';
-import { CryptogramGame } from '../games/Cryptogram';
 import { GOLD_TEST, advanceTrial, endTrial, penaliseTrial, type Trial } from './goldStore';
-import { RELICS, SEALS, SOURCE, alcovePuzzle, clueHolds, clueText, conduitPuzzle, conduitSolved, fedTiles, rotate, vaultWord } from './trialPuzzles';
+import { RELICS, SEALS, SOURCE, alcovePuzzle, clueHolds, clueText, conduitPuzzle, conduitSolved, fedTiles, rotate, sigilSequence, vaultWord } from './trialPuzzles';
 
-const NAMES = ['THE ALCOVES', 'THE CIPHER', 'THE CONDUITS', 'THE LAST LOCK'];
+const NAMES = ['THE ALCOVES', 'THE SIGILS', 'THE CONDUITS', 'THE LAST LOCK'];
 const RELIC_ICONS = ['♛', '†', '◉', '☾', '§'];
 
-// A wrong third check costs time and deals a fresh saying, so the Vault never dead-ends here.
-function Cipher({ seed, onSolve }: { seed: number; onSolve: () => void }) {
+function Sigils({ seed, onSolve }: { seed: number; onSolve: () => void }) {
   const [round, setRound] = useState(0);
-  return <>{round > 0 && <p>The code locked. 60 seconds lost. A new saying has appeared.</p>}
-    <CryptogramGame key={round} seed={seed + round * 101} onWin={onSolve} onLose={() => { penaliseTrial(60); setRound(v => v + 1); }} /></>;
+  const seq = useMemo(() => sigilSequence(seed + round * 101), [seed, round]);
+  const [lit, setLit] = useState(-1);
+  const [phase, setPhase] = useState<'ready' | 'show' | 'input'>('ready');
+  const [n, setN] = useState(0);
+  const [msg, setMsg] = useState('Five sigils will light one after another. Enter them in REVERSE order. A mistake costs 30 seconds and changes the sequence.');
+  useEffect(() => {
+    if (phase !== 'show') return;
+    const timers = seq.flatMap((c, i) => [window.setTimeout(() => { setLit(c); playSound('tick'); }, 500 + i * 750), window.setTimeout(() => setLit(-1), 500 + i * 750 + 500)]);
+    timers.push(window.setTimeout(() => setPhase('input'), 500 + seq.length * 750));
+    return () => timers.forEach(window.clearTimeout);
+  }, [phase, seq]);
+  function tap(c: number) {
+    if (phase !== 'input') return;
+    if (c !== seq[seq.length - 1 - n]) { penaliseTrial(30); playSound('wrong'); setN(0); setRound(v => v + 1); setPhase('ready'); setMsg('Wrong sigil. 30 seconds lost. A new sequence is waiting.'); return; }
+    playSound('tap'); setLit(c); window.setTimeout(() => setLit(-1), 160);
+    if (n + 1 === seq.length) onSolve(); else setN(n + 1);
+  }
+  return <><p>{msg}</p><div className="gt-sigils">{Array.from({ length: 16 }, (_, i) => <button key={i} className={lit === i ? 'lit' : ''} onClick={() => tap(i)} aria-label={`Sigil ${i + 1}`}>✦</button>)}</div>
+    {phase === 'ready' ? <button className="primary-button full" onClick={() => setPhase('show')}>SHOW THE SEQUENCE</button> : <p>{phase === 'show' ? 'WATCH…' : `REVERSE ORDER · ${n}/${seq.length}`}</p>}</>;
 }
 
 function Alcoves({ seed, onSolve }: { seed: number; onSolve: () => void }) {
@@ -62,7 +77,7 @@ export function GoldTrial({ trial }: { trial: Trial }) {
   useEffect(() => { const t = window.setInterval(() => setNow(Date.now()), 500); return () => window.clearInterval(t); }, []);
   const left = Math.max(0, Math.ceil((trial.deadline - now) / 1000));
   const solve = () => { playSound('correct'); if (trial.stage >= 3) endTrial(true); else advanceTrial(); };
-  const Chamber = [Alcoves, Cipher, Conduits, LastLock][trial.stage] ?? LastLock;
+  const Chamber = [Alcoves, Sigils, Conduits, LastLock][trial.stage] ?? LastLock;
   return <div className="gt-screen" role="dialog" aria-modal="true" aria-label="The Gilded Vault">
     <header><span>CHAMBER {trial.stage + 1}/4</span><strong className={left <= 60 ? 'urgent' : ''}>{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</strong><button onClick={() => setQuit(true)}>ABANDON</button></header>
     <section>

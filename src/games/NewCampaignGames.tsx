@@ -4,7 +4,7 @@ import { MorrisGame } from './MorrisGame';
 import { WallGoGame } from './WallGoGame';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { PentominoGame } from './pentomino/PentominoGame';
-import { SigilSequenceGame } from './SigilSequence';
+import { CryptogramGame } from './Cryptogram';
 import { HalloweenGame } from './halloween/HalloweenGame';
 import { generateTrafficLight } from './traffic-light';
 import { generateCursedGrid, generateZombies } from './cursed-grid';
@@ -1007,7 +1007,7 @@ export function NewCampaignGame({gameId,seed,difficulty=7,active=true,onWin,onLo
  if(gameId==='montage')return <MontageGame seed={seed} active={active} onWin={onWin} onLose={onLose}/>;
  if(gameId==='prison-break')return <PrisonBreakGame seed={seed} onWin={onWin} onLose={onLose} onWrongGuess={onWrongGuess} hintRef={hintRef}/>;
  if(gameId==='cursed-grid')return <CursedGridGame seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
- if(gameId==='sigil-sequence')return <SigilSequenceGame seed={seed} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
+ if(gameId==='cryptogram')return <CryptogramGame seed={seed} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
  if(gameId==='zombie-virus')return <ZombieVirusGame seed={seed} active={active} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
  if(gameId==='colour-block-jam')return <ColourBlockJamGame seed={seed} onWin={onWin} onLose={onLose}/>;
  if(gameId==='sniper-holdem')return <SniperHoldem seed={seed} onWin={onWin} onLose={onLose}/>;

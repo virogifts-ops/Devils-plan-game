@@ -431,15 +431,16 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     ],
     win: 'Submit the correct infected total for every round.'
   },
-  'sigil-sequence': {
-    objective: 'Recall three sequences of glowing sigils in reverse order.',
-    controls: 'Press SHOW THE SEQUENCE, watch, then tap the sigils from the last one back to the first.',
+  'cryptogram': {
+    objective: 'Decode a hidden saying that has been scrambled with a letter-swap code.',
+    controls: 'Tap a coded letter at the top, then tap the letter you think it stands for. Press CHECK THE CODE when every coded letter has a guess.',
     sections: [
-      { heading: '1 · THREE ROUNDS', steps: ['The first sequence has 5 sigils, the second 7 and the third 9.', 'Enter each one backwards: the last sigil to light is your first tap.'] },
-      { heading: '2 · MISTAKES', steps: ['A wrong tap counts as a mistake and deals a new sequence for that round.', 'The third mistake loses the trial.'] }
+      { heading: '1 · HOW THE CODE WORKS', steps: ['Every letter of the alphabet was replaced by a different letter, and the same swap is used everywhere. No letter stands for itself.', 'Three letters are already decoded for you (shown in green and locked) so you have somewhere to start.', 'Tapping a coded letter highlights every copy of it in the message.'] },
+      { heading: '2 · FIND THE PATTERN', steps: ['Look for the coded letter that appears most often — it is probably E, T, A or O.', 'Short words such as A, I, THE, AND and TO are good first guesses, and double letters are often LL, SS, EE or OO.', 'Each letter of the alphabet can be used for only one coded letter, so choosing it again moves it.'] },
+      { heading: '3 · CHECK YOUR ANSWER', steps: ['When every coded letter has a guess, press CHECK THE CODE. You are told how many letters are right but not which ones.', 'You can make 3 wrong checks. The third one loses the trial.'] }
     ],
-    win: 'Complete all three rounds before the timer runs out.',
-    mistakes: 'Three wrong taps lose the trial. Each hint costs a life and points to your next sigil.'
+    win: 'Decode the whole saying correctly before the timer runs out and before you use all 3 checks.',
+    mistakes: 'A wrong check costs one of your 3 chances. Each hint costs a life and decodes a few letters for you, but never the whole saying.'
   },
   'time-attack-sudoku': {
     objective: 'Solve a fresh 6 × 6 Sudoku with very few clues before the timer runs out.',
