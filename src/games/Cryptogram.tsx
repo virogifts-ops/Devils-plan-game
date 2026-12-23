@@ -103,9 +103,9 @@ export function CryptogramGame({ seed, onWin, onLose, hintRef }: { seed: number;
           const isSel = selected === ch;
           const g = guess[ch];
           return <button key={ci} onClick={() => !done && !lost && setSelected(ch)} aria-label={`Coded letter ${ch}${g ? `, guessed ${g}` : ''}`}
-            style={{ width: 24, padding: '3px 0', textAlign: 'center', border: '1px solid ' + (isSel ? '#e0b84a' : '#5a5050'), background: isSel ? '#3a3220' : '#1b1717', borderRadius: 3, color: '#eee5d7' }}>
+            style={{ width: 24, padding: '3px 0', textAlign: 'center', border: '1px solid ' + (isSel ? 'var(--gold)' : '#5a5050'), background: isSel ? '#351416' : '#1b1717', borderRadius: 3, color: '#eee5d7' }}>
             <span style={{ display: 'block', font: "10px 'DM Mono',monospace", color: '#a09890' }}>{ch}</span>
-            <span style={{ display: 'block', font: "700 16px 'DM Mono',monospace", minHeight: 20, color: done || puzzle.given[ch] ? '#7bd88f' : '#e0b84a' }}>{g ?? '·'}</span>
+            <span style={{ display: 'block', font: "700 16px 'DM Mono',monospace", minHeight: 20, color: done || puzzle.given[ch] ? '#d6c9b0' : 'var(--gold)' }}>{g ?? '·'}</span>
           </button>;
         })}
       </div>)}
@@ -114,7 +114,7 @@ export function CryptogramGame({ seed, onWin, onLose, hintRef }: { seed: number;
       <div style={{ font: "10px 'DM Mono',monospace", letterSpacing: 1.5, color: 'var(--gold)', marginBottom: 8 }}>WORD HELPER · TAP A CODED WORD TO SEE WORDS THAT COULD FIT IT</div>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
         {words.map((w, wi) => <button key={wi} onClick={() => setHelperWord(helperWord === wi ? null : wi)} disabled={done || lost}
-          style={{ padding: '5px 8px', border: '1px solid ' + (helperWord === wi ? '#e0b84a' : '#5a5050'), background: helperWord === wi ? '#3a3220' : '#1b1717', borderRadius: 3, color: '#eee5d7', font: "12px 'DM Mono',monospace", letterSpacing: 1 }}>
+          style={{ padding: '5px 8px', border: '1px solid ' + (helperWord === wi ? 'var(--gold)' : '#5a5050'), background: helperWord === wi ? '#351416' : '#1b1717', borderRadius: 3, color: '#eee5d7', font: "12px 'DM Mono',monospace", letterSpacing: 1 }}>
           {w.split('').map(c => guess[c] ?? '·').join('')}<span style={{ color: '#8a8279', marginLeft: 6 }}>{w}</span></button>)}
       </div>
       {helperWord !== null && words[helperWord] && (() => {

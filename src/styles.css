@@ -973,3 +973,18 @@ html{touch-action:pan-x pan-y}
 
 /* Keep the bonus puzzle clear of the fixed top banner, including short landscape screens. */
 .bonus-screen{padding-top:calc(100px + env(safe-area-inset-top,0px))!important}
+
+/* Theme unification: every popup uses the same charcoal-and-red look as the briefing and prison panels */
+.campaign-warning-overlay,.hint-confirm-overlay,.hw-modal{background:rgba(4,2,3,.92);backdrop-filter:blur(12px)}
+.campaign-warning-card,.hint-confirm-panel,.hw-modal>div,.loss-animation-card{background:linear-gradient(155deg,#241819 0%,#171112 58%,#100d0e 100%);border:1px solid #8c3430;border-radius:5px;box-shadow:0 0 0 4px #21090b,0 24px 80px #000c;color:#eee5d7}
+.loss-animation-card{background:linear-gradient(160deg,#301013,#10090c 78%);border-color:#a63a32}
+.campaign-warning-kicker,.hint-confirm-panel .eyebrow{font:9px 'DM Mono',monospace;letter-spacing:.2em;color:#df6557}
+.campaign-warning-time{font:900 clamp(48px,15vw,68px)/1 'Cinzel',serif;color:#e04b40;text-shadow:0 0 24px #e04b4055;font-variant-numeric:tabular-nums}
+.campaign-warning-card h2,.hw-modal h2{font:700 20px 'Cinzel',serif;letter-spacing:.08em;color:#f0e2d6}
+.campaign-warning-card p{color:#c9bdb3}
+.hint-confirm-icon{border:1px solid #a63a3266;color:#e36b5c;background:#a63a3214;box-shadow:0 0 28px #a63a3222}
+.hw-modal h2{color:#f0e2d6}
+.loss-animation-card>b{color:#f0b5a6}
+.failure-alert-panel p strong,.prison-alert-panel p strong{color:#f0b5a6}
+.bonus-option{border-radius:4px;border-color:#463d3d;background:#161313d9;font-weight:500}
+.bonus-option.selected{border-color:#e04b40;background:#351416}
