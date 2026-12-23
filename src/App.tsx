@@ -199,13 +199,13 @@ export default function App() {
     void writeCampaign(reset);setProgress(reset);setLevelVisits({});setReplaySequence(0);setReplaySalt(0);setActiveLevelRaw(null);
     setCampaignSecondsLeft(CAMPAIGN_TIME_SEC);campaignExpired.current=false;setShowGameOver(false);setConfirmNewCampaign(false);
   }
-  function resetClockOnly(){const previous=progressRef.current;const next:SavedProgress={...previous,campaignDeadline:Date.now()+CAMPAIGN_TIME_SEC*1000,campaignPausedAt:null,campaignWarnings:[]};progressRef.current=next;setProgress(next);safeSet('devils-plan-progress',JSON.stringify(next));void writeCampaign(next);setCampaignSecondsLeft(CAMPAIGN_TIME_SEC);campaignExpired.current=false;}
+  function addClockTime(){const previous=progressRef.current;const now=Date.now();const bonus=60*60*1000;const base=previous.campaignDeadline===null?now+CAMPAIGN_TIME_SEC*1000:previous.campaignPausedAt?previous.campaignDeadline:Math.max(previous.campaignDeadline,now);const deadline=base+bonus;const next:SavedProgress={...previous,campaignDeadline:deadline,campaignWarnings:[]};progressRef.current=next;setProgress(next);safeSet('devils-plan-progress',JSON.stringify(next));void writeCampaign(next);setCampaignSecondsLeft(Math.max(0,Math.ceil((deadline-(previous.campaignPausedAt||now))/1000)));campaignExpired.current=false;}
   const lifeTaps=useRef<number[]>([]);
   // Secret: five quick taps on the lives counter add 25 lives.
   function tapLives(){const now=Date.now();lifeTaps.current=[...lifeTaps.current.filter(t=>now-t<2500),now];if(lifeTaps.current.length>=5){lifeTaps.current=[];const previous=progressRef.current;const next={...previous,lives:previous.lives+25};progressRef.current=next;setProgress(next);safeSet('devils-plan-progress',JSON.stringify(next));void writeCampaign(next);}}
   const clockTaps=useRef<number[]>([]);
-  // Secret: five quick taps on the campaign clock restore the 30:00 clock only. Progress, stars and lives are untouched.
-  function tapClock(){const now=Date.now();clockTaps.current=[...clockTaps.current.filter(t=>now-t<2500),now];if(clockTaps.current.length>=5){clockTaps.current=[];resetClockOnly();}}
+  // Secret: five quick taps on the campaign clock add 60 minutes to the time remaining. Progress, stars and lives are untouched.
+  function tapClock(){const now=Date.now();clockTaps.current=[...clockTaps.current.filter(t=>now-t<2500),now];if(clockTaps.current.length>=5){clockTaps.current=[];addClockTime();}}
   function spendLives(amount:number){const previous=progressRef.current;if(previous.lives<amount)return false;const next={...previous,lives:previous.lives-amount};progressRef.current=next;setProgress(next);safeSet('devils-plan-progress',JSON.stringify(next));void writeCampaign(next);return true;}
   function enterLevel(id:number){if(!progress.campaignDeadline){const started={...progress,campaignDeadline:Date.now()+CAMPAIGN_TIME_SEC*1000};setProgress(started);safeSet('devils-plan-progress',JSON.stringify(started));void writeCampaign(started);}setActiveLevel(id);}
   const current = levels.find(level => level.id === activeLevel);
