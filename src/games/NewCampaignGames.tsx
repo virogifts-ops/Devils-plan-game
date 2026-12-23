@@ -10,6 +10,7 @@ import { generateTrafficLight } from './traffic-light';
 import { generateCursedGrid, generateZombies } from './cursed-grid';
 import { miniSudoku, conflicts as sudokuConflicts, SUDOKU_SIZE } from './mini-sudoku';
 import { COLOUR_BLOCK_INITIAL_PIECES, slideColourBlockPiece, type ColourBlockPiece, type ColourBlockSide } from './colour-block-jam/engine';
+import { playSound } from '../audio';
 
 /** A game registers one of these so the hint button can describe the puzzle the player is actually looking at. */
 export type HintProvider = (tier: 1 | 2 | 3) => string;
@@ -654,8 +655,28 @@ function PrisonBreakGame({seed=1,onWin,onLose,hintRef}:{seed?:number;onWin:()=>v
  },[seed]);
  if(hintRef)hintRef.current=tier=>{const d=puzzle.secret.split('');const absent=[...'0123456789'].filter(x=>!d.includes(x));return tier===1?`The code contains ${d.slice().sort().join(', ')} in some order, and does not contain ${absent.slice(0,3).join(', ')}.`:tier===2?`The code starts with ${d[0]} and ends with ${d[3]}.`:`The code is ${puzzle.secret}.`;};
  const [code,setCode]=useState('');const [tries,setTries]=useState(0);const [message,setMessage]=useState('Combine all five test results. Every clue gives exact feedback.');
- function submit(){if(!/^\\d{4}$/.test(code)||new Set(code).size!==4||tries>=6){setMessage('Enter exactly four different digits.');return;}if(code===puzzle.secret){setMessage('The prison door unlocks. You found the only code consistent with all five tests.');onWin();return;}const n=tries+1;setTries(n);setCode('');setMessage(n>=6?'The lock remains sealed.':'Incorrect code. Recheck all five test results together.');if(n>=6)onLose?.();}
- return <><p className="instruction">Crack the four-digit exit code. Digits cannot repeat and the first digit cannot be zero. Each test gives the exact number of digits in the correct position and the exact number present in the wrong position.</p><div style={{display:'grid',gap:7,maxWidth:430,margin:'16px auto'}}>{puzzle.clues.map(({guess,feedback})=><div key={guess} style={{display:'grid',gridTemplateColumns:'90px 1fr',gap:10,alignItems:'center',padding:10,border:'1px solid #607267',borderRadius:7,background:'#24332b'}}><strong style={{fontSize:22,letterSpacing:5,textAlign:'center'}}>{guess}</strong><span className="instruction">{feedback[0]} correct and in the right place; {feedback[1]} correct but in the wrong place.</span></div>)}</div><div className="number-entry"><input type="text" inputMode="numeric" maxLength={4} value={code} onChange={e=>setCode(e.target.value.replace(/[^0-9]/g,'').slice(0,4))} placeholder="Four-digit code" aria-label="Four-digit prison code"/><button className="primary-button" disabled={code.length!==4||tries>=6} onClick={submit}>UNLOCK</button></div><p className="instruction" aria-live="polite">{message} · ATTEMPTS {tries}/6</p></>;
+ const [spin,setSpin]=useState(0);const [spark,setSpark]=useState(false);const [clueKind,setClueKind]=useState<'idle'|'partial'|'miss'|'success'>('idle');const [lastFeedback,setLastFeedback]=useState<{right:number;wrong:number}|null>(null);
+ function submit(){
+  if(!/^\\d{4}$/.test(code)||new Set(code).size!==4||tries>=6){setMessage('Enter exactly four different digits.');return;}
+  let right=0,wrong=0;for(let i=0;i<4;i++)if(puzzle.secret[i]===code[i])right++;else if(puzzle.secret.includes(code[i]))wrong++;
+  setSpin(v=>v+1);setLastFeedback({right,wrong});
+  if(code===puzzle.secret){setClueKind('success');playSound('correct');setMessage('The prison door unlocks. You found the only code consistent with all five tests.');onWin();return;}
+  const n=tries+1;setTries(n);setCode('');setClueKind(right+wrong>0?'partial':'miss');setSpark(right+wrong===0);playSound(right+wrong>0?'clink':'wrong');
+  window.setTimeout(()=>setSpark(false),700);
+  setMessage(n>=6?'The lock remains sealed.':'Incorrect code. Recheck all five test results together.');if(n>=6)onLose?.();
+ }
+ return <><p className="instruction">Crack the four-digit exit code. Digits cannot repeat and the first digit cannot be zero. Each test gives the exact number of digits in the correct position and the exact number present in the wrong position.</p>
+ <div className={`vault-door vault-${clueKind} ${spark?'vault-sparks':''}`} aria-label="Heavy vault door and four combination dials">
+  <div className="vault-door-rim"/><div className="vault-door-wheel"><i/><i/><i/><i/></div>
+  <div className="vault-lock-label">SECURITY LOCK · 4 DIGITS</div>
+  <div className="vault-dials">{Array.from({length:4},(_,i)=><div className="vault-dial" key={spin+'-'+i} style={{animationDelay:`${i*65}ms`}}><span>{code[i]||'0'}</span><small>{['I','II','III','IV'][i]}</small></div>)}</div>
+  <div className="vault-bolt-row"><i/><i/><i/><i/></div>
+  <div className="vault-door-status">{clueKind==='success'?'LOCK RELEASED':clueKind==='partial'?'MECHANISM ENGAGED':clueKind==='miss'?'CODE REJECTED':'AWAITING CODE'}</div>
+ </div>
+ <div style={{display:'grid',gap:7,maxWidth:430,margin:'16px auto'}}>{puzzle.clues.map(({guess,feedback})=><div key={guess} style={{display:'grid',gridTemplateColumns:'90px 1fr',gap:10,alignItems:'center',padding:10,border:'1px solid #607267',borderRadius:7,background:'#24332b'}}><strong style={{fontSize:22,letterSpacing:5,textAlign:'center'}}>{guess}</strong><span className="instruction">{feedback[0]} correct and in the right place; {feedback[1]} correct but in the wrong place.</span></div>)}</div>
+ <div className="number-entry"><input type="text" inputMode="numeric" maxLength={4} value={code} onChange={e=>setCode(e.target.value.replace(/[^0-9]/g,'').slice(0,4))} placeholder="Four-digit code" aria-label="Four-digit prison code"/><button className="primary-button" disabled={code.length!==4||tries>=6} onClick={submit}>UNLOCK</button></div>
+ {lastFeedback&&<p className="vault-feedback" aria-live="polite">LATEST CLUE · {lastFeedback.right} IN PLACE · {lastFeedback.wrong} MISPLACED</p>}
+ <p className="instruction" aria-live="polite">{message} · ATTEMPTS {tries}/6</p></>;
 }
 function ChapterThreeGame({gameId,seed,difficulty:_difficulty=7,onWin,onLose,hintRef}:{gameId:string;seed:number;difficulty?:number;onWin:()=>void;onLose?:()=>void;hintRef?:HintRef}) {
  const v=seed%7;
