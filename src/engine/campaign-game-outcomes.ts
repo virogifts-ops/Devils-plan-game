@@ -3,7 +3,7 @@ export const NEW_CAMPAIGN_GAME_IDS = [
   'knights-tour','count-the-cubes','count-the-cubes-hard','cooperative-puzzle','equation-pyramid','magic-square-49','laying-grass','treasure-island','the-heist','big-or-small','equation-traffic-light','knights-route','hall-of-mirrors','colour-block-jam','gyul-hap','weight-of-words','prison-break','death-room-gauntlet','bagh-chal','nine-mens-morris','wall-go','halloween-monster','hexagon','blind-gomoku','montage','cursed-grid','zombie-virus','cryptogram','time-attack-sudoku','gauntlet-two','perfect-sequence','impostor','colour-conspiracy','memory-dealer','domino-code','dealers-grid','entanglement','devils-plan-finale'
 ] as const;
 
-/** NewCampaignGame results that can explicitly report a failed attempt. */
+/** NewCampaignGame IDs whose loss result is consumed by GameView. */
 export const NEW_CAMPAIGN_GAME_LOSS_IDS = [
   'count-the-cubes','count-the-cubes-hard','laying-grass','treasure-island','the-heist','big-or-small','equation-traffic-light','knights-route','hall-of-mirrors','colour-block-jam','gyul-hap','weight-of-words','prison-break','death-room-gauntlet','bagh-chal','nine-mens-morris','wall-go','halloween-monster','hexagon','blind-gomoku','montage','cursed-grid','zombie-virus','cryptogram','time-attack-sudoku','equation-pyramid','cooperative-puzzle','magic-square-49','gauntlet-two','perfect-sequence','impostor','colour-conspiracy','memory-dealer','domino-code','dealers-grid','entanglement','devils-plan-finale'
 ] as const;
