@@ -964,3 +964,9 @@ html{touch-action:pan-x pan-y}
 .secondary-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#342e2e;color:#e4dccf;border:1px solid #5c5252;border-radius:3px;padding:12px 14px;font:500 10px 'DM Mono',monospace;letter-spacing:1.2px;transition:.2s}
 .secondary-button:hover:not(:disabled){background:#443b3b;border-color:var(--gold)}
 .secondary-button:disabled{opacity:.4;cursor:not-allowed}
+
+
+/* Scales of Truth: make labels and coin numbers legible against the polished gold. */
+.scale-pan strong{font-size:10px;letter-spacing:.8px;color:#fff4d5;text-shadow:0 1px 2px #160d05,0 0 5px #000; font-weight:800}
+.scale-disc{color:#160e06;font-size:11px;font-weight:900;text-shadow:0 1px 0 #fff9,0 0 1px #fff; border-color:#fff0bd; box-shadow:inset 0 1px 3px #fff,inset 0 -3px 4px #4b2d0b,0 2px 4px #000b}
+@media(max-width:420px){.scale-pan strong{font-size:9px}.scale-disc{font-size:10px}}
