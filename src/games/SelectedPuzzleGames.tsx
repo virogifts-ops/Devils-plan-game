@@ -35,7 +35,7 @@ export function ColourConspiracy({seed,onWin,onLose}:Props){
 }
 
 export function MemoryDealer({seed,onWin,onLose}:Props){
- const cards=useMemo(()=>{const r=rng(seed),target=Math.floor(r()*4);return shuffle(Array.from({length:12},(_,i)=>({id:i,face:i%4===target?'★':['◆','●','▲','■'][i%4]})),r);},[seed]);
+ const cards=useMemo(()=>{const r=rng(seed),target=Math.floor(r()*4);return shuffle(Array.from({length:12},(_,i)=>({id:i,face:i%3===target?'★':['◆','●','▲','■'][i%4]})),r);},[seed]);
  const [revealed,setRevealed]=useState(true),[selected,setSelected]=useState<number[]>([]),[seconds,setSeconds]=useState(6),[message,setMessage]=useState('Memorise the four star cards. They will turn face down shortly.');
  useEffect(()=>{if(!revealed)return;const t=window.setInterval(()=>setSeconds(s=>{if(s<=1){window.clearInterval(t);setRevealed(false);setMessage('Now select the four cards that showed a star.');return 0;}return s-1;}),1000);return()=>window.clearInterval(t);},[revealed]);
  const tap=(i:number)=>{if(revealed||selected.includes(i)||selected.length===4)return;const next=[...selected,i];setSelected(next);if(next.length===4){const correct=next.every(n=>cards[n].face==='★');if(correct){setMessage('All four stars remembered.');onWin();}else{setMessage('Those were not all star cards.');onLose?.();}}};
