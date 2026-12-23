@@ -24,7 +24,7 @@ export default defineConfig({
           { src: `${base}icons/icon-maskable-512.png`, sizes: '512x512', type: 'image/png', purpose: 'maskable' }
         ]
       },
-      workbox: { navigateFallback: `${base}index.html`, clientsClaim: true, skipWaiting: true, cleanupOutdatedCaches: true }
+      workbox: { globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,mp4}'], maximumFileSizeToCacheInBytes: 3 * 1024 * 1024, navigateFallback: `${base}index.html`, clientsClaim: true, skipWaiting: true, cleanupOutdatedCaches: true }
     })
   ]
 });

@@ -24,6 +24,7 @@ import { numberWall, MAX_ATTEMPTS as WALL_MAX } from './games/number-wall';
 import { balanceMancala } from './games/balance-mancala';
 import { divineTest } from './games/divine-test';
 import { JailSlam } from './JailSlam';
+import { OpeningSequence } from './OpeningSequence';
 import { NewCampaignGame, type HintProvider } from './games/NewCampaignGames';
 import { gameInstructions } from './data/instructions';
 
@@ -104,6 +105,7 @@ export default function App() {
   const progressRef = useRef(progress);
   progressRef.current = progress;
   const [showIntro, setShowIntro] = useState(() => !safeGet('devils-plan-intro-seen'));
+  const [showOpening, setShowOpening] = useState(() => !safeGet('devils-plan-intro-seen'));
   const [showGameOver, setShowGameOver] = useState(false);
   const [showPrisonIntro, setShowPrisonIntro] = useState(false);
   const [showJailSlam, setShowJailSlam] = useState(false);
@@ -238,6 +240,7 @@ export default function App() {
     else if(failures>=5){setActiveLevel(null);setShowJailSlam(true);setShowPrisonIntro(true);}
   }
   if(accessBlocked)return <main className="app-shell"><section className="admin-access-blocked"><div className="eyebrow">THE DEVIL’S PLAN — SOLO</div><h1>ACCESS <em>RESTRICTED.</em></h1><p>This contestant or network has been blocked from accessing the game. If you believe this is a mistake, contact the game administrator.</p></section></main>;
+  if (showOpening) return <OpeningSequence onDone={()=>{safeSet('devils-plan-intro-seen','1');setShowIntro(false);setShowOpening(false);}} />;
   if (progress.inPrison && showPrisonIntro && showJailSlam) return <JailSlam variant={player.variant} skin={player.skin} onDone={()=>setShowJailSlam(false)} />;
   if (progress.inPrison && showPrisonIntro) return <main className="app-shell"><div className="intro-overlay" role="dialog" aria-modal="true" aria-labelledby="prison-alert-title"><section className="intro-panel prison-alert-panel"><div className="eyebrow">FIVE FAILURES · PENALTY TRIAL</div><h2 id="prison-alert-title">YOU’RE GOING<br/><em>TO JAIL.</em></h2><p>You have failed the same game five times. Your remaining lives: <strong>{progress.lives}</strong>.</p><p>Clear the Prison game to return to the campaign with an <strong>extra 10 lives</strong>.</p><button className="primary-button" onClick={()=>setShowPrisonIntro(false)}>ENTER THE PRISON GAME <ArrowRight size={16}/></button></section></div></main>;
   if (progress.inPrison) return <PrisonView player={player} lives={progress.lives} onClaimReward={() => { const previous=progressRef.current; const next={...previous,lives:previous.lives+10}; progressRef.current=next; safeSet('devils-plan-progress',JSON.stringify(next)); void writeCampaign(next); setProgress(next); }} onEscape={() => { const previous=progressRef.current; const next={...previous,failedAttempts:{},inPrison:false,prisonAttempted:true}; progressRef.current=next; safeSet('devils-plan-progress',JSON.stringify(next)); void writeCampaign(next); setProgress(next); }} onFail={() => { const previous=progressRef.current; const remaining=Math.max(0,previous.lives-5); if(remaining===0){rotatePrisonPuzzleHistory();const reset:SavedProgress={completed:[],stars:{},bestTimes:{},failedAttempts:{},campaignDeadline:null,campaignPausedAt:null,campaignWarnings:[],lives:12,chaptersRewarded:[],inPrison:false,prisonAttempted:true};progressRef.current=reset;safeSet('devils-plan-progress',JSON.stringify(reset));void writeCampaign(reset);setProgress(reset);setGameOverReason('prison');setShowGameOver(true);}else{const next={...previous,lives:remaining};progressRef.current=next;safeSet('devils-plan-progress',JSON.stringify(next));void writeCampaign(next);setProgress(next);}return remaining; }} />;
