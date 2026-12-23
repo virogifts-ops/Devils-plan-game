@@ -38,7 +38,7 @@ describe('campaign catalogue',()=>{
 describe('final-table game variants',()=>{
  it('creates the larger and harder native game boards',()=>{
   const virus=virusGame.generate(4242,{npcCount:8,virusCount:2,statementsPerNpc:2});expect(virus.npcs).toHaveLength(8);expect(virus.npcs.filter(n=>n.role==='virus')).toHaveLength(2);
-  const scale=scaleGame.generate(4245,{coinCount:12,maxWeighings:3});expect(scale.coinCount).toBe(12);expect(scale.maxWeighings).toBe(3);
+  const scale=scaleGame.generate(4245,{coinCount:27,maxWeighings:3});expect(scale.coinCount).toBe(27);expect(scale.maxWeighings).toBe(3);
   const secret=secretNumber.generate(4243,{min:1,max:100,maxGuesses:10});expect(secret.max).toBe(100);expect(secret.maxGuesses).toBe(10);
   const wall=numberWall.generate(4246,{width:5});expect(wall.rows[0]).toHaveLength(5);
   const mancala=balanceMancala.generate(4248,{stonesPerPit:5,aiDepth:2});expect(mancala.pits.slice(0,6)).toEqual([5,5,5,5,5,5]);expect(mancala.pits.slice(7,13)).toEqual([5,5,5,5,5,5]);
