@@ -15,7 +15,7 @@ import { playSound } from '../audio';
 /** A game registers one of these so the hint button can describe the puzzle the player is actually looking at. */
 export type HintProvider = (tier: 1 | 2 | 3) => string;
 type HintRef = { current: HintProvider | null };
-type Props = { gameId: string; seed: number; difficulty?: number; onWin: () => void; onLose?: () => void; hintRef?: HintRef };
+type Props = { gameId: string; seed: number; difficulty?: number; onWin: () => void; onLose?: () => void; onWrongGuess?: () => boolean; hintRef?: HintRef };
 const rngFor = (seed:number) => { let x=seed>>>0; return () => { x+=0x6D2B79F5; let t=x; t=Math.imul(t^(t>>>15),t|1); t^=t+Math.imul(t^(t>>>7),t|61); return ((t^(t>>>14))>>>0)/4294967296; }; };
 function knightTour(seed:number,target:number) {
  // Build eight guaranteed-valid variations from a complete 5×5 knight tour:
@@ -637,7 +637,7 @@ function MontageGame({seed=1,onWin,onLose}:{seed?:number;onWin:()=>void;onLose?:
  function submit(){if(picked.length!==2)return;const ok=picked.every(i=>layout.arr[i]===layout.dup);setPhase('done');if(ok){setMessage('Correct — you found both matching faces.');onWin();}else{setMessage('Not quite. The two matching faces were different positions.');onLose?.();}}
  return <><div style={{display:'flex',justifyContent:'space-between',padding:'10px 12px',border:'1px solid #6b705f',borderRadius:9,background:'#252d28',color:'#fff'}}><strong>{phase==='study'?'MEMORISE THE FACES':'FIND THE MATCH'}</strong><strong>{phase==='study'?`00:${String(seconds).padStart(2,'0')}`:phase==='find'?'TAP TWO':'COMPLETE'}</strong></div><p className="instruction">{phase==='study'?'Memorise the 9 faces and their positions. One face appears twice.':phase==='find'?'Tap the two positions that held the same face. The faces are now hidden.':'Round complete.'}</p><div style={{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:8,maxWidth:330,margin:'14px auto'}}>{layout.arr.map((face,i)=><button key={i} disabled={phase!=='find'} onClick={()=>choose(i)} style={{aspectRatio:'1',borderRadius:12,border:picked.includes(i)?'3px solid #f0d18a':'1px solid #718275',background:picked.includes(i)?'#526b58':'#34463b',color:'#fff',fontSize:phase==='study'?'clamp(32px,9vw,48px)':24}}>{phase==='study'?faces[face]:picked.includes(i)?'✓':String(i+1)}</button>)}</div>{phase==='find'&&<><p className="instruction" style={{textAlign:'center'}}>SELECTED {picked.length}/2</p><button className="primary-button full" disabled={picked.length!==2} onClick={submit}>CHECK MATCH</button></>}<p className="instruction" aria-live="polite">{message}</p></>;
 }
-function PrisonBreakGame({seed=1,onWin,onLose,hintRef}:{seed?:number;onWin:()=>void;onLose?:()=>void;hintRef?:HintRef}) {
+function PrisonBreakGame({seed=1,onWin,onLose,onWrongGuess,hintRef}:{seed?:number;onWin:()=>void;onLose?:()=>void;onWrongGuess?:()=>boolean;hintRef?:HintRef}) {
  const puzzle=useMemo(()=>{
   const r=rngFor(seed+2291);
   const shuffle=<T,>(items:T[])=>{const a=items.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
@@ -664,7 +664,10 @@ function PrisonBreakGame({seed=1,onWin,onLose,hintRef}:{seed?:number;onWin:()=>v
   if(code===puzzle.secret){setClueKind('success');playSound('correct');setMessage('The prison door unlocks. You found the only code consistent with all five tests.');onWin();return;}
   const n=tries+1;setTries(n);setCode('');setClueKind(right+wrong>0?'partial':'miss');setSpark(right+wrong===0);playSound(right+wrong>0?'clink':'wrong');
   window.setTimeout(()=>setSpark(false),700);
-  setMessage(n>=6?'The lock remains sealed.':'Incorrect code. Recheck all five test results together.');if(n>=6)onLose?.();
+  const lifePaid=onWrongGuess?.()??true;
+  if(!lifePaid){setMessage('No lives remaining. The prison trial is over.');onLose?.();return;}
+  if(n>=6){setMessage('The lock remains sealed. Six incorrect codes — trial failed.');onLose?.();}
+  else setMessage(`Incorrect code — 1 life lost. Recheck all five test results together. ${6-n} attempts remaining.`);
  }
  return <><p className="instruction">Crack the four-digit exit code. Digits cannot repeat and the first digit cannot be zero. Each test gives the exact number of digits in the correct position and the exact number present in the wrong position.</p>
  <div className={`vault-door vault-${clueKind} ${spark?'vault-sparks':''}`} aria-label="Heavy vault door and four combination dials">
@@ -810,7 +813,7 @@ export function NewCampaignGame({gameId,seed,difficulty=7,onWin,onLose,hintRef}:
  if(gameId==='hexagon')return <HexagonMemoryGame seed={seed} onWin={onWin} onLose={onLose}/>;
  if(gameId==='blind-gomoku')return <BlindGomokuGame seed={seed} onWin={onWin} onLose={onLose}/>;
  if(gameId==='montage')return <MontageGame seed={seed} onWin={onWin} onLose={onLose}/>;
- if(gameId==='prison-break')return <PrisonBreakGame seed={seed} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
+ if(gameId==='prison-break')return <PrisonBreakGame seed={seed} onWin={onWin} onLose={onLose} onWrongGuess={onWrongGuess} hintRef={hintRef}/>;
  if(gameId==='cursed-grid')return <CursedGridGame seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
  if(gameId==='cryptogram')return <CryptogramGame seed={seed} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
  if(gameId==='zombie-virus')return <ZombieVirusGame seed={seed} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
