@@ -665,20 +665,15 @@ function ZombieVirusGame({seed,onWin,onLose,hintRef}:{seed:number;onWin:()=>void
   {submitted&&replay&&<div className="zv-board" key={replay.key} aria-live="polite">
    <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8,margin:"12px 0",padding:"10px 12px",borderRadius:9,background:"#26382e",border:"1px solid #718675"}}><strong style={{fontSize:12,letterSpacing:1,color:"#e7d8b4"}}>OUTBREAK LIVE FEED</strong><strong style={{fontSize:12,color:"#f1c978"}}>{revealCount<expected.length?"ROUND "+revealCount+"/"+expected.length:reviewSeconds>0?"REVIEW "+reviewSeconds+"s":"SIMULATION ENDED"}</strong></div>
    {revealCount>0&&<div className="zv-tree-scroll"><div className="zv-tree">{breakdown.slice(0,revealCount).map((round,i)=>{const entered=replay.vals[i];const ok=entered===round.final;return <div key={i} className="zv-round-column zv-row">
-    <div style={{display:"flex",justifyContent:"space-between",gap:8,alignItems:"center"}}><strong style={{color:"#e4d4ad"}}>ROUND {round.round}</strong><strong style={{fontSize:11,color:ok?"#91d5a3":"#f18b7d"}}>YOUR ANSWER: {entered} · {ok?"CORRECT":"INCORRECT"}</strong></div>
-    <div className="zv-tree-scroll"><div className="zv-tree">
-     <div className="zv-round-column">
-      <div className="zv-round-heading">START</div>
-      <div className="zv-node">Initial infected<b>{round.before}</b></div>
-      <div className="zv-node infection">New infections<b>+{round.newInfections}</b></div>
-      <div className="zv-node">After infection<b>{round.afterInfection}</b></div>
-      <div className="zv-node recovery">Recoveries<b>−{round.recoveries}</b></div>
-      <div className="zv-node">After recovery<b>{round.afterRecovery}</b></div>
-      {round.quarantine>0&&<div className="zv-node quarantine">Quarantined<b>−{round.quarantine}</b></div>}
-      <div className="zv-node final">ROUND TOTAL<div className="zv-people">{people(round.final,"🧟")}</div><b>{round.final} infected</b></div>
-     </div>
-    </div></div>
-    <div style={{fontSize:12,lineHeight:1.8,marginTop:9,color:"#f0eee4"}}>Starting infected: <b>{round.before}</b> → after infection: <b>{round.afterInfection}</b> → after recovery: <b>{round.afterRecovery}</b>{round.quarantine>0&&<> → after quarantine: <b>{round.final}</b></>}<div style={{borderTop:"1px solid #66786b",marginTop:5,paddingTop:5,fontWeight:900,color:"#e3c77e"}}>FINAL INFECTED: {round.final}</div></div>
+    <div className="zv-round-heading">ROUND {round.round}</div>
+    <div style={{fontSize:10,fontWeight:800,color:ok?"#91d5a3":"#f18b7d",textAlign:"center"}}>{ok?"YOUR ANSWER CORRECT":"YOUR ANSWER INCORRECT"} · {entered}</div>
+    <div className="zv-node">Initial infected<b>{round.before}</b></div>
+    <div className="zv-node infection">New infections<b>+{round.newInfections}</b></div>
+    <div className="zv-node">After infection<b>{round.afterInfection}</b></div>
+    <div className="zv-node recovery">People recovered<b>−{round.recoveries}</b></div>
+    <div className="zv-node">After recovery<b>{round.afterRecovery}</b></div>
+    {round.quarantine>0&&<div className="zv-node quarantine">Quarantined<b>−{round.quarantine}</b></div>}
+    <div className="zv-node final">INFECTED AT END<div className="zv-people">{people(round.final,"🧟")}</div><b>{round.final}</b></div>
    </div>;})}</div></div>}
    {revealCount===expected.length&&<div style={{padding:14,marginTop:10,textAlign:"center",border:"1px solid #a98c53",borderRadius:10,background:"#292d25"}}><strong style={{display:"block",color:"#f0d38c",letterSpacing:1}}>OUTBREAK AFTERMATH</strong><div style={{fontSize:26,margin:"8px 0"}}>🧟　🚧　🧍‍⚕️</div><p className="instruction" style={{margin:0}}>The final infected count is <b>{expected[expected.length-1]}</b>. The simulation result will appear in {reviewSeconds} seconds.</p></div>}
   </div>}
