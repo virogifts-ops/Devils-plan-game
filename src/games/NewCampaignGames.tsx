@@ -660,11 +660,11 @@ function PrisonBreakGame({seed=1,onWin,onLose,hintRef}:{seed?:number;onWin:()=>v
  },[seed]);
  if(hintRef)hintRef.current=tier=>{const d=puzzle.secret.split('');const absent=[...'0123456789'].filter(x=>!d.includes(x));return tier===1?`The code contains ${d.slice().sort().join(', ')} in some order, and does not contain ${absent.slice(0,3).join(', ')}.`:tier===2?`The code starts with ${d[0]} and ends with ${d[3]}.`:`The code is ${puzzle.secret}.`;};
  const [code,setCode]=useState('');const [tries,setTries]=useState(0);const [message,setMessage]=useState('Combine all five test results. Every clue gives exact feedback.');
- const [spin,setSpin]=useState(0);const [spark,setSpark]=useState(false);const [clueKind,setClueKind]=useState<'idle'|'partial'|'miss'|'success'>('idle');const [lastFeedback,setLastFeedback]=useState<{right:number;wrong:number}|null>(null);
+ const [spin,setSpin]=useState(0);const [lastGuess,setLastGuess]=useState('');const [spark,setSpark]=useState(false);const [clueKind,setClueKind]=useState<'idle'|'partial'|'miss'|'success'>('idle');const [lastFeedback,setLastFeedback]=useState<{right:number;wrong:number}|null>(null);
  function submit(){
   if(!/^\\d{4}$/.test(code)||new Set(code).size!==4||tries>=6){setMessage('Enter exactly four different digits.');return;}
   let right=0,wrong=0;for(let i=0;i<4;i++)if(puzzle.secret[i]===code[i])right++;else if(puzzle.secret.includes(code[i]))wrong++;
-  setSpin(v=>v+1);setLastFeedback({right,wrong});
+  setSpin(v=>v+1);setLastGuess(code);setLastFeedback({right,wrong});
   if(code===puzzle.secret){setClueKind('success');playSound('correct');setMessage('The prison door unlocks. You found the only code consistent with all five tests.');onWin();return;}
   const n=tries+1;setTries(n);setCode('');setClueKind(right+wrong>0?'partial':'miss');setSpark(right+wrong===0);playSound(right+wrong>0?'clink':'wrong');
   window.setTimeout(()=>setSpark(false),700);
@@ -674,7 +674,7 @@ function PrisonBreakGame({seed=1,onWin,onLose,hintRef}:{seed?:number;onWin:()=>v
  <div className={`vault-door vault-${clueKind} ${spark?'vault-sparks':''}`} aria-label="Heavy vault door and four combination dials">
   <div className="vault-door-rim"/><div className="vault-door-wheel"><i/><i/><i/><i/></div>
   <div className="vault-lock-label">SECURITY LOCK · 4 DIGITS</div>
-  <div className="vault-dials">{Array.from({length:4},(_,i)=><div className="vault-dial" key={spin+'-'+i} style={{animationDelay:`${i*65}ms`}}><span>{code[i]||'0'}</span><small>{['I','II','III','IV'][i]}</small></div>)}</div>
+  <div className="vault-dials">{Array.from({length:4},(_,i)=><div className="vault-dial" key={spin+'-'+i} style={{animationDelay:`${i*65}ms`}}><span>{code[i]||lastGuess[i]||'0'}</span><small>{['I','II','III','IV'][i]}</small></div>)}</div>
   <div className="vault-bolt-row"><i/><i/><i/><i/></div>
   <div className="vault-door-status">{clueKind==='success'?'LOCK RELEASED':clueKind==='partial'?'MECHANISM ENGAGED':clueKind==='miss'?'CODE REJECTED':'AWAITING CODE'}</div>
  </div>
