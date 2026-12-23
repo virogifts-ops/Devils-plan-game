@@ -11,7 +11,7 @@ import { generateCursedGrid, generateZombies } from './cursed-grid';
 import { miniSudoku, conflicts as sudokuConflicts, SUDOKU_SIZE } from './mini-sudoku';
 import { COLOUR_BLOCK_INITIAL_PIECES, slideColourBlockPiece, type ColourBlockPiece, type ColourBlockSide } from './colour-block-jam/engine';
 import { playSound } from '../audio';
-import { PerfectSequence, Impostor, ColourConspiracy, MemoryDealer, DominoCode, DealersGrid, Entanglement } from './SelectedPuzzleGames';
+import { PerfectSequence, Impostor, SigilSequence, MemoryDealer, DominoCode, DealersGrid, Entanglement } from './SelectedPuzzleGames';
 
 /** A game registers one of these so the hint button can describe the puzzle the player is actually looking at. */
 export type HintProvider = (tier: 1 | 2 | 3) => string;
@@ -1000,7 +1000,7 @@ function DeductionGridGame({seed,onWin,hintRef}:{seed:number;onWin:()=>void;hint
 export function NewCampaignGame({gameId,seed,difficulty=7,onWin,onLose,onWrongGuess,hintRef}:Props) {
  if(gameId==='perfect-sequence')return <PerfectSequence seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
  if(gameId==='impostor')return <Impostor seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
- if(gameId==='colour-conspiracy')return <ColourConspiracy seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
+ if(gameId==='colour-conspiracy')return <SigilSequence seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
  if(gameId==='memory-dealer')return <MemoryDealer seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
  if(gameId==='domino-code')return <DominoCode seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
  if(gameId==='dealers-grid')return <DealersGrid seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
