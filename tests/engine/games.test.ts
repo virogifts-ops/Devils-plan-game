@@ -1,4 +1,4 @@
-import { magicSquareGrid } from '../../src/games/magic-square';
+import { magicSquareGrid, magicSquareHiddenCells } from '../../src/games/magic-square';
 import { generateHalloween, playRound, rivalChoice, suggestAction, validAction, aliveLanes, monstersLeft } from '../../src/games/halloween';
 import { generateCursedGrid, countConsistent, generateZombies, simulateZombies } from '../../src/games/cursed-grid';
 import { generateTrafficLight, countSolutions as trafficSolutions } from '../../src/games/traffic-light';
@@ -273,6 +273,31 @@ describe('Hints are specific and escalate',()=>{
 });
 
 describe('Magic Square 100-point puzzle', () => {
+ it('always chooses eight distinct blanks that can be recovered by the published line totals', () => {
+  const lines: number[][] = [];
+  for (let i = 0; i < 7; i++) {
+   lines.push(Array.from({length:7}, (_, k) => i * 7 + k));
+   lines.push(Array.from({length:7}, (_, k) => k * 7 + i));
+  }
+  lines.push(Array.from({length:7}, (_, k) => k * 8));
+  lines.push(Array.from({length:7}, (_, k) => k * 6 + 6));
+  for (let seed = 0; seed < 300; seed++) {
+   const blanks = magicSquareHiddenCells(seed);
+   expect(blanks).toHaveLength(8);
+   expect(new Set(blanks).size).toBe(8);
+   expect(blanks.every(cell => Number.isInteger(cell) && cell >= 0 && cell < 49)).toBe(true);
+   const left = new Set(blanks);
+   let moved = true;
+   while (moved && left.size) {
+    moved = false;
+    for (const line of lines) {
+     const unknown = line.filter(cell => left.has(cell));
+     if (unknown.length === 1) { left.delete(unknown[0]); moved = true; }
+    }
+   }
+   expect(left.size).toBe(0);
+  }
+ });
  it('keeps every row, column and long diagonal at exactly 100 across seeded orientations', () => {
   for (let seed = 0; seed < 200; seed++) {
    const grid = magicSquareGrid(seed);
