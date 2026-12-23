@@ -564,8 +564,8 @@ function PrisonView({player,lives,onClaimReward,onEscape,onTreasure,onFail}:{pla
  const [puzzleIndex,setPuzzleIndex]=useState(()=>choosePrisonPuzzleIndex());
  const [choice,setChoice]=useState(''); const [seconds,setSeconds]=useState(PRISON_SECONDS);
  const [result,setResult]=useState<'passed'|'failed'|null>(null);
- const [rewardClaimed,setRewardClaimed]=useState(false); const [escaping,setEscaping]=useState(false); const [treasureOpening,setTreasureOpening]=useState(false); const onEscapeRef=useRef(onEscape); onEscapeRef.current=onEscape; const onTreasureRef=useRef(onTreasure); onTreasureRef.current=onTreasure; const isTreasure=puzzle?.type===HIDDEN_TREASURE_PRISON_TYPE; const [lossAnimation,setLossAnimation]=useState(false); const failureHandled=useRef(false); const [lostLives,setLostLives]=useState(5); const [livesAfterLoss,setLivesAfterLoss]=useState(lives);
- const puzzle=PRISON_PUZZLES[puzzleIndex];
+ const [rewardClaimed,setRewardClaimed]=useState(false); const [escaping,setEscaping]=useState(false); const [treasureOpening,setTreasureOpening]=useState(false); const onEscapeRef=useRef(onEscape); onEscapeRef.current=onEscape; const onTreasureRef=useRef(onTreasure); onTreasureRef.current=onTreasure; const [lossAnimation,setLossAnimation]=useState(false); const failureHandled=useRef(false); const [lostLives,setLostLives]=useState(5); const [livesAfterLoss,setLivesAfterLoss]=useState(lives);
+ const puzzle=PRISON_PUZZLES[puzzleIndex]; const isTreasure=puzzle?.type===HIDDEN_TREASURE_PRISON_TYPE;
  useEffect(()=>{if(puzzle)markPrisonPuzzleSeen(puzzle.id);},[puzzle?.id]);
  useEffect(()=>{if(result||!puzzle)return;const timer=window.setInterval(()=>{if(document.visibilityState!=='hidden')setSeconds(v=>Math.max(0,v-1));},1000);return()=>window.clearInterval(timer);},[puzzleIndex,result]);
  useEffect(()=>{if(puzzle&&seconds===0&&result===null&&!failureHandled.current){failureHandled.current=true;setResult('failed');const remaining=onFail();setLostLives(5);setLivesAfterLoss(remaining);setLossAnimation(true);}},[seconds,result,onFail]);
