@@ -51,10 +51,11 @@ function Alcoves({ seed, onSolve }: { seed: number; onSolve: () => void }) {
 
 function Conduits({ seed, onSolve }: { seed: number; onSolve: () => void }) {
   const [tiles, setTiles] = useState(() => conduitPuzzle(seed).start);
+  const [solved, setSolved] = useState(false);
   const fed = fedTiles(tiles);
-  function turn(i: number) { const next = tiles.map((m, j) => j === i ? rotate(m) : m); setTiles(next); playSound('clink'); if (conduitSolved(next)) window.setTimeout(onSolve, 700); }
+  function turn(i: number) { if (solved) return; const next = tiles.map((m, j) => j === i ? rotate(m) : m); setTiles(next); playSound('clink'); if (conduitSolved(next)) { setSolved(true); window.setTimeout(onSolve, 700); } }
   return <><p>Tap a tile to turn it. Feed gold from the centre into all 25 tiles, leaving no open ends.</p>
-    <div className="gt-conduits">{tiles.map((m, i) => <button key={i} className={`${fed.has(i) ? 'fed' : ''} ${i === SOURCE ? 'source' : ''}`} onClick={() => turn(i)} aria-label={`Conduit ${i + 1}`}>
+    <div className="gt-conduits">{tiles.map((m, i) => <button key={i} disabled={solved} className={`${fed.has(i) ? 'fed' : ''} ${i === SOURCE ? 'source' : ''}`} onClick={() => turn(i)} aria-label={`Conduit ${i + 1}`}>
       <svg viewBox="0 0 40 40">{(m & 1) > 0 && <path d="M20 20V0" />}{(m & 2) > 0 && <path d="M20 20H40" />}{(m & 4) > 0 && <path d="M20 20V40" />}{(m & 8) > 0 && <path d="M20 20H0" />}<circle cx="20" cy="20" r={i === SOURCE ? 9 : 5} /></svg></button>)}</div>
     <p>{fed.size} / 25 FED</p></>;
 }
