@@ -41,7 +41,7 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     controls: 'Tap a feather, then tap a glowing space. START AGAIN puts the board back.',
     sections: [
       { heading: '1 · HOW A FEATHER MOVES', steps: ['A feather jumps over a neighbouring feather into the empty space directly beyond it.', 'You can jump sideways or diagonally, along the straight lines of the triangle.', 'The feather you jumped over floats away, so each jump leaves one fewer.'] },
-      { heading: '2 · A WAY IN', steps: ['You start with four feathers, so just three jumps will win, and your first jump is always a safe one.', 'Try not to leave a feather stranded on its own, far from the others.', 'Remember this board. You may meet a harder one somewhere higher.'] }
+      { heading: '2 · A WAY IN', steps: ['You start with five feathers, so four jumps will win. Every available first jump still leaves a solvable board, but plan the later moves carefully.', 'Try not to leave a feather stranded on its own, far from the others.', 'Remember this board. You may meet a harder one somewhere higher.'] }
     ],
     win: 'Finish with a single feather on the board.',
     mistakes: 'Running out of jumps with more than one feather costs a chance. Losing all three chances loses the trial.'
