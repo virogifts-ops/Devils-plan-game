@@ -43,7 +43,7 @@ function Rings({ onOpen, hint }: SealProps) {
       <path className="ag-eclipse-pointer" d="M100 3 92 15h16Z" />
       {[88, 66, 44].map((radius, i) => <g key={i} className={`ag-orbit ag-orbit-${i}`} style={{ transform: `rotate(${rings[i] * 45}deg)` }}>
         <circle className="ag-orbit-track" cx="100" cy="100" r={radius} />
-        <text x="100" y={100 - radius} textAnchor="middle" dominantBaseline="central" fontSize="20">{['☀️', '🌑', '🌍'][i]}</text>
+        <text x="100" y={100 - radius} textAnchor="middle" dominantBaseline="central" fontSize="20">{['🟠', '🌑', '🌍'][i]}</text>
       </g>)}
     </svg>
     <div className="ag-row">{['SUN', 'MOON', 'EARTH'].map((n, i) => <button key={n} className="ag-button" onClick={() => turn(i)}>{n}</button>)}</div>
