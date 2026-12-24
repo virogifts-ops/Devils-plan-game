@@ -38,7 +38,7 @@ function Rings({ onOpen, hint }: SealProps) {
   const [tip, setTip] = useState('');
   function turn(m: number) { const next = turnRings(rings, m); setRings(next); setTip(''); playSound('clink'); if (next.every(v => v === 0)) window.setTimeout(onOpen, 700); }
   return <><p className="ag-eclipse-instruction">LINE UP THE ECLIPSE</p>
-    <p>Turn the Sun, Moon and Earth until they align at the top.</p>
+    <p>Each button turns just its own ring one step. Line up the Sun, Moon and Earth with the marker at the top.</p>
     <svg className="ag-rings" viewBox="0 0 200 200" role="img" aria-label="Three centred orbital rings showing the orange Sun, white Moon and blue-green Earth">
       <path className="ag-eclipse-pointer" d="M100 3 92 15h16Z" />
       {[88, 66, 44].map((radius, i) => <g key={i} className={`ag-orbit ag-orbit-${i}`} style={{ transform: `rotate(${rings[i] * 45}deg)` }}>
