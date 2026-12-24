@@ -15,7 +15,7 @@ export interface MemoryState {
   wrongChecks: number;
 }
 /** Wrong complete boards allowed before the trial is lost. */
-export const MAX_WRONG_CHECKS = 3;
+export const MAX_WRONG_CHECKS = 2;
 export type MemoryAction =
   | { type: 'START'; now: number }
   | { type: 'PLACE'; cell: number; fragment: number }
@@ -65,7 +65,7 @@ export const fragmentsOfMemory: GameModule<MemoryState, MemoryConfig, MemoryActi
       if (correct === total) return { ...state, phase: 'won', lastCheck: { correct, total, wrong } };
       const complete = state.placements.every(value => value !== null);
       const wrongChecks = state.wrongChecks + (complete ? 1 : 0);
-      return { ...state, phase: complete && wrongChecks >= MAX_WRONG_CHECKS ? 'lost' : 'play', lastCheck: { correct, total, wrong }, wrongChecks };
+      return { ...state, phase: 'play', lastCheck: { correct, total, wrong }, wrongChecks };
     }
     return state;
   },
