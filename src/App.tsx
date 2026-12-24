@@ -26,6 +26,7 @@ import { numberWall, MAX_ATTEMPTS as WALL_MAX } from './games/number-wall';
 import { balanceMancala } from './games/balance-mancala';
 import { divineTest } from './games/divine-test';
 import { JailSlam } from './JailSlam';
+import { CampaignVictory } from './CampaignVictory';
 import { GoldPanel } from './gold/GoldPanel';
 import { FINALE_ID, FINALE_MIN_LIVES, clearFinaleStage, finaleActive, finaleWasSkipped, isFinaleTester, setFinaleActive } from './finale';
 import { beginGoldCampaign, goldOnBonusWin, goldOnLevelClear, goldOnPrisonEscape, goldTrialActive, hasGoldKey, subscribeGold } from './gold/goldStore';
@@ -252,6 +253,7 @@ export default function App() {
   function enterLevel(id:number){if(!progress.campaignDeadline){const started={...progress,campaignDeadline:Date.now()+CAMPAIGN_TIME_SEC*1000};setProgress(started);safeSet('devils-plan-progress',JSON.stringify(started));void writeCampaign(started);}setActiveLevel(id);}
   useEffect(()=>{if(finaleActive()&&!progressRef.current.inPrison){setActiveLevel(FINALE_ID);window.dispatchEvent(new CustomEvent('gold-trial'));}},[]);
   const [victoryPreview,setVictoryPreview]=useState(false);
+  const victoryStats=()=>({variant:player.variant,skin:player.skin,name:safeGet('devils-plan-display-name')||'',number:contestantNumber(player.variant,player.skin),trials:levels.length,stars:levels.reduce((sum,l)=>sum+(progress.stars[l.id]||0),0),maxStars:levels.length*5,flawless:levels.filter(l=>progress.stars[l.id]===5).length,lives:progress.lives});
   function startFinale(){clearFinaleStage();const previous=progressRef.current;if(previous.lives<FINALE_MIN_LIVES){const next={...previous,lives:FINALE_MIN_LIVES};progressRef.current=next;setProgress(next);safeSet('devils-plan-progress',JSON.stringify(next));void writeCampaign(next);}setFinaleActive(true);}
   const current = levels.find(level => level.id === activeLevel);
   function finishLevel(id: number, stars: number, elapsed: number) {
@@ -301,8 +303,8 @@ export default function App() {
   if (progress.inPrison) return <PrisonView player={player} lives={progress.lives} onNewCampaign={startNewCampaign} onClaimReward={() => { const previous=progressRef.current; const next={...previous,lives:previous.lives+10}; progressRef.current=next; safeSet('devils-plan-progress',JSON.stringify(next)); void writeCampaign(next); setProgress(next); }} onEscape={() => { goldOnPrisonEscape(); const previous=progressRef.current; const next={...previous,failedAttempts:{},inPrison:false,prisonAttempted:true}; progressRef.current=next; safeSet('devils-plan-progress',JSON.stringify(next)); void writeCampaign(next); setProgress(next); }} onTreasure={() => { goldOnPrisonEscape(); const previous=progressRef.current; const unlocked=levels.filter(level=>level.id<50); const completed=[...new Set([...previous.completed,...unlocked.map(level=>level.id)])]; const stars={...previous.stars}; for(const level of unlocked)stars[level.id]=Math.max(stars[level.id]||0,1); const next:SavedProgress={...previous,completed,stars,failedAttempts:{},inPrison:false,prisonAttempted:true}; progressRef.current=next; safeSet('devils-plan-progress',JSON.stringify(next)); void writeCampaign(next); setProgress(next); setActiveLevel(50); }} onFail={() => { const previous=progressRef.current; const remaining=Math.max(0,previous.lives-5); if(remaining===0){rotatePrisonPuzzleHistory();const reset:SavedProgress={completed:[],stars:{},bestTimes:{},failedAttempts:{},campaignDeadline:null,campaignPausedAt:null,campaignWarnings:[],lives:12,chaptersRewarded:[],inPrison:false,prisonAttempted:true};progressRef.current=reset;safeSet('devils-plan-progress',JSON.stringify(reset));void writeCampaign(reset);setProgress(reset);setGameOverReason('prison');setShowGameOver(true);}else{const next={...previous,lives:remaining};progressRef.current=next;safeSet('devils-plan-progress',JSON.stringify(next));void writeCampaign(next);setProgress(next);}return remaining; }} />;
   if (bonusGame) return <SurpriseBonusGame seed={bonusGame.seed} onFinish={(won,played)=>{finishBonusGame(won,played);if(won){goldOnBonusWin();setBonusLifeReward(5);const previous=progressRef.current;const rewardedDeadline=previous.campaignDeadline===null?null:previous.campaignDeadline+15*60*1000;const next={...previous,lives:previous.lives+5,campaignDeadline:rewardedDeadline};progressRef.current=next;safeSet('devils-plan-progress',JSON.stringify(next));void writeCampaign(next);setProgress(next);if(rewardedDeadline!==null)setCampaignSecondsLeft(Math.max(0,Math.ceil((rewardedDeadline-Date.now())/1000)));}const nextLevel=bonusNextLevel;setBonusGame(null);setBonusNextLevel(null);setActiveLevel(nextLevel);}} />;
   if (current) return <GameView bonusLifeReward={bonusLifeReward} soundEnabled={soundEnabled} key={`${current.id}-${replaySalt}`} player={player} level={current} seedOffset={replaySalt} failures={progress.failedAttempts[current.id]||0} lives={progress.lives} onSpendLives={spendLives} campaignSecondsLeft={campaignSecondsLeft} onHintUsed={() => recordLevelHint(current.id)} onFail={(lifeCost=1) => failLevel(current.id,lifeCost)} onBack={() => { if(current.id===FINALE_ID)setFinaleActive(false); setActiveLevel(null); }} onFinaleStart={startFinale} onContinue={() => { const orderedLevels = [...levels].sort((a,b)=>a.id-b.id); const nextLevel = orderedLevels.find(level => level.id === current.id + 1 && level.status === 'playable'); if(nextLevel&&!bonusChaptersShown.includes(current.chapter)&&Math.random()<0.28){const shown=[...bonusChaptersShown,current.chapter];setBonusChaptersShown(shown);safeSet('devils-plan-bonus-chapters-shown',JSON.stringify(shown));setBonusNextLevel(nextLevel.id);setBonusGame({seed:Date.now()+current.id*997+shown.length*7919});setActiveLevel(null);}else setActiveLevel(nextLevel?.id??null); }} onComplete={(stars, elapsed) => finishLevel(current.id, stars, elapsed)} />;
-  if(victoryPreview) return <CampaignVictory onNewCampaign={()=>setVictoryPreview(false)} onReturnToCampaign={()=>setVictoryPreview(false)}/>;
-  if(campaignComplete&&!showCampaignBoard) return <CampaignVictory onNewCampaign={startNewCampaign} onReturnToCampaign={()=>setShowCampaignBoard(true)}/>;
+  if(victoryPreview) return <CampaignVictory {...victoryStats()} onNewCampaign={()=>setVictoryPreview(false)} onReturnToCampaign={()=>setVictoryPreview(false)}/>;
+  if(campaignComplete&&!showCampaignBoard) return <CampaignVictory {...victoryStats()} onNewCampaign={startNewCampaign} onReturnToCampaign={()=>setShowCampaignBoard(true)}/>;
   return <main className="app-shell">
     {campaignWarning!==null&&<div className="campaign-warning-overlay" role="dialog" aria-modal="true" aria-labelledby="campaign-warning-title"><section className="campaign-warning-card"><div className="campaign-warning-kicker">THE DEVIL’S PLAN — SOLO · CAMPAIGN CLOCK</div><div className="campaign-warning-time">{campaignWarning===900?'15:00':'5:00'}</div><h2 id="campaign-warning-title">{campaignWarning===900?'15 MINUTES REMAINING':'5 MINUTES REMAINING'}</h2><p>{campaignWarning===900?'Fifteen minutes are left on the campaign clock. Pick your trials carefully.':'Only five minutes remain. Clear what you can before the clock reaches zero.'}</p><button className="primary-button full" onClick={()=>setCampaignWarning(null)}>CONTINUE</button></section></div>}
     <header className="topbar"><button type="button" className="top-avatar admin-secret-trigger" aria-label={`Your contestant, number ${contestantNumber(player.variant,player.skin)}`} onClick={()=>{const now=Date.now();adminTapTimes.current=adminTapTimes.current.filter(t=>now-t<1800);adminTapTimes.current.push(now);if(adminTapTimes.current.length>=5){adminTapTimes.current=[];setAdminOpen(true);setAdminError("");setAdminPassword("");setAdminLoggedIn(false);setAdminToken("");}if(adminTapTimer.current)window.clearTimeout(adminTapTimer.current);adminTapTimer.current=window.setTimeout(()=>{adminTapTimes.current=[];},1800);}}><Avatar variant={player.variant} skin={player.skin}/><span>NO. {contestantNumber(player.variant,player.skin)}</span></button><div className="lives-display" onClick={tapLives} aria-label={`${progress.lives} lives remaining`}><span key={progress.lives} className={`life-symbol ${lifeCounterCracking?'life-counter-cracking':''}`}>♥</span><strong>{progress.lives}</strong><small>LIVES</small></div><div className="campaign-clock" onClick={tapClock}><Clock3 size={14}/><span>CAMPAIGN {formatClock(campaignSecondsLeft)}</span></div><button className="icon-button" aria-label="Statistics" onClick={() => document.getElementById('campaign-stats')?.scrollIntoView({behavior:'smooth'})}><Trophy size={18}/></button></header>
@@ -601,29 +603,3 @@ function PrisonView({player,lives,onClaimReward,onEscape,onTreasure,onFail,onNew
 }
 
 
-function CampaignVictory({onNewCampaign,onReturnToCampaign}:{onNewCampaign:()=>void;onReturnToCampaign:()=>void}) {
-  const pieces=Array.from({length:12},(_,i)=>i);
-  const coins=Array.from({length:34},(_,i)=>i);
-  return <main className="campaign-victory-screen" role="dialog" aria-modal="true" aria-labelledby="campaign-victory-title">
-    <div className="victory-gold-halo" aria-hidden="true"/>
-    <div className="victory-puzzle-reveal" aria-hidden="true">
-      {pieces.map(i=><span key={i} className={`victory-puzzle-piece piece-${i}`}/>)}
-    </div>
-    <div className="victory-trophy-stage" aria-hidden="true">
-      <div className="victory-trophy-glow"/>
-      <div className="victory-trophy">🏆</div>
-      <div className="victory-pedestal">CHAMPION</div>
-    </div>
-    <div className="victory-coin-rain" aria-hidden="true">
-      {coins.map(i=><span key={i} className="victory-coin" style={{left:`${(i*37)%100}%`,animationDelay:`${(i%11)*.19}s`,animationDuration:`${3.4+(i%6)*.55}s`,transform:`scale(${.55+(i%5)*.16})`}}>✦</span>)}
-    </div>
-    <div className="victory-confetti" aria-hidden="true">{Array.from({length:26},(_,i)=><i key={i} style={{left:`${(i*43)%100}%`,animationDelay:`${(i%9)*.22}s`}}/>)}</div>
-    <section className="campaign-victory-copy">
-      <div className="victory-overline">THE DEVIL’S PLAN · SOLO</div>
-      <h1 id="campaign-victory-title">GAME <em>COMPLETED.</em></h1>
-      <p>You conquered every challenge.</p>
-      <strong>YOU ARE THE CHAMPION.</strong>
-      <button className="primary-button full" onClick={onReturnToCampaign}>RETURN TO YOUR CAMPAIGN <ArrowRight size={16}/></button><button className="victory-restart-button" onClick={onNewCampaign}>START A NEW CAMPAIGN <RotateCcw size={14}/></button>
-    </section>
-  </main>;
-}

@@ -1,0 +1,32 @@
+.champ{position:fixed;top:0;right:0;bottom:0;left:0;z-index:600;overflow-y:auto;overflow-x:hidden;display:flex;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px calc(env(safe-area-inset-bottom,0px) + 24px);background:radial-gradient(ellipse at 50% 30%,#2a0d0f,#070405 65%);color:#d6c9b0;text-align:center}
+.champ-inner{position:relative;z-index:2;width:min(100%,440px);margin:auto;flex:none;height:max-content}
+.champ-over{font:10px 'DM Mono',monospace;letter-spacing:3px;color:#ff4a3a;margin:0}
+.champ-beam{position:fixed;top:-10%;left:50%;width:380px;height:75%;transform:translateX(-50%);pointer-events:none;background:linear-gradient(180deg,#ffe6a640,#ffe6a608);clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);animation:champBeam 1.4s ease both}
+.champ-stage{position:relative;width:280px;height:280px;margin:8px auto 4px}
+.champ-light{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:#ffd95a;box-shadow:0 0 8px #ffb300;transform:rotate(var(--a)) translateY(-130px);animation:champLight .5s ease both}
+.champ-player{position:absolute;top:50%;left:50%;width:130px;transform:translate(-50%,-44%)}
+.champ-avatar{display:block;width:130px;height:159px;animation:champRise .9s .4s cubic-bezier(.2,.8,.3,1) both}
+.champ-crown{position:absolute;z-index:2;width:84px;left:23px;top:-36px;filter:drop-shadow(0 0 12px #ffcf3a);animation:champCrown .7s 2.1s cubic-bezier(.3,1.5,.5,1) both}
+.champ-flash{position:absolute;left:50%;top:40%;width:80px;height:80px;margin:-40px;border-radius:50%;background:radial-gradient(circle,#fff,#ffd95a88 40%,transparent 70%);opacity:0;animation:champFlash .8s 2.6s ease-out both}
+.champ h1{margin:4px 0 8px;font:900 clamp(36px,12vw,56px)/1.1 'Cinzel',serif;color:#ffd95a;text-shadow:0 0 24px #ffb30077,0 3px 0 #4a2b00}
+.champ h1 span{display:inline-block;animation:champLetter .5s cubic-bezier(.2,.9,.3,1.5) both}
+.champ-rest{animation:champUp .8s 3.4s ease both}
+.champ-name{font:700 20px 'Cinzel',serif;color:#fff;margin:6px 0}.champ-name small{display:block;font:10px 'DM Mono',monospace;letter-spacing:2px;color:#99938a}
+.champ dl{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:16px 0}
+.champ dl div{border:1px solid #8c3430;border-radius:5px;padding:10px 2px;background:#140c0d}
+.champ dt{font:8px 'DM Mono',monospace;letter-spacing:1px;color:#99938a}.champ dd{margin:4px 0 0;font:700 22px 'DM Mono',monospace;color:#ffd95a}.champ dd small{font-size:10px;color:#99938a}
+.champ-new{display:flex;width:100%;justify-content:center;align-items:center;gap:8px;margin-top:10px;padding:12px;background:none;border:1px solid #6d5520;border-radius:5px;color:#d6c9b0;font:11px 'DM Mono',monospace;letter-spacing:1px}
+.champ-warn{color:#ff8a7a}
+.champ-embers{position:fixed;top:0;right:0;bottom:0;left:0;pointer-events:none;overflow:hidden}
+.champ-embers i{position:absolute;bottom:-10px;width:4px;height:4px;border-radius:50%;background:#ffb347;box-shadow:0 0 8px #ff6a00;opacity:0;animation:champEmber linear infinite}
+.champ-skip *{animation-delay:0s!important}
+.champ-skip .champ-embers i{animation-delay:-3s!important}
+@keyframes champBeam{from{opacity:0}to{opacity:1}}
+@keyframes champLight{from{opacity:0;transform:rotate(var(--a)) translateY(-175px) scale(3)}to{opacity:1;transform:rotate(var(--a)) translateY(-130px) scale(1)}}
+@keyframes champRise{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+@keyframes champCrown{from{opacity:0;transform:translateY(-110px) rotate(-25deg)}to{opacity:1;transform:none}}
+@keyframes champFlash{0%{opacity:0;transform:scale(.3)}30%{opacity:1;transform:scale(2.4)}100%{opacity:0;transform:scale(3.6)}}
+@keyframes champLetter{from{opacity:0;transform:translateY(24px) scale(1.8)}to{opacity:1;transform:none}}
+@keyframes champUp{from{opacity:0;visibility:hidden;transform:translateY(20px)}to{opacity:1;visibility:visible;transform:none}}
+@keyframes champEmber{0%{opacity:0;transform:translateY(0)}15%{opacity:.9}100%{opacity:0;transform:translate(30px,-90vh)}}
+@media(prefers-reduced-motion:reduce){.champ *{animation:none!important}.champ-flash,.champ-embers{display:none}}
