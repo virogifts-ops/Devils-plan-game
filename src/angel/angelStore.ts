@@ -23,7 +23,7 @@ function save(patch: Partial<Angel>) {
 export const isAngelTester = () => { try { return GOLD_TESTERS.includes((localStorage.getItem('devils-plan-display-name') || '').trim().toLowerCase()); } catch { return false; } };
 export const angelHoldsClock = () => state.gateOpen || state.mode === 'angel';
 export const markDevilBeaten = () => save({ devilBeaten: true });
-export const openGate = () => save({ gateOpen: true });
+export const openGate = () => save({ gateOpen: true, seal: 0, hintUsed: false, skipped: false });
 export const closeGate = () => save({ gateOpen: false });
 export const markSkipped = () => save({ skipped: true });
 export const nextSeal = () => save({ seal: state.seal + 1 });
