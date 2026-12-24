@@ -12,3 +12,16 @@ export const NEW_CAMPAIGN_GAME_LOSS_IDS = [
 export const LEGACY_CAMPAIGN_GAME_IDS = [
   'fragments-of-memory','color-link','secret-code','higher-or-lower','number-wall','word-tower','scale-game','mini-sudoku','divine-test','virus-game','lights-out','rules-race','secret-number','count-the-rectangles','zoo','black-box','balance-mancala','memory-poker'
 ] as const;
+
+/** These games charge lives at the point of each mistake, so their final failure must not charge a second life. */
+export const CAMPAIGN_GAMES_WITH_PER_MISTAKE_LIFE_COST = [
+  'fragments-of-memory', 'higher-or-lower', 'prison-break'
+] as const;
+
+export function campaignFailureLifeCost(gameId: string): 0 | 1 {
+  return (CAMPAIGN_GAMES_WITH_PER_MISTAKE_LIFE_COST as readonly string[]).includes(gameId) ? 0 : 1;
+}
+
+export function campaignFailureUsesCurrentLifeCount(gameId: string): boolean {
+  return campaignFailureLifeCost(gameId) === 0;
+}
