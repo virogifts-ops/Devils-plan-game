@@ -30,7 +30,7 @@ import { JailSlam } from './JailSlam';
 import { CampaignVictory } from './CampaignVictory';
 import { AscensionVictory } from './angel/AscensionVictory';
 import { AngelEntry } from './angel/AngelLayer';
-import { angelHoldsClock, getAngel, markDevilBeaten, openGate, setMode, subscribeAngel } from './angel/angelStore';
+import { angelHoldsClock, getAngel, markDevilBeaten, openGate, subscribeAngel } from './angel/angelStore';
 import { GoldPanel } from './gold/GoldPanel';
 import { FINALE_ID, FINALE_MIN_LIVES, clearFinaleStage, finaleActive, finaleWasSkipped, isFinaleTester, setFinaleActive } from './finale';
 import { beginGoldCampaign, goldOnBonusWin, goldOnLevelClear, goldOnPrisonEscape, goldTrialActive, hasGoldKey, subscribeGold } from './gold/goldStore';
