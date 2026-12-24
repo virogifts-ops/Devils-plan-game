@@ -1,0 +1,11 @@
+.ff{text-align:center}
+.ff-board{display:flex;flex-direction:column;align-items:center;gap:6px;margin:14px 0}
+.ff-board>div{display:flex;gap:8px}
+.ff-board button{width:48px;height:48px;border-radius:50%;border:2px solid #5a2a27;background:#140c0d;font-size:24px;padding:0}
+.ff-board button.full{border-color:#8c3430;background:#2a1517}
+.ff-board button.picked{border-color:#ffd95a;box-shadow:0 0 12px #ffb300}
+.ff-board button.target{border:2px dashed #ffd95a;background:#3a2c10}
+.ff-count{font:11px 'DM Mono',monospace;letter-spacing:2px;color:#ffd95a}
+.ff-stuck{color:#ff8a7a}
+.ff-again{padding:12px 22px;border:1px solid #8c3430;border-radius:6px;background:#1c0f10;color:#f0e4ce;font:11px 'DM Mono',monospace;letter-spacing:1px}
+.ff-again:disabled{opacity:.4}

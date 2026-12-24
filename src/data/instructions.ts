@@ -36,6 +36,16 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     win: 'Bring all three marks to the top before your turns or the timer run out.',
     mistakes: 'Running out of turns loses the trial.'
   },
+  'feather-fall': {
+    objective: 'Jump the feathers over one another until only one is left.',
+    controls: 'Tap a feather, then tap a glowing space. START AGAIN puts the board back.',
+    sections: [
+      { heading: '1 · HOW A FEATHER MOVES', steps: ['A feather jumps over a neighbouring feather into the empty space directly beyond it.', 'You can jump sideways or diagonally, along the straight lines of the triangle.', 'The feather you jumped over floats away, so each jump leaves one fewer.'] },
+      { heading: '2 · A WAY IN', steps: ['You start with six feathers, so five good jumps will win.', 'Try not to leave a feather stranded on its own, far from the others.', 'Remember this board. You may meet a harder one somewhere higher.'] }
+    ],
+    win: 'Finish with a single feather on the board.',
+    mistakes: 'Running out of jumps with more than one feather costs a chance. Losing all three chances loses the trial.'
+  },
   'domino-code': {
     objective: 'Build a chain using all nine dominoes, matching the touching pips.',
     controls: 'Tap a domino to add it to the chain. Rotate tiles when the matching end is facing the wrong way.',
