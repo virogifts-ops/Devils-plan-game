@@ -46,10 +46,10 @@ export function AngelLeaderboard() {
     </div>
     {expanded && <>
       <p className="leaderboard-subtitle ag-leaderboard-intro">The same global rankings as Devil’s Plan. Players are ranked by stars, then trials cleared. Select a contestant to inspect their full trial record.</p>
-      <div className="ag-leaderboard-columns"><span>CONTESTANT</span><span>STARS</span><span>TRIALS</span><span>BONUS W/P</span></div>
+      <div className="leaderboard-column-labels ag-leaderboard-columns"><span>CONTESTANT</span><span>STARS</span><span>TRIALS</span><span>BONUS W/P</span></div>
       {error && <p className="ag-leaderboard-error">{error} <button type="button" onClick={()=>void refresh()}>RETRY</button></p>}
       {!error && players.length===0 && <p className="ag-leaderboard-empty">Be the first to claim a place on the global board.</p>}
-      <ol className="ag-leaderboard-list">{players.map((entry,index)=><li key={entry.player_id} className={entry.display_name===ownName?'is-you':''}>
+      <ol className="leaderboard-list ag-leaderboard-list">{players.map((entry,index)=><li key={entry.player_id} className={entry.display_name===ownName?'is-you':''}>
         <span className="ag-rank">{index+1}</span>
         <button type="button" className="ag-player-entry" onClick={()=>void openProfile(entry.player_id)} aria-label={`View ${entry.display_name}'s trial records`}>
           <Avatar variant={entry.avatar_variant} skin={entry.avatar_skin}/>
