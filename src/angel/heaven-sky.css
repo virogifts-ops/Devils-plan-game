@@ -1,0 +1,2 @@
+/* iOS takes the colour behind the status bar from the page itself as well as from theme-color. */
+html.heaven-sky,html.heaven-sky body{background:#fffdf6!important}

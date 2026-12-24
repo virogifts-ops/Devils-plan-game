@@ -5,6 +5,7 @@ import { Avatar } from '../art/ShowArt';
 import { getAngel, isAngelTester, markDevilBeaten, openGate, resetAngelTest, setMode, subscribeAngel } from './angelStore';
 import { Choir } from './Choir';
 import { HeavensGate } from './HeavensGate';
+import { useHeavenSky } from './useHeavenSky';
 import './angel.css';
 
 /** Toggle between the two campaigns. Only shown once the gate has been passed. */
@@ -32,6 +33,7 @@ export function AngelLayer({ name, variant, skin }: { name: () => string; varian
   const angel = useSyncExternalStore(subscribeAngel, getAngel);
   const [playing, setPlaying] = useState(false);
   useEffect(() => { window.dispatchEvent(new CustomEvent('gold-trial')); }, []);
+  useHeavenSky(angel.gateOpen || (angel.mode === 'angel' && angel.gatePassed));
   if (angel.gateOpen) return createPortal(<HeavensGate angel={angel} qualified={qualifies(angel.devilBeaten)} />, document.body);
   if (angel.mode !== 'angel' || !angel.gatePassed) return null;
   return createPortal(<div className="ag-screen"><div className="ag-inner">
