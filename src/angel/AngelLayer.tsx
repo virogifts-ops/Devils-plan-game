@@ -15,7 +15,7 @@ import './angel.css';
 export function CampaignSwitch() {
   const angel = useSyncExternalStore(subscribeAngel, getAngel);
   if (!angel.gatePassed) return null;
-  return <div className={`ag-switch campaign-switch-header ${angel.mode === 'devil' ? 'devil-mode' : 'angel-mode'}`} role="group" aria-label="Choose a campaign">
+  return <div className={`ag-switch campaign-selector ${angel.mode === 'devil' ? 'devil-mode' : 'angel-mode'}`} role="group" aria-label="Choose a campaign">
     <button aria-pressed={angel.mode === 'devil'} onClick={() => setMode('devil')}>DEVIL’S PLAN</button>
     <button aria-pressed={angel.mode === 'angel'} onClick={() => setMode('angel')}>ANGEL’S PLAN</button></div>;
 }
@@ -60,7 +60,6 @@ export function AngelLayer({ variant, skin }: { name: () => string; variant: () 
       <div className="top-avatar"><Avatar variant={variant()} skin={skin()} halo/><span>NO. {contestantNumber(variant(),skin())}</span></div>
       <div className="ag-header-status"><span>GRACE SYSTEM</span><span>ASCENSION {clockText}</span></div>
       <button className="icon-button ag-stats-button" aria-label="Global leaderboard" onClick={() => { setPlaying(false); window.setTimeout(() => document.getElementById('ag-global-leaderboard')?.scrollIntoView({behavior:'smooth',block:'start'}), 50); }}><Trophy size={18}/></button>
-      <CampaignSwitch/>
     </header>
     {angel.campaignExpired ? <><AngelLeaderboard/><section className="campaign ag-expired">
       <div className="eyebrow left">THE ASCENSION CLOCK HAS ENDED</div><h2>TIME HAS<br/><em>RUN OUT.</em></h2>
