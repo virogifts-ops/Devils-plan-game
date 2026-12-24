@@ -85,6 +85,27 @@ const loadProgress = (): SavedProgress => {
 })();
 
 export default function App() {
+  // iOS Safari can leave the scroll viewport and fixed layers at their pre-rotation size.
+  // Re-sync the app viewport after rotation and visual-viewport changes.
+  useEffect(() => {
+    const syncViewport = () => {
+      const height = window.visualViewport?.height ?? window.innerHeight;
+      document.documentElement.style.setProperty('--app-viewport-height', `${Math.round(height)}px`);
+      const root = document.getElementById('root');
+      if (root) { void root.getBoundingClientRect().height; }
+    };
+    syncViewport();
+    window.addEventListener('resize', syncViewport);
+    window.addEventListener('orientationchange', syncViewport);
+    window.addEventListener('pageshow', syncViewport);
+    window.visualViewport?.addEventListener('resize', syncViewport);
+    return () => {
+      window.removeEventListener('resize', syncViewport);
+      window.removeEventListener('orientationchange', syncViewport);
+      window.removeEventListener('pageshow', syncViewport);
+      window.visualViewport?.removeEventListener('resize', syncViewport);
+    };
+  }, []);
   const [activeLevel, setActiveLevelRaw] = useState<number | null>(null);
   const [soundEnabled] = useState<boolean>(() => getAudioEnabled());
   const [lifeCounterCracking,setLifeCounterCracking]=useState(false);
@@ -346,7 +367,25 @@ function GameView({player,level,seedOffset,failures,lives,onSpendLives,onHintUse
   const [finaleWarningOpen,setFinaleWarningOpen]=useState(()=>level.gameId==='devils-plan-finale'&&!finaleActive());
   const isFinale=level.gameId==='devils-plan-finale';const finaleTester=isFinale&&isFinaleTester();const [elapsed,setElapsed]=useState(0);const elapsedRef=useRef(0);const [memoryPokerWon,setMemoryPokerWon]=useState(false);const [memoryPokerLost,setMemoryPokerLost]=useState(false);const [bypassed,setBypassed]=useState(false);const [instructionsOpen,setInstructionsOpen]=useState(true);const [hints,setHints]=useState(0);const [runFailures,setRunFailures]=useState(0);const [hintTier,setHintTier]=useState<1|2|3>(1);const [hintConfirmOpen,setHintConfirmOpen]=useState(false);const [restartConfirmOpen,setRestartConfirmOpen]=useState(false);const restartKey='devils-plan-restarts-'+level.id;const [restartsUsed,setRestartsUsed]=useState(()=>Number(safeGet(restartKey))||0);const [autoClearConfirmOpen,setAutoClearConfirmOpen]=useState(false);const [autoClearAnimation,setAutoClearAnimation]=useState(false);const [notice,setNotice]=useState('');const [failurePopup,setFailurePopup]=useState<{lives:number;failures:number}|null>(null);const [completed,setCompleted]=useState(false);const completionRecorded=useRef(false);const [sudokuSel,setSudokuSel]=useState<number|null>(null);
   const memorySize=level.id===1?3:level.id===10?5:4;const previewMs=memorySize*2000;const [attempt,setAttempt]=useState(0);const failureRecorded=useRef(false);const [activePair,setActivePair]=useState<number|null>(null);const [linkPointerDown,setLinkPointerDown]=useState(false);const linkDragRef=useRef(false);const [previewLeft,setPreviewLeft]=useState(previewMs/1000);
-  const [memory,setMemory]=useState(()=>fragmentsOfMemory.generate(baseSeed,{size:memorySize,previewMs}));const [memoryStarted,setMemoryStarted]=useState(false);const [memDrag,setMemDrag]=useState<{v:number;x:number;y:number;over:number|null}|null>(null);const memDragStart=useRef({x:0,y:0});const memDragMoved=useRef(false);const [selectedCell,setSelectedCell]=useState<number|null>(null);const memoryBoardRound=useRef(0);
+  const [memory,setMemory]=useState(()=>fragmentsOfMemory.generate(baseSeed,{size:memorySize,previewMs}));const [memoryStarted,setMemoryStarted]=useState(false);const [memDrag,setMemDrag]=useState<{v:number;x:number;y:number;over:number|null}|null>(null);const memDragStart=useRef({x:0,y:0});const memDragMoved=useRef(false);
+  // Rotation can cancel a native pointer without delivering pointerup. Clear gesture
+  // state so no stale drag/capture can interfere with subsequent taps.
+  useEffect(() => {
+    const cancelGestures = () => {
+      setMemDrag(null);
+      memDragMoved.current = false;
+      setLinkPointerDown(false);
+      linkDragRef.current = false;
+    };
+    window.addEventListener('orientationchange', cancelGestures);
+    window.addEventListener('resize', cancelGestures);
+    window.addEventListener('pageshow', cancelGestures);
+    return () => {
+      window.removeEventListener('orientationchange', cancelGestures);
+      window.removeEventListener('resize', cancelGestures);
+      window.removeEventListener('pageshow', cancelGestures);
+    };
+  }, []);const [selectedCell,setSelectedCell]=useState<number|null>(null);const memoryBoardRound=useRef(0);
   const [code,setCode]=useState(()=>secretCode.generate(baseSeed,{length:3,maxGuesses:8}));const [draft,setDraft]=useState<number[]>([]);
   const [link,setLink]=useState(()=>colorLink.generate(baseSeed,{size:6}));const [pathDraft,setPathDraft]=useState<number[]>([]);
   const rectangleConfig=level.id===27?{rows:5,cols:5,target:7,valueMin:0,valueMax:2,minSolutions:4,maxSolutions:12,maxTotalValue:30,mode:'count' as const,shape:['01110','11111','11111','01111','00110']}:{rows:5,cols:5,target:5,valueMin:1,valueMax:3,minSolutions:4,maxSolutions:12,mode:'count' as const,shape:['00100','01110','11111','01110','00100']};
