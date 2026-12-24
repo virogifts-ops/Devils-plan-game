@@ -1,8 +1,8 @@
 import { ASCENT_START, HOLES, JUMPS, canJump, jump, solveAscent } from '../angel/puzzles';
 import { mulberry32 } from '../engine/rng';
 
-/** A gentler version of the last seal of Heaven's Gate: the same board and jumps, with only four feathers. */
-export const FEATHERS = 4;
+/** A slightly tougher Chapter 1 version: five feathers require four well-planned jumps. */
+export const FEATHERS = 5;
 export const CHANCES = 3;
 
 /** Built backwards from a single feather. Whichever jump is taken first, the board can still be finished. */
