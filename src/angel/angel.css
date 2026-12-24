@@ -134,3 +134,22 @@
 .ag-screen .ag-topbar .ag-header-status{color:#8a7538}
 .ag-screen .ag-topbar .ag-header-status span{border-color:#d2bd83;background:#fff9e9}
 .ag-screen .ag-topbar .ag-stats-button{color:#9a6f10;border:1px solid #c9a94f;background:#fff8e6}
+
+/* Stronger text contrast throughout Angel's Plan while preserving ivory and gold. */
+.ag-screen{color:#30250f}
+.ag-screen p,.ag-screen li,.ag-screen label{color:#493817}
+.ag-screen .eyebrow,.ag-screen .ag-inner small,.ag-screen .ag-header-status{color:#654b12}
+.ag-screen .hero p,.ag-screen .ag-rules p,.ag-screen .ag-leaderboard-intro,.ag-screen .ag-profile-note{color:#514326}
+.ag-screen .level-card,.ag-screen .level-card strong,.ag-screen .level-meta,.ag-screen .level-bottom{color:#3c2d12}
+.ag-screen .level-card .level-meta,.ag-screen .level-card .level-bottom{opacity:1}
+.ag-screen .ag-ghost{color:#513b0d;border-color:#9d7a27;background:#fff9e9}
+.ag-screen .ag-game-content .game-panel{color:#3d2d12}
+.ag-screen .ag-game-content .game-panel p{color:#493817}
+.ag-screen .ag-choir button{color:#30250f;border:1px solid #9b8454}
+.ag-screen .ag-leaderboard-columns,.ag-screen .ag-leaderboard-heading small,.ag-screen .ag-profile-heading small{color:#66501f}
+.ag-screen .ag-player-entry,.ag-screen .ag-player-entry strong,.ag-screen .ag-score,.ag-screen .ag-trials,.ag-screen .ag-bonus{color:#443313}
+.ag-screen .ag-profile-row,.ag-screen .ag-profile-row small,.ag-screen .ag-profile-heading p{color:#554321}
+.ag-screen .ag-lives{display:flex;justify-content:center;align-items:center;gap:7px;margin:12px 0;color:#6e1d1d}
+.ag-screen .ag-lives span{font-size:22px;color:#c9bda0}
+.ag-screen .ag-lives span.on{color:#a52a24;text-shadow:0 1px 2px #0002}
+.ag-screen .ag-lives small{display:block;margin-left:5px;color:#654b12;font:9px 'DM Mono',monospace;letter-spacing:1px}
