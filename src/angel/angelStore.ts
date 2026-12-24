@@ -1,9 +1,9 @@
 // The Angel's Plan has its own save. The Devil's campaign clock is held whenever the player is up here.
 import { GOLD_TESTERS } from '../gold/goldStore';
 
-export type Angel = { devilBeaten: boolean; gatePassed: boolean; earned: boolean; mode: 'devil' | 'angel'; gateOpen: boolean; seal: number; hintUsed: boolean; choirStars: number; skipped: boolean };
+export type Angel = { devilBeaten: boolean; gatePassed: boolean; earned: boolean; mode: 'devil' | 'angel'; gateOpen: boolean; seal: number; hintUsed: boolean; choirStars: number; skipped: boolean; campaignDeadline: number | null; campaignPausedAt: number | null; campaignExpired: boolean };
 const KEY = 'devils-plan-angel-v1';
-const empty: Angel = { devilBeaten: false, gatePassed: false, earned: false, mode: 'devil', gateOpen: false, seal: 0, hintUsed: false, choirStars: 0, skipped: false };
+const empty: Angel = { devilBeaten: false, gatePassed: false, earned: false, mode: 'devil', gateOpen: false, seal: 0, hintUsed: false, choirStars: 0, skipped: false, campaignDeadline: null, campaignPausedAt: null, campaignExpired: false };
 function load(): Angel { try { return { ...empty, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { ...empty }; } }
 let state = load();
 const listeners = new Set<() => void>();
@@ -25,6 +25,25 @@ export const nextSeal = () => save({ seal: state.seal + 1 });
 export const useGateHint = () => save({ hintUsed: true });
 /** `earned` is only true when no seal was skipped and the player truly qualified; only then is the halo shown to others. */
 export const passGate = (earned: boolean) => save({ gatePassed: true, gateOpen: false, mode: 'angel', earned: state.earned || earned });
-export const setMode = (mode: 'devil' | 'angel') => save({ mode });
+export const setMode = (mode: 'devil' | 'angel') => {
+  if (mode === state.mode) return;
+  if (mode === 'devil') {
+    save({ mode, campaignPausedAt: state.campaignDeadline && !state.campaignPausedAt ? Date.now() : state.campaignPausedAt });
+  } else {
+    const deadline = state.campaignDeadline && state.campaignPausedAt
+      ? state.campaignDeadline + Math.max(0, Date.now() - state.campaignPausedAt)
+      : state.campaignDeadline;
+    save({ mode, campaignDeadline: deadline, campaignPausedAt: null });
+  }
+};
+export const startAngelClock = () => {
+  if (state.campaignDeadline !== null || state.campaignExpired) return;
+  save({ campaignDeadline: Date.now() + 60 * 60 * 1000, campaignPausedAt: null });
+};
+export const expireAngelClock = () => {
+  if (!state.campaignExpired) save({ campaignExpired: true, campaignPausedAt: null });
+};
+/** Restart only Angel's campaign; Devil's campaign save and clock are untouched. */
+export const restartAngelCampaign = () => save({ choirStars: 0, campaignDeadline: null, campaignPausedAt: null, campaignExpired: false });
 export const recordChoir = (stars: number) => save({ choirStars: Math.max(state.choirStars, stars) });
 export const resetAngelTest = () => save({ ...empty });
