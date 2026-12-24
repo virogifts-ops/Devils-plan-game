@@ -17,12 +17,60 @@ export function PerfectSequence({seed,onWin,onLose}:Props){
  return <div style={shell}><div style={grid}>{cards.map((n,i)=><button key={i} style={{...tile,background:chosen.includes(n)?'linear-gradient(145deg,#27633e,#183d2a)':tile.background,opacity:chosen.includes(n)?.55:1}} onClick={()=>tap(n)} disabled={chosen.includes(n)}>{n}</button>)}</div><Status>{message} · {chosen.length}/8 in order · {3-wrong} mistakes left</Status></div>;
 }
 
+type ImpostorSuspect = { name: string; badge: string; emblem: string; code: number };
+type ImpostorClue = { text: string; test: (suspect: ImpostorSuspect) => boolean };
+const makeImpostorCase = (seed:number) => {
+ const random=rng(seed);
+ const names=['ASTER','BRIAR','CEDAR','DAHLIA','EMBER'];
+ const badges=['CRIMSON','GOLD','JADE'];
+ const emblems=['RAVEN','WOLF','SERPENT'];
+ for(let attempt=0;attempt<300;attempt++){
+  const suspects=names.map(name=>({name,badge:badges[Math.floor(random()*badges.length)],emblem:emblems[Math.floor(random()*emblems.length)],code:1+Math.floor(random()*9)}));
+  if(new Set(suspects.map(s=>s.badge+'|'+s.emblem+'|'+s.code)).size!==5)continue;
+  const targetIndex=Math.floor(random()*suspects.length),target=suspects[targetIndex];
+  const pool:ImpostorClue[]=[
+   {text:`The impostor carries the ${target.badge} badge.`,test:s=>s.badge===target.badge},
+   {text:`The impostor's emblem is ${target.emblem}.`,test:s=>s.emblem===target.emblem},
+   {text:`The impostor's access code is ${target.code%2?'odd':'even'}.`,test:s=>s.code%2===target.code%2},
+   {text:`The impostor's access code is higher than ${Math.max(0,target.code-2)}.`,test:s=>s.code>Math.max(0,target.code-2)},
+   {text:`The impostor's access code is lower than ${Math.min(10,target.code+2)}.`,test:s=>s.code<Math.min(10,target.code+2)},
+   ...badges.filter(x=>x!==target.badge).map(x=>({text:`The impostor does NOT carry the ${x} badge.`,test:(s:ImpostorSuspect)=>s.badge!==x})),
+   ...emblems.filter(x=>x!==target.emblem).map(x=>({text:`The impostor does NOT have the ${x} emblem.`,test:(s:ImpostorSuspect)=>s.emblem!==x}))
+  ];
+  const valid=pool.filter(clue=>suspects.filter(clue.test).length>=2);
+  for(let i=0;i<valid.length;i++)for(let j=i+1;j<valid.length;j++)for(let k=j+1;k<valid.length;k++){
+   const clues=[valid[i],valid[j],valid[k]];
+   const matches=suspects.filter(s=>clues.every(clue=>clue.test(s)));
+   if(matches.length===1&&matches[0].name===target.name)return{suspects:shuffle(suspects,random),clues,target:target.name};
+  }
+ }
+ throw new Error('Unable to generate a unique impostor case');
+};
 export function Impostor({seed,onWin,onLose}:Props){
- const puzzle=useMemo(()=>{const r=rng(seed),shape=['◆','●','▲','■'][Math.floor(r()*4)],colour=['#d9aa4c','#6fa7c5','#bd7180','#8db77a'][Math.floor(r()*4)],odd=Math.floor(r()*6);const cards=Array.from({length:6},(_,i)=>i===odd?{shape:['◆','●','▲','■'].filter(s=>s!==shape)[Math.floor(r()*3)],colour,number:1+Math.floor(r()*4)}:{shape,colour,number:3});return{cards,odd};},[seed]);
- const data=puzzle.cards,odd=puzzle.odd;const [picked,setPicked]=useState<number|null>(null),[message,setMessage]=useState('Five cards share a hidden pattern. Find the one impostor.');
- const [tries,setTries]=useState(0);
- const choose=(i:number)=>{if(picked!==null)return;setPicked(i);if(i===odd){setMessage('Impostor exposed. You spotted the odd card.');onWin();}else{const n=tries+1;setTries(n);setMessage('That card belongs. Look for the one with a different symbol.');if(n>=3)onLose?.();else setPicked(null);}};
- return <div style={shell}><div style={{...grid,gridTemplateColumns:'repeat(3,minmax(0,1fr))'}}>{data.map((x,i)=><button key={i} onClick={()=>choose(i)} style={{...tile,minHeight:92,display:'grid',placeItems:'center',gap:2}}><span style={{fontSize:30,color:x.colour}}>{x.shape}</span><small style={{fontSize:10,letterSpacing:2}}>CARD {i+1}</small></button>)}</div><Status>{message} · {Math.max(0,3-tries)} wrong choices remaining</Status></div>;
+ const puzzle=useMemo(()=>makeImpostorCase(seed),[seed]);
+ const [selected,setSelected]=useState<string|null>(null),[mistakes,setMistakes]=useState(0),[message,setMessage]=useState('Study the suspect profiles and combine every piece of evidence. Exactly one suspect fits all three clues.');
+ const [finished,setFinished]=useState(false);
+ const choose=(name:string)=>{
+  if(finished)return;
+  if(name===puzzle.target){setSelected(name);setFinished(true);setMessage('Infiltrator identified. Every clue points to this suspect.');onWin();return;}
+  const next=mistakes+1;setMistakes(next);setMessage(next>=3?'That suspect is cleared. The infiltrator escaped.':'That suspect is cleared. Re-check the evidence and compare all three details.');if(next>=3){setFinished(true);onLose?.();}
+ };
+ return <div style={{...shell,gap:14}}>
+  <div style={{border:'1px solid #9c895d',borderRadius:12,padding:13,background:'linear-gradient(145deg,#202e27,#111a17)'}}>
+   <div style={{fontSize:12,fontWeight:900,letterSpacing:2,color:'#e3c77e'}}>CONFIDENTIAL · INFILTRATION REPORT</div>
+   <p style={{...note,textAlign:'left',margin:'8px 0 10px'}}>One of these five agents is an impostor. Every statement below is verified intelligence. Combine the clues; no single clue is enough.</p>
+   <div style={{display:'grid',gap:8}}>{puzzle.clues.map((clue,i)=><div key={i} style={{display:'flex',gap:10,alignItems:'flex-start',padding:'9px 10px',borderRadius:8,background:'#303b32',color:'#f5e8bd',fontSize:13,lineHeight:1.4}}><b style={{color:'#d9b96b',flex:'0 0 auto'}}>EVIDENCE {i+1}</b><span>{clue.text}</span></div>)}</div>
+  </div>
+  <div style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:9}}>
+   {puzzle.suspects.map((suspect,i)=>{const isSelected=selected===suspect.name;return <button key={suspect.name} onClick={()=>choose(suspect.name)} disabled={finished} style={{...tile,minHeight:112,padding:10,display:'grid',gap:5,alignContent:'center',borderColor:isSelected?'#e3c77e':'#756c55',background:isSelected?'#31553c':'linear-gradient(145deg,#27352f,#111a17)',opacity:finished&&!isSelected?.55:1}}>
+    <strong style={{fontSize:16,letterSpacing:1}}>{suspect.name}</strong>
+    <span style={{fontSize:11,color:'#e3c77e'}}>BADGE · {suspect.badge}</span>
+    <span style={{fontSize:11}}>EMBLEM · {suspect.emblem}</span>
+    <span style={{fontSize:11}}>ACCESS CODE · {suspect.code}</span>
+   </button>;})}
+  </div>
+  <Status>{message} · {3-mistakes} errors remaining</Status>
+ </div>;
 }
 
 export function SigilSequence({seed,onWin,onLose,active=true}:Props){
