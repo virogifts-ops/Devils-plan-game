@@ -153,3 +153,33 @@
 .ag-screen .ag-lives span{font-size:22px;color:#c9bda0}
 .ag-screen .ag-lives span.on{color:#a52a24;text-shadow:0 1px 2px #0002}
 .ag-screen .ag-lives small{display:block;margin-left:5px;color:#654b12;font:9px 'DM Mono',monospace;letter-spacing:1px}
+
+
+/* Final Angel theme isolation: override shared Devil campaign primitives. */
+.ag-screen{--red:#a77a20;--red-deep:#765313;--gold:#a87916;--stone:#6c5527;--stone-hi:#fff8e7;--stone-lo:#d9c38c;color-scheme:light;isolation:isolate;background:linear-gradient(180deg,#fffdf7 0%,#f8f0dc 48%,#eee0b8 100%)!important;color:#30250f!important}
+.ag-screen .topbar.ag-topbar{position:relative;z-index:2;height:76px;padding:0 12px;margin:0 -12px;overflow:visible;background:linear-gradient(110deg,#e7d39c 0%,#fff9e9 34%,#f8edcf 68%,#dfc681 100%)!important;border-bottom:1px solid #b99a50!important;color:#46330f!important;box-shadow:0 5px 16px #8c6b2814}
+.ag-screen .ag-topbar *{color:#46330f!important;text-shadow:none!important}
+.ag-screen .ag-topbar .top-avatar span{font-size:9px!important;font-weight:700}
+.ag-screen .ag-topbar .ag-header-status{font-size:9px!important;letter-spacing:.55px!important}
+.ag-screen .ag-topbar .ag-header-status span{background:#fffaf0!important;border:1px solid #b99a50!important;color:#59400e!important;padding:7px 9px!important;border-radius:5px}
+.ag-screen .ag-topbar .ag-stats-button{background:#fff8e6!important;border:1px solid #b99a50!important;color:#765313!important;box-shadow:none!important}
+.ag-screen .hero h1{background:linear-gradient(180deg,#72500e 0%,#a87916 48%,#6f4d12 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;filter:none!important}
+.ag-screen .hero h1 em{background:linear-gradient(180deg,#c49b3c 0%,#8c6415 55%,#63450d 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important}
+.ag-screen .hero h1 .solo-title{color:#74530f!important;-webkit-text-fill-color:#74530f!important}
+.ag-screen .hero::before{opacity:.07!important;filter:sepia(.5)!important}
+.ag-screen .eyebrow,.ag-screen .eyebrow.left{color:#6b5019!important}.ag-screen .eyebrow-line{background:#b99a50!important}
+.ag-screen .hero>p,.ag-screen .campaign p{color:#493817!important}
+.ag-screen .section-heading{border-color:#c9b77f!important}.ag-screen .section-heading h2{color:#765313!important}
+.ag-screen .completion{color:#59451c!important}.ag-screen .completion strong{color:#9a6f10!important}
+.ag-screen .level-card{background:linear-gradient(135deg,#fffdf6 0%,#f4e9c9 100%)!important;border:1px solid #c5a85d!important;border-radius:8px!important;color:#3d2d12!important;box-shadow:0 3px 12px #80601b12}
+.ag-screen .level-card strong{color:#59400e!important}.ag-screen .level-card .level-top,.ag-screen .level-card .level-bottom,.ag-screen .level-card .level-meta{color:#654b12!important;opacity:1!important}
+.ag-screen .level-card .level-meta i,.ag-screen .level-card .level-bottom{color:#8c6415!important}
+.ag-screen .ag-rules{background:#fff9e9!important;border:1px solid #d5c18a!important;border-radius:10px}
+.ag-screen .ag-rules p,.ag-screen .ag-rules strong{color:#493817!important}.ag-screen .footer{color:#6b572d!important}
+.ag-screen .ag-game-content .game-panel{background:linear-gradient(145deg,#fffdf6,#f2e6c5)!important;border:1px solid #c5a85d!important;color:#3d2d12!important}
+.ag-screen .ag-game-content .game-panel *{text-shadow:none}.ag-screen .ag-game-content h1,.ag-screen .ag-game-content h2{color:#765313!important}
+.ag-screen .ag-game-content p,.ag-screen .ag-game-content label{color:#493817!important}
+.ag-screen .ag-switch.campaign-selector.angel-mode{background:#fff8e6!important;border-color:#b99a50!important}
+.ag-screen .ag-switch.campaign-selector.angel-mode button{color:#59400e!important}
+.ag-screen .ag-switch.campaign-selector.angel-mode button[aria-pressed="true"]{background:linear-gradient(110deg,#e5c66e,#b8891f)!important;color:#2b1f04!important}
+@media(max-width:520px){.ag-screen .topbar.ag-topbar{height:66px;padding:0 8px;margin:0 -8px}.ag-screen .ag-topbar .top-avatar span{font-size:8px!important}.ag-screen .ag-topbar .ag-header-status{font-size:8px!important}.ag-screen .ag-topbar .ag-header-status span{padding:6px 5px!important}}
