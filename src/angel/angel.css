@@ -127,3 +127,10 @@
  .ag-profile-row>span:last-child{grid-column:2;text-align:left;white-space:normal;line-height:1.5}
 }
 
+
+/* Keep Angel's own banner in its ivory-and-gold palette. */
+.ag-screen .ag-topbar{background:transparent;color:#80621c;border-bottom:1px solid #d8c796}
+.ag-screen .ag-topbar .top-avatar{color:#8a6414}
+.ag-screen .ag-topbar .ag-header-status{color:#8a7538}
+.ag-screen .ag-topbar .ag-header-status span{border-color:#d2bd83;background:#fff9e9}
+.ag-screen .ag-topbar .ag-stats-button{color:#9a6f10;border:1px solid #c9a94f;background:#fff8e6}
