@@ -24,7 +24,7 @@ export function AngelEntry({ finalCleared }: { finalCleared: boolean }) {
   const gold = useSyncExternalStore(subscribeGold, getGold);
   const qualified = (angel.devilBeaten || finalCleared) && gold.key;
   const tester = isAngelTester();
-  if (angel.gatePassed) return <><CampaignSwitch />{tester && <button className="subtle-button" onClick={resetAngelTest}>TEST ONLY: CLOSE HEAVEN’S GATE AGAIN</button></>;
+  if (angel.gatePassed) return <><CampaignSwitch />{tester && <button className="subtle-button" onClick={resetAngelTest}>TEST ONLY: CLOSE HEAVEN’S GATE AGAIN</button>}</>;
   if (!qualified && !tester) return null;
   return <div className="ag-invite"><small>{qualified ? 'THE HEAVENS HAVE NOTICED YOU' : 'TEST ACCOUNT PREVIEW'}</small><strong>Heaven’s Gate</strong><button onClick={() => { if (finalCleared) markDevilBeaten(); openGate(); }}>APPROACH THE GATE</button></div>;
 }
