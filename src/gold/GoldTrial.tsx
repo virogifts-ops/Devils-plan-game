@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { playSound } from '../audio';
-import { GOLD_TEST, advanceTrial, endTrial, penaliseTrial, type Trial } from './goldStore';
+import { isGoldTester, advanceTrial, endTrial, penaliseTrial, type Trial } from './goldStore';
 import { RELICS, SEALS, SOURCE, alcovePuzzle, clueHolds, clueText, conduitPuzzle, conduitSolved, fedTiles, rotate, sigilSequence, vaultWord } from './trialPuzzles';
 
 const NAMES = ['THE ALCOVES', 'THE SIGILS', 'THE CONDUITS', 'THE LAST LOCK'];
@@ -83,6 +83,6 @@ export function GoldTrial({ trial }: { trial: Trial }) {
     <section>
       {left === 0 ? <><h2>THE VAULT SEALS</h2><p>Time is up. Your pieces are spent. Collect ten more to try again.</p><button className="primary-button full" onClick={() => endTrial(false)}>RETURN</button></>
         : quit ? <><h2>ABANDON?</h2><p>Your ten pieces will not be returned.</p><button className="primary-button full" onClick={() => endTrial(false)}>ABANDON THE VAULT</button><button className="subtle-button" onClick={() => setQuit(false)}>KEEP PLAYING</button></>
-          : <><h2>{NAMES[trial.stage]}</h2><Chamber key={trial.stage} seed={trial.seed} onSolve={solve} />{GOLD_TEST && <button className="gt-skip" onClick={solve}>TEST ONLY: SKIP CHAMBER</button>}</>}
+          : <><h2>{NAMES[trial.stage]}</h2><Chamber key={trial.stage} seed={trial.seed} onSolve={solve} />{isGoldTester() && <button className="gt-skip" onClick={solve}>TEST ONLY: SKIP CHAMBER</button>}</>}
     </section></div>;
 }
