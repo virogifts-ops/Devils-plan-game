@@ -200,3 +200,26 @@
 
 /* Emoji artwork keeps the Sun, Moon and Earth naturally round and recognisable. */
 .ag-screen .ag-rings text{font-family:system-ui,'Apple Color Emoji','Segoe UI Emoji',sans-serif;font-size:20px;}
+
+
+/* Campaign header geometry is shared with Devil's Plan; only the palette changes. */
+.ag-screen .topbar.ag-topbar{
+  position:sticky;top:0;z-index:30;height:88px;padding:0 18px;margin:0 -18px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  overflow:hidden;background:linear-gradient(110deg,#e7d39c 0%,#fff9e9 34%,#f8edcf 68%,#dfc681 100%)!important;
+}
+.ag-screen .ag-topbar .lives-display{
+  display:flex;align-items:center;gap:7px;padding:7px 11px;
+  border:1px solid #b99a50;background:#fff8e6;color:#59400e;
+}
+.ag-screen .ag-topbar .lives-display .life-symbol{color:#b52d28}
+.ag-screen .ag-topbar .lives-display strong{color:#46330f}
+.ag-screen .ag-topbar .lives-display small{color:#765d25}
+.ag-screen .ag-topbar .campaign-clock{display:flex;align-items:center;gap:7px;white-space:nowrap;color:#765313;font:9px 'DM Mono';letter-spacing:1px}
+@media(max-width:520px){
+  .ag-screen .topbar.ag-topbar{height:82px;padding:0 8px;margin:0 -8px;gap:8px}
+  .ag-screen .ag-topbar .lives-display{padding:6px 8px;gap:5px}
+  .ag-screen .ag-topbar .lives-display strong{font-size:14px}
+  .ag-screen .ag-topbar .lives-display small{font-size:7px}
+  .ag-screen .ag-topbar .campaign-clock{font-size:7px;letter-spacing:.3px}
+}
