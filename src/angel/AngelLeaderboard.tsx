@@ -39,13 +39,13 @@ export function AngelLeaderboard() {
     } finally { setLoading(false); }
   };
 
-  return <section className={`ag-leaderboard ${expanded?'is-open':'is-collapsed'}`} id="ag-global-leaderboard">
-    <div className="ag-leaderboard-heading">
+  return <section className={`global-leaderboard ag-leaderboard ${expanded?'is-open':'is-collapsed'}`} id="ag-global-leaderboard">
+    <div className="leaderboard-heading ag-leaderboard-heading">
       <div><small>THE GLOBAL RANKINGS</small><h2>Leaderboard</h2></div>
-      <button type="button" onClick={()=>{setExpanded(v=>!v);if(!expanded)void refresh();}} aria-expanded={expanded}>{expanded?'HIDE':'SHOW'} <ChevronDown size={14}/></button>
+      <button type="button" onClick={()=>{setExpanded(v=>!v);if(!expanded)void refresh();}} className="leaderboard-toggle" aria-expanded={expanded}>{expanded?'HIDE':'SHOW'} <ChevronDown size={14}/></button>
     </div>
     {expanded && <>
-      <p className="ag-leaderboard-intro">The same global rankings as Devil’s Plan. Players are ranked by stars, then trials cleared. Select a contestant to inspect their full trial record.</p>
+      <p className="leaderboard-subtitle ag-leaderboard-intro">The same global rankings as Devil’s Plan. Players are ranked by stars, then trials cleared. Select a contestant to inspect their full trial record.</p>
       <div className="ag-leaderboard-columns"><span>CONTESTANT</span><span>STARS</span><span>TRIALS</span><span>BONUS W/P</span></div>
       {error && <p className="ag-leaderboard-error">{error} <button type="button" onClick={()=>void refresh()}>RETRY</button></p>}
       {!error && players.length===0 && <p className="ag-leaderboard-empty">Be the first to claim a place on the global board.</p>}
