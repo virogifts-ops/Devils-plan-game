@@ -77,6 +77,7 @@ export function AngelLayer({ variant, skin }: { name: () => string; variant: () 
           <div><div className="eyebrow left">YOUR ASCENSION</div><h2>The Trials</h2></div>
           <div className="completion"><strong>{angel.choirStars}</strong><span> / 5<br/>BEST STARS</span></div>
         </div>
+        <CampaignSwitch/>
         <div className="level-grid ag-level-grid">
           <button className="level-card" onClick={() => { startAngelClock(); setPlaying(true); }}>
             <span className="level-top"><span>TRIAL I</span><span>›</span></span>
