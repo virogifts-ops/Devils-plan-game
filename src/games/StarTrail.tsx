@@ -19,11 +19,11 @@ export function StarTrail({ seed, onWin, onLose, hintRef }: { seed: number; onWi
   };
 
   if (hintRef) hintRef.current = tier => {
-    if (tier === 1) return 'Count the threads at each star. If two stars have an odd number, your journey must begin at one of them and end at the other.';
+    if (tier === 1) return 'Count the threads at each eye. If two eyes have an odd number, your journey must begin at one of them and end at the other.';
     const path = finishTrail(sky, trail);
     if (!path) return 'This trail can no longer be finished. Tap BEGIN AGAIN.';
-    if (!trail.length) return `Begin at the ${place(path[0])} star.`;
-    return `From here, go to the ${place(path[trail.length])} star.`;
+    if (!trail.length) return `Begin at the ${place(path[0])} eye.`;
+    return `From here, go to the ${place(path[trail.length])} eye.`;
   };
 
   function tap(n: number) {
@@ -37,10 +37,10 @@ export function StarTrail({ seed, onWin, onLose, hintRef }: { seed: number; onWi
   }
 
   return <div className="st">
-    <p>Light every thread once, in one unbroken journey. Tap a star to begin, then tap the next star along a thread.</p>
+    <p>Light every thread once, in one unbroken journey. Tap an eye to begin, then tap the next eye along a thread.</p>
     <svg className="st-sky" viewBox="0 0 100 100">
       {sky.threads.map(([a, b], i) => <line key={i} x1={sky.stars[a][0]} y1={sky.stars[a][1]} x2={sky.stars[b][0]} y2={sky.stars[b][1]} className={used.has(i) ? 'lit' : ''} />)}
-      {sky.stars.map(([x, y], i) => <g key={i} role="button" aria-label={`${place(i)} star`} onClick={() => tap(i)}><circle cx={x} cy={y} r="10" fill="transparent" /><circle cx={x} cy={y} r="5" className={i === here ? 'here' : 'star'} /></g>)}
+      {sky.stars.map(([x, y], i) => <g key={i} role="button" aria-label={`${place(i)} eye`} onClick={() => tap(i)}><circle cx={x} cy={y} r="10" fill="transparent" /><g className={i === here ? 'eye here' : 'eye'}><path d={`M${x - 8} ${y}Q${x} ${y - 8} ${x + 8} ${y}Q${x} ${y + 8} ${x - 8} ${y}Z`} /><ellipse cx={x} cy={y} rx="1.4" ry="3.6" /></g></g>)}
     </svg>
     <p className="st-count" aria-live="polite">{used.size}/{sky.threads.length} THREADS · {chances} CHANCE{chances === 1 ? '' : 'S'}</p>
     {stuck && <p className="st-stuck">No way forward. That cost a chance.</p>}

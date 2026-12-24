@@ -47,11 +47,11 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     mistakes: 'Running out of jumps with more than one feather costs a chance. Losing all three chances loses the trial.'
   },
   'star-trail': {
-    objective: 'Light every thread between the stars exactly once, without lifting off.',
-    controls: 'Tap a star to begin, then tap each next star along a thread. BEGIN AGAIN clears the trail.',
+    objective: 'Light every thread between the demon’s eyes exactly once, without lifting off.',
+    controls: 'Tap an eye to begin, then tap each next eye along a thread. BEGIN AGAIN clears the trail.',
     sections: [
-      { heading: '1 · HOW TO TRAVEL', steps: ['You can only move along a thread from the star you are on.', 'A thread lights up once used and cannot be used again.', 'You may pass through the same star more than once.'] },
-      { heading: '2 · A WAY IN', steps: ['Where you start matters. Count the threads meeting at each star.', 'A star with an odd number of threads is where a journey has to start or finish.', 'Remember this sky. You may meet a larger one somewhere higher.'] }
+      { heading: '1 · HOW TO TRAVEL', steps: ['You can only move along a thread from the eye you are on.', 'A thread lights up once used and cannot be used again.', 'You may pass through the same eye more than once.'] },
+      { heading: '2 · A WAY IN', steps: ['Where you start matters. Count the threads meeting at each eye.', 'An eye with an odd number of threads is where a journey has to start or finish.', 'Remember this pattern. You may meet a larger one somewhere higher.'] }
     ],
     win: 'Light every thread.',
     mistakes: 'Reaching a dead end with threads still dark costs a chance. Losing all three chances loses the trial.'
