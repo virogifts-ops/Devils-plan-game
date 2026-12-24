@@ -24,8 +24,10 @@ export function finishTrail(trail: number[]): number[] | null {
 }
 
 // ── Seal II: three linked rings ─────────────────────────────────────────
-export const RING_MOVES = [[1, 1, 0], [0, 1, 3], [2, 0, 1]];
-export const RING_START = [1, 0, 7];
+// Each celestial body now turns independently by one simple 45° step.
+// The opening layout needs only four taps to align all three at the top.
+export const RING_MOVES = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+export const RING_START = [1, 2, 1];
 export const turnRings = (rings: number[], move: number) => rings.map((v, i) => (v + RING_MOVES[move][i]) % 8);
 export function nextRingMove(rings: number[]): number {
   const seen = new Set([rings.join()]); let frontier = [{ rings, first: -1 }];
