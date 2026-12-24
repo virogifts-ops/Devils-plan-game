@@ -2,7 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { getGold, subscribeGold } from '../gold/goldStore';
 import { Avatar } from '../art/ShowArt';
-import { getAngel, isAngelTester, markDevilBeaten, openGate, resetAngelTest, setMode, subscribeAngel } from './angelStore';
+import { expireAngelClock, getAngel, isAngelTester, markDevilBeaten, openGate, resetAngelTest, restartAngelCampaign, setMode, startAngelClock, subscribeAngel } from './angelStore';
 import { Choir } from './Choir';
 import { HeavensGate } from './HeavensGate';
 import { useHeavenSky } from './useHeavenSky';
@@ -32,6 +32,21 @@ export function AngelEntry({ finalCleared }: { finalCleared: boolean }) {
 export function AngelLayer({ name, variant, skin }: { name: () => string; variant: () => number; skin: () => number }) {
   const angel = useSyncExternalStore(subscribeAngel, getAngel);
   const [playing, setPlaying] = useState(false);
+  const [secondsLeft, setSecondsLeft] = useState(60 * 60);
+  useEffect(() => {
+    const tick = () => {
+      const current = getAngel();
+      const remaining = current.campaignDeadline === null
+        ? 60 * 60
+        : Math.max(0, Math.ceil((current.campaignDeadline - (current.campaignPausedAt ?? Date.now())) / 1000));
+      setSecondsLeft(remaining);
+      if (current.campaignDeadline !== null && remaining === 0 && !current.campaignPausedAt) expireAngelClock();
+    };
+    tick();
+    const timer = window.setInterval(tick, 1000);
+    return () => window.clearInterval(timer);
+  }, [angel.campaignDeadline, angel.campaignPausedAt, angel.campaignExpired]);
+  const clockText = `${String(Math.floor(secondsLeft / 60)).padStart(2, '0')}:${String(secondsLeft % 60).padStart(2, '0')}`;
   useEffect(() => { window.dispatchEvent(new CustomEvent('gold-trial')); }, []);
   useHeavenSky(angel.gateOpen || (angel.mode === 'angel' && angel.gatePassed));
   if (angel.gateOpen) return createPortal(<HeavensGate angel={angel} qualified={qualifies(angel.devilBeaten)} />, document.body);
@@ -39,13 +54,17 @@ export function AngelLayer({ name, variant, skin }: { name: () => string; varian
   return createPortal(<main className="app-shell ag-screen">
     <header className="topbar">
       <div className="top-avatar"><Avatar variant={variant()} skin={skin()} halo/><span>{name() || 'CONTESTANT'}</span></div>
-      <div className="ag-header-status"><span>NO CLOCK</span><span>NO LIVES</span></div>
+      <div className="ag-header-status"><span>ASCENSION {clockText}</span><span>GRACE SYSTEM</span></div>
     </header>
-    {!playing ? <>
+    {angel.campaignExpired ? <section className="campaign ag-expired">
+      <div className="eyebrow left">THE ASCENSION CLOCK HAS ENDED</div><h2>TIME HAS<br/><em>RUN OUT.</em></h2>
+      <p>Your Angel’s Plan campaign has ended. Your Devil’s Plan campaign and its progress remain untouched.</p>
+      <button className="ag-button" onClick={() => { restartAngelCampaign(); setPlaying(false); }}>RESTART ANGEL’S PLAN · 60:00</button>
+    </section> : !playing ? <>
       <section className="hero">
         <div className="eyebrow"><span className="eyebrow-line"/> A DIFFERENT KIND OF ASCENSION <span className="eyebrow-line"/></div>
         <h1>WELCOME TO<br/><em>THE ANGEL’S PLAN.</em><small className="solo-title">SOLO</small></h1>
-        <p>No lives. No clock. No prison. Carry Grace, restore harmony, and rise again.</p>
+        <p>A separate campaign with its own 60-minute clock. Carry Grace, restore harmony, and rise again.</p>
       </section>
       <section className="campaign ag-campaign">
         <div className="section-heading">
@@ -54,7 +73,7 @@ export function AngelLayer({ name, variant, skin }: { name: () => string; varian
         </div>
         <CampaignSwitch/>
         <div className="level-grid ag-level-grid">
-          <button className="level-card" onClick={() => setPlaying(true)}>
+          <button className="level-card" onClick={() => { startAngelClock(); setPlaying(true); }}>
             <span className="level-top"><span>TRIAL I</span><span>›</span></span>
             <strong>Choir of Seven</strong>
             <span className="level-meta">LOGIC <i>·</i> SEVEN ANGELS</span>
@@ -70,12 +89,12 @@ export function AngelLayer({ name, variant, skin }: { name: () => string; varian
         <section className="records-section ag-rules">
           <div className="eyebrow left">THE RULES OF ASCENSION</div>
           <p><strong>Grace replaces lives.</strong> Mistakes dim your Grace; three correct placements in a row restore one.</p>
-          <p><strong>No campaign clock.</strong> Take the time you need. A fall never ends your journey.</p>
+          <p><strong>60-minute campaign clock.</strong> Your Angel’s Plan time is separate from the Devil’s Plan clock. Switching campaigns pauses the clock you leave.</p>
         </section>
       </section>
       <footer className="footer"><span>RISE. RESTORE. ASCEND.</span><span>AN UNOFFICIAL FAN PROJECT</span></footer>
     </> : <section className="campaign ag-playing">
-      <div className="section-heading"><div><div className="eyebrow left">THE ANGEL’S PLAN · TRIAL I</div><h2>Choir of Seven</h2></div></div>
+      <div className="section-heading"><div><div className="eyebrow left">THE ANGEL’S PLAN · TRIAL I</div><h2>Choir of Seven</h2></div><div className="completion"><strong>{clockText}</strong><span>CAMPAIGN<br/>TIME LEFT</span></div></div>
       <CampaignSwitch/>
       <div className="game-content ag-game-content"><div className="game-panel"><Choir onBack={() => setPlaying(false)}/></div></div>
     </section>}
