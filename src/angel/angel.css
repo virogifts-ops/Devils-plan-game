@@ -131,3 +131,16 @@
  .ag-profile-row{grid-template-columns:20px minmax(0,1fr);gap:4px}
  .ag-profile-row>span:last-child{grid-column:2;text-align:left;white-space:normal;line-height:1.5}
 }
+
+@media(max-width:600px){
+ .topbar:not(.ag-topbar){gap:5px}
+ .topbar:not(.ag-topbar) .top-avatar{gap:4px;font-size:7px;letter-spacing:.2px}
+ .topbar:not(.ag-topbar) .top-avatar svg{width:32px}
+ .topbar:not(.ag-topbar) .lives-display{padding:6px 5px;gap:4px}
+ .topbar:not(.ag-topbar) .lives-display .life-symbol{font-size:16px}
+ .topbar:not(.ag-topbar) .lives-display strong{font-size:16px}
+ .topbar:not(.ag-topbar) .lives-display small{font-size:7px}
+ .topbar:not(.ag-topbar) .campaign-clock{font-size:8px;letter-spacing:0;gap:3px}
+ .topbar:not(.ag-topbar) .icon-button{width:32px;height:32px}
+ .campaign-switch-header.ag-switch{flex-basis:82px;width:82px;min-width:82px}
+}
