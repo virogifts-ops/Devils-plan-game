@@ -96,9 +96,9 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     sections: [
       { heading: '1 · STUDY THE PREVIEW', steps: ['A grid of coloured symbols is shown briefly. Memorise both the colour and the exact position of every symbol.', 'Empty-looking spaces are part of the pattern too. When the preview ends, the original pattern is hidden.'] },
       { heading: '2 · REBUILD THE GRID', steps: ['Tap one square on the board. A highlight shows which square is selected.', 'Tap one of the six labelled colour buttons: RED, GOLD, GREEN, BLUE, VIOLET or WHITE.', 'The chosen colour is placed in the selected square. The selection moves to the next square automatically when there is one.', 'To change a square, tap it again and choose a different colour.'] },
-      { heading: '3 · CHECK YOUR ANSWER', steps: ['Fill every position, including positions that were empty in the preview if the game shows an empty option.', 'Press CHECK to submit the reconstruction. Incorrect positions are marked so you can see what needs attention. Every incorrect completed board costs 1 life immediately. You can submit a wrong full board only 3 times — the third one also loses the trial, without an extra life deduction.'] }
+      { heading: '3 · CHECK YOUR ANSWER', steps: ['Fill every position, including positions that were empty in the preview if the game shows an empty option.', 'Press CHECK to submit the reconstruction. An incomplete board does not use a try. The first incorrect completed board is a warning; the second incorrect completed board costs 1 life. After losing a life, the board resets with a completely new pattern and a fresh preview. You get two tries on that new pattern.'] }
     ],
-    win: 'Match the original pattern in every position before the level timer expires and before you use up 3 wrong checks.'
+    win: 'Match the original pattern in every position before the level timer expires. Every two incorrect completed boards cost 1 life and generate a fresh pattern.'
   },
   'secret-code': {
     objective: 'Discover the hidden three-digit code. Each digit is different.',
