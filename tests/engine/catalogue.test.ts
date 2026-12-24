@@ -55,6 +55,13 @@ describe('full campaign catalogue', () => {
     expect(firstTwenty[19]).toBeGreaterThan(firstTwenty[13]);
   });
 
+  it('keeps the requested campaign positions for Demon’s Eyes and Equation Pyramid', () => {
+    expect(levels.findIndex(level => level.gameId === 'equation-pyramid')).toBe(11);
+    expect(levels.findIndex(level => level.gameId === 'star-trail')).toBe(32);
+    expect(levels.find(level => level.gameId === 'equation-pyramid')?.chapter).toBe(2);
+    expect(levels.find(level => level.gameId === 'star-trail')?.chapter).toBe(4);
+  });
+
   it('keeps the requested final Chapter 2 ordering', () => {
     expect(levels.find(level => level.id === 19)?.gameId).toBe('zoo');
     expect(levels.find(level => level.id === 20)?.gameId).toBe('count-the-cubes');
