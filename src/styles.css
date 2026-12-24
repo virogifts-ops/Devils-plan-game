@@ -914,10 +914,10 @@ html{touch-action:pan-x pan-y}
 .boss-cleared::before{content:"";position:absolute;left:50%;top:50%;width:min(88vw,520px);aspect-ratio:1;transform:translate(-50%,-50%);border:16px double #b9975e;border-radius:50%;background:repeating-conic-gradient(from 0deg,#8d7044 0 8deg,#252b2c 8deg 16deg);box-shadow:0 0 0 12px #1a2226,0 0 50px #d1a45b99;animation:boss-vault-open 1.5s cubic-bezier(.2,.8,.2,1) both}
 .boss-cleared .trial-cleared-popup{z-index:1}
 .boss-cleared .cleared-stamp{background:#243a37;border-color:#b8d6b5;color:#e0f4d7}
-.chapter-intro-card{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(145deg,#182b25,#101a18 60%,#282116)!important;border-color:#c6a568!important;box-shadow:0 22px 65px #000b,0 0 34px #c5a35a22}
-.chapter-intro-card::before{content:"";position:absolute;z-index:-1;inset:-40%;background:conic-gradient(from 20deg,transparent 0 35%,#d9bd7a12 42%,transparent 52% 100%);animation:chapter-light-sweep 5s ease-in-out infinite}
+.chapter-intro-card{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(145deg,#351719,#1b1012 60%,#100b0c)!important;border-color:#a8443d!important;box-shadow:0 22px 65px #000b,0 0 34px #a8322b22}
+.chapter-intro-card::before{content:"";position:absolute;z-index:-1;inset:-40%;background:conic-gradient(from 20deg,transparent 0 35%,#d94b4012 42%,transparent 52% 100%);animation:chapter-light-sweep 5s ease-in-out infinite}
 .chapter-intro-card .briefing-emblem{animation:chapter-emblem-rise .8s cubic-bezier(.2,1.2,.3,1) both}
-.chapter-intro-card .briefing-eyebrow{color:#e7c77f;letter-spacing:.2em}
+.chapter-intro-card .briefing-eyebrow{color:#df6557;letter-spacing:.2em}
 .heart-shatter{position:relative;display:inline-block;color:#ff626b;text-shadow:0 0 9px #ff344b;transform-origin:50% 60%;animation:heart-shatter .72s cubic-bezier(.2,.7,.3,1) both}
 .heart-shatter::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 0 42%,#fff 44% 47%,transparent 49%);clip-path:polygon(44% 0,56% 0,48% 39%,65% 50%,43% 100%,47% 58%,32% 45%);opacity:.9}
 @keyframes cleared-card-slam{0%{opacity:0;transform:translateY(-34px) rotateX(24deg) scale(.92)}65%{opacity:1;transform:translateY(5px) rotateX(-3deg) scale(1.02)}100%{opacity:1;transform:translateY(0) rotateX(0) scale(1)}}
