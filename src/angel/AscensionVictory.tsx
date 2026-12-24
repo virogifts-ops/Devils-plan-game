@@ -22,7 +22,7 @@ function Wing() {
 }
 
 /** Shown instead of the crown when the champion holds Heaven's Key. Tap anywhere to skip to the end. */
-export function AscensionVictory({ variant, skin, name, number, trials, stars, maxStars, gatePassed, onAscend, onReturnToCampaign, onNewCampaign }: Props) {
+export function AscensionVictory({ variant, skin, name, number, trials, stars, maxStars, onAscend, onReturnToCampaign, onNewCampaign }: Props) {
   const [skipped, setSkipped] = useState(false);
   const [confirmNew, setConfirmNew] = useState(false);
   useHeavenSky(true);
