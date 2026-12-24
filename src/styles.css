@@ -1167,3 +1167,9 @@ body{position:fixed!important;top:0;right:0;bottom:0;left:0;height:auto!importan
 .game-shell{padding-top:calc(160px + env(safe-area-inset-top,0px))!important}
 .intro-overlay,.intro-overlay.hint-confirm-overlay{position:fixed!important;top:0;right:0;bottom:0;left:0;z-index:55!important;display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start;overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 96px) 14px calc(env(safe-area-inset-bottom,0px) + 24px)!important}
 .intro-overlay>*{margin:auto 0!important;flex:none}
+
+
+/* Keep the scroll/touch surface in sync with iOS Safari after device rotation. */
+html, body, #root { min-height: var(--app-viewport-height, 100dvh); }
+#root { height: var(--app-viewport-height, 100dvh); }
+.memory-drag-ghost { pointer-events: none !important; }
