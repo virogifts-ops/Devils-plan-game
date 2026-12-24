@@ -59,7 +59,6 @@ function makeAscentStart(): boolean[] {
     if (board.filter(Boolean).length === 10 && solveAscent(board) !== null) return board;
   }
 }
-export const ASCENT_START = makeAscentStart();
 export function canJump(b: boolean[], [f, o, t]: [number, number, number]) { return b[f] && b[o] && !b[t]; }
 export function jump(b: boolean[], [f, o, t]: [number, number, number]) { return b.map((v, i) => i === f || i === o ? false : i === t ? true : v); }
 export function solveAscent(board: boolean[], dead = new Set<string>()): Array<[number, number, number]> | null {
@@ -70,6 +69,7 @@ export function solveAscent(board: boolean[], dead = new Set<string>()): Array<[
   dead.add(k);
   return null;
 }
+export const ASCENT_START = makeAscentStart();
 
 // ── Level 1: one angel in every row, column and cloud, none touching ────
 export const CHOIR = 7;
