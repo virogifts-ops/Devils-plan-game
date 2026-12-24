@@ -59,6 +59,7 @@ export function AngelLayer({ variant, skin }: { name: () => string; variant: () 
       <div className="top-avatar"><Avatar variant={variant()} skin={skin()} halo/><span>NO. {contestantNumber(variant(),skin())}</span></div>
       <div className="ag-header-status"><span>GRACE SYSTEM</span><span>ASCENSION {clockText}</span></div>
       <button className="icon-button ag-stats-button" aria-label="Global leaderboard" onClick={() => { setPlaying(false); window.setTimeout(() => document.getElementById('ag-global-leaderboard')?.scrollIntoView({behavior:'smooth',block:'start'}), 50); }}><span aria-hidden="true">★</span></button>
+      <CampaignSwitch/>
     </header>
     {!playing && <AngelLeaderboard/>}
     {angel.campaignExpired ? <section className="campaign ag-expired">
