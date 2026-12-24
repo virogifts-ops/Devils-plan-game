@@ -46,6 +46,16 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     win: 'Finish with a single feather on the board.',
     mistakes: 'Running out of jumps with more than one feather costs a chance. Losing all three chances loses the trial.'
   },
+  'star-trail': {
+    objective: 'Light every thread between the stars exactly once, without lifting off.',
+    controls: 'Tap a star to begin, then tap each next star along a thread. BEGIN AGAIN clears the trail.',
+    sections: [
+      { heading: '1 · HOW TO TRAVEL', steps: ['You can only move along a thread from the star you are on.', 'A thread lights up once used and cannot be used again.', 'You may pass through the same star more than once.'] },
+      { heading: '2 · A WAY IN', steps: ['Where you start matters. Count the threads meeting at each star.', 'A star with an odd number of threads is where a journey has to start or finish.', 'Remember this sky. You may meet a larger one somewhere higher.'] }
+    ],
+    win: 'Light every thread.',
+    mistakes: 'Reaching a dead end with threads still dark costs a chance. Losing all three chances loses the trial.'
+  },
   'domino-code': {
     objective: 'Build a chain using all nine dominoes, matching the touching pips.',
     controls: 'Tap a domino to add it to the chain. Rotate tiles when the matching end is facing the wrong way.',

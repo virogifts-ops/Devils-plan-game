@@ -17,6 +17,7 @@ import { PerfectSequence, Impostor, SigilSequence, MemoryDealer, DominoCode, Dea
 import { Entanglement } from './Entanglement3D';
 import { TurningRings } from './TurningRings';
 import { FeatherFall } from './FeatherFall';
+import { StarTrail } from './StarTrail';
 import { FINALE_ATTEMPTS, isFinaleTester, loadFinaleStage, markFinaleSkipped, saveFinaleStage } from '../finale';
 import { magicSquareGrid, magicSquareHiddenCells } from './magic-square';
 
@@ -1005,6 +1006,7 @@ export function NewCampaignGame({gameId,seed,difficulty=7,active=true,onWin,onLo
  if(gameId==='memory-dealer')return <MemoryDealer seed={seed} difficulty={difficulty} active={active} onWin={onWin} onLose={onLose}/>;
  if(gameId==='turning-rings')return <TurningRings seed={seed} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
  if(gameId==='feather-fall')return <FeatherFall seed={seed} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
+ if(gameId==='star-trail')return <StarTrail seed={seed} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
  if(gameId==='domino-code')return <DominoCode seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
  if(gameId==='dealers-grid')return <DealersGrid seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
  if(gameId==='entanglement')return <Entanglement seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;

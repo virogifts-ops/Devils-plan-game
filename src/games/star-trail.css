@@ -1,0 +1,10 @@
+.st{text-align:center}
+.st-sky{display:block;width:min(100%,320px);margin:8px auto;touch-action:manipulation}
+.st-sky line{stroke:#5a2a27;stroke-width:2;stroke-linecap:round}
+.st-sky line.lit{stroke:#ffd95a;stroke-width:2.6}
+.st-sky circle.star{fill:#c4161c;stroke:#ffd9c0;stroke-width:1.2}
+.st-sky circle.here{fill:#ffd95a;stroke:#fff;stroke-width:1.6}
+.st-count{font:11px 'DM Mono',monospace;letter-spacing:2px;color:#ffd95a}
+.st-stuck{color:#ff8a7a}
+.st-again{padding:12px 22px;border:1px solid #8c3430;border-radius:6px;background:#1c0f10;color:#f0e4ce;font:11px 'DM Mono',monospace;letter-spacing:1px}
+.st-again:disabled{opacity:.4}
