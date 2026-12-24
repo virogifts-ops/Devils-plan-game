@@ -1173,3 +1173,11 @@ body{position:fixed!important;top:0;right:0;bottom:0;left:0;height:auto!importan
 html, body, #root { min-height: var(--app-viewport-height, 100dvh); }
 #root { height: var(--app-viewport-height, 100dvh); }
 .memory-drag-ghost { pointer-events: none !important; }
+
+
+/* Keep game controls and round game emblems perfectly circular. */
+.icon-button,.lives-display .life-symbol,.ag-seals span,.ag-ascent button,.palette-tile,.skin-swatch,.hint-confirm-icon,.auto-clear-icon,.restart-icon-button{border-radius:50%;aspect-ratio:1/1;}
+.icon-button{width:44px;height:44px;min-width:44px;min-height:44px;}
+/* Prevent pinch/double-tap zoom while playing; retain normal vertical game scrolling. */
+.game-shell,.game-content,.game-panel,.ag-screen,.ag-game-content,.jail-slam,.gold-screen,.gold-game-screen{touch-action:pan-y;overscroll-behavior:contain;}
+html,body{overscroll-behavior:none;}
