@@ -6,11 +6,16 @@ const KEY = 'devils-plan-angel-v1';
 const empty: Angel = { devilBeaten: false, gatePassed: false, earned: false, mode: 'devil', gateOpen: false, seal: 0, hintUsed: false, choirStars: 0, skipped: false, campaignDeadline: null, campaignPausedAt: null, campaignExpired: false };
 function load(): Angel { try { return { ...empty, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { ...empty }; } }
 let state = load();
+const applyCampaignTheme = (mode: Angel['mode']) => {
+  try { document.documentElement.dataset.campaignTheme = mode; } catch { /* document unavailable */ }
+};
+applyCampaignTheme(state.mode);
 const listeners = new Set<() => void>();
 export const subscribeAngel = (f: () => void) => { listeners.add(f); return () => { listeners.delete(f); }; };
 export const getAngel = () => state;
 function save(patch: Partial<Angel>) {
   state = { ...state, ...patch };
+  applyCampaignTheme(state.mode);
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* storage unavailable */ }
   listeners.forEach(f => f());
   window.dispatchEvent(new CustomEvent('gold-trial'));
