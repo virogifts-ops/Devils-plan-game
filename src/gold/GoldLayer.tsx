@@ -67,7 +67,7 @@ export function GoldLayer() {
       {popup.kind === 'message' && <div className="gold-card"><PieceIcon className="gold-piece" /><small>THE PIECES ARE STIRRING</small><h2>{PIECES_NEEDED} MAKE A DOOR</h2><p>A hidden message has appeared on the campaign board, above the trials.</p><button className="primary-button" onClick={dismissPopup}>I WILL LOOK</button></div>}
       {popup.kind === 'key' && <div className="gold-card"><div className="gold-stage"><div className="gold-rays" />{[0, 1, 2, 3].map(i => <PieceIcon key={i} className={`gold-gather g${i}`} />)}
         <svg className="gold-key" viewBox="0 0 100 200" aria-hidden="true"><g fill="none" stroke="#ffd95a" strokeWidth="10" strokeLinecap="round"><circle cx="50" cy="48" r="32" /><path d="M50 80V180M50 150h26M50 175h20" /></g><circle cx="50" cy="48" r="9" fill="#fff3b0" /></svg></div>
-        <small>THE GILDED VAULT IS OPEN</small><h2>KEY OF VICTORY</h2><p>Every trial is now open to you.</p><button className="primary-button" onClick={dismissPopup}>TAKE THE KEY</button></div>}
+        <small>THE GILDED VAULT IS OPEN</small><h2>HEAVEN’S KEY</h2><p>Every trial is now open to you.</p><button className="primary-button" onClick={dismissPopup}>TAKE THE KEY</button></div>}
     </div>}
   </>, document.body);
 }

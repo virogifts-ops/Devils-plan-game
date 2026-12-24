@@ -1,0 +1,102 @@
+import { mulberry32 } from '../engine/rng';
+
+// ── Seal I: trace every thread exactly once ─────────────────────────────
+export const STARS: Array<[number, number]> = [[50, 8], [86, 29], [86, 71], [50, 92], [14, 71], [14, 29], [50, 50]];
+export const THREADS: Array<[number, number]> = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 0], [0, 2], [2, 4], [4, 0], [1, 6], [3, 6], [5, 6], [1, 3]];
+export const threadBetween = (a: number, b: number) => THREADS.findIndex(([x, y]) => (x === a && y === b) || (x === b && y === a));
+/** Finishes the trail if it can still be finished, otherwise null. */
+export function finishTrail(trail: number[]): number[] | null {
+  const used = new Set(trail.slice(1).map((v, i) => threadBetween(trail[i], v)));
+  const go = (path: number[]): number[] | null => {
+    if (used.size === THREADS.length) return path;
+    const at = path[path.length - 1];
+    for (let n = 0; n < STARS.length; n++) {
+      const t = threadBetween(at, n);
+      if (t < 0 || used.has(t)) continue;
+      used.add(t); const done = go([...path, n]); used.delete(t);
+      if (done) return done;
+    }
+    return null;
+  };
+  if (trail.length) return go(trail);
+  for (let s = 0; s < STARS.length; s++) { const done = go([s]); if (done) return done; }
+  return null;
+}
+
+// ── Seal II: three linked rings ─────────────────────────────────────────
+export const RING_MOVES = [[1, 1, 0], [0, 1, 3], [2, 0, 1]];
+export const RING_START = [1, 0, 7];
+export const turnRings = (rings: number[], move: number) => rings.map((v, i) => (v + RING_MOVES[move][i]) % 8);
+export function nextRingMove(rings: number[]): number {
+  const seen = new Set([rings.join()]); let frontier = [{ rings, first: -1 }];
+  while (frontier.length) {
+    const next: typeof frontier = [];
+    for (const f of frontier) for (let m = 0; m < 3; m++) {
+      const r = turnRings(f.rings, m); const first = f.first < 0 ? m : f.first;
+      if (r.every(v => v === 0)) return first;
+      if (!seen.has(r.join())) { seen.add(r.join()); next.push({ rings: r, first }); }
+    }
+    frontier = next;
+  }
+  return -1;
+}
+
+// ── Seal III: feather solitaire on a triangle of fifteen ────────────────
+export const HOLES: Array<[number, number]> = Array.from({ length: 5 }, (_, r) => Array.from({ length: r + 1 }, (__, c) => [r, c] as [number, number])).flat();
+const at = (r: number, c: number) => HOLES.findIndex(h => h[0] === r && h[1] === c);
+export const JUMPS: Array<[number, number, number]> = HOLES.flatMap(([r, c], from) => [[0, 1], [0, -1], [1, 0], [-1, 0], [1, 1], [-1, -1]].map(([dr, dc]) => [from, at(r + dr, c + dc), at(r + 2 * dr, c + 2 * dc)] as [number, number, number]).filter(([, over, to]) => over >= 0 && to >= 0));
+export const ASCENT_START = HOLES.map((_, i) => i !== 0);
+export const canJump = (b: boolean[], [f, o, t]: [number, number, number]) => b[f] && b[o] && !b[t];
+export const jump = (b: boolean[], [f, o, t]: [number, number, number]) => b.map((v, i) => i === f || i === o ? false : i === t ? true : v);
+export function solveAscent(board: boolean[], dead = new Set<string>()): Array<[number, number, number]> | null {
+  if (board.filter(Boolean).length === 1) return [];
+  const k = board.map(Number).join('');
+  if (dead.has(k)) return null;
+  for (const j of JUMPS) if (canJump(board, j)) { const rest = solveAscent(jump(board, j), dead); if (rest) return [j, ...rest]; }
+  dead.add(k);
+  return null;
+}
+
+// ── Level 1: one angel in every row, column and cloud, none touching ────
+export const CHOIR = 7;
+export function choirSolutions(regions: number[], limit = 2): number[][] {
+  const out: number[][] = []; const cols: number[] = []; const clouds = new Set<number>();
+  const go = (row: number) => {
+    if (out.length >= limit) return;
+    if (row === CHOIR) { out.push([...cols]); return; }
+    for (let c = 0; c < CHOIR; c++) {
+      const cloud = regions[row * CHOIR + c];
+      if (cols.includes(c) || clouds.has(cloud) || (row > 0 && Math.abs(cols[row - 1] - c) < 2)) continue;
+      cols.push(c); clouds.add(cloud); go(row + 1); cols.pop(); clouds.delete(cloud);
+    }
+  };
+  go(0);
+  return out;
+}
+export function generateChoir(seed: number): { regions: number[]; solution: number[] } {
+  const r = mulberry32(seed);
+  for (let tries = 0; tries < 20000; tries++) {
+    const cols: number[] = [];
+    for (let row = 0; row < CHOIR; row++) {
+      const free = Array.from({ length: CHOIR }, (_, c) => c).filter(c => !cols.includes(c) && (row === 0 || Math.abs(cols[row - 1] - c) > 1));
+      if (!free.length) break;
+      cols.push(free[Math.floor(r() * free.length)]);
+    }
+    if (cols.length < CHOIR) continue;
+    const regions = Array<number>(CHOIR * CHOIR).fill(-1);
+    cols.forEach((c, row) => { regions[row * CHOIR + c] = row; });
+    while (regions.includes(-1)) {
+      const edges: Array<[number, number]> = [];
+      regions.forEach((v, i) => {
+        if (v < 0) return;
+        const x = i % CHOIR, y = Math.floor(i / CHOIR);
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx >= 0 && ny >= 0 && nx < CHOIR && ny < CHOIR && regions[ny * CHOIR + nx] < 0) edges.push([ny * CHOIR + nx, v]); }
+      });
+      const [cell, v] = edges[Math.floor(r() * edges.length)];
+      regions[cell] = v;
+    }
+    if (choirSolutions(regions).length === 1) return { regions, solution: cols };
+  }
+  // Seeds that find nothing fall back to a neighbouring seed.
+  return generateChoir(seed + 7919);
+}

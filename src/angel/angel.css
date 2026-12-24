@@ -1,0 +1,31 @@
+.ag-screen{position:fixed;top:0;right:0;bottom:0;left:0;z-index:700;overflow-y:auto;overflow-x:hidden;background:radial-gradient(ellipse at 50% 0,#fffdf6,#f6ecd2 55%,#ead9ab);color:#4a3a16;text-align:center;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px calc(env(safe-area-inset-bottom,0px) + 40px)}
+.ag-inner{max-width:440px;margin:0 auto;animation:agIn .8s ease both}
+.ag-inner h1{font:700 34px 'Cinzel',serif;color:#9a6f10;margin:6px 0 12px}.ag-inner small{font:10px 'DM Mono',monospace;letter-spacing:2px;color:#8a7538}
+.ag-inner p{line-height:1.6;font-size:14px}
+.ag-button,.ag-ghost,.ag-invite button{padding:12px 16px;border-radius:30px;font:12px 'DM Mono',monospace;letter-spacing:1px;margin:5px 0}
+.ag-button{background:linear-gradient(135deg,#f2d77e,#c99a2c);border:1px solid #a87d18;color:#3b2c08;font-weight:700}
+.ag-ghost{background:transparent;border:1px solid #b89a4a;color:#6b5418;display:inline-block}
+.ag-button:disabled,.ag-ghost:disabled{opacity:.4}.ag-leave{display:table;margin:0 0 10px}
+.ag-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.ag-hint{background:#fff8e1;border:1px solid #d9b54a;border-radius:8px;padding:10px}
+.ag-seals{display:flex;justify-content:center;gap:12px;margin-bottom:10px}.ag-seals span{width:38px;height:38px;display:grid;place-items:center;border:2px solid #c9a94f;border-radius:50%;font:700 14px 'Cinzel',serif}
+.ag-seals .open{background:#d4a72c;color:#fff}.ag-seals .now{box-shadow:0 0 16px #e8c252}
+.ag-sky{width:100%;max-width:340px;touch-action:manipulation}.ag-sky line{stroke:#cdb97c;stroke-width:1.4;stroke-dasharray:3 2}.ag-sky line.lit{stroke:#c58d07;stroke-width:2.4;stroke-dasharray:none}
+.ag-sky .star{fill:#fff;stroke:#b8891f;stroke-width:1.5}.ag-sky .here{fill:#ffcc33;stroke:#7a5600;stroke-width:2}
+.ag-rings{width:100%;max-width:280px}.ag-rings circle{fill:none;stroke:#c9a94f;stroke-width:3}.ag-rings circle.mark{fill:#e0a80d;stroke:#fff}.ag-rings path{fill:#7a5600}
+.ag-ascent>div{display:flex;justify-content:center;gap:8px;margin-bottom:8px}.ag-ascent button{width:50px;height:50px;border-radius:50%;border:2px solid #c9a94f;background:#efe2bd;font-size:24px;touch-action:manipulation;padding:0}
+.ag-ascent button.full{background:#fffdf4}.ag-ascent button.picked{box-shadow:0 0 0 3px #c58d07}.ag-ascent button.target{background:#f7dc7d}
+.ag-choir{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin:8px auto 12px;max-width:360px;border:2px solid #b8891f;padding:2px;border-radius:6px}
+.ag-choir button{aspect-ratio:1;border:0;border-radius:4px;font-size:24px;color:#4a3a16;padding:0;touch-action:manipulation}
+.ag-grace span{display:inline-block;margin:0 3px;font-size:22px;color:#d8caa0;transition:.4s}.ag-grace span.on{color:#d49a06;text-shadow:0 0 10px #ffce3a}.ag-grace small{display:block}
+.ag-stars{font-size:28px;color:#c58d07;letter-spacing:4px}
+.ag-me{display:flex;flex-direction:column;align-items:center;margin:22px 0 8px;font:700 14px 'Cinzel',serif}.ag-me svg{width:84px;height:102px}
+.ag-level{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;padding:14px;margin-top:10px;background:#fffaf0;border:1px solid #c9a94f;border-radius:14px;color:#4a3a16}
+.ag-level b{font:700 20px 'Cinzel',serif;color:#9a6f10}.ag-level span{display:grid;font:700 15px 'Cinzel',serif}.ag-level em{font-style:normal;color:#c58d07;font-size:12px}.ag-level:disabled{opacity:.5}
+.ag-switch{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid #c9a94f;border-radius:30px;margin:10px 0;background:#0e0a08}
+.ag-switch button{border:0;border-radius:30px;padding:11px 4px;background:transparent;color:#b9a87a;font:11px 'DM Mono',monospace;letter-spacing:1px}
+.ag-switch button[aria-pressed="true"]{background:linear-gradient(135deg,#f6dd8a,#c99a2c);color:#2b1f04;font-weight:700}
+.ag-screen .ag-switch{background:#fff8e6}.ag-screen .ag-switch button{color:#7a6428}.ag-screen .ag-switch button[aria-pressed="true"]{color:#2b1f04}
+.ag-invite{display:grid;justify-items:center;gap:6px;margin:14px 0;padding:18px;border:1px solid #d9b54a;border-radius:14px;background:linear-gradient(160deg,#fff8e3,#ecd9a4);color:#4a3a16;box-shadow:0 0 28px #e8c25255}
+.ag-invite small{font:9px 'DM Mono',monospace;letter-spacing:2px}.ag-invite strong{font:700 26px 'Cinzel',serif}.ag-invite button{background:#b8891f;color:#fff;border:0}
+@keyframes agIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.ag-inner{animation:none}}

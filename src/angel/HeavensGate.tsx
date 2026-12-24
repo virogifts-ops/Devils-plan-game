@@ -1,0 +1,81 @@
+import { useState } from 'react';
+import { playSound } from '../audio';
+import { closeGate, getAngel, isAngelTester, markSkipped, nextSeal, passGate, useGateHint, type Angel } from './angelStore';
+import { ASCENT_START, HOLES, JUMPS, RING_START, STARS, THREADS, canJump, finishTrail, jump, nextRingMove, solveAscent, threadBetween, turnRings } from './puzzles';
+
+type SealProps = { onOpen: () => void; hint: { used: boolean; take: () => void } };
+const HintBar = ({ hint, text, ask }: { hint: SealProps['hint']; text: string; ask: () => void }) => <>
+  <button className="ag-ghost" disabled={hint.used} onClick={() => { hint.take(); ask(); }}>{hint.used ? 'FREE HINT USED' : 'USE YOUR ONE FREE HINT'}</button>
+  {text && <p className="ag-hint">{text}</p>}</>;
+
+function Constellation({ onOpen, hint }: SealProps) {
+  const [trail, setTrail] = useState<number[]>([]);
+  const [tip, setTip] = useState('');
+  const used = new Set(trail.slice(1).map((v, i) => threadBetween(trail[i], v)));
+  const here = trail[trail.length - 1];
+  const stuck = trail.length > 0 && used.size < THREADS.length && !THREADS.some(([a, b], i) => !used.has(i) && (a === here || b === here));
+  function tap(n: number) {
+    if (trail.length) { const t = threadBetween(here, n); if (t < 0 || used.has(t)) return; }
+    const next = [...trail, n]; setTrail(next); setTip(''); playSound('tap');
+    if (next.length === THREADS.length + 1) window.setTimeout(onOpen, 600);
+  }
+  function ask() {
+    const path = finishTrail(trail);
+    const names = ['top', 'upper right', 'lower right', 'bottom', 'lower left', 'upper left', 'centre'];
+    setTip(!path ? 'This trail cannot be finished. Start again.' : trail.length ? `Go next to the ${names[path[trail.length]]} star.` : `Begin at the ${names[path[0]]} star.`);
+  }
+  return <><p>Trace every thread of light exactly once, in one unbroken journey. Tap a star to begin, then tap your way along the threads.</p>
+    <svg className="ag-sky" viewBox="0 0 100 100">
+      {THREADS.map(([a, b], i) => <line key={i} x1={STARS[a][0]} y1={STARS[a][1]} x2={STARS[b][0]} y2={STARS[b][1]} className={used.has(i) ? 'lit' : ''} />)}
+      {STARS.map(([x, y], i) => <g key={i} onClick={() => tap(i)}><circle cx={x} cy={y} r="9" fill="transparent" /><circle cx={x} cy={y} r="4.5" className={i === here ? 'here' : 'star'} /></g>)}
+    </svg>
+    <p>{used.size}/{THREADS.length} threads{stuck ? ' · no way forward' : ''}</p>
+    <button className="ag-button" onClick={() => { setTrail([]); setTip(''); }}>BEGIN AGAIN</button><HintBar hint={hint} text={tip} ask={ask} /></>;
+}
+
+function Rings({ onOpen, hint }: SealProps) {
+  const [rings, setRings] = useState(RING_START);
+  const [tip, setTip] = useState('');
+  function turn(m: number) { const next = turnRings(rings, m); setRings(next); setTip(''); playSound('clink'); if (next.every(v => v === 0)) window.setTimeout(onOpen, 700); }
+  return <><p>Bring all three golden marks to the top. Every wheel turns more than one ring.</p>
+    <svg className="ag-rings" viewBox="0 0 200 200"><path d="M100 2 93 14h14Z" />
+      {[88, 66, 44].map((radius, i) => <g key={i} style={{ transform: `rotate(${rings[i] * 45}deg)`, transformOrigin: '100px 100px', transition: 'transform .5s' }}>
+        <circle cx="100" cy="100" r={radius} /><circle className="mark" cx="100" cy={100 - radius} r="9" /></g>)}
+    </svg>
+    <div className="ag-row">{['SUN', 'MOON', 'DOVE'].map((n, i) => <button key={n} className="ag-button" onClick={() => turn(i)}>{n}</button>)}</div>
+    <button className="ag-ghost" onClick={() => setRings(RING_START)}>RESET RINGS</button>
+    <HintBar hint={hint} text={tip} ask={() => setTip(`Turn the ${['SUN', 'MOON', 'DOVE'][nextRingMove(rings)]} wheel next.`)} /></>;
+}
+
+function Ascent({ onOpen, hint }: SealProps) {
+  const [history, setHistory] = useState<boolean[][]>([ASCENT_START]);
+  const [picked, setPicked] = useState<number | null>(null);
+  const [tip, setTip] = useState('');
+  const board = history[history.length - 1];
+  const left = board.filter(Boolean).length;
+  const moves = JUMPS.filter(j => canJump(board, j));
+  const name = (i: number) => `row ${HOLES[i][0] + 1}, place ${HOLES[i][1] + 1}`;
+  function tap(i: number) {
+    const move = moves.find(([f, , t]) => f === picked && t === i);
+    if (move) { const next = jump(board, move); setHistory([...history, next]); setPicked(null); setTip(''); playSound('clink'); if (next.filter(Boolean).length === 1) window.setTimeout(onOpen, 700); }
+    else setPicked(board[i] ? i : null);
+  }
+  function ask() { const path = solveAscent(board); setTip(path?.length ? `Move the feather at ${name(path[0][0])} to ${name(path[0][2])}.` : 'This ascent can no longer be finished. Step back.'); }
+  return <><p>Leave a single feather. A feather jumps over a neighbour into an empty space, and the one it jumps ascends.</p>
+    <div className="ag-ascent">{[0, 1, 2, 3, 4].map(r => <div key={r}>{HOLES.map(([hr], i) => hr === r && <button key={i} className={`${board[i] ? 'full' : ''} ${picked === i ? 'picked' : ''} ${moves.some(([f, , t]) => f === picked && t === i) ? 'target' : ''}`} onClick={() => tap(i)} aria-label={name(i)}>{board[i] ? '🪶' : ''}</button>)}</div>)}</div>
+    <p>{left} feathers{!moves.length && left > 1 ? ' · no jumps left' : ''}</p>
+    <div className="ag-row"><button className="ag-button" disabled={history.length < 2} onClick={() => { setHistory(history.slice(0, -1)); setTip(''); }}>STEP BACK</button><button className="ag-button" onClick={() => { setHistory([ASCENT_START]); setTip(''); }}>BEGIN AGAIN</button></div>
+    <HintBar hint={hint} text={tip} ask={ask} /></>;
+}
+
+export function HeavensGate({ angel, qualified }: { angel: Angel; qualified: boolean }) {
+  const open = () => { playSound('win'); if (angel.seal >= 2) passGate(qualified && !getAngel().skipped); else nextSeal(); };
+  const Seal = [Constellation, Rings, Ascent][Math.min(angel.seal, 2)];
+  return <div className="ag-screen" role="dialog" aria-modal="true" aria-label="Heaven's Gate">
+    <div className="ag-inner"><button className="ag-ghost ag-leave" onClick={closeGate}>← LEAVE FOR NOW</button>
+      <small>NO CLOCK · UNLIMITED ATTEMPTS · ONE FREE HINT</small><h1>Heaven’s Gate</h1>
+      <div className="ag-seals">{[0, 1, 2].map(i => <span key={i} className={i < angel.seal ? 'open' : i === angel.seal ? 'now' : ''}>{['I', 'II', 'III'][i]}</span>)}</div>
+      <Seal key={angel.seal} onOpen={open} hint={{ used: angel.hintUsed, take: useGateHint }} />
+      {isAngelTester() && <button className="ag-ghost" onClick={() => { markSkipped(); open(); }}>TEST ONLY: SKIP SEAL</button>}
+    </div></div>;
+}

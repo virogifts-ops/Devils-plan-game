@@ -8,9 +8,10 @@ function Shapes({ shapes }: { shapes: Shape[] }) {
   })}</>;
 }
 
-export function Avatar({ variant = 0, skin, className = '', title }: { variant?: number; skin?: number; className?: string; title?: string }) {
-  return <svg className={`show-avatar ${className}`} viewBox="0 0 100 122" role={title ? 'img' : undefined} aria-label={title} aria-hidden={title ? undefined : true}>
+export function Avatar({ variant = 0, skin, className = '', title, halo = false }: { variant?: number; skin?: number; className?: string; title?: string; halo?: boolean }) {
+  return <svg className={`show-avatar ${className}`} viewBox="0 0 100 122" overflow="visible" role={title ? 'img' : undefined} aria-label={title} aria-hidden={title ? undefined : true}>
     <Shapes shapes={avatarShapes(variant, skin ?? variant)} />
+    {halo && <ellipse cx="50" cy="5" rx="27" ry="6" fill="none" stroke="#ffd95a" strokeWidth="4" style={{ filter: 'drop-shadow(0 0 5px #ffc400)' }} />}
   </svg>;
 }
 
