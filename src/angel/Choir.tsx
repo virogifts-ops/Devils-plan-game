@@ -7,7 +7,7 @@ export const STARTING_LIVES = 5;
 const CLOUDS = ['#f3d9d0', '#d8e6f3', '#f6e7b0', '#dcead3', '#e6dcf1', '#f4dcc0', '#d3ebe8'];
 
 /** Each incorrect placement costs one life. */
-export function Choir({ onBack }: { onBack: () => void }) {
+export function Choir({ onBack, onLivesChange }: { onBack: () => void; onLivesChange?: (lives: number) => void }) {
   const [seed, setSeed] = useState(() => Math.floor(Math.random() * 1e9));
   const puzzle = useMemo(() => generateChoir(seed), [seed]);
   const [angels, setAngels] = useState<number[]>([]);
@@ -16,7 +16,7 @@ export function Choir({ onBack }: { onBack: () => void }) {
   const [placing, setPlacing] = useState(true);
   const [msg, setMsg] = useState('Seven angels: one in every row, every column and every coloured cloud. No two may touch, even at corners.');
   const won = angels.length === CHOIR, fallen = lives === 0;
-  function again() { setSeed(s => s + 1); setAngels([]); setMarks([]); setLives(STARTING_LIVES); setMsg('A new sky. Your lives are restored.'); }
+  function again() { setSeed(s => s + 1); setAngels([]); setMarks([]); setLives(STARTING_LIVES); onLivesChange?.(STARTING_LIVES); setMsg('A new sky. Your lives are restored.'); }
   function tap(i: number) {
     if (won || fallen || angels.includes(i)) return;
     if (!placing) { setMarks(m => m.includes(i) ? m.filter(x => x !== i) : [...m, i]); return; }
@@ -24,7 +24,7 @@ export function Choir({ onBack }: { onBack: () => void }) {
       const next = [...angels, i]; setAngels(next); playSound('correct');
       if (next.length === CHOIR) { recordChoir(lives); playSound('win'); setMsg('The choir is complete.'); } else setMsg('An angel takes her place.');
     } else {
-      const next = lives - 1; setLives(next); playSound('wrong');
+      const next = lives - 1; setLives(next); onLivesChange?.(next); playSound('wrong');
       setMarks(m => m.includes(i) ? m : [...m, i]);
       setMsg(next ? 'Not there. You have lost a life.' : 'No lives remain. Restart the trial to try again.');
     }
