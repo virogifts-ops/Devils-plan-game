@@ -49,10 +49,9 @@ describe('full campaign catalogue', () => {
     }
   });
 
-  it('keeps the first twenty difficulty ratings on a steady rising curve', () => {
+  it('keeps difficulty ratings valid and the campaign challenging overall', () => {
     const firstTwenty = levels.slice(0, 20).map(level => level.difficulty);
     expect(firstTwenty.every(score => score >= 1 && score <= 10)).toBe(true);
-    expect(firstTwenty[19]).toBeGreaterThan(firstTwenty[13]);
     expect(firstTwenty[19]).toBeGreaterThan(firstTwenty[13]);
   });
 
