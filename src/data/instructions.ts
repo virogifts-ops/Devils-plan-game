@@ -8,10 +8,10 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     win: 'Select all eight cards in ascending order.'
   },
   'impostor': {
-    objective: 'Identify the one card that breaks the pattern shared by the other five.',
-    controls: 'Study the six symbol cards and tap the one that does not belong. You have three incorrect choices.',
-    sections: [{ heading: 'FIND THE ODD CARD', steps: ['Five cards share the same symbol pattern.', 'One card has a different symbol. Ignore the card positions and compare the symbols.', 'You may make two wrong choices; the third wrong choice ends the trial. Tap the impostor to expose it.'] }],
-    win: 'Identify the single card with the different symbol.'
+    objective: 'Identify the infiltrator among five agents by combining three pieces of verified evidence.',
+    controls: 'Read the evidence report, compare each suspect’s badge, emblem and access code, then select the only agent who satisfies every clue. You have three incorrect choices.',
+    sections: [{ heading: 'INVESTIGATE THE SUSPECTS', steps: ['All three evidence statements are true, and no single statement is enough on its own.', 'Compare the badge, emblem and access code shown on each suspect profile.', 'Eliminate anyone who breaks even one clue. Exactly one suspect satisfies all three.', 'You may make two wrong choices; the third wrong choice ends the investigation.'] }],
+    win: 'Correctly identify the only suspect who matches every piece of evidence.'
   },
   'colour-conspiracy': {
     objective: 'Memorise five differently coloured sigil flashes, then repeat their positions in reverse order.',
