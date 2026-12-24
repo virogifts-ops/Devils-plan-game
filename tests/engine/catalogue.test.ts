@@ -48,6 +48,13 @@ describe('full campaign catalogue', () => {
     }
   });
 
+  it('keeps the first twenty difficulty ratings on a steady rising curve', () => {
+    const firstTwenty = levels.slice(0, 20).map(level => level.difficulty);
+    expect(firstTwenty.every(score => score >= 1 && score <= 10)).toBe(true);
+    expect(firstTwenty).toEqual([...firstTwenty].sort((a, b) => a - b));
+    expect(firstTwenty[19]).toBeGreaterThan(firstTwenty[13]);
+  });
+
   it('keeps the requested final Chapter 2 ordering', () => {
     expect(levels.find(level => level.id === 19)?.gameId).toBe('zoo');
     expect(levels.find(level => level.id === 20)?.gameId).toBe('count-the-cubes');
