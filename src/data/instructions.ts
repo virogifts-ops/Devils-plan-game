@@ -25,6 +25,17 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     sections: [{ heading: 'THE DEALER’S MEMORY TEST', steps: ['At first, the only instruction is: MEMORISE THE CARDS. The game does not reveal what you will be asked to find.', 'After eight seconds, the cards turn face down and a randomly generated challenge appears, such as FIND TWO ACES or FIND ONE QUEEN AND ONE SPADE.', 'Select exactly two positions that satisfy the challenge. The task only asks for a small subset of the hand, never every card.'] }],
     win: 'Find the two cards requested by the surprise challenge.'
   },
+  'turning-rings': {
+    objective: 'Turn three linked rings until all three red marks sit at the top, under the pointer.',
+    controls: 'Tap SKULL, EYE or FLAME. Each wheel turns two rings clockwise at once. The numbers on each button show which rings move and how far.',
+    sections: [
+      { heading: '1 · HOW THE WHEELS MOVE', steps: ['SKULL: outer ring 1 step, middle ring 1 step.', 'EYE: middle ring 1 step, inner ring 3 steps.', 'FLAME: outer ring 2 steps, inner ring 1 step.'] },
+      { heading: '2 · WHAT TO REMEMBER', steps: ['There are 8 steps in a full circle. A ring 6 steps past the top needs 2 more to get home.', 'You cannot turn backwards, and turns are limited, so think before you tap.', 'The order of your turns never matters, only how many times you press each wheel.'] },
+      { heading: '3 · A WAY IN', steps: ['Press one wheel and watch which two marks move before you plan further.', 'Fixing one ring often disturbs another, so think about all three together.', 'Remember these rings. You may meet them again somewhere higher.'] }
+    ],
+    win: 'Bring all three marks to the top before your turns or the timer run out.',
+    mistakes: 'Running out of turns loses the trial.'
+  },
   'domino-code': {
     objective: 'Build a chain using all nine dominoes, matching the touching pips.',
     controls: 'Tap a domino to add it to the chain. Rotate tiles when the matching end is facing the wrong way.',
