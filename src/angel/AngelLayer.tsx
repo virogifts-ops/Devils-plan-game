@@ -62,11 +62,11 @@ export function AngelLayer({ variant, skin }: { name: () => string; variant: () 
       <button className="icon-button ag-stats-button" aria-label="Global leaderboard" onClick={() => { setPlaying(false); window.setTimeout(() => document.getElementById('ag-global-leaderboard')?.scrollIntoView({behavior:'smooth',block:'start'}), 50); }}><Trophy size={18}/></button>
       <CampaignSwitch/>
     </header>
-    {angel.campaignExpired ? <section className="campaign ag-expired">
+    {angel.campaignExpired ? <><AngelLeaderboard/><section className="campaign ag-expired">
       <div className="eyebrow left">THE ASCENSION CLOCK HAS ENDED</div><h2>TIME HAS<br/><em>RUN OUT.</em></h2>
       <p>Your Angel’s Plan campaign has ended. Your Devil’s Plan campaign and its progress remain untouched.</p>
       <button className="ag-button" onClick={() => { restartAngelCampaign(); setPlaying(false); }}>RESTART ANGEL’S PLAN · 60:00</button>
-    </section> : !playing ? <>
+    </section></> : !playing ? <>
       <section className="hero">
         <div className="eyebrow"><span className="eyebrow-line"/> A DIFFERENT KIND OF ASCENSION <span className="eyebrow-line"/></div>
         <h1>WELCOME TO<br/><em>THE ANGEL’S PLAN.</em><small className="solo-title">SOLO</small></h1>
