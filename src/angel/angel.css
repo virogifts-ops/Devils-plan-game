@@ -82,3 +82,11 @@
  .ag-game-content{padding:24px 0}
  .ag-game-content .game-panel{padding:16px}
 }
+
+
+.ag-expired{max-width:620px;margin:12vh auto 0;padding:30px 22px;text-align:center;border:1px solid #8e3430;background:linear-gradient(145deg,#28191a,#100b0c);color:#eee5d7}
+.ag-expired .eyebrow{color:#df6557}
+.ag-expired h2{font:700 clamp(34px,8vw,58px) 'Cinzel',serif;line-height:1.05;margin:18px 0}
+.ag-expired h2 em{font-style:normal;color:#e04438}
+.ag-expired p{color:#b5aea3;font-size:13px;line-height:1.7}
+.ag-expired .ag-button{margin-top:14px;padding:13px 18px;border:1px solid #d14b42;background:#a51d1b;color:#fff3e6;font:10px 'DM Mono',monospace;letter-spacing:1px}
