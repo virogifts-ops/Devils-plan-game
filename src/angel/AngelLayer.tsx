@@ -2,7 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { getGold, subscribeGold } from '../gold/goldStore';
 import { Avatar } from '../art/ShowArt';
-import { getAngel, isAngelTester, openGate, resetAngelTest, setMode, subscribeAngel } from './angelStore';
+import { getAngel, isAngelTester, markDevilBeaten, openGate, resetAngelTest, setMode, subscribeAngel } from './angelStore';
 import { Choir } from './Choir';
 import { HeavensGate } from './HeavensGate';
 import './angel.css';
@@ -25,7 +25,7 @@ export function AngelEntry({ finalCleared }: { finalCleared: boolean }) {
   const tester = isAngelTester();
   if (angel.gatePassed) return <><CampaignSwitch />{tester && <button className="subtle-button" onClick={resetAngelTest}>TEST ONLY: CLOSE HEAVEN’S GATE AGAIN</button>}</>;
   if (!qualified && !tester) return null;
-  return <div className="ag-invite"><small>{qualified ? 'THE HEAVENS HAVE NOTICED YOU' : 'TEST ACCOUNT PREVIEW'}</small><strong>Heaven’s Gate</strong><button onClick={openGate}>APPROACH THE GATE</button></div>;
+  return <div className="ag-invite"><small>{qualified ? 'THE HEAVENS HAVE NOTICED YOU' : 'TEST ACCOUNT PREVIEW'}</small><strong>Heaven’s Gate</strong><button onClick={() => { if (finalCleared) markDevilBeaten(); openGate(); }}>APPROACH THE GATE</button></div>;
 }
 
 export function AngelLayer({ name, variant, skin }: { name: () => string; variant: () => number; skin: () => number }) {

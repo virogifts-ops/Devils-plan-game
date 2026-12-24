@@ -1,0 +1,25 @@
+.champ.asc{background:radial-gradient(ellipse at 50% 30%,#fffdf6,#f6ecd2 55%,#e6d29a);color:#4a3a16}
+.asc .champ-over{color:#8a6a10}
+.asc .champ-beam{background:linear-gradient(180deg,#ffffffee,#ffe08a22)}
+.asc-stage{position:relative;width:min(100%,340px);height:280px;margin:8px auto 4px}
+.asc-wings{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+.asc-wing path{fill:#fffefa;stroke:#c9a23c;stroke-width:1.5}
+.asc-wing path.asc-covert{fill:#fff3cc}
+.asc-wing{animation:ascUnfurl 1.3s 1.2s cubic-bezier(.3,1.35,.5,1) both,ascBeat 3.2s 2.6s ease-in-out infinite}
+.asc .champ-player{filter:drop-shadow(0 0 14px #ffe9a0)}
+.asc-halo{position:absolute;z-index:2;left:15px;top:-22px;width:100px;overflow:visible;animation:ascHalo 1.1s 2.1s ease-out both}
+.asc-halo ellipse{fill:none;stroke:#e8b923;stroke-width:6;filter:drop-shadow(0 0 6px #ffc400)}
+.asc h1{color:#a57c10;text-shadow:0 0 22px #fff,0 2px 0 #fff3c4}
+.asc .champ-name{color:#2b1f04}.asc .champ-name small{color:#7a6428}
+.asc-message{font-size:15px;line-height:1.5}
+.asc-button{display:flex;width:100%;justify-content:center;align-items:center;gap:8px;margin-top:14px;padding:15px;border:0;border-radius:6px;background:linear-gradient(180deg,#f4d676,#c99a22);color:#2b1f04;font:700 12px 'DM Mono',monospace;letter-spacing:1px;box-shadow:0 4px 18px #c99a2266}
+.asc .champ-new{border-color:#b8972f;color:#6a5418}
+.asc .champ-warn{color:#a3261a}
+.asc-feathers{position:fixed;top:0;right:0;bottom:0;left:0;pointer-events:none;overflow:hidden}
+.asc-feathers i{position:absolute;top:-20px;width:7px;height:18px;border-radius:50% 0;background:#fff;box-shadow:0 0 6px #d9b65a;opacity:0;animation:ascFall linear infinite}
+.asc.champ-skip .asc-feathers i{animation-delay:-3s!important}
+@keyframes ascUnfurl{from{opacity:0;transform:rotate(55deg) scale(.15)}to{opacity:1;transform:none}}
+@keyframes ascBeat{0%,100%{transform:rotate(0)}50%{transform:rotate(-7deg)}}
+@keyframes ascHalo{from{opacity:0;transform:translateY(-100px) scale(1.8)}to{opacity:1;transform:none}}
+@keyframes ascFall{0%{opacity:0;transform:translate(0,0) rotate(0)}12%{opacity:1}100%{opacity:0;transform:translate(40px,100vh) rotate(320deg)}}
+@media(prefers-reduced-motion:reduce){.asc *{animation:none!important}.asc-feathers{display:none}}
