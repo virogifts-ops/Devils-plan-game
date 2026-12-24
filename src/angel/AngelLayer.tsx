@@ -1,5 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
+import { Trophy } from 'lucide-react';
 import { getGold, subscribeGold } from '../gold/goldStore';
 import { Avatar } from '../art/ShowArt';
 import { contestantNumber } from '../art/show';
@@ -58,7 +59,7 @@ export function AngelLayer({ variant, skin }: { name: () => string; variant: () 
     <header className="topbar ag-topbar">
       <div className="top-avatar"><Avatar variant={variant()} skin={skin()} halo/><span>NO. {contestantNumber(variant(),skin())}</span></div>
       <div className="ag-header-status"><span>GRACE SYSTEM</span><span>ASCENSION {clockText}</span></div>
-      <button className="icon-button ag-stats-button" aria-label="Global leaderboard" onClick={() => { setPlaying(false); window.setTimeout(() => document.getElementById('ag-global-leaderboard')?.scrollIntoView({behavior:'smooth',block:'start'}), 50); }}><span aria-hidden="true">★</span></button>
+      <button className="icon-button ag-stats-button" aria-label="Global leaderboard" onClick={() => { setPlaying(false); window.setTimeout(() => document.getElementById('ag-global-leaderboard')?.scrollIntoView({behavior:'smooth',block:'start'}), 50); }}><Trophy size={18}/></button>
       <CampaignSwitch/>
     </header>
     {!playing && <AngelLeaderboard/>}
