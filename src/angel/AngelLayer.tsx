@@ -13,6 +13,7 @@ import './angel.css';
 /** Shared campaign selector, kept in the same campaign-heading position on both home screens. */
 export function CampaignSwitch() {
   const angel = useSyncExternalStore(subscribeAngel, getAngel);
+  if (!angel.gatePassed) return null;
   return <div className={`ag-switch campaign-switch-header ${angel.mode === 'devil' ? 'devil-mode' : 'angel-mode'}`} role="group" aria-label="Choose a campaign">
     <button aria-pressed={angel.mode === 'devil'} onClick={() => setMode('devil')}>DEVIL’S PLAN</button>
     <button aria-pressed={angel.mode === 'angel'} onClick={() => setMode('angel')}>ANGEL’S PLAN</button></div>;
@@ -31,7 +32,7 @@ export function AngelEntry({ finalCleared }: { finalCleared: boolean }) {
   return <div className="ag-invite"><small>{qualified ? 'THE HEAVENS HAVE NOTICED YOU' : 'TEST ACCOUNT PREVIEW'}</small><strong>Heaven’s Gate</strong><button onClick={() => { if (finalCleared) markDevilBeaten(); openGate(); }}>APPROACH THE GATE</button></div>;
 }
 
-export function AngelLayer({ name, variant, skin }: { name: () => string; variant: () => number; skin: () => number }) {
+export function AngelLayer({ variant, skin }: { name: () => string; variant: () => number; skin: () => number }) {
   const angel = useSyncExternalStore(subscribeAngel, getAngel);
   const [playing, setPlaying] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(60 * 60);
