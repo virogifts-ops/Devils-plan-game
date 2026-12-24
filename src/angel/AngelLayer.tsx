@@ -2,6 +2,8 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { getGold, subscribeGold } from '../gold/goldStore';
 import { Avatar } from '../art/ShowArt';
+import { contestantNumber } from '../art/show';
+import { AngelLeaderboard } from './AngelLeaderboard';
 import { expireAngelClock, getAngel, isAngelTester, markDevilBeaten, openGate, resetAngelTest, restartAngelCampaign, setMode, startAngelClock, subscribeAngel } from './angelStore';
 import { Choir } from './Choir';
 import { HeavensGate } from './HeavensGate';
@@ -11,7 +13,7 @@ import './angel.css';
 /** Shared campaign selector, kept in the same campaign-heading position on both home screens. */
 export function CampaignSwitch() {
   const angel = useSyncExternalStore(subscribeAngel, getAngel);
-  return <div className="ag-switch" role="group" aria-label="Choose a campaign">
+  return <div className={`ag-switch campaign-switch-header ${angel.mode === 'devil' ? 'devil-mode' : 'angel-mode'}`} role="group" aria-label="Choose a campaign">
     <button aria-pressed={angel.mode === 'devil'} onClick={() => setMode('devil')}>DEVIL’S PLAN</button>
     <button aria-pressed={angel.mode === 'angel'} onClick={() => setMode('angel')}>ANGEL’S PLAN</button></div>;
 }
@@ -52,10 +54,12 @@ export function AngelLayer({ name, variant, skin }: { name: () => string; varian
   if (angel.gateOpen) return createPortal(<HeavensGate angel={angel} qualified={qualifies(angel.devilBeaten)} />, document.body);
   if (angel.mode !== 'angel' || !angel.gatePassed) return null;
   return createPortal(<main className="app-shell ag-screen">
-    <header className="topbar">
-      <div className="top-avatar"><Avatar variant={variant()} skin={skin()} halo/><span>{name() || 'CONTESTANT'}</span></div>
-      <div className="ag-header-status"><span>ASCENSION {clockText}</span><span>GRACE SYSTEM</span></div>
+    <header className="topbar ag-topbar">
+      <div className="top-avatar"><Avatar variant={variant()} skin={skin()} halo/><span>NO. {contestantNumber(variant(),skin())}</span></div>
+      <div className="ag-header-status"><span>GRACE SYSTEM</span><span>ASCENSION {clockText}</span></div>
+      <button className="icon-button ag-stats-button" aria-label="Global leaderboard" onClick={() => { setPlaying(false); window.setTimeout(() => document.getElementById('ag-global-leaderboard')?.scrollIntoView({behavior:'smooth',block:'start'}), 50); }}><span aria-hidden="true">★</span></button>
     </header>
+    {!playing && <AngelLeaderboard/>}
     {angel.campaignExpired ? <section className="campaign ag-expired">
       <div className="eyebrow left">THE ASCENSION CLOCK HAS ENDED</div><h2>TIME HAS<br/><em>RUN OUT.</em></h2>
       <p>Your Angel’s Plan campaign has ended. Your Devil’s Plan campaign and its progress remain untouched.</p>
@@ -71,7 +75,6 @@ export function AngelLayer({ name, variant, skin }: { name: () => string; varian
           <div><div className="eyebrow left">YOUR ASCENSION</div><h2>The Trials</h2></div>
           <div className="completion"><strong>{angel.choirStars}</strong><span> / 5<br/>BEST STARS</span></div>
         </div>
-        <CampaignSwitch/>
         <div className="level-grid ag-level-grid">
           <button className="level-card" onClick={() => { startAngelClock(); setPlaying(true); }}>
             <span className="level-top"><span>TRIAL I</span><span>›</span></span>
