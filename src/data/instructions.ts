@@ -464,12 +464,13 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     win: 'Answer all three stages correctly before the attempt limit or timer expires.'
   },
   'devils-plan-finale': {
-    objective: 'Complete the four-stage final examination, combining code deduction, rates, geometry and probability.',
-    controls: 'Enter the current stage answer and press SUBMIT. Each correct answer unlocks the next stage. Fractions may be entered with a slash.',
+    objective: 'Pass five final trials: code deduction, rates, geometry, counting and divisibility.',
+    controls: 'Enter the answer and press SUBMIT. Each correct answer unlocks the next trial.',
     sections: [
-      { heading: 'THE FINAL FOUR', steps: ['Stage 1: solve a four-digit reversal code using the digit sum and first/last digit relationship.', 'Stage 2: calculate the net fill rate after accounting for a constant leak, then find the total fill time.', 'Stage 3: use the polygon diagonal formula to find the number of sides.', 'Stage 4: count same-colour pairs and divide by all possible pairs.', 'You have three attempts in total across all four stages.'] }
+      { heading: 'NO WAY BACK', steps: ['Once you start, you cannot return to the campaign until you win or lose all your lives.', 'If you have fewer than 5 lives when you start, you are topped up to 5.'] },
+      { heading: 'ATTEMPTS', steps: ['Trial 1 allows 5 attempts, trial 2 allows 4, trial 3 allows 3, trial 4 allows 2 and trial 5 allows only 1.', 'Running out of attempts, or time, costs one life and restarts from trial 1.'] }
     ],
-    win: 'Clear all four stages to complete The Devil’s Plan.'
+    win: 'Clear all five trials to complete The Devil’s Plan.'
   },
   'the-heist': {
     objective: 'Steal both keycards, disable the security system and escape without being caught three times or running out of moves.',

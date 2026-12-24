@@ -3,7 +3,7 @@ import { PieceIcon } from './GoldLayer';
 import { GOLD_TEST, PIECES_NEEDED, getGold, goldEnabled, goldOnBonusWin, goldOnLevelClear, goldOnPrisonEscape, exchangePiecesForLives, startTrial, subscribeGold, testClue, testGive, testKey, testReset } from './goldStore';
 
 /** Sits above the trials. The vault message stays hidden until ten pieces are held. */
-export function GoldPanel({ onExchangePieces }: { onExchangePieces: () => void }) {
+export function GoldPanel({ onExchangePieces, onOpenFinale, onPreviewVictory }: { onExchangePieces: () => void; onOpenFinale: () => void; onPreviewVictory: () => void }) {
   const gold = useSyncExternalStore(subscribeGold, getGold);
   const [confirm, setConfirm] = useState(false);
   if (!goldEnabled()) return null;
@@ -23,6 +23,8 @@ export function GoldPanel({ onExchangePieces }: { onExchangePieces: () => void }
       <button onClick={testClue}>Show a clue</button>
       <button onClick={testKey}>Key animation</button>
       <button onClick={testReset}>Reset gold</button>
+      <button onClick={onOpenFinale}>Open final level</button>
+      <button onClick={onPreviewVictory}>Preview victory screen</button>
     </div></details>}
   </div>;
 }
