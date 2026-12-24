@@ -1,8 +1,10 @@
 // Gold puzzle pieces. Stored apart from campaign progress, so a campaign reset never wipes them.
 
-/** TEST BUILD: every chance is 100% and the feature only appears for the tester names below. Set to false to go live. */
-export const GOLD_TEST = true;
+// The gold-piece feature is live for every player. These accounts retain the private tester experience.
 export const GOLD_TESTERS = ['jcgolden25'];
+export const isGoldTester = (): boolean => {
+  try { return GOLD_TESTERS.includes((localStorage.getItem('devils-plan-display-name') || '').trim().toLowerCase()); } catch { return false; }
+};
 export const PIECES_NEEDED = 10;
 const KEY = 'devils-plan-gold-v1';
 
@@ -48,13 +50,10 @@ function awardPieces(count: number, source: string) {
 }
 export function dismissPopup() { queue = queue.slice(1); emit(); }
 
-export function goldEnabled(): boolean {
-  if (!GOLD_TEST) return true;
-  try { return GOLD_TESTERS.includes((localStorage.getItem('devils-plan-display-name') || '').trim().toLowerCase()); } catch { return false; }
-}
+export function goldEnabled(): boolean { return true; }
 export const hasGoldKey = () => goldEnabled() && state.key;
 export const goldTrialActive = () => goldEnabled() && !!state.trial;
-const roll = (chance: number) => GOLD_TEST || Math.random() < chance;
+const roll = (chance: number) => isGoldTester() || Math.random() < chance;
 
 const TAP_SPOTS = ['hero', 'trials', 'leaderboard', 'mastery', 'footer', 'oath', 'c1', 'c2', 'c3', 'c4', 'c5'];
 const TAP_PATTERN_COUNT = SECRETS.length;
@@ -111,7 +110,7 @@ export function recordSecretTap(spot: string, history: string[]): { history: str
   const patterns = state.tapPatterns || {};
   const alreadyFound = state.campaignFound || [];
   for (const secret of SECRETS) {
-    if (!GOLD_TEST && alreadyFound.includes(secret.id)) continue;
+    if (!isGoldTester() && alreadyFound.includes(secret.id)) continue;
     const pattern = patterns[secret.id] || [];
     if (pattern.length && next.length >= pattern.length && next.slice(-pattern.length).join(',') === pattern.join(',')) {
       findSecret(secret.id);
@@ -128,23 +127,24 @@ function clueFor(id: SecretId): string {
 export function maybeClue() {
   ensureGoldCampaign();
   if (!roll(0.02)) return;
-  const left = SECRETS.filter(s => GOLD_TEST ? true : !(state.campaignFound || []).includes(s.id));
+  const left = SECRETS.filter(s => isGoldTester() || !(state.campaignFound || []).includes(s.id));
   if (left.length) push({ kind: 'clue', text: clueFor(left[Math.floor(Math.random() * left.length)].id) });
 }
 export function findSecret(id: SecretId) {
   if (!goldEnabled()) return;
   const campaignFound = state.campaignFound || [];
   // Test accounts may repeat discoveries; normal players get each generated recipe once per campaign.
-  if (!GOLD_TEST && campaignFound.includes(id)) return;
-  save({ found: [...new Set([...state.found, id])], campaignFound: GOLD_TEST ? campaignFound : [...campaignFound, id] });
+  if (!isGoldTester() && campaignFound.includes(id)) return;
+  save({ found: [...new Set([...state.found, id])], campaignFound: isGoldTester() ? campaignFound : [...campaignFound, id] });
   awardPieces(1, 'Secret discovered');
   maybeClue();
 }
 export function goldOnLevelClear(r: { stars: number; firstClear: boolean; chapter: number; chapterCleared: boolean; newChapter: boolean; allFive: boolean }) {
-  if (!goldEnabled() || (!GOLD_TEST && r.stars === 0)) return;
-  if ((GOLD_TEST || r.firstClear) && roll(0.05)) awardPieces(1, 'Trial cleared');
-  if ((GOLD_TEST ? r.chapterCleared : r.newChapter) && roll(0.5)) awardPieces(1, `Chapter ${r.chapter} complete`);
-  if (r.allFive && (GOLD_TEST || !state.perfectClaimed.includes(r.chapter))) {
+  const tester = isGoldTester();
+  if (!goldEnabled() || (!tester && r.stars === 0)) return;
+  if ((tester || r.firstClear) && roll(0.05)) awardPieces(1, 'Trial cleared');
+  if ((tester ? r.chapterCleared : r.newChapter) && roll(0.5)) awardPieces(1, `Chapter ${r.chapter} complete`);
+  if (r.allFive && (tester || !state.perfectClaimed.includes(r.chapter))) {
     save({ perfectClaimed: [...new Set([...state.perfectClaimed, r.chapter])] });
     awardPieces(2, `Chapter ${r.chapter} mastered · all five stars`);
   }
