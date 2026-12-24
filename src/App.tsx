@@ -106,6 +106,22 @@ export default function App() {
       window.visualViewport?.removeEventListener('resize', syncViewport);
     };
   }, []);
+  // iOS Safari can still pinch-zoom despite the viewport setting. Block multi-touch
+  // zoom gestures in the game app while leaving one-finger scrolling and game input intact.
+  useEffect(() => {
+    const preventZoomGesture = (event: Event) => event.preventDefault();
+    const preventPinch = (event: TouchEvent) => {
+      if (event.touches.length > 1) event.preventDefault();
+    };
+    document.addEventListener('gesturestart', preventZoomGesture, { passive: false });
+    document.addEventListener('gesturechange', preventZoomGesture, { passive: false });
+    document.addEventListener('touchmove', preventPinch, { passive: false });
+    return () => {
+      document.removeEventListener('gesturestart', preventZoomGesture);
+      document.removeEventListener('gesturechange', preventZoomGesture);
+      document.removeEventListener('touchmove', preventPinch);
+    };
+  }, []);
   const [activeLevel, setActiveLevelRaw] = useState<number | null>(null);
   const [soundEnabled] = useState<boolean>(() => getAudioEnabled());
   const [lifeCounterCracking,setLifeCounterCracking]=useState(false);
