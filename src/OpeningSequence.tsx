@@ -142,7 +142,7 @@ export function OpeningSequence({ onDone }: { onDone: () => void }) {
             <div className="opening-eyebrow" style={{ animationDelay: `${T_EYEBROW}s` }}>A TEST OF INTELLIGENCE</div>
             <h1 className="opening-title" style={{ animationDelay: `${T_TITLE}s` }}>THE DEVIL’S<br /><em>PLAN</em></h1>
             <div className="opening-solo" style={{ animationDelay: `${T_SOLO}s` }}>SOLO</div>
-            <p className="opening-line" style={{ animationDelay: `${T_LINE}s` }}>Fifty trials. Thirty minutes on the clock. Every puzzle has a solution — not every solution is obvious.</p>
+            <p className="opening-line" style={{ animationDelay: `${T_LINE}s` }}>Fifty trials. Sixty minutes on the clock. Every puzzle has a solution — not every solution is obvious.</p>
             <button className="primary-button opening-enter" style={{ visibility: buttonReady ? "visible" : "hidden" }} disabled={!buttonReady} onClick={finish}>ENTER THE GAME <ArrowRight size={16} /></button>
             <span className="opening-foot" style={{ animationDelay: `${T_BUTTON}s` }}>YOUR PROGRESS IS SAVED ON THIS DEVICE</span>
           </div>
