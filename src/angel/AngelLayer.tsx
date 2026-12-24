@@ -1,12 +1,12 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
-import { Trophy } from 'lucide-react';
+import { Clock3, Trophy } from 'lucide-react';
 import { getGold, subscribeGold } from '../gold/goldStore';
 import { Avatar } from '../art/ShowArt';
 import { contestantNumber } from '../art/show';
 import { AngelLeaderboard } from './AngelLeaderboard';
 import { expireAngelClock, getAngel, isAngelTester, markDevilBeaten, openGate, resetAngelTest, restartAngelCampaign, setMode, startAngelClock, subscribeAngel } from './angelStore';
-import { Choir } from './Choir';
+import { Choir, STARTING_LIVES } from './Choir';
 import { HeavensGate } from './HeavensGate';
 import { useHeavenSky } from './useHeavenSky';
 import './angel.css';
@@ -36,6 +36,7 @@ export function AngelEntry({ finalCleared }: { finalCleared: boolean }) {
 export function AngelLayer({ variant, skin }: { name: () => string; variant: () => number; skin: () => number }) {
   const angel = useSyncExternalStore(subscribeAngel, getAngel);
   const [playing, setPlaying] = useState(false);
+  const [trialLives, setTrialLives] = useState(STARTING_LIVES);
   const [secondsLeft, setSecondsLeft] = useState(60 * 60);
   useEffect(() => {
     const tick = () => {
@@ -58,7 +59,8 @@ export function AngelLayer({ variant, skin }: { name: () => string; variant: () 
   return createPortal(<main className="app-shell ag-screen">
     <header className="topbar ag-topbar">
       <div className="top-avatar"><Avatar variant={variant()} skin={skin()} halo/><span>NO. {contestantNumber(variant(),skin())}</span></div>
-      <div className="ag-header-status"><span>ASCENSION {clockText}</span></div>
+      <div className="lives-display ag-lives-display" aria-label={`${trialLives} lives remaining`}><span className="life-symbol">♥</span><strong>{trialLives}</strong><small>LIVES</small></div>
+      <div className="campaign-clock"><Clock3 size={14}/><span>ASCENSION {clockText}</span></div>
       <button className="icon-button ag-stats-button" aria-label="Global leaderboard" onClick={() => { setPlaying(false); window.setTimeout(() => document.getElementById('ag-global-leaderboard')?.scrollIntoView({behavior:'smooth',block:'start'}), 50); }}><Trophy size={18}/></button>
     </header>
     {angel.campaignExpired ? <><AngelLeaderboard/><section className="campaign ag-expired">
@@ -79,7 +81,7 @@ export function AngelLayer({ variant, skin }: { name: () => string; variant: () 
         </div>
         <CampaignSwitch/>
         <div className="level-grid ag-level-grid">
-          <button className="level-card" onClick={() => { startAngelClock(); setPlaying(true); }}>
+          <button className="level-card" onClick={() => { startAngelClock(); setTrialLives(STARTING_LIVES); setPlaying(true); }}>
             <span className="level-top"><span>TRIAL I</span><span>›</span></span>
             <strong>Choir of Seven</strong>
             <span className="level-meta">LOGIC <i>·</i> SEVEN ANGELS</span>
@@ -102,7 +104,7 @@ export function AngelLayer({ variant, skin }: { name: () => string; variant: () 
     </> : <section className="campaign ag-playing">
       <div className="section-heading"><div><div className="eyebrow left">THE ANGEL’S PLAN · TRIAL I</div><h2>Choir of Seven</h2></div><div className="completion"><strong>{clockText}</strong><span>CAMPAIGN<br/>TIME LEFT</span></div></div>
       <CampaignSwitch/>
-      <div className="game-content ag-game-content"><div className="game-panel"><Choir onBack={() => setPlaying(false)}/></div></div>
+      <div className="game-content ag-game-content"><div className="game-panel"><Choir onBack={() => setPlaying(false)} onLivesChange={setTrialLives}/></div></div>
     </section>}
   </main>, document.body);
 }
