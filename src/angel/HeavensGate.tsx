@@ -37,14 +37,20 @@ function Rings({ onOpen, hint }: SealProps) {
   const [rings, setRings] = useState(RING_START);
   const [tip, setTip] = useState('');
   function turn(m: number) { const next = turnRings(rings, m); setRings(next); setTip(''); playSound('clink'); if (next.every(v => v === 0)) window.setTimeout(onOpen, 700); }
-  return <><p>Bring all three golden marks to the top. Every wheel turns more than one ring.</p>
-    <svg className="ag-rings" viewBox="0 0 200 200"><path d="M100 2 93 14h14Z" />
-      {[88, 66, 44].map((radius, i) => <g key={i} style={{ transform: `rotate(${rings[i] * 45}deg)`, transformOrigin: '100px 100px', transition: 'transform .5s' }}>
-        <circle cx="100" cy="100" r={radius} /><circle className="mark" cx="100" cy={100 - radius} r="9" /></g>)}
+  return <><p className="ag-eclipse-instruction">LINE UP THE ECLIPSE</p>
+    <p>Turn the Sun, Moon and Earth until they align at the top.</p>
+    <svg className="ag-rings" viewBox="0 0 200 200" role="img" aria-label="Three centred orbital rings showing the orange Sun, white Moon and blue-green Earth">
+      <path className="ag-eclipse-pointer" d="M100 3 92 15h16Z" />
+      {[88, 66, 44].map((radius, i) => <g key={i} className={`ag-orbit ag-orbit-${i}`} style={{ transform: `rotate(${rings[i] * 45}deg)` }}>
+        <circle className="ag-orbit-track" cx="100" cy="100" r={radius} />
+        {i === 0 && <g transform={`translate(100 ${100 - radius})`}><circle r="10" className="ag-sun-disc"/><g className="ag-sun-rays">{Array.from({length:8},(_,n)=><line key={n} x1="0" y1="-13" x2="0" y2="-17" transform={`rotate(${n*45})`}/>)}</g></g>}
+        {i === 1 && <g transform={`translate(100 ${100 - radius})`}><circle r="10" className="ag-moon-disc"/><circle cx="5" cy="-4" r="9" className="ag-moon-shadow"/></g>}
+        {i === 2 && <g transform={`translate(100 ${100 - radius})`}><circle r="11" className="ag-earth-disc"/><path className="ag-earth-land" d="M-7 -7l5 -2 3 3-2 3-4 1-1 5-4-3 1-4z M3 1l5 -2 4 4-3 6-4 1-3-5z"/></g>}
+      </g>)}
     </svg>
-    <div className="ag-row">{['SUN', 'MOON', 'DOVE'].map((n, i) => <button key={n} className="ag-button" onClick={() => turn(i)}>{n}</button>)}</div>
+    <div className="ag-row">{['SUN', 'MOON', 'EARTH'].map((n, i) => <button key={n} className="ag-button" onClick={() => turn(i)}>{n}</button>)}</div>
     <button className="ag-ghost" onClick={() => setRings(RING_START)}>RESET RINGS</button>
-    <HintBar hint={hint} text={tip} ask={() => setTip(`Turn the ${['SUN', 'MOON', 'DOVE'][nextRingMove(rings)]} wheel next.`)} /></>;
+    <HintBar hint={hint} text={tip} ask={() => setTip(`Turn the ${['SUN', 'MOON', 'EARTH'][nextRingMove(rings)]} wheel next.`)} /></>;
 }
 
 function Ascent({ onOpen, hint }: SealProps) {
