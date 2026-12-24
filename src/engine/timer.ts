@@ -8,3 +8,9 @@ export function elapsedTimerMs(state:TimerState,now:number):number{const end=sta
 export function remainingTimerMs(state:TimerState,now:number):number{return Math.max(0,state.durationMs-elapsedTimerMs(state,now));}
 export function isTimerExpired(state:TimerState,now:number):boolean{return remainingTimerMs(state,now)===0;}
 export function finishTimer(state:TimerState):TimerState{return{...state,status:'finished'};}
+
+/** Calculate elapsed whole seconds from a wall-clock segment, avoiding interval drift. */
+export function elapsedSecondsForSegment(baseElapsedSeconds: number, segmentStartedAtMs: number, nowMs: number, limitSeconds: number): number {
+  const elapsedInSegment = Math.floor(Math.max(0, nowMs - segmentStartedAtMs) / 1000);
+  return Math.min(Math.max(0, limitSeconds), Math.max(0, baseElapsedSeconds) + elapsedInSegment);
+}
