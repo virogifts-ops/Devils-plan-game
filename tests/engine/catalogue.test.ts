@@ -62,6 +62,11 @@ describe('full campaign catalogue', () => {
     expect(levels.find(level => level.gameId === 'star-trail')?.chapter).toBe(4);
   });
 
+  it('keeps the requested Chapter 3 ordering for Black Box and Domino Code', () => {
+    expect(levels[20]?.gameId).toBe('domino-code');
+    expect(levels[21]?.gameId).toBe('black-box');
+  });
+
   it('keeps the requested final Chapter 2 ordering', () => {
     expect(levels.find(level => level.id === 19)?.gameId).toBe('zoo');
     expect(levels.find(level => level.id === 20)?.gameId).toBe('count-the-cubes');
