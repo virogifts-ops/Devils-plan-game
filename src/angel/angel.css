@@ -29,3 +29,56 @@
 .ag-invite small{font:9px 'DM Mono',monospace;letter-spacing:2px}.ag-invite strong{font:700 26px 'Cinzel',serif}.ag-invite button{background:#b8891f;color:#fff;border:0}
 @keyframes agIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.ag-inner{animation:none}}
+
+
+/* Angel's Plan shares the Devil's Plan home-page grid, spacing, typography and responsive shell. */
+.ag-screen{
+  position:fixed;inset:0;z-index:700;overflow-y:auto;overflow-x:hidden;
+  min-height:100dvh;padding-top:env(safe-area-inset-top,0px);
+  background:radial-gradient(ellipse at 50% -15%,#3a0b0d 0%,#12090a 42%,#050304 75%);
+  color:#eee5d7;text-align:left;
+}
+.ag-screen .topbar{gap:12px}
+.ag-screen .top-avatar{min-width:0}
+.ag-screen .top-avatar span{max-width:38vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ag-screen .top-avatar svg{width:40px;height:44px;flex:none}
+.ag-header-status{display:flex;align-items:center;gap:8px;color:#b9a99b;font:8px 'DM Mono',monospace;letter-spacing:.8px}
+.ag-header-status span{padding:7px 9px;border:1px solid #8e343055;background:#1d1011}
+.ag-screen .hero{padding:48px 0 34px}
+.ag-screen .hero h1 em{font-style:normal;background:linear-gradient(180deg,#ff7a5c 0%,#e0261a 55%,#8e0f12 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.ag-screen .campaign{padding-bottom:50px}
+.ag-screen .section-heading h2{color:#eee5d7}
+.ag-switch{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid #8e3430;border-radius:4px;margin:18px 0;background:#100b0c}
+.ag-switch button{min-height:42px;border:0;border-radius:2px;padding:10px 8px;background:transparent;color:#b9a99b;font:9px 'DM Mono',monospace;letter-spacing:1px}
+.ag-switch button[aria-pressed="true"]{background:linear-gradient(135deg,#b82b27,#751116);color:#fff3e6;font-weight:700;box-shadow:inset 0 1px #ffffff22}
+.ag-invite{display:grid;justify-items:center;gap:6px;margin:14px 0;padding:18px;border:1px solid #8e3430;background:linear-gradient(145deg,#28191a,#120e0f);color:#eee5d7}
+.ag-invite small{font:9px 'DM Mono';letter-spacing:2px;color:#df6557}
+.ag-invite strong{font:700 26px 'Cinzel',serif}
+.ag-invite button{padding:12px 16px;border:1px solid #a63a34;background:#a51d1b;color:#fff3e6;font:10px 'DM Mono';letter-spacing:1px}
+.ag-level-grid{margin-top:18px}
+.ag-rules{margin-top:28px;padding:20px;background:linear-gradient(145deg,#211819,#151112);border:1px solid #493334}
+.ag-rules p{margin:10px 0;color:#b5aea3;font-size:12px;line-height:1.65}
+.ag-rules strong{color:#eee5d7}
+.ag-playing .ag-switch{margin-top:16px}
+.ag-game-content{padding:28px 0;max-width:620px}
+.ag-game-content .game-panel{padding:22px}
+.ag-game-content h1{font:700 clamp(30px,6vw,46px) 'Cinzel';color:#eee5d7;margin:12px 0}
+.ag-game-content p{color:#b5aea3;font-size:12px;line-height:1.65}
+.ag-game-content .ag-choir{border-color:#8e3430}
+.ag-game-content .ag-choir button{touch-action:manipulation}
+.ag-game-content .ag-grace span{color:#574044}
+.ag-game-content .ag-grace span.on{color:#e04b40;text-shadow:0 0 10px #e04b4066}
+.ag-game-content .ag-grace small{color:#df6557}
+.ag-game-content .ag-stars{color:#e04b40}
+.ag-game-content .ag-button,.ag-game-content .ag-ghost{border-radius:3px;padding:12px 16px;font:10px 'DM Mono';letter-spacing:1px}
+.ag-game-content .ag-button{background:#a51d1b;border:1px solid #d14b42;color:#fff3e6}
+.ag-game-content .ag-ghost{background:#171112;border:1px solid #674143;color:#d6c9b0}
+@media(max-width:520px){
+ .ag-screen{padding-top:env(safe-area-inset-top,0px)}
+ .ag-screen .hero{padding:38px 0 28px}
+ .ag-screen .topbar{gap:8px}
+ .ag-header-status{gap:4px;font-size:7px;letter-spacing:.3px}
+ .ag-header-status span{padding:6px 5px}
+ .ag-game-content{padding:24px 0}
+ .ag-game-content .game-panel{padding:16px}
+}
