@@ -58,7 +58,7 @@ export function AngelLayer({ variant, skin }: { name: () => string; variant: () 
   return createPortal(<main className="app-shell ag-screen">
     <header className="topbar ag-topbar">
       <div className="top-avatar"><Avatar variant={variant()} skin={skin()} halo/><span>NO. {contestantNumber(variant(),skin())}</span></div>
-      <div className="ag-header-status"><span>GRACE SYSTEM</span><span>ASCENSION {clockText}</span></div>
+      <div className="ag-header-status"><span>ASCENSION {clockText}</span></div>
       <button className="icon-button ag-stats-button" aria-label="Global leaderboard" onClick={() => { setPlaying(false); window.setTimeout(() => document.getElementById('ag-global-leaderboard')?.scrollIntoView({behavior:'smooth',block:'start'}), 50); }}><Trophy size={18}/></button>
     </header>
     {angel.campaignExpired ? <><AngelLeaderboard/><section className="campaign ag-expired">
@@ -69,7 +69,7 @@ export function AngelLayer({ variant, skin }: { name: () => string; variant: () 
       <section className="hero">
         <div className="eyebrow"><span className="eyebrow-line"/> A DIFFERENT KIND OF ASCENSION <span className="eyebrow-line"/></div>
         <h1>WELCOME TO<br/><em>THE ANGEL’S PLAN.</em><small className="solo-title">SOLO</small></h1>
-        <p>A separate campaign with its own 60-minute clock. Carry Grace, restore harmony, and rise again.</p>
+        <p>A separate campaign with its own 60-minute clock. Protect your lives, restore harmony, and rise again.</p>
       </section>
       <AngelLeaderboard/>
       <section className="campaign ag-campaign">
@@ -94,7 +94,7 @@ export function AngelLayer({ variant, skin }: { name: () => string; variant: () 
         </div>
         <section className="records-section ag-rules">
           <div className="eyebrow left">THE RULES OF ASCENSION</div>
-          <p><strong>Grace replaces lives.</strong> Mistakes dim your Grace; three correct placements in a row restore one.</p>
+          <p><strong>Lives matter.</strong> Each incorrect placement costs one life. When they run out, restart the trial.</p>
           <p><strong>60-minute campaign clock.</strong> Your Angel’s Plan time is separate from the Devil’s Plan clock. Switching campaigns pauses the clock you leave.</p>
         </section>
       </section>
