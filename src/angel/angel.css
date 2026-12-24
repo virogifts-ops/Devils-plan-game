@@ -217,7 +217,7 @@
 .ag-screen .ag-topbar .lives-display small{color:#765d25}
 .ag-screen .ag-topbar .campaign-clock{display:flex;align-items:center;gap:7px;white-space:nowrap;color:#765313;font:9px 'DM Mono';letter-spacing:1px}
 @media(max-width:520px){
-  .ag-screen .topbar.ag-topbar{height:82px;padding:0 8px;margin:0 -8px;gap:8px}
+  .ag-screen .topbar.ag-topbar{height:64px;padding:0;margin:0;gap:8px}
   .ag-screen .ag-topbar .lives-display{padding:6px 8px;gap:5px}
   .ag-screen .ag-topbar .lives-display strong{font-size:14px}
   .ag-screen .ag-topbar .lives-display small{font-size:7px}
