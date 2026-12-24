@@ -1,6 +1,6 @@
 import { useState, useSyncExternalStore } from 'react';
 import { PieceIcon } from './GoldLayer';
-import { GOLD_TEST, PIECES_NEEDED, getGold, goldEnabled, goldOnBonusWin, goldOnLevelClear, goldOnPrisonEscape, exchangePiecesForLives, startTrial, subscribeGold, testClue, testGive, testKey, testReset } from './goldStore';
+import { PIECES_NEEDED, getGold, goldEnabled, isGoldTester, goldOnBonusWin, goldOnLevelClear, goldOnPrisonEscape, exchangePiecesForLives, startTrial, subscribeGold, testClue, testGive, testKey, testReset } from './goldStore';
 
 /** Sits above the trials. The vault message stays hidden until ten pieces are held. */
 export function GoldPanel({ onExchangePieces, onOpenFinale, onPreviewVictory }: { onExchangePieces: () => void; onOpenFinale: () => void; onPreviewVictory: (kind: 'crown' | 'wings') => void }) {
@@ -14,7 +14,7 @@ export function GoldPanel({ onExchangePieces, onOpenFinale, onPreviewVictory }: 
       {!confirm ? <div className="gold-choice-buttons"><button className="primary-button full" onClick={() => { if (exchangePiecesForLives()) onExchangePieces(); }}>EXCHANGE 10 PIECES FOR 5 LIVES</button><button className="primary-button full" onClick={() => setConfirm(true)}>PLAY SECRET LEVELS · BIG PRIZE</button></div>
         : <><p>Ten pieces will be spent to enter. You have 15 minutes to clear all four secret levels. If you fail, the ten pieces are not returned. {gold.key ? 'Your existing Heaven’s Key will remain yours.' : ''}</p><button className="primary-button full" onClick={() => { setConfirm(false); startTrial(); }}>ENTER THE SECRET LEVELS</button><button className="subtle-button" onClick={() => setConfirm(false)}>GO BACK</button></>}
     </div>}
-    {GOLD_TEST && <details className="gold-test"><summary>TESTER CONTROLS</summary><div>
+    {isGoldTester() && <details className="gold-test"><summary>TESTER CONTROLS</summary><div>
       <button onClick={() => goldOnLevelClear({ stars: 5, firstClear: true, chapter: 1, chapterCleared: false, newChapter: false, allFive: false })}>Level clear</button>
       <button onClick={() => goldOnLevelClear({ stars: 5, firstClear: true, chapter: 1, chapterCleared: true, newChapter: true, allFive: true })}>Perfect chapter</button>
       <button onClick={goldOnBonusWin}>Bonus win</button>
