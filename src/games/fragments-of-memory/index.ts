@@ -14,7 +14,7 @@ export interface MemoryState {
   /** Complete boards submitted with at least one wrong square. */
   wrongChecks: number;
 }
-/** Wrong complete boards allowed before the trial is lost. */
+/** Wrong complete boards allowed on one pattern before a life is charged and the board resets. */
 export const MAX_WRONG_CHECKS = 2;
 export type MemoryAction =
   | { type: 'START'; now: number }
