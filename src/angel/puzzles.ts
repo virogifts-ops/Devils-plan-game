@@ -60,8 +60,8 @@ function makeAscentStart(): boolean[] {
   }
 }
 export const ASCENT_START = makeAscentStart();
-export const canJump = (b: boolean[], [f, o, t]: [number, number, number]) => b[f] && b[o] && !b[t];
-export const jump = (b: boolean[], [f, o, t]: [number, number, number]) => b.map((v, i) => i === f || i === o ? false : i === t ? true : v);
+export function canJump(b: boolean[], [f, o, t]: [number, number, number]) { return b[f] && b[o] && !b[t]; }
+export function jump(b: boolean[], [f, o, t]: [number, number, number]) { return b.map((v, i) => i === f || i === o ? false : i === t ? true : v); }
 export function solveAscent(board: boolean[], dead = new Set<string>()): Array<[number, number, number]> | null {
   if (board.filter(Boolean).length === 1) return [];
   const k = board.map(Number).join('');
