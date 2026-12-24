@@ -49,7 +49,7 @@ export function AscensionVictory({ variant, skin, name, number, trials, stars, m
         <p className="asc-message">You beat the Devil, and you carry Heaven’s Key. No crown of his will fit you now. Wings will.</p>
         <p className="asc-message"><strong>The gate above has been waiting for you.</strong></p>
         {!confirmNew ? <>
-          <button className="asc-button" onClick={onAscend}>{gatePassed ? 'ENTER THE ANGEL’S PLAN' : 'ASCEND TO HEAVEN’S GATE'} <ArrowRight size={16} /></button>
+          <button className="asc-button" onClick={onAscend}>OPEN HEAVEN’S GATE <ArrowRight size={16} /></button>
           <button className="champ-new" onClick={onReturnToCampaign}>RETURN TO CAMPAIGN</button>
           <button className="champ-new" onClick={() => setConfirmNew(true)}>START A NEW CAMPAIGN <RotateCcw size={14} /></button>
         </> : <>
