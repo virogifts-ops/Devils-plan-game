@@ -45,7 +45,21 @@ export function nextRingMove(rings: number[]): number {
 export const HOLES: Array<[number, number]> = Array.from({ length: 5 }, (_, r) => Array.from({ length: r + 1 }, (__, c) => [r, c] as [number, number])).flat();
 const at = (r: number, c: number) => HOLES.findIndex(h => h[0] === r && h[1] === c);
 export const JUMPS: Array<[number, number, number]> = HOLES.flatMap(([r, c], from) => [[0, 1], [0, -1], [1, 0], [-1, 0], [1, 1], [-1, -1]].map(([dr, dc]) => [from, at(r + dr, c + dc), at(r + 2 * dr, c + 2 * dc)] as [number, number, number]).filter(([, over, to]) => over >= 0 && to >= 0));
-export const ASCENT_START = HOLES.map((_, i) => i !== 0);
+/** A gentler Heaven's Gate ascent: ten feathers rather than filling all fourteen spaces. Build it backwards from a winning single feather so the board is always solvable. */
+function makeAscentStart(): boolean[] {
+  const rng = mulberry32(314159);
+  for (;;) {
+    let board = HOLES.map((_, i) => i === 0);
+    while (board.filter(Boolean).length < 10) {
+      const reverse = JUMPS.filter(([from, over, to]) => board[to] && !board[from] && !board[over]);
+      if (!reverse.length) break;
+      const [from, over, to] = reverse[Math.floor(rng() * reverse.length)];
+      board = board.map((v, i) => i === from || i === over ? true : i === to ? false : v);
+    }
+    if (board.filter(Boolean).length === 10 && solveAscent(board) !== null) return board;
+  }
+}
+export const ASCENT_START = makeAscentStart();
 export const canJump = (b: boolean[], [f, o, t]: [number, number, number]) => b[f] && b[o] && !b[t];
 export const jump = (b: boolean[], [f, o, t]: [number, number, number]) => b.map((v, i) => i === f || i === o ? false : i === t ? true : v);
 export function solveAscent(board: boolean[], dead = new Set<string>()): Array<[number, number, number]> | null {
