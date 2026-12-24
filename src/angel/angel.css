@@ -157,7 +157,7 @@
 
 /* Final Angel theme isolation: override shared Devil campaign primitives. */
 .ag-screen{--red:#a77a20;--red-deep:#765313;--gold:#a87916;--stone:#6c5527;--stone-hi:#fff8e7;--stone-lo:#d9c38c;color-scheme:light;isolation:isolate;background:linear-gradient(180deg,#fffdf7 0%,#f8f0dc 48%,#eee0b8 100%)!important;color:#30250f!important}
-.ag-screen .topbar.ag-topbar{position:relative;z-index:2;height:76px;padding:0 12px;margin:0 -12px;overflow:visible;background:linear-gradient(110deg,#e7d39c 0%,#fff9e9 34%,#f8edcf 68%,#dfc681 100%)!important;border-bottom:1px solid #b99a50!important;color:#46330f!important;box-shadow:0 5px 16px #8c6b2814}
+.ag-screen .topbar.ag-topbar{position:relative;z-index:2;height:76px;padding:0;margin:0;overflow:visible;background:linear-gradient(110deg,#e7d39c 0%,#fff9e9 34%,#f8edcf 68%,#dfc681 100%)!important;border-bottom:1px solid #b99a50!important;color:#46330f!important;box-shadow:0 5px 16px #8c6b2814}
 .ag-screen .ag-topbar *{color:#46330f!important;text-shadow:none!important}
 .ag-screen .ag-topbar .top-avatar span{font-size:9px!important;font-weight:700}
 .ag-screen .ag-topbar .ag-header-status{font-size:9px!important;letter-spacing:.55px!important}
@@ -182,7 +182,7 @@
 .ag-screen .ag-switch.campaign-selector.angel-mode{background:#fff8e6!important;border-color:#b99a50!important}
 .ag-screen .ag-switch.campaign-selector.angel-mode button{color:#59400e!important}
 .ag-screen .ag-switch.campaign-selector.angel-mode button[aria-pressed="true"]{background:linear-gradient(110deg,#e5c66e,#b8891f)!important;color:#2b1f04!important}
-@media(max-width:520px){.ag-screen .topbar.ag-topbar{height:66px;padding:0 8px;margin:0 -8px}.ag-screen .ag-topbar .top-avatar span{font-size:8px!important}.ag-screen .ag-topbar .ag-header-status{font-size:8px!important}.ag-screen .ag-topbar .ag-header-status span{padding:6px 5px!important}}
+@media(max-width:520px){.ag-screen .topbar.ag-topbar{height:64px;padding:0;margin:0}.ag-screen .ag-topbar .top-avatar span{font-size:8px!important}.ag-screen .ag-topbar .ag-header-status{font-size:8px!important}.ag-screen .ag-topbar .ag-header-status span{padding:6px 5px!important}}
 
 
 /* Heaven's Gate seal II: centred eclipse orbits and distinct celestial bodies. */
@@ -204,7 +204,7 @@
 
 /* Campaign header geometry is shared with Devil's Plan; only the palette changes. */
 .ag-screen .topbar.ag-topbar{
-  position:sticky;top:0;z-index:30;height:88px;padding:0 18px;margin:0 -18px;
+  position:sticky;top:0;z-index:30;height:76px;padding:0;margin:0;
   display:flex;align-items:center;justify-content:space-between;gap:8px;
   overflow:hidden;background:linear-gradient(110deg,#e7d39c 0%,#fff9e9 34%,#f8edcf 68%,#dfc681 100%)!important;
 }
