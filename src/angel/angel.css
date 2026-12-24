@@ -183,3 +183,17 @@
 .ag-screen .ag-switch.campaign-selector.angel-mode button{color:#59400e!important}
 .ag-screen .ag-switch.campaign-selector.angel-mode button[aria-pressed="true"]{background:linear-gradient(110deg,#e5c66e,#b8891f)!important;color:#2b1f04!important}
 @media(max-width:520px){.ag-screen .topbar.ag-topbar{height:66px;padding:0 8px;margin:0 -8px}.ag-screen .ag-topbar .top-avatar span{font-size:8px!important}.ag-screen .ag-topbar .ag-header-status{font-size:8px!important}.ag-screen .ag-topbar .ag-header-status span{padding:6px 5px!important}}
+
+
+/* Heaven's Gate seal II: centred eclipse orbits and distinct celestial bodies. */
+.ag-screen .ag-rings{display:block;width:min(82vw,280px);height:auto;margin:18px auto 22px;overflow:visible}
+.ag-screen .ag-orbit{transform-box:view-box;transform-origin:100px 100px;transition:transform .5s ease}
+.ag-screen .ag-orbit-track{fill:none;stroke:#b99a50;stroke-width:2.5}
+.ag-screen .ag-eclipse-pointer{fill:#765313}
+.ag-screen .ag-sun-disc{fill:#f28a18;stroke:#b95d0a;stroke-width:1.5}
+.ag-screen .ag-sun-rays line{stroke:#e97812;stroke-width:2.5;stroke-linecap:round}
+.ag-screen .ag-moon-disc{fill:#fff;stroke:#aeb5c0;stroke-width:1.5}
+.ag-screen .ag-moon-shadow{fill:#d9dce2}
+.ag-screen .ag-earth-disc{fill:#287fc1;stroke:#15548b;stroke-width:1.5}
+.ag-screen .ag-earth-land{fill:#55a85b;stroke:#347b3c;stroke-width:.7}
+.ag-screen .ag-eclipse-instruction{margin:12px 0 2px;font:700 15px 'Cinzel',serif;letter-spacing:1.6px;color:#8b6415!important}
