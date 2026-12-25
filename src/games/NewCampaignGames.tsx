@@ -8,7 +8,6 @@ import { CryptogramGame } from './Cryptogram';
 import { HalloweenGame } from './halloween/HalloweenGame';
 import { generateTrafficLight } from './traffic-light';
 import { generateCursedGrid, generateZombies } from './cursed-grid';
-import { miniSudoku, conflicts as sudokuConflicts, SUDOKU_SIZE } from './mini-sudoku';
 import { COLOUR_BLOCK_INITIAL_PIECES, slideColourBlockPiece, type ColourBlockPiece, type ColourBlockSide } from './colour-block-jam/engine';
 import { playSound } from '../audio';
 import { COUNT_CUBES_RULES, generateCountCubeHeights } from './count-cubes';
@@ -268,19 +267,6 @@ function KnightsRouteGame({onWin,onLose}:{onWin:()=>void;onLose?:()=>void}) {
  </>;
 }
 
-function TimeAttackSudoku({seed,onWin,hintRef}:{seed:number;onWin:()=>void;onLose?:()=>void;hintRef?:HintRef}) {
- // A fresh, unique-solution 6 x 6 sudoku with very few clues each attempt; the level timer is the pressure.
- const [state,setState]=useState(()=>miniSudoku.generate(seed,{givens:9}));
- const [sel,setSel]=useState<number|null>(null);
- if(hintRef)hintRef.current=tier=>miniSudoku.hint(state,tier).text||'Look for a square where five numbers are already blocked.';
- const clash=new Set(sudokuConflicts(state.grid));
- const won=miniSudoku.isWon(state);
- useEffect(()=>{if(won)onWin();},[won]); // eslint-disable-line react-hooks/exhaustive-deps
- return <><p className="instruction">Every row, column and 2 × 3 box must contain 1–6 exactly once. Few clues are given, so look for squares with only one possible number. Clashing squares turn red.</p>
-  <div className="sudoku-grid" role="grid" aria-label="Time Attack Sudoku grid">{state.grid.map((v,i)=>{const r=Math.floor(i/SUDOKU_SIZE),c=i%SUDOKU_SIZE;return <button key={i} role="gridcell" className={`sudoku-cell ${state.given[i]?'sudoku-given':''} ${sel===i?'sudoku-selected':''} ${clash.has(i)?'sudoku-clash':''} ${c%3===2&&c<SUDOKU_SIZE-1?'box-right':''} ${r%2===1&&r<SUDOKU_SIZE-1?'box-bottom':''}`} aria-label={`Row ${r+1}, column ${c+1}, ${v?v:'empty'}`} onClick={()=>setSel(cur=>state.given[i]?null:cur===i?null:i)}>{v||''}</button>;})}</div>
-  <div className="sudoku-pad">{[1,2,3,4,5,6,0].map(n=><button key={n} className="sudoku-key" disabled={sel===null||won} onClick={()=>{if(sel!==null)setState(cur=>miniSudoku.reduce(cur,{type:'SET',cell:sel,value:n}));}}>{n===0?'ERASE':n}</button>)}</div>
-  <p className="symmetry-progress">{state.grid.filter(Boolean).length} / {state.grid.length} FILLED{clash.size?` · ${clash.size} CLASHING`:''}</p></>;
-}
 
 type GrassCell = [number, number];
 type GrassPiece = { id: number; cells: GrassCell[] };
@@ -1034,7 +1020,7 @@ export function NewCampaignGame({gameId,seed,difficulty=7,active=true,onWin,onLo
  if(gameId==='cooperative-puzzle')return <PentominoGame seed={seed} difficulty={difficulty} onWin={onWin} hintRef={hintRef}/>;
  if(gameId==='equation-pyramid')return <EquationPyramid seed={seed} active={active} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
  if(gameId==='magic-square-49')return <MagicSquare seed={seed} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
- if(gameId==='time-attack-sudoku')return <TimeAttackSudoku seed={seed} onWin={onWin} hintRef={hintRef}/>;
+ if(gameId==='seven-sentinels')return <SevenSentinels seed={seed} onWin={onWin} onLose={onLose} onWrongGuess={onWrongGuess} hintRef={hintRef}/>;
  if(gameId==='halloween-monster')return <HalloweenGame seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
  return null;
 }
