@@ -65,6 +65,7 @@ export function Choir({ onBack, onLivesChange }: { onBack: () => void; onLivesCh
   function tap(i: number) {
     if (won || fallen || lossAnimation || gainAnimation) return;
     if (!placing) {
+      if (angels.includes(i)) { setMsg('An angel is already placed here. Choose an empty position to mark.'); return; }
       setMarks(current => current.includes(i) ? current.filter(x => x !== i) : [...current, i]);
       return;
     }
