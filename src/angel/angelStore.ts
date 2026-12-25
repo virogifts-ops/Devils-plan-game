@@ -21,7 +21,10 @@ function save(patch: Partial<Angel>) {
   window.dispatchEvent(new CustomEvent('gold-trial'));
 }
 export const isAngelTester = () => { try { return GOLD_TESTERS.includes((localStorage.getItem('devils-plan-display-name') || '').trim().toLowerCase()); } catch { return false; } };
-export const angelHoldsClock = () => state.gateOpen || state.mode === 'angel';
+let ascending = false;
+export const angelHoldsClock = () => ascending || state.gateOpen || state.mode === 'angel';
+/** The wings ending holds the clock too, so a finished champion cannot be timed out while reading it. */
+export function holdForAscension(on: boolean) { ascending = on; window.dispatchEvent(new CustomEvent('gold-trial')); }
 export const markDevilBeaten = () => save({ devilBeaten: true });
 export const openGate = () => save({ gateOpen: true, seal: 0, hintUsed: false, skipped: false });
 export const closeGate = () => save({ gateOpen: false });

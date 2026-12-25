@@ -4,6 +4,7 @@ import { ArrowRight, RotateCcw } from 'lucide-react';
 import { playSound } from '../audio';
 import { Avatar } from '../art/ShowArt';
 import '../champion.css';
+import { holdForAscension } from './angelStore';
 import { useHeavenSky } from './useHeavenSky';
 import './ascension.css';
 
@@ -26,6 +27,7 @@ export function AscensionVictory({ variant, skin, name, number, trials, stars, m
   const [skipped, setSkipped] = useState(false);
   const [confirmNew, setConfirmNew] = useState(false);
   useHeavenSky(true);
+  useEffect(() => { holdForAscension(true); return () => holdForAscension(false); }, []);
   useEffect(() => { const t = window.setTimeout(() => playSound('win'), 2400); return () => window.clearTimeout(t); }, []);
   return createPortal(<div className={`champ asc ${skipped ? 'champ-skip' : ''}`} role="dialog" aria-modal="true" aria-labelledby="asc-title" onPointerDown={() => setSkipped(true)}>
     <div className="champ-beam" aria-hidden="true" />
