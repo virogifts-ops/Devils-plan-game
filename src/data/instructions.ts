@@ -477,14 +477,15 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     win: 'Decode the whole saying correctly before the timer runs out and before you use all 3 checks.',
     mistakes: 'A wrong check costs one of your 3 chances. Each hint costs a life and decodes a few letters for you, but never the whole saying.'
   },
-  'time-attack-sudoku': {
-    objective: 'Solve a fresh 6 × 6 Sudoku with very few clues before the timer runs out.',
-    controls: 'Tap an empty square, then a number from 1 to 6. ERASE clears a square. Clashing squares turn red. The puzzle completes itself when every square is correct.',
+  'seven-sentinels': {
+    objective: 'Place seven sentinels so every row, column and coloured sanctuary contains exactly one, while no two sentinels can attack one another.',
+    controls: 'Tap an empty square to place a sentinel. Use MARK EMPTY for pencil marks, then clear a mark before placing there. Three incorrect placements cost one life and generate a fresh board.',
     sections: [
-      { heading: '1 · SUDOKU RULES', steps: ['Every row, column and 2 × 3 box must contain 1, 2, 3, 4, 5 and 6 exactly once.', 'The puzzle is different every attempt and has exactly one solution.'] },
-      { heading: '2 · WORK FAST', steps: ['Look for a square where five of the six numbers are already blocked by its row, column or box.', 'Fix clashes as soon as they turn red. Only the timer can end the attempt.'] }
+      { heading: '1 · THE SEVEN SANCTUARIES', steps: ['The 7 × 7 board is divided into seven connected coloured sanctuaries. Place exactly one sentinel in every row, every column and every sanctuary.', 'The sanctuaries are different on every attempt, and each generated board has exactly one solution.'] },
+      { heading: '2 · THE KNIGHT’S RULE', steps: ['Sentinels move like chess knights: two squares in one direction and one square at a right angle.', 'No two sentinels may be a knight’s move apart. A square is accepted only if the remaining puzzle can still be completed.', 'Use MARK EMPTY as a pencil mark while you work out the safest positions.'] },
+      { heading: '3 · WRONG PLACEMENTS', steps: ['You may make two incorrect placements. The third costs one life and gives you a fresh sanctuary map.', 'Complete all seven rows to clear the trial before the timer runs out.'] }
     ],
-    win: 'Fill the whole grid correctly before time runs out.'
+    win: 'Place all seven sentinels while satisfying the row, column, sanctuary and knight-move rules.'
   },
   'gauntlet-two': {
     objective: 'Clear three escalating arithmetic and number-theory stages in the second gauntlet.',
