@@ -20,46 +20,49 @@ export function PerfectSequence({seed,onWin,onLose}:Props){
 type ImpostorSuspect = { name: string; badge: string; emblem: string; code: number };
 type ImpostorClue = { text: string; test: (suspect: ImpostorSuspect) => boolean };
 const makeImpostorCase = (seed:number) => {
- const random=rng(seed);
- const names=['ASTER','BRIAR','CEDAR','DAHLIA','EMBER'];
- const badges=['CRIMSON','GOLD','JADE'];
- const emblems=['RAVEN','WOLF','SERPENT'];
- for(let attempt=0;attempt<300;attempt++){
+ const random=rng(seed),names=['ASTER','BRIAR','CEDAR','DAHLIA','EMBER','FLINT'];
+ const badges=['CRIMSON','GOLD','JADE'],emblems=['RAVEN','WOLF','SERPENT'];
+ for(let attempt=0;attempt<180;attempt++){
   const suspects=names.map(name=>({name,badge:badges[Math.floor(random()*badges.length)],emblem:emblems[Math.floor(random()*emblems.length)],code:1+Math.floor(random()*9)}));
-  if(new Set(suspects.map(s=>s.badge+'|'+s.emblem+'|'+s.code)).size!==5)continue;
-  const targetIndex=Math.floor(random()*suspects.length),target=suspects[targetIndex];
-  const pool:ImpostorClue[]=[
-   {text:`The impostor carries the ${target.badge} badge.`,test:s=>s.badge===target.badge},
-   {text:`The impostor's emblem is ${target.emblem}.`,test:s=>s.emblem===target.emblem},
-   {text:`The impostor's access code is ${target.code%2?'odd':'even'}.`,test:s=>s.code%2===target.code%2},
-   {text:`The impostor's access code is higher than ${Math.max(0,target.code-2)}.`,test:s=>s.code>Math.max(0,target.code-2)},
-   {text:`The impostor's access code is lower than ${Math.min(10,target.code+2)}.`,test:s=>s.code<Math.min(10,target.code+2)},
-   ...badges.filter(x=>x!==target.badge).map(x=>({text:`The impostor does NOT carry the ${x} badge.`,test:(s:ImpostorSuspect)=>s.badge!==x})),
-   ...emblems.filter(x=>x!==target.emblem).map(x=>({text:`The impostor does NOT have the ${x} emblem.`,test:(s:ImpostorSuspect)=>s.emblem!==x}))
-  ];
-  const valid=pool.filter(clue=>suspects.filter(clue.test).length>=2);
-  for(let i=0;i<valid.length;i++)for(let j=i+1;j<valid.length;j++)for(let k=j+1;k<valid.length;k++){
-   const clues=[valid[i],valid[j],valid[k]];
+  const target=suspects[Math.floor(random()*suspects.length)];
+  const others=suspects.filter(s=>s.name!==target.name);
+  const pool:ImpostorClue[]=[];
+  for(const ref of others){
+   pool.push(
+    {text:`The infiltrator has the same badge as ${ref.name}.`,test:s=>s.badge===ref.badge},
+    {text:`The infiltrator has a different badge from ${ref.name}.`,test:s=>s.badge!==ref.badge},
+    {text:`The infiltrator has the same emblem as ${ref.name}.`,test:s=>s.emblem===ref.emblem},
+    {text:`The infiltrator has a different emblem from ${ref.name}.`,test:s=>s.emblem!==ref.emblem},
+    {text:`The infiltrator's code is higher than ${ref.name}'s.`,test:s=>s.code>ref.code},
+    {text:`The infiltrator's code is lower than ${ref.name}'s.`,test:s=>s.code<ref.code},
+    {text:`The infiltrator's code has the same parity as ${ref.name}'s.`,test:s=>s.code%2===ref.code%2}
+   );
+  }
+  const valid=pool.filter(clue=>clue.test(target)&&suspects.filter(clue.test).length>=3);
+  for(let i=0;i<valid.length;i++)for(let j=i+1;j<valid.length;j++)for(let k=j+1;k<valid.length;k++)for(let l=k+1;l<valid.length;l++){
+   const clues=[valid[i],valid[j],valid[k],valid[l]];
+   const triples=[[0,1,2],[0,1,3],[0,2,3],[1,2,3]];
+   if(triples.some(indices=>suspects.filter(s=>indices.every(index=>clues[index].test(s))).length<2))continue;
    const matches=suspects.filter(s=>clues.every(clue=>clue.test(s)));
    if(matches.length===1&&matches[0].name===target.name)return{suspects:shuffle(suspects,random),clues,target:target.name};
   }
  }
- throw new Error('Unable to generate a unique impostor case');
+ throw new Error('Unable to generate a multi-step impostor deduction case');
 };
 export function Impostor({seed,onWin,onLose}:Props){
  const puzzle=useMemo(()=>makeImpostorCase(seed),[seed]);
- const [selected,setSelected]=useState<string|null>(null),[mistakes,setMistakes]=useState(0),[message,setMessage]=useState('Study the suspect profiles and combine every piece of evidence. Exactly one suspect fits all three clues.');
+ const [selected,setSelected]=useState<string|null>(null),[mistakes,setMistakes]=useState(0),[message,setMessage]=useState('Six agents. Four linked clues. Work out who satisfies every relationship.');
  const [finished,setFinished]=useState(false);
  const choose=(name:string)=>{
   if(finished)return;
-  if(name===puzzle.target){setSelected(name);setFinished(true);setMessage('Infiltrator identified. Every clue points to this suspect.');onWin();return;}
-  const next=mistakes+1;setMistakes(next);setMessage(next>=3?'That suspect is cleared. The infiltrator escaped.':'That suspect is cleared. Re-check the evidence and compare all three details.');if(next>=3){setFinished(true);onLose?.();}
+  if(name===puzzle.target){setSelected(name);setFinished(true);setMessage('Infiltrator identified. All four clues agree.');onWin();return;}
+  const next=mistakes+1;setMistakes(next);setMessage(next>=3?'That suspect is cleared. The infiltrator escaped.':'That suspect is cleared. No further information is revealed.');if(next>=3){setFinished(true);onLose?.();}
  };
  return <div style={{...shell,gap:14}}>
   <div style={{border:'1px solid #9c895d',borderRadius:12,padding:13,background:'linear-gradient(145deg,#202e27,#111a17)'}}>
    <div style={{fontSize:12,fontWeight:900,letterSpacing:2,color:'#e3c77e'}}>CONFIDENTIAL · INFILTRATION REPORT</div>
-   <p style={{...note,textAlign:'left',margin:'8px 0 10px'}}>One of these five agents is an impostor. Every statement below is verified intelligence. Combine the clues; no single clue is enough.</p>
-   <div style={{display:'grid',gap:8}}>{puzzle.clues.map((clue,i)=><div key={i} style={{display:'flex',gap:10,alignItems:'flex-start',padding:'9px 10px',borderRadius:8,background:'#303b32',color:'#f5e8bd',fontSize:13,lineHeight:1.4}}><b style={{color:'#d9b96b',flex:'0 0 auto'}}>EVIDENCE {i+1}</b><span>{clue.text}</span></div>)}</div>
+   <p style={{...note,textAlign:'left',margin:'8px 0 10px'}}>Six agents are under investigation. Four linked statements are true. Each clue leaves several suspects possible; only combining all four identifies the infiltrator.</p>
+   <div style={{display:'grid',gap:8}}>{puzzle.clues.map((clue,i)=><div key={i} style={{display:'flex',gap:10,alignItems:'flex-start',padding:'9px 10px',borderRadius:8,background:'#303b32',color:'#f5e8bd',fontSize:13,lineHeight:1.4}}><b style={{color:'#d9b96b',flex:'0 0 auto'}}>CLUE {i+1}</b><span>{clue.text}</span></div>)}</div>
   </div>
   <div style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:9}}>
    {puzzle.suspects.map(suspect=>{const isSelected=selected===suspect.name;return <button key={suspect.name} onClick={()=>choose(suspect.name)} disabled={finished} style={{...tile,minHeight:112,padding:10,display:'grid',gap:5,alignContent:'center',borderColor:isSelected?'#e3c77e':'#756c55',background:isSelected?'#31553c':'linear-gradient(145deg,#27352f,#111a17)',opacity:finished&&!isSelected?.55:1}}>
