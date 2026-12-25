@@ -19,9 +19,9 @@ export function SevenSentinels({ seed, onWin, onLose, onWrongGuess, hintRef }: P
   useEffect(() => {
     if (!hintRef) return;
     hintRef.current = tier => tier === 1
-      ? 'Each row, column and coloured sanctuary needs exactly one sentinel. A knight attacks two squares in one direction and one at a right angle.'
+      ? `The sentinel in row 1 is in column ${puzzle.solution[0] + 1}. Use its sanctuary to narrow the next row.`
       : tier === 2
-        ? `The sentinel in row 1 is in column ${puzzle.solution[0] + 1}. Use its sanctuary to narrow the squares available in the next rows.`
+        ? `The sentinel in row 2 is in column ${puzzle.solution[1] + 1}. Check that its column differs from the first sentinel’s column.`
         : `The sentinel in row 6 is in column ${puzzle.solution[5] + 1}. Use the remaining row, column and sanctuary constraints to place the others.`;
   }, [hintRef, puzzle]);
 
