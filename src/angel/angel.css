@@ -80,3 +80,7 @@
 .ag-screen .ag-earth-land{fill:#55a85b;stroke:#347b3c;stroke-width:.7}
 .ag-screen .ag-eclipse-instruction{margin:12px 0 2px;font:700 15px 'Cinzel',serif;letter-spacing:1.6px;color:#8b6415!important}
 .ag-screen .ag-rings text{font-family:system-ui,'Apple Color Emoji','Segoe UI Emoji',sans-serif;font-size:20px;}
+/* On the Devil's Plan the switch wears the Devil's colours. Colours only, so it stays put. */
+.ag-switch.devil-mode{background:#150c0d;border-color:#6e2426}
+.ag-switch.devil-mode button{color:#c0b9ae}
+.ag-switch.devil-mode button[aria-pressed="true"]{background:linear-gradient(135deg,#c4161c,#7a0e12);color:#f3e8d2}
