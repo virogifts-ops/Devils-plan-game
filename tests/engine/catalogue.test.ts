@@ -16,11 +16,11 @@ describe('full campaign catalogue', () => {
     }
   });
 
-  it('uses a 60-minute campaign clock and caps old deadlines without adding time', () => {
-    expect(CAMPAIGN_TIME_SEC).toBe(60 * 60);
+  it('uses a 30-minute campaign clock and caps old deadlines without adding time', () => {
+    expect(CAMPAIGN_TIME_SEC).toBe(30 * 60);
     expect(capCampaignDeadline(null, 1000)).toBeNull();
     expect(capCampaignDeadline(1000 + 10 * 60 * 1000, 1000)).toBe(1000 + 10 * 60 * 1000);
-    expect(capCampaignDeadline(1000 + 90 * 60 * 1000, 1000)).toBe(1000 + 60 * 60 * 1000);
+    expect(capCampaignDeadline(1000 + 90 * 60 * 1000, 1000)).toBe(1000 + 30 * 60 * 1000);
   });
 
   it('gives every campaign level a positive individual time limit', () => {

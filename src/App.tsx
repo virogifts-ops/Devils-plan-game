@@ -6,7 +6,7 @@ import { chapters, levels } from './data/levels';
 import { scoreRun } from './engine/scoring';
 import { elapsedSecondsForSegment } from './engine/timer';
 import { NEW_CAMPAIGN_GAME_IDS, NEW_CAMPAIGN_GAME_LOSS_IDS, campaignFailureLifeCost, campaignFailureUsesCurrentLifeCount } from './engine/campaign-game-outcomes';
-import { CAMPAIGN_TIME_SEC, migrateCampaignDeadline } from './engine/campaign-clock';
+import { CAMPAIGN_TIME_SEC } from './engine/campaign-clock';
 import { readCampaign, writeCampaign } from './store/database';
 import { fragmentsOfMemory, MAX_WRONG_CHECKS } from './games/fragments-of-memory';
 import { MemoryPoker } from './games/MemoryPoker';
@@ -75,20 +75,6 @@ const loadProgress = (): SavedProgress => {
     return { ...saved, failedAttempts: saved.failedAttempts || {}, hintsUsed: saved.hintsUsed || {}, campaignDeadline: deadline, campaignPausedAt: null, campaignWarnings: Array.isArray(saved.campaignWarnings) ? saved.campaignWarnings : [], lives: typeof saved.lives === 'number' ? saved.lives : 12, chaptersRewarded: saved.chaptersRewarded || [], inPrison: !!saved.inPrison, prisonAttempted: !!saved.prisonAttempted };
   } catch { return { completed: [], stars: {}, bestTimes: {}, failedAttempts: {}, campaignDeadline: null, campaignPausedAt: null, campaignWarnings: [], lives: 12, chaptersRewarded: [], inPrison: false, prisonAttempted: false }; }
 };
-
-// One-time migration back to the intended 60-minute campaign clock.
-// If the previous 30-minute cap was applied, restore the removed 30 minutes without exceeding 60 minutes remaining.
-(() => {
-  const flag = 'devils-plan-clock-cap-20261224-60';
-  if (safeGet(flag) === '1') return;
-  const saved = loadProgress();
-  const legacyCapApplied = safeGet('devils-plan-clock-cap-20261224') === '1';
-  const deadline = migrateCampaignDeadline(saved.campaignDeadline, Date.now(), legacyCapApplied);
-  const refreshed: SavedProgress = { ...saved, campaignDeadline: deadline };
-  safeSet('devils-plan-progress', JSON.stringify(refreshed));
-  void writeCampaign(refreshed);
-  safeSet(flag, '1');
-})();
 
 export default function App() {
   // iOS Safari can leave the scroll viewport and fixed layers at their pre-rotation size.

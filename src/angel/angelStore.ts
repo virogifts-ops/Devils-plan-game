@@ -1,4 +1,5 @@
 // The Angel's Plan has its own save. The Devil's campaign clock is held whenever the player is up here.
+import { CAMPAIGN_TIME_SEC } from '../engine/campaign-clock';
 import { GOLD_TESTERS } from '../gold/goldStore';
 
 export type Angel = { devilBeaten: boolean; gatePassed: boolean; earned: boolean; mode: 'devil' | 'angel'; gateOpen: boolean; seal: number; hintUsed: boolean; choirStars: number; skipped: boolean; campaignDeadline: number | null; campaignPausedAt: number | null; campaignExpired: boolean };
@@ -46,7 +47,7 @@ export const setMode = (mode: 'devil' | 'angel') => {
 };
 export const startAngelClock = () => {
   if (state.campaignDeadline !== null || state.campaignExpired) return;
-  save({ campaignDeadline: Date.now() + 60 * 60 * 1000, campaignPausedAt: null });
+  save({ campaignDeadline: Date.now() + CAMPAIGN_TIME_SEC * 1000, campaignPausedAt: null });
 };
 export const expireAngelClock = () => {
   if (!state.campaignExpired) save({ campaignExpired: true, campaignPausedAt: null });
@@ -55,3 +56,18 @@ export const expireAngelClock = () => {
 export const restartAngelCampaign = () => save({ choirStars: 0, campaignDeadline: null, campaignPausedAt: null, campaignExpired: false });
 export const recordChoir = (stars: number) => save({ choirStars: Math.max(state.choirStars, stars) });
 export const resetAngelTest = () => save({ ...empty });
+
+/** Like the Devil's clock, the Angel's clock waits while the app is in the background or closed. */
+const holdAngelClock = () => {
+  if (state.campaignDeadline && !state.campaignPausedAt && !state.campaignExpired) save({ campaignPausedAt: Date.now() });
+};
+const releaseAngelClock = () => {
+  if (state.mode !== 'angel' || !state.campaignDeadline || !state.campaignPausedAt) return;
+  save({ campaignDeadline: state.campaignDeadline + Math.max(0, Date.now() - state.campaignPausedAt), campaignPausedAt: null });
+};
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') holdAngelClock(); else releaseAngelClock(); });
+  window.addEventListener('pagehide', holdAngelClock);
+  window.addEventListener('pageshow', releaseAngelClock);
+  releaseAngelClock();
+}

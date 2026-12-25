@@ -19,14 +19,14 @@ export function AngelTrials({ stars, expired, onPlay }: ListProps) {
         <button className="level-card muted" disabled><Avatar className="level-avatar" variant={rival(2).variant} skin={rival(2).skin} /><span className="level-top"><span>LEVEL 02</span><LockKeyhole size={13} /></span><strong>Still Being Written</strong><span className="level-meta">SOON <i>·</i> ?/10</span><span className="level-bottom">COMING SOON</span></button>
       </div>
     </section>
-    <section className="records-section"><div className="eyebrow left">MASTERY RATING</div><h2>How stars are earned</h2><div className="records-list"><p><strong>Lives</strong> — each trial begins with 5 lives, and every wrong angel costs one.</p><p><strong>Stars</strong> — your stars are the lives you still hold when the choir is complete.</p><p><strong>Campaign clock</strong> — Angel’s Plan has its own 60 minutes. Switching campaigns pauses the one you leave.</p><p className="records-empty">Your best star result is kept when you replay a level.</p></div></section>
+    <section className="records-section"><div className="eyebrow left">MASTERY RATING</div><h2>How stars are earned</h2><div className="records-list"><p><strong>Lives</strong> — each trial begins with 5 lives, and every wrong angel costs one.</p><p><strong>Stars</strong> — your stars are the lives you still hold when the choir is complete.</p><p><strong>Campaign clock</strong> — Angel’s Plan has its own 30 minutes. Switching campaigns pauses the one you leave.</p><p className="records-empty">Your best star result is kept when you replay a level.</p></div></section>
     <section className="records-section"><div className="eyebrow left">YOUR PERSONAL RECORDS</div><h2>Fastest Trials</h2><p className="records-empty">Times are not recorded in the Angel’s Plan yet.</p></section>
   </>;
 }
 
 /** Shown in the trials' place once the Angel clock has run out. */
 export function AngelExpired() {
-  return <section className="records-section"><div className="eyebrow left">THE ASCENSION CLOCK HAS ENDED</div><h2>Time has run out</h2><p className="records-empty">Your Angel’s Plan campaign has ended. The Devil’s Plan and its progress are untouched.</p><button className="primary-button full" onClick={restartAngelCampaign}><RotateCcw size={13} /> RESTART ANGEL’S PLAN · 60:00</button></section>;
+  return <section className="records-section"><div className="eyebrow left">THE ASCENSION CLOCK HAS ENDED</div><h2>Time has run out</h2><p className="records-empty">Your Angel’s Plan campaign has ended. The Devil’s Plan and its progress are untouched.</p><button className="primary-button full" onClick={restartAngelCampaign}><RotateCcw size={13} /> RESTART ANGEL’S PLAN · 30:00</button></section>;
 }
 
 type TrialProps = { variant: number; skin: number; onBack: () => void; onLivesChange: (lives: number) => void };

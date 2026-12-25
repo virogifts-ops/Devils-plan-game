@@ -1,16 +1,15 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
+import { CAMPAIGN_TIME_SEC } from '../engine/campaign-clock';
 import { expireAngelClock, getAngel, subscribeAngel } from './angelStore';
-
-const HOUR = 60 * 60;
 
 /** Seconds left on the Angel's Plan campaign clock, ending the campaign when it runs out. */
 export function useAngelClock() {
   const angel = useSyncExternalStore(subscribeAngel, getAngel);
-  const [secondsLeft, setSecondsLeft] = useState(HOUR);
+  const [secondsLeft, setSecondsLeft] = useState(CAMPAIGN_TIME_SEC);
   useEffect(() => {
     const tick = () => {
       const { campaignDeadline, campaignPausedAt } = getAngel();
-      const remaining = campaignDeadline === null ? HOUR : Math.max(0, Math.ceil((campaignDeadline - (campaignPausedAt ?? Date.now())) / 1000));
+      const remaining = campaignDeadline === null ? CAMPAIGN_TIME_SEC : Math.max(0, Math.ceil((campaignDeadline - (campaignPausedAt ?? Date.now())) / 1000));
       setSecondsLeft(remaining);
       if (campaignDeadline !== null && remaining === 0 && !campaignPausedAt) expireAngelClock();
     };
