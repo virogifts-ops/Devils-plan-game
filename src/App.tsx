@@ -34,7 +34,7 @@ import { AngelExpired, AngelTrial, AngelTrials } from './angel/AngelCampaign';
 import { STARTING_LIVES } from './angel/Choir';
 import { useAngelClock } from './angel/useAngelClock';
 import { useHeavenSky } from './angel/useHeavenSky';
-import { angelHoldsClock, getAngel, markDevilBeaten, openGate, restartAngelCampaign, setMode, subscribeAngel } from './angel/angelStore';
+import { angelHoldsClock, getAngel, markDevilBeaten, openGate, restartAngelCampaign, setMode, startAngelClock, subscribeAngel } from './angel/angelStore';
 import { GoldPanel } from './gold/GoldPanel';
 import { FINALE_ID, FINALE_MIN_LIVES, clearFinaleStage, finaleActive, finaleWasSkipped, isFinaleTester, setFinaleActive } from './finale';
 import { beginGoldCampaign, goldOnBonusWin, goldOnLevelClear, goldOnPrisonEscape, goldTrialActive, hasGoldKey, subscribeGold } from './gold/goldStore';
@@ -145,6 +145,7 @@ export default function App() {
     setActiveLevelRaw(id);
   };
   const [progress, setProgress] = useState<SavedProgress>(loadProgress);
+  const [campaignRestored, setCampaignRestored] = useState(false);
   const previousLivesForFx=useRef(progress.lives);
   useEffect(()=>{if(progress.lives<previousLivesForFx.current){setLifeCounterCracking(true);const timer=window.setTimeout(()=>setLifeCounterCracking(false),760);previousLivesForFx.current=progress.lives;return()=>window.clearTimeout(timer);}previousLivesForFx.current=progress.lives;},[progress.lives]);
   const [campaignWarning, setCampaignWarning] = useState<number | null>(null);
@@ -235,7 +236,24 @@ export default function App() {
   useEffect(()=>{let active=true;const champions=leaderboard.filter(entry=>entry.completed_levels>=FINALE_ID);void Promise.all(champions.map(entry=>fetch(LEADERBOARD_API+'/player?playerId='+encodeURIComponent(entry.player_id)).then(r=>r.json()).then((data:{levels?:Array<{level_id:number;hints_used:number}>})=>data.levels?.some(l=>l.level_id===FINALE_ID&&l.hints_used>=HALO_MARK)?entry.player_id:null).catch(()=>null))).then(ids=>{if(active)setHaloed(ids.filter((v):v is string=>!!v));});return()=>{active=false;};},[leaderboard]);
   useEffect(()=>{if(!locked||!displayName)return;fetch(LEADERBOARD_API+'/bonus',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({playerId,played:miniBonusStats.played,won:miniBonusStats.won})}).then(r=>{if(!r.ok)throw new Error('bonus sync failed');return refreshLeaderboard();}).catch(()=>setLeaderboardError('Your bonus-game record will sync when your connection returns.'));},[locked,displayName,playerId,miniBonusStats.played,miniBonusStats.won,networkSyncRevision]);
   const finishBonusGame=(won:boolean,played:boolean)=>{if(!played)return;setMiniBonusStats(previous=>{const next={played:previous.played+1,won:previous.won+(won?1:0)};safeSet('devils-plan-mini-bonus-stats',JSON.stringify(next));return next;});};
-  useEffect(()=>{let active=true;readCampaign().then(saved=>{if(!active||!saved)return;const local=loadProgress();const ids=new Set([...Object.keys(local.stars),...Object.keys(saved.stars),...Object.keys(local.bestTimes),...Object.keys(saved.bestTimes)].map(Number));const completed=[...new Set([...local.completed,...saved.completed,...[...ids].filter(id=>(local.stars[id]||0)>0||(saved.stars[id]||0)>0||typeof local.bestTimes[id]==='number'||typeof saved.bestTimes[id]==='number')])];const stars:Record<number,number>={};const bestTimes:Record<number,number>={};for(const id of ids){stars[id]=Math.max(local.stars[id]||0,saved.stars[id]||0);const times=[local.bestTimes[id],saved.bestTimes[id]].filter((v):v is number=>typeof v==='number'&&Number.isFinite(v));if(times.length)bestTimes[id]=Math.min(...times);}const deadline=local.campaignDeadline??resumePausedCampaignClock(normaliseCampaignClock(saved.campaignDeadline??null),saved.campaignPausedAt??null);const restored:SavedProgress={...local,completed,stars,bestTimes,failedAttempts:{...saved.failedAttempts,...local.failedAttempts},hintsUsed:{...(saved.hintsUsed||{}),...(local.hintsUsed||{})},campaignDeadline:deadline,campaignPausedAt:(goldTrialActive()||finaleActive()||angelHoldsClock())?Date.now():null,campaignWarnings:[...new Set([...(saved.campaignWarnings||[]),...(local.campaignWarnings||[])])],chaptersRewarded:[...new Set([...(saved.chaptersRewarded||[]),...local.chaptersRewarded])],inPrison:local.inPrison||!!saved.inPrison,prisonAttempted:local.prisonAttempted||!!saved.prisonAttempted};progressRef.current=restored;setProgress(restored);safeSet('devils-plan-progress',JSON.stringify(restored));void writeCampaign(restored);});return()=>{active=false;};},[]);
+  useEffect(()=>{let active=true;readCampaign().then(saved=>{if(!active)return;if(!saved){setCampaignRestored(true);return;}const local=loadProgress();const ids=new Set([...Object.keys(local.stars),...Object.keys(saved.stars),...Object.keys(local.bestTimes),...Object.keys(saved.bestTimes)].map(Number));const completed=[...new Set([...local.completed,...saved.completed,...[...ids].filter(id=>(local.stars[id]||0)>0||(saved.stars[id]||0)>0||typeof local.bestTimes[id]==='number'||typeof saved.bestTimes[id]==='number')])];const stars:Record<number,number>={};const bestTimes:Record<number,number>={};for(const id of ids){stars[id]=Math.max(local.stars[id]||0,saved.stars[id]||0);const times=[local.bestTimes[id],saved.bestTimes[id]].filter((v):v is number=>typeof v==='number'&&Number.isFinite(v));if(times.length)bestTimes[id]=Math.min(...times);}const deadline=local.campaignDeadline??resumePausedCampaignClock(normaliseCampaignClock(saved.campaignDeadline??null),saved.campaignPausedAt??null);const restored:SavedProgress={...local,completed,stars,bestTimes,failedAttempts:{...saved.failedAttempts,...local.failedAttempts},hintsUsed:{...(saved.hintsUsed||{}),...(local.hintsUsed||{})},campaignDeadline:deadline,campaignPausedAt:(goldTrialActive()||finaleActive()||angelHoldsClock())?Date.now():null,campaignWarnings:[...new Set([...(saved.campaignWarnings||[]),...(local.campaignWarnings||[])])],chaptersRewarded:[...new Set([...(saved.chaptersRewarded||[]),...local.chaptersRewarded])],inPrison:local.inPrison||!!saved.inPrison,prisonAttempted:local.prisonAttempted||!!saved.prisonAttempted};progressRef.current=restored;setProgress(restored);safeSet('devils-plan-progress',JSON.stringify(restored));void writeCampaign(restored);setCampaignRestored(true);}).catch(()=>{if(active)setCampaignRestored(true);});return()=>{active=false;};},[]);
+
+  // Start each campaign clock on entering its campaign home, not on the first trial.
+  // The clocks live in separate stores and are paused independently on campaign switches.
+  useEffect(()=>{
+    if(!campaignRestored||showOpening||showIntro||showGameOver||accessBlocked)return;
+    if(angelView){startAngelClock();return;}
+    const latest=progressRef.current;
+    if(!latest.campaignDeadline&&!campaignComplete){
+      const started:SavedProgress={...latest,campaignDeadline:Date.now()+CAMPAIGN_TIME_SEC*1000,campaignPausedAt:null,campaignWarnings:[]};
+      progressRef.current=started;
+      safeSet('devils-plan-progress',JSON.stringify(started));
+      void writeCampaign(started);
+      setProgress(started);
+      setCampaignSecondsLeft(CAMPAIGN_TIME_SEC);
+      campaignExpired.current=false;
+    }
+  },[campaignRestored,angelView,showOpening,showIntro,showGameOver,accessBlocked,campaignComplete]);
 
   // Pause the campaign whenever the app is hidden or sent to the background.
   // On return, add the inactive duration back onto the deadline.
