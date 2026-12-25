@@ -37,7 +37,7 @@ export function Choir({ onBack, onLivesChange }: { onBack: () => void; onLivesCh
       setSeed(Math.floor(Math.random() * 1e9));
       setAngels([]); setMarks([]); setPlacing(true);
       setLives(STARTING_LIVES); setChoirLives(STARTING_LIVES); onLivesChange?.(STARTING_LIVES);
-      setGainAnimation(true);
+      setGainAnimation(true); playSound('clink');
       setMsg('A fresh sky appears. Your five lives have been restored. Begin again.');
     }, 2200);
     return () => window.clearTimeout(timer);
@@ -58,7 +58,7 @@ export function Choir({ onBack, onLivesChange }: { onBack: () => void; onLivesCh
   function loseLife(reason: string) {
     const next = Math.max(0, lives - 1);
     setLives(next); setChoirLives(next); onLivesChange?.(next);
-    setLossAnimation(true); playSound('wrong');
+    setLossAnimation(true); playSound('wrong'); playSound('life-lost'); if (next === 0) playSound('lose');
     setMsg(next ? reason + ' One life lost. Check the row, column, cloud and touching rules.' : 'No lives remain. The sky will be renewed with a fresh puzzle.');
   }
 
