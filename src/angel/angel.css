@@ -111,3 +111,6 @@
 @media(prefers-reduced-motion:reduce){.ag-life-change-overlay,.ag-life-change-card,.ag-heart-burst span,.angel-life-counter-cracking{animation:none!important}}
 
 .angel-trial-top-spacer{display:block;width:44px;height:44px;flex:0 0 44px}
+
+.angel-life-counter-rising{animation:agCounterRise .76s ease both}
+@keyframes agCounterRise{0%,100%{transform:translateY(0) scale(1)}35%{transform:translateY(-7px) scale(1.3)}70%{transform:translateY(2px) scale(.96)}}
