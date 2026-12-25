@@ -5,7 +5,7 @@ export const NEW_CAMPAIGN_GAME_IDS = [
 
 /** NewCampaignGame IDs whose loss result is consumed by GameView. */
 export const NEW_CAMPAIGN_GAME_LOSS_IDS = [
-  'count-the-cubes','count-the-cubes-hard','laying-grass','treasure-island','the-heist','big-or-small','equation-traffic-light','knights-route','hall-of-mirrors','colour-block-jam','gyul-hap','weight-of-words','prison-break','death-room-gauntlet','bagh-chal','nine-mens-morris','wall-go','halloween-monster','hexagon','blind-gomoku','montage','cursed-grid','zombie-virus','cryptogram','time-attack-sudoku','equation-pyramid','cooperative-puzzle','magic-square-49','gauntlet-two','perfect-sequence','impostor','colour-conspiracy','memory-dealer','domino-code','dealers-grid','entanglement','turning-rings','star-trail','feather-fall','devils-plan-finale'
+  'count-the-cubes','count-the-cubes-hard','laying-grass','treasure-island','the-heist','big-or-small','equation-traffic-light','knights-route','hall-of-mirrors','colour-block-jam','gyul-hap','weight-of-words','prison-break','death-room-gauntlet','bagh-chal','nine-mens-morris','wall-go','halloween-monster','hexagon','blind-gomoku','montage','cursed-grid','zombie-virus','cryptogram','seven-sentinels','equation-pyramid','cooperative-puzzle','magic-square-49','gauntlet-two','perfect-sequence','impostor','colour-conspiracy','memory-dealer','domino-code','dealers-grid','entanglement','turning-rings','star-trail','feather-fall','devils-plan-finale'
 ] as const;
 
 /** Games rendered by the original engine modules directly in GameView. */
