@@ -4,7 +4,7 @@ import { getAngel, isAngelTester, recordChoir, setChoirLives } from './angelStor
 import { CHOIR, choirCanPlace, generateChoir } from './puzzles';
 
 export const STARTING_LIVES = 5;
-const CLOUDS = ['#f3d9d0', '#d8e6f3', '#f6e7b0', '#dcead3', '#e6dcf1', '#f4dcc0', '#d3ebe8'];
+const CLOUDS = ['#87524a', '#3f627f', '#80652c', '#4f7049', '#70527f', '#895d35', '#356f6a'];
 const INTRO = 'Place seven angels: one in every row, every column and every coloured cloud. No two may touch, even at corners.';
 
 export function Choir({ onBack, onLivesChange }: { onBack: () => void; onLivesChange?: (lives: number) => void }) {
@@ -98,7 +98,7 @@ export function Choir({ onBack, onLivesChange }: { onBack: () => void; onLivesCh
     </div>
     <p aria-live="polite">{msg}</p>
     <p className="ag-choir-help" aria-live="polite">WRONG TRIES: {wrongTries}/3 · Three incorrect placements cost one life.</p>
-    <div className="ag-choir">{puzzle.regions.map((cloud, i) => <button key={i} className={`${angels.includes(i) ? 'angel-placed' : ''} ${marks.includes(i) ? 'angel-marked' : ''}`} style={{ background: CLOUDS[cloud] }} onClick={() => tap(i)} disabled={fallen || lossAnimation || gainAnimation || won} aria-label={`Row ${Math.floor(i / CHOIR) + 1} column ${i % CHOIR + 1}`}>{angels.includes(i) ? '👼' : marks.includes(i) ? '×' : ''}</button>)}</div>
+    <div className="ag-choir">{puzzle.regions.map((cloud, i) => <button key={i} className={`${angels.includes(i) ? 'angel-placed' : ''} ${marks.includes(i) ? 'angel-marked' : ''}`} style={{ background: CLOUDS[cloud], color: '#fff8e7', border: '1px solid #e5d6ad' }} onClick={() => tap(i)} disabled={fallen || lossAnimation || gainAnimation || won} aria-label={`Row ${Math.floor(i / CHOIR) + 1} column ${i % CHOIR + 1}`}>{angels.includes(i) ? '👼' : marks.includes(i) ? '×' : ''}</button>)}</div>
     <div className="ag-row"><button className={placing ? 'ag-button' : 'ag-ghost'} onClick={() => setPlacing(true)} disabled={fallen || lossAnimation || gainAnimation || won}>PLACE ANGEL</button><button className={placing ? 'ag-ghost' : 'ag-button'} onClick={() => setPlacing(false)} disabled={fallen || lossAnimation || gainAnimation || won}>MARK EMPTY</button></div>
     <p className="ag-choir-help">Use MARK EMPTY as a pencil mark. Marked cells cannot receive an angel until you clear the mark.</p>
     {won && <><p className="ag-stars">{'★'.repeat(Math.min(STARTING_LIVES, lives))}{'☆'.repeat(Math.max(0, STARTING_LIVES - lives))}</p><button className="ag-button" onClick={onBack}>RETURN</button></>}
