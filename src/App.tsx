@@ -254,7 +254,7 @@ export default function App() {
       setCampaignSecondsLeft(CAMPAIGN_TIME_SEC);
       campaignExpired.current=false;
     }
-  },[campaignRestored,angelView,showOpening,showIntro,showGameOver,accessBlocked,campaignComplete]);
+  },[campaignRestored,angelView,showOpening,showIntro,showGameOver,accessBlocked,campaignComplete,progress.campaignDeadline]);
 
   // Pause the campaign whenever the app is hidden or sent to the background.
   // On return, add the inactive duration back onto the deadline.
