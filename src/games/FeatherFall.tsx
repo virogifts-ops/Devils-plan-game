@@ -20,6 +20,7 @@ export function FeatherFall({ seed, onWin, onLose, hintRef }: { seed: number; on
     if (tier === 1) return 'Think backwards: the last jump needs two feathers side by side. Keep your feathers close together.';
     const path = solveAscent(board);
     if (!path?.length) return 'This board can no longer be finished. Tap START AGAIN.';
+    if (path.length <= 1) return 'Only the final jump remains. Check which occupied pair has an empty landing hole beyond it before making the move.';
     return tier === 2 ? `Move the feather at ${name(path[0][0])}.` : `Move the feather at ${name(path[0][0])} to ${name(path[0][2])}.`;
   };
 
