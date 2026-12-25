@@ -161,7 +161,7 @@ export const pentominoPuzzle: GameModule<PentominoState, PentominoConfig, Pentom
       ? { tier, type: 'nudge', text: `Piece ${pick.piece} fits in the ${region} of the silhouette. Try it there, turning and flipping it until it fills the corner or gap.` }
       : tier === 2
         ? remainingPieces <= 1 ? { tier, type: 'reveal', text: 'Only one piece remains. Compare its outline with the uncovered silhouette before choosing its final orientation and position.' } : { tier, type: 'reveal', cell: topLeft, text: `Piece ${pick.piece} covers row ${topLeft[0] + 1}, column ${topLeft[1] + 1}, with its top-left square there. It needs orientation ${pick.orientation + 1} of ${orientationCount(pick.piece)} (press ROTATE / FLIP until it matches).` }
-        : { tier, type: 'solveStep', cell: topLeft, text: `Place piece ${pick.piece} in orientation ${pick.orientation + 1} of ${orientationCount(pick.piece)} with its top-left square on row ${topLeft[0] + 1}, column ${topLeft[1] + 1}.`, action: { type: 'PLACE', ...pick } };
+        : remainingPieces <= 1 ? { tier, type: 'solveStep', text: 'Only one piece remains. Compare its outline with the uncovered silhouette and determine the final rotation and position yourself.' } : { tier, type: 'solveStep', cell: topLeft, text: 'Piece ' + pick.piece + ' fits with its top-left square on row ' + (topLeft[0] + 1) + ', column ' + (topLeft[1] + 1) + '. Its orientation is ' + (pick.orientation + 1) + ' of ' + orientationCount(pick.piece) + '; place it only after checking how the other pieces still fit.', action: undefined };
   },
   progress: s => s.pieces.filter(id => s.placements[id]).length / s.pieces.length
 };
