@@ -1,6 +1,6 @@
 import { mulberry32 } from '../engine/rng';
 
-export const SENTINELS = 7;
+export const SENTINELS = 6;
 export type SentinelPuzzle = { regions: number[]; solution: number[] };
 
 const knightSafe = (row: number, col: number, placed: number[]) => {
@@ -67,7 +67,7 @@ function makeRegions(solution: number[], random: () => number): number[] | null 
     for (let cell = 0; cell < regions.length; cell++) {
       if (regions[cell] !== -1) continue;
       const row = Math.floor(cell / SENTINELS), col = cell % SENTINELS;
-      const neighbours = [row > 0 ? cell - SENTINELS : -1, row < 6 ? cell + SENTINELS : -1, col > 0 ? cell - 1 : -1, col < 6 ? cell + 1 : -1];
+      const neighbours = [row > 0 ? cell - SENTINELS : -1, row < SENTINELS - 1 ? cell + SENTINELS : -1, col > 0 ? cell - 1 : -1, col < SENTINELS - 1 ? cell + 1 : -1];
       for (const neighbour of neighbours) if (neighbour >= 0 && regions[neighbour] >= 0 && sizes[regions[neighbour]] < 10) frontier.push([cell, regions[neighbour]]);
     }
     if (!frontier.length) return null;
@@ -80,7 +80,7 @@ function makeRegions(solution: number[], random: () => number): number[] | null 
 /** Generates a fresh, connected-region puzzle with exactly one solution. */
 export function generateSentinels(seed: number): SentinelPuzzle {
   const random = mulberry32(seed >>> 0);
-  // Candidate solutions are generated once per call; 7! is small enough to enumerate.
+  // Candidate solutions are generated once per call; 6! is small enough to enumerate.
   const candidates: number[][] = [];
   const build = (row: number, cols: number[]) => {
     if (row === SENTINELS) { candidates.push([...cols]); return; }
