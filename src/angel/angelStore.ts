@@ -2,10 +2,20 @@
 import { CAMPAIGN_TIME_SEC } from '../engine/campaign-clock';
 import { GOLD_TESTERS } from '../gold/goldStore';
 
-export type Angel = { devilBeaten: boolean; gatePassed: boolean; earned: boolean; mode: 'devil' | 'angel'; gateOpen: boolean; seal: number; hintUsed: boolean; choirStars: number; choirLives: number; skipped: boolean; campaignDeadline: number | null; campaignPausedAt: number | null; campaignExpired: boolean };
+export type Angel = { devilBeaten: boolean; gatePassed: boolean; earned: boolean; mode: 'devil' | 'angel'; gateOpen: boolean; seal: number; hintUsed: boolean; stars: Record<string, number>; choirLives: number; skipped: boolean; campaignDeadline: number | null; campaignPausedAt: number | null; campaignExpired: boolean };
 const KEY = 'devils-plan-angel-v1';
-const empty: Angel = { devilBeaten: false, gatePassed: false, earned: false, mode: 'devil', gateOpen: false, seal: 0, hintUsed: false, choirStars: 0, choirLives: 5, skipped: false, campaignDeadline: null, campaignPausedAt: null, campaignExpired: false };
-function load(): Angel { try { const saved = JSON.parse(localStorage.getItem(KEY) || '{}'); return { ...empty, ...saved, choirLives: Number.isFinite(saved.choirLives) ? Math.max(0, Math.min(99, Math.trunc(saved.choirLives))) : 5 }; } catch { return { ...empty }; } }
+const empty: Angel = { devilBeaten: false, gatePassed: false, earned: false, mode: 'devil', gateOpen: false, seal: 0, hintUsed: false, stars: {}, choirLives: 5, skipped: false, campaignDeadline: null, campaignPausedAt: null, campaignExpired: false };
+function load(): Angel {
+  try {
+    const { choirStars, ...saved } = JSON.parse(localStorage.getItem(KEY) || '{}');
+    return {
+      ...empty, ...saved,
+      // Saves from when the Choir was the only trial kept its stars on their own.
+      stars: { ...(choirStars ? { choir: choirStars } : {}), ...saved.stars },
+      choirLives: Number.isFinite(saved.choirLives) ? Math.max(0, Math.min(99, Math.trunc(saved.choirLives))) : 5,
+    };
+  } catch { return { ...empty }; }
+}
 let state = load();
 const applyCampaignTheme = (mode: Angel['mode']) => {
   try { document.documentElement.dataset.campaignTheme = mode; } catch { /* document unavailable */ }
@@ -53,8 +63,9 @@ export const expireAngelClock = () => {
   if (!state.campaignExpired) save({ campaignExpired: true, campaignPausedAt: null });
 };
 /** Restart only Angel's campaign; Devil's campaign save and clock are untouched. */
-export const restartAngelCampaign = () => save({ choirStars: 0, choirLives: 5, campaignDeadline: null, campaignPausedAt: null, campaignExpired: false });
-export const recordChoir = (stars: number) => save({ choirStars: Math.max(state.choirStars, Math.min(5, Math.trunc(stars))) });
+export const restartAngelCampaign = () => save({ stars: {}, choirLives: 5, campaignDeadline: null, campaignPausedAt: null, campaignExpired: false });
+export const recordTrial = (id: string, stars: number) => save({ stars: { ...state.stars, [id]: Math.max(state.stars[id] || 0, Math.min(5, Math.trunc(stars))) } });
+/** One pool of lives for every Angel trial (the name is from when the Choir was the only one). */
 export const setChoirLives = (choirLives: number) => save({ choirLives: Math.max(0, Math.min(99, Math.trunc(choirLives))) });
 export const resetAngelTest = () => save({ ...empty });
 

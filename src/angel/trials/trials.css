@@ -1,0 +1,42 @@
+/* Angel trial boards. Sizes live here; .angel-theme paints the screen around them. */
+.at-how{margin:0 0 14px;padding:12px 14px 12px 30px;border:1px solid #dcc47e;border-radius:10px;background:#fff9e9;font-size:13px;line-height:1.55;text-align:left}
+.at-how li{margin:3px 0}
+.angel-theme .at-target{font:700 14px 'Cinzel',serif;letter-spacing:1.5px;margin:6px 0 10px}
+.at-row{display:flex;justify-content:center;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:12px 0}
+.angel-theme .at-counter{display:flex;justify-content:space-between;align-items:center;gap:8px;font:11px 'DM Mono',monospace;letter-spacing:1px;margin:10px 0}
+.angel-theme button.at-chalice{display:flex;flex-direction:column;align-items:center;gap:4px;border:2px solid transparent!important;border-radius:12px;background:transparent;padding:8px}
+.angel-theme button.at-chalice.picked{border-color:#c58d07!important;background:#fff1c4}
+.at-cup{display:flex;align-items:flex-end;width:58px;border:2px solid #a87916;border-top:0;border-radius:0 0 26px 26px;overflow:hidden;background:#fff}
+.at-fill{display:block;width:100%;background:linear-gradient(#ffe27a,#d99a0b);transition:height .35s}
+.at-grid{display:grid;gap:3px;max-width:360px;margin:10px auto}
+.angel-theme .at-cell{aspect-ratio:1;min-width:0;display:grid;place-items:center;padding:0;border:1px solid #bfa45e!important;border-radius:6px;background:#fffefa;font:700 19px 'DM Sans',sans-serif;touch-action:manipulation}
+.angel-theme .at-cell.at-cloud{background:#dbe7f3}
+.angel-theme .at-cell.at-gate{background:#ffe9a3}
+.angel-theme .at-cell.at-on{background:#ffd75a}
+.angel-theme .at-cell.at-lit{background:#ffeea6}
+.angel-theme .at-cell.at-stone{background:#6e5a2c;color:#fff!important}
+.angel-theme .at-cell.at-given{background:#f2e3b0}
+.angel-theme .at-cell.picked{outline:3px solid #c58d07;outline-offset:-3px}
+.at-pad{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(3,46px);justify-content:center;gap:4px}
+.angel-theme .at-arrow{border:1px solid #a87916!important;border-radius:10px;background:#fff3c9;font-size:18px;touch-action:manipulation}
+.at-arrow-0{grid-area:1/2}.at-arrow-1{grid-area:2/3}.at-arrow-2{grid-area:3/2}.at-arrow-3{grid-area:2/1}
+.at-nono{display:grid;grid-template-columns:52px repeat(6,minmax(0,1fr));gap:3px;max-width:360px;margin:10px auto}
+.angel-theme .at-clue{display:flex;align-items:center;justify-content:center;font:700 13px 'DM Mono',monospace}
+.at-clue-col{flex-direction:column;justify-content:flex-end!important;line-height:1.3}
+.at-clue-row{justify-content:flex-end!important;padding-right:4px;white-space:nowrap}
+.at-vials{gap:8px}
+.angel-theme button.at-vial{display:flex;flex-direction:column-reverse;justify-content:flex-start;width:42px;height:150px;padding:3px;border:2px solid #a87916!important;border-top-width:0!important;border-radius:4px 4px 20px 20px;background:#fff}
+.angel-theme button.at-vial.picked{transform:translateY(-12px);box-shadow:0 8px 14px #a8791655}
+.angel-theme .at-vial span{display:grid;place-items:center;height:34px;flex:none;border-radius:5px;margin-top:1px;color:#fff!important;font-size:16px}
+.at-towers{display:grid;grid-template-columns:28px repeat(4,minmax(0,1fr)) 28px;gap:4px;max-width:330px;margin:10px auto;align-items:center}
+.at-ladder{display:grid;grid-template-columns:repeat(4,minmax(0,1fr) 16px) minmax(0,1fr);max-width:360px;margin:10px auto;align-items:center;justify-items:stretch}
+.angel-theme .at-sign{display:grid;place-items:center;min-height:16px;font:700 14px 'DM Mono',monospace}
+.at-keys{display:flex;justify-content:center;gap:8px;margin:12px 0}
+.angel-theme .at-keys button{width:48px;height:48px;padding:0;border-radius:50%;font-size:18px}
+.at-sea{display:block;width:100%;max-width:360px;margin:10px auto;background:linear-gradient(160deg,#e8f1fb,#d3e3f4);border-radius:12px;touch-action:manipulation}
+.at-span{stroke:#a87916;stroke-width:4;stroke-linecap:round}
+.at-isle{cursor:pointer}
+.at-isle circle{fill:#fffefa;stroke:#a87916;stroke-width:3}
+.at-isle text{fill:#30250f;font:700 20px 'DM Sans',sans-serif;text-anchor:middle}
+.at-isle.full circle{fill:#f6dd8a}
+.at-isle.picked circle{stroke:#c4161c;stroke-width:5}
