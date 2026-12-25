@@ -99,10 +99,10 @@ export const lightsOut: GameModule<LightsOutState, LightsOutConfig, LightsOutAct
     const cell = best && best.length ? best[0] : undefined;
     const at: [number, number] | undefined = cell === undefined ? undefined : [Math.floor(cell / s.size), cell % s.size];
     return tier === 1
-      ? { tier, type: 'nudge', text: 'Pressing a square twice does nothing, so order never matters. Work down the board: once a row is settled, only presses in the row above can fix a light in the row below.' }
+      ? { tier, type: 'nudge', text: 'Pressing a square twice cancels its effect. Work row by row and use the effect on neighbouring lights to plan each move.' }
       : tier === 2
-        ? { tier, type: 'reveal', cell: at, text: best ? `The quickest way to clear the board needs ${best.length} more press${best.length === 1 ? '' : 'es'}.` : 'Press any square.' }
-        : { tier, type: 'solveStep', cell: at, text: at ? `Press row ${at[0] + 1}, column ${at[1] + 1}.` : 'Every light is already off.', action: cell === undefined ? undefined : { type: 'PRESS', cell } };
+        ? { tier, type: 'reveal', cell: at, text: best ? `The board can be cleared in ${best.length} more presses. The highlighted square is one useful candidate.` : 'Check whether any lights remain on.' }
+        : { tier, type: 'solveStep', cell: at, text: best && best.length > 1 && at ? `One useful move is row ${at[0] + 1}, column ${at[1] + 1}. Check how that press changes its neighbours before choosing the next move.` : 'The remaining pattern needs more than a single automatic answer: compare the affected row and column before making your final press.', action: best && best.length > 1 && cell !== undefined ? { type: 'PRESS', cell } : undefined };
   },
   progress: s => 1 - s.lights.filter(Boolean).length / s.lights.length
 };
