@@ -253,7 +253,7 @@ function KnightsRouteGame({onWin,onLose,hintRef}:{onWin:()=>void;onLose?:()=>voi
   return distances[target];
  },[]);
  const bestPath=useMemo(()=>{const parent=Array(size*size).fill(-1),queue=[start],seen=new Set([start]);const jumps=[[2,1],[2,-1],[-2,1],[-2,-1],[1,2],[1,-2],[-1,2],[-1,-2]];for(let head=0;head<queue.length;head++){const at=queue[head];if(at===target)break;const r=Math.floor(at/size),c=at%size;for(const [dr,dc] of jumps){const nr=r+dr,nc=c+dc;if(nr<0||nr>=size||nc<0||nc>=size)continue;const next=nr*size+nc;if(obstacles.has(next)||seen.has(next))continue;seen.add(next);parent[next]=at;queue.push(next);}}const route:number[]=[];for(let at=target;at!==-1;at=parent[at])route.push(at);return route.reverse();},[]);
- if(hintRef)hintRef.current=tier=>{const coord=(cell:number)=>String.fromCharCode(65+cell%size)+(size-Math.floor(cell/size));const steps=Math.min(bestPath.length-2,tier);return 'A shortest route begins '+bestPath.slice(0,steps+2).map(coord).join(' → ')+'. Work out the remaining knight moves without landing on a blocked square.';};
+ if(hintRef)hintRef.current=tier=>{const coord=(cell:number)=>String.fromCharCode(65+cell%size)+(size-Math.floor(cell/size));const steps=Math.min(bestPath.length-2,tier);return 'A shortest route begins '+bestPath.slice(0,steps+1).map(coord).join(' → ')+'. Work out the remaining knight moves without landing on a blocked square.';};
  const [answer,setAnswer]=useState('');
  const [checked,setChecked]=useState(false);
  const [message,setMessage]=useState('Study the blocked squares. Work out the shortest route in your head, then enter the number of moves.');
