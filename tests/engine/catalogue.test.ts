@@ -62,6 +62,15 @@ describe('full campaign catalogue', () => {
     expect(levels.find(level => level.gameId === 'star-trail')?.chapter).toBe(4);
   });
 
+  it('swaps The Impostor and The Turning Rings campaign positions', () => {
+    expect(levels[23]?.gameId).toBe('impostor');
+    expect(levels[39]?.gameId).toBe('turning-rings');
+    expect(levels.find(level => level.gameId === 'impostor')?.chapter).toBe(3);
+    expect(levels.find(level => level.gameId === 'turning-rings')?.chapter).toBe(4);
+    expect(levels.filter(level => level.chapter === 3)).toHaveLength(10);
+    expect(levels.filter(level => level.chapter === 4)).toHaveLength(10);
+  });
+
   it('keeps the requested Chapter 3 ordering for Black Box and Domino Code', () => {
     expect(levels[20]?.gameId).toBe('domino-code');
     expect(levels[21]?.gameId).toBe('black-box');
