@@ -89,6 +89,38 @@ export function choirSolutions(regions: number[], limit = 2): number[][] {
   go(0);
   return out;
 }
+/** True only when a proposed angel obeys every visible rule and the partial board can still be completed. */
+export function choirCanPlace(regions: number[], placed: number[], candidate: number): boolean {
+  if (!Number.isInteger(candidate) || candidate < 0 || candidate >= CHOIR * CHOIR || placed.includes(candidate)) return false;
+  const next = [...placed, candidate];
+  const fixedByRow = new Map<number, number>();
+  const usedColumns = new Set<number>();
+  const usedClouds = new Set<number>();
+  for (const cell of next) {
+    const row = Math.floor(cell / CHOIR), col = cell % CHOIR, cloud = regions[cell];
+    if (fixedByRow.has(row) || usedColumns.has(col) || usedClouds.has(cloud)) return false;
+    fixedByRow.set(row, col); usedColumns.add(col); usedClouds.add(cloud);
+  }
+  for (let row = 1; row < CHOIR; row++) {
+    const here = fixedByRow.get(row), above = fixedByRow.get(row - 1);
+    if (here !== undefined && above !== undefined && Math.abs(here - above) < 2) return false;
+  }
+  const cols: number[] = []; const clouds = new Set<number>();
+  const go = (row: number): boolean => {
+    if (row === CHOIR) return true;
+    const fixed = fixedByRow.get(row);
+    const choices = fixed === undefined ? Array.from({ length: CHOIR }, (_, col) => col) : [fixed];
+    for (const col of choices) {
+      const cloud = regions[row * CHOIR + col];
+      if (cols.includes(col) || clouds.has(cloud) || (row > 0 && Math.abs(cols[row - 1] - col) < 2)) continue;
+      cols.push(col); clouds.add(cloud);
+      if (go(row + 1)) return true;
+      cols.pop(); clouds.delete(cloud);
+    }
+    return false;
+  };
+  return go(0);
+}
 export function generateChoir(seed: number): { regions: number[]; solution: number[] } {
   const r = mulberry32(seed);
   for (let tries = 0; tries < 20000; tries++) {
