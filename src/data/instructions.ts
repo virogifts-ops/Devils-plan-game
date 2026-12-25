@@ -8,10 +8,10 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     win: 'Select all eight cards in ascending order.'
   },
   'impostor': {
-    objective: 'Identify the infiltrator among five agents by combining three pieces of verified evidence.',
-    controls: 'Read the evidence report, compare each suspect’s badge, emblem and access code, then select the only agent who satisfies every clue. You have three incorrect choices.',
-    sections: [{ heading: 'INVESTIGATE THE SUSPECTS', steps: ['All three evidence statements are true, and no single statement is enough on its own.', 'Compare the badge, emblem and access code shown on each suspect profile.', 'Eliminate anyone who breaks even one clue. Exactly one suspect satisfies all three.', 'You may make two wrong choices; the third wrong choice ends the investigation.'] }],
-    win: 'Correctly identify the only suspect who matches every piece of evidence.'
+    objective: 'Identify the infiltrator among six agents by solving a linked four-clue deduction.',
+    controls: 'Compare each suspect’s badge, emblem and access code against the four relationships in the report. Each clue leaves multiple suspects possible; combine all four. You have three incorrect choices.',
+    sections: [{ heading: 'SOLVE THE INFILTRATION', steps: ['Six agents each have a badge, emblem and access code.', 'Every clue compares the infiltrator with another named agent. Translate each statement into a rule and eliminate suspects who break it.', 'Do not guess from one clue: each clue deliberately leaves several suspects possible, and even any three clues are insufficient.', 'Only one agent satisfies all four clues. You may make two wrong choices; the third ends the investigation.'] }],
+    win: 'Correctly identify the only suspect who satisfies all four linked clues.'
   },
   'colour-conspiracy': {
     objective: 'Memorise five differently coloured sigil flashes, then repeat their positions in reverse order.',
