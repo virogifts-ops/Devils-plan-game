@@ -349,7 +349,7 @@ function makeGrassPuzzle(seed:number): {pieces:GrassPiece[];size:number} {
   if(forcedIndex>=0)fallbackPieces[forcedIndex]=grassRotate(fallbackPieces[forcedIndex],3);
  return {size,pieces:fallbackPieces.map((cells,id)=>({id:id+1,cells}))};
 }
-function LayingGrassGame({seed,onWin}:{seed:number;onWin:()=>void}) {
+function LayingGrassGame({seed,onWin,hintRef}:{seed:number;onWin:()=>void;hintRef?:HintRef}) {
  const puzzle=useMemo(()=>makeGrassPuzzle(seed),[seed]);
  const {pieces,size}=puzzle,total=size*size;
  const [placements,setPlacements]=useState<GrassPlacement[]>([]);
@@ -370,6 +370,7 @@ function LayingGrassGame({seed,onWin}:{seed:number;onWin:()=>void}) {
  const orientation=chosen?grassNormalise(grassRotate(chosen.cells,turns[chosen.id]??0).map(([r,c])=>[r,flipped[chosen.id]?-c:c] as GrassCell)):[];
  const palette=['#8eaf83','#c5a66d','#7f9fb0','#b78c9b','#c18e68','#8c91bd','#9aab72'];
  const placedIds=new Set(placements.map(p=>p.id));
+ if(hintRef)hintRef.current=tier=>{const remaining=pieces.filter(piece=>!placedIds.has(piece.id));const piece=remaining[Math.min(tier-1,remaining.length-1)];if(!piece)return 'Every turf piece is already placed.';const height=Math.max(...piece.cells.map(([r])=>r))+1,width=Math.max(...piece.cells.map(([,c])=>c))+1;const straight=piece.cells.filter(([r])=>piece.cells.some(([rr])=>rr!==r)).length;return 'Piece '+piece.id+' covers '+piece.cells.length+' squares in a '+height+' × '+width+' bounding shape. Its cells are '+piece.cells.map(([r,c])=>'('+ (r+1)+','+(c+1)+')').join(', ')+'. Match that outline to an open part of the lawn.';};
  function getAnchor(clientX:number,clientY:number):number|null {
   const rect=boardRef.current?.getBoundingClientRect();
   if(!rect||clientX<rect.left||clientY<rect.top||clientX>rect.right||clientY>rect.bottom)return null;
@@ -495,7 +496,7 @@ function colourBlockOuterEdges(shape:string[]):string {
  }
  return edges.join(' ');
 }
-function ColourBlockJamGame({seed,onWin}:{seed:number;onWin:()=>void;onLose?:()=>void}) {
+function ColourBlockJamGame({seed,onWin,hintRef}:{seed:number;onWin:()=>void;onLose?:()=>void;hintRef?:HintRef}) {
  const [pieces,setPieces]=useState<ColourBlockPiece[]>(()=>makeColourBlockLayout(seed));
  const [selected,setSelected]=useState('yellow-a');
  const [moves,setMoves]=useState(0);
@@ -504,6 +505,7 @@ function ColourBlockJamGame({seed,onWin}:{seed:number;onWin:()=>void;onLose?:()=
  const boardRef=useRef<HTMLDivElement|null>(null);
  const drag=useRef<{id:string;pointer:number;lastX:number;lastY:number;row:number;col:number;lastRow:number;lastCol:number;pendingX:number;pendingY:number;moved:number}|null>(null);
  const selectedPiece=pieces.find(p=>p.id===selected);
+ if(hintRef)hintRef.current=tier=>{if(pieces.length<=1)return 'Only one shape remains. Check its matching exit and make sure the final corridor is clear before sliding it out.';const directions:[number,number,string][]=[[0,-1,'left'],[0,1,'right'],[-1,0,'up'],[1,0,'down']];for(const piece of pieces){for(const [dr,dc,name] of directions){for(let steps=1;steps<=7;steps++){const result=slideColourBlockPiece(pieces,piece.id,dr,dc,steps);if(result.moved&&result.cleared)return 'Piece '+piece.name+' can slide '+name+' to clear its matching exit. '+(pieces.length-1)+' other shapes will still remain.';}}}const piece=selectedPiece??pieces[0];return 'Piece '+piece.name+' currently occupies '+piece.cells.length+' squares. Its matching exit is '+piece.side.toLowerCase()+'. Clear the corridor in that direction before trying to slide it.';};
  const exits:{id:string;colour:string;side:ColourBlockSide;style:React.CSSProperties}[]=[
   {id:'red-exit',colour:'#ef5350',side:'LEFT',style:{left:'-9px',top:'37.5%',height:'25%',width:'9px'}},
   {id:'blue-exit',colour:'#42a5f5',side:'RIGHT',style:{right:'-9px',top:'37.5%',height:'25%',width:'9px'}},
@@ -1014,7 +1016,7 @@ export function NewCampaignGame({gameId,seed,difficulty=7,active=true,onWin,onLo
  if(gameId==='entanglement')return <Entanglement seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
  if(gameId==='nine-mens-morris')return <MorrisGame seed={seed} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
  if(gameId==='wall-go')return <WallGoGame seed={seed} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
- if(gameId==='laying-grass')return <LayingGrassGame seed={seed} onWin={onWin}/>;
+ if(gameId==='laying-grass')return <LayingGrassGame seed={seed} onWin={onWin} hintRef={hintRef}/>;
  if(gameId==='equation-traffic-light')return <EquationTrafficLightGame seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
  if(gameId==='hexagon')return <HexagonMemoryGame seed={seed} active={active} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
  if(gameId==='blind-gomoku')return <BlindGomokuGame seed={seed} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
@@ -1023,7 +1025,7 @@ export function NewCampaignGame({gameId,seed,difficulty=7,active=true,onWin,onLo
  if(gameId==='cursed-grid')return <CursedGridGame seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
  if(gameId==='cryptogram')return <CryptogramGame seed={seed} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
  if(gameId==='zombie-virus')return <ZombieVirusGame seed={seed} active={active} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
- if(gameId==='colour-block-jam')return <ColourBlockJamGame seed={seed} onWin={onWin} onLose={onLose}/>;
+ if(gameId==='colour-block-jam')return <ColourBlockJamGame seed={seed} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
  if(gameId==='sniper-holdem')return <SniperHoldem seed={seed} onWin={onWin} onLose={onLose}/>;
  if(['death-room-gauntlet','gauntlet-two','devils-plan-finale'].includes(gameId))return <ChapterThreeGame gameId={gameId} seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose} hintRef={hintRef}/>
  if(gameId==='knights-tour')return <KnightTour seed={seed} onWin={onWin}/>;
