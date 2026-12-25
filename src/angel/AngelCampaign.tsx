@@ -1,5 +1,5 @@
 // Angel's Plan content, built from the same markup as the Devil's Plan so only colours and words differ.
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { ArrowLeft, Check, ChevronRight, LockKeyhole, RotateCcw } from 'lucide-react';
 import { Avatar } from '../art/ShowArt';
 import { CAST_NAMES, castFor, contestantNumber } from '../art/show';
@@ -32,9 +32,9 @@ export function AngelExpired() {
 type TrialProps = { variant: number; skin: number; onBack: () => void; onLivesChange: (lives: number) => void };
 
 export function AngelTrial({ variant, skin, onBack, onLivesChange }: TrialProps) {
-  const [attempt, setAttempt] = useState(0);
+  const attempt = 0;
   useEffect(() => { document.getElementById('root')?.scrollTo(0, 0); }, []);
-  return <main className="game-shell angel-theme"><header className="game-topbar"><button className="back-button" onClick={onBack} title="Return to campaign"><ArrowLeft size={17} /> CAMPAIGN</button><span className="game-wordmark"><span className="game-wordmark-title">THE ANGEL’S <b>PLAN</b></span><small className="game-solo">SOLO</small><i>TRIAL 01</i></span><div className="game-top-actions"><button className="icon-button restart-icon-button" onClick={() => { setAttempt(a => a + 1); onLivesChange(5); }} aria-label="Restart trial"><RotateCcw size={17} /></button></div></header>
+  return <main className="game-shell angel-theme"><header className="game-topbar"><button className="back-button" onClick={onBack} title="Return to campaign"><ArrowLeft size={17} /> CAMPAIGN</button><span className="game-wordmark"><span className="game-wordmark-title">THE ANGEL’S <b>PLAN</b></span><small className="game-solo">SOLO</small><i>TRIAL 01</i></span><div className="game-top-actions"><span className="angel-trial-top-spacer" aria-hidden="true" /></div></header>
     <div className="game-content"><div className="player-badge"><Avatar variant={variant} skin={skin} halo title="You" /><span>YOU · {contestantNumber(variant, skin)}</span></div><div className="game-kicker">CHAPTER 01 <span>•</span> LOGIC</div><h1>Choir of Seven</h1>
       <div className="game-panel"><Choir key={attempt} onBack={onBack} onLivesChange={onLivesChange} /></div>
     </div></main>;
