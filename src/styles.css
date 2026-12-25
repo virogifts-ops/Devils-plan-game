@@ -1184,3 +1184,9 @@ html,body{overscroll-behavior:none;}
 
 /* Both campaigns share one screen: reserve the same room for either wording and any life count. */
 .campaign-swap{display:inline-grid;justify-items:center;vertical-align:top}.campaign-swap>span{grid-area:1/1}.campaign-swap>.swap-off{visibility:hidden}.lives-display strong{min-width:26px;font-variant-numeric:tabular-nums;text-align:center}
+
+
+/* A clear, animated glow makes purchased hint notices easy to spot. */
+.notice.hint-notice{position:relative;border:1px solid #e7c46f;box-shadow:0 0 0 1px #e7c46f55,0 0 10px #e7c46f77,0 0 24px #e7c46f44,inset 0 0 16px #e7c46f12;animation:hint-border-glow 2s ease-in-out infinite alternate}
+@keyframes hint-border-glow{from{border-color:#b98d42;box-shadow:0 0 0 1px #b98d4244,0 0 7px #d5a84e55,inset 0 0 10px #d5a84e0d}to{border-color:#ffe19a;box-shadow:0 0 0 2px #f0ca7955,0 0 18px #f0ca79aa,0 0 30px #d9a94e66,inset 0 0 18px #f0ca7922}}
+@media(prefers-reduced-motion:reduce){.notice.hint-notice{animation:none;box-shadow:0 0 0 2px #f0ca79aa,0 0 16px #f0ca79aa}}
