@@ -1,40 +1,81 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { playSound } from '../audio';
-import { isAngelTester, recordChoir } from './angelStore';
-import { CHOIR, generateChoir } from './puzzles';
+import { getAngel, isAngelTester, recordChoir, setChoirLives } from './angelStore';
+import { CHOIR, choirCanPlace, generateChoir } from './puzzles';
 
 export const STARTING_LIVES = 5;
 const CLOUDS = ['#f3d9d0', '#d8e6f3', '#f6e7b0', '#dcead3', '#e6dcf1', '#f4dcc0', '#d3ebe8'];
+const INTRO = 'Place seven angels: one in every row, every column and every coloured cloud. No two may touch, even at corners.';
 
-/** Each incorrect placement costs one life. */
 export function Choir({ onBack, onLivesChange }: { onBack: () => void; onLivesChange?: (lives: number) => void }) {
   const [seed, setSeed] = useState(() => Math.floor(Math.random() * 1e9));
   const puzzle = useMemo(() => generateChoir(seed), [seed]);
   const [angels, setAngels] = useState<number[]>([]);
   const [marks, setMarks] = useState<number[]>([]);
-  const [lives, setLives] = useState(STARTING_LIVES);
+  const [lives, setLives] = useState(() => getAngel().choirLives);
   const [placing, setPlacing] = useState(true);
-  const [msg, setMsg] = useState('Seven angels: one in every row, every column and every coloured cloud. No two may touch, even at corners.');
+  const [msg, setMsg] = useState(INTRO);
+  const [lossAnimation, setLossAnimation] = useState(false);
+  const [gainAnimation, setGainAnimation] = useState(false);
   const won = angels.length === CHOIR, fallen = lives === 0;
-  function again() { setSeed(s => s + 1); setAngels([]); setMarks([]); setLives(STARTING_LIVES); onLivesChange?.(STARTING_LIVES); setMsg('A new sky. Your lives are restored.'); }
-  function tap(i: number) {
-    if (won || fallen || angels.includes(i)) return;
-    if (!placing) { setMarks(m => m.includes(i) ? m.filter(x => x !== i) : [...m, i]); return; }
-    if (puzzle.solution[Math.floor(i / CHOIR)] === i % CHOIR) {
-      const next = [...angels, i]; setAngels(next); playSound('correct');
-      if (next.length === CHOIR) { recordChoir(lives); playSound('win'); setMsg('The choir is complete.'); } else setMsg('An angel takes her place.');
-    } else {
-      const next = lives - 1; setLives(next); onLivesChange?.(next); playSound('wrong');
-      setMarks(m => m.includes(i) ? m : [...m, i]);
-      setMsg(next ? 'Not there. You have lost a life.' : 'No lives remain. Restart the trial to try again.');
-    }
+
+  useEffect(() => {
+    if (!lossAnimation || lives !== 0) return;
+    const timer = window.setTimeout(() => {
+      setLossAnimation(false);
+      setSeed(Math.floor(Math.random() * 1e9));
+      setAngels([]); setMarks([]); setPlacing(true);
+      setLives(STARTING_LIVES); setChoirLives(STARTING_LIVES); onLivesChange?.(STARTING_LIVES);
+      setGainAnimation(true);
+      setMsg('A fresh sky appears. Your five lives have been restored. Begin again.');
+    }, 2200);
+    return () => window.clearTimeout(timer);
+  }, [lossAnimation, lives, onLivesChange]);
+
+  useEffect(() => {
+    if (!gainAnimation) return;
+    const timer = window.setTimeout(() => setGainAnimation(false), 2100);
+    return () => window.clearTimeout(timer);
+  }, [gainAnimation]);
+
+  function loseLife(reason: string) {
+    const next = Math.max(0, lives - 1);
+    setLives(next); setChoirLives(next); onLivesChange?.(next);
+    setLossAnimation(true); playSound('wrong');
+    setMsg(next ? reason + ' One life lost. Check the row, column, cloud and touching rules.' : 'No lives remain. The sky will be renewed with a fresh puzzle.');
   }
-  return <><div className="ag-lives" aria-label={`${lives} of ${STARTING_LIVES} lives`}>{Array.from({ length: STARTING_LIVES }, (_, i) => <span key={i} className={i < lives ? 'on' : ''}>♥</span>)}<small>LIVES</small></div>
+
+  function tap(i: number) {
+    if (won || fallen || lossAnimation || gainAnimation) return;
+    if (!placing) {
+      setMarks(current => current.includes(i) ? current.filter(x => x !== i) : [...current, i]);
+      return;
+    }
+    if (angels.includes(i)) return;
+    if (marks.includes(i)) { setMsg('You marked this position as empty. Remove the mark before placing an angel here.'); return; }
+    if (!choirCanPlace(puzzle.regions, angels, i)) {
+      loseLife('That placement breaks a rule or leaves no possible way to complete the choir.');
+      return;
+    }
+    const next = [...angels, i];
+    setAngels(next); playSound('correct');
+    if (next.length === CHOIR) {
+      recordChoir(lives); playSound('win'); setMsg('The choir is complete. All seven rules are satisfied.');
+    } else setMsg('A valid placement. Keep one angel in each row, column and cloud, with no touching.');
+  }
+
+  return <>
+    <div className="ag-lives" aria-label={`${lives} of ${STARTING_LIVES} lives`}>
+      {Array.from({ length: STARTING_LIVES }, (_, i) => <span key={i} className={i < lives ? 'on' : ''}>♥</span>)}
+      <small>LIVES</small>
+    </div>
     <p aria-live="polite">{msg}</p>
-    <div className="ag-choir">{puzzle.regions.map((cloud, i) => <button key={i} style={{ background: CLOUDS[cloud] }} onClick={() => tap(i)} aria-label={`Row ${Math.floor(i / CHOIR) + 1} column ${i % CHOIR + 1}`}>{angels.includes(i) ? '👼' : marks.includes(i) ? '·' : ''}</button>)}</div>
-    {won ? <><p className="ag-stars">{'★'.repeat(lives)}{'☆'.repeat(STARTING_LIVES - lives)}</p><button className="ag-button" onClick={onBack}>RETURN</button></>
-      : fallen ? <button className="ag-button" onClick={again}>RISE AGAIN</button>
-        : <div className="ag-row"><button className={placing ? 'ag-button' : 'ag-ghost'} onClick={() => setPlacing(true)}>PLACE ANGEL</button><button className={placing ? 'ag-ghost' : 'ag-button'} onClick={() => setPlacing(false)}>MARK EMPTY</button></div>}
-    {isAngelTester() && !won && <button className="ag-ghost" onClick={() => setAngels(puzzle.solution.map((c, r) => r * CHOIR + c))}>TEST ONLY: REVEAL ALL</button>}
+    <div className="ag-choir">{puzzle.regions.map((cloud, i) => <button key={i} className={`${angels.includes(i) ? 'angel-placed' : ''} ${marks.includes(i) ? 'angel-marked' : ''}`} style={{ background: CLOUDS[cloud] }} onClick={() => tap(i)} disabled={fallen || lossAnimation || gainAnimation || won} aria-label={`Row ${Math.floor(i / CHOIR) + 1} column ${i % CHOIR + 1}`}>{angels.includes(i) ? '👼' : marks.includes(i) ? '×' : ''}</button>)}</div>
+    <div className="ag-row"><button className={placing ? 'ag-button' : 'ag-ghost'} onClick={() => setPlacing(true)} disabled={fallen || lossAnimation || gainAnimation || won}>PLACE ANGEL</button><button className={placing ? 'ag-ghost' : 'ag-button'} onClick={() => setPlacing(false)} disabled={fallen || lossAnimation || gainAnimation || won}>MARK EMPTY</button></div>
+    <p className="ag-choir-help">Use MARK EMPTY as a pencil mark. Marked cells cannot receive an angel until you clear the mark.</p>
+    {won && <><p className="ag-stars">{'★'.repeat(lives)}{'☆'.repeat(STARTING_LIVES - lives)}</p><button className="ag-button" onClick={onBack}>RETURN</button></>}
+    {isAngelTester() && !won && <button className="ag-ghost" onClick={() => { setAngels(puzzle.solution.map((c, r) => r * CHOIR + c)); recordChoir(lives); }}>TEST ONLY: REVEAL ALL</button>}
+    {lossAnimation && <div className="ag-life-change-overlay ag-life-loss" role="status" aria-live="assertive"><div className="ag-life-change-card"><span>THE CHOIR · LIFE LOST</span><strong>−1 LIFE</strong><div className="ag-heart-burst" aria-hidden="true">{'♥'.repeat(5)}</div><b>{lives} LIVES REMAINING</b><small>{lives ? 'STEADY YOURSELF. THE PUZZLE CONTINUES.' : 'THE SKY IS BEING RENEWED.'}</small></div></div>}
+    {gainAnimation && <div className="ag-life-change-overlay ag-life-gain" role="status" aria-live="polite"><div className="ag-life-change-card"><span>THE CHOIR · NEW BEGINNING</span><strong>+5 LIVES</strong><div className="ag-heart-burst" aria-hidden="true">{'♥'.repeat(5)}</div><b>FRESH PUZZLE · FIVE LIVES RESTORED</b><small>A NEW SKY AWAITS.</small></div></div>}
   </>;
 }
