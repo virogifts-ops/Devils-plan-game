@@ -101,7 +101,7 @@ export const miniSudoku: GameModule<SudokuState, SudokuConfig, SudokuAction> = {
       ? { tier, type: 'nudge', text: 'Find a square where only one number is still possible: look at what its row, column and 2 × 3 box already contain.' }
       : tier === 2
         ? { tier, type: 'reveal', cell: at, text: wrong >= 0 && at ? `Row ${at[0] + 1}, column ${at[1] + 1} holds a wrong number.` : at ? `Row ${at[0] + 1}, column ${at[1] + 1} has the fewest possibilities.` : undefined }
-        : { tier, type: 'solveStep', cell: at, text: at && s.grid.filter((v, i) => v !== s.solution[i]).length > 1 ? `Row ${at[0] + 1}, column ${at[1] + 1} is one of the cells to revisit. Check its row, column and box before filling it.` : 'Only one correction remains. Check the row, column and box together before entering the final number.', action: target < 0 || s.grid.filter((v, i) => v !== s.solution[i]).length <= 1 ? undefined : { type: 'SET', cell: target, value: s.solution[target] } };
+        : { tier, type: 'solveStep', cell: at, text: at && s.grid.filter((v, i) => v !== s.solution[i]).length > 1 ? `Row ${at[0] + 1}, column ${at[1] + 1} is one of the cells to revisit. Check its row, column and box before filling it.` : at ? `Only one correction remains at row ${at[0]+1}, column ${at[1]+1}. Check its row, column and box together before entering the number.` : 'The grid is complete.', action: target < 0 || s.grid.filter((v, i) => v !== s.solution[i]).length <= 1 ? undefined : { type: 'SET', cell: target, value: s.solution[target] } };
   },
   progress: s => s.grid.filter((v, i) => v === s.solution[i]).length / s.grid.length
 };
