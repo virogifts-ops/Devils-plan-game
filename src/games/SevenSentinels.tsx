@@ -55,7 +55,7 @@ export function SevenSentinels({ seed, onWin, onLose, onWrongGuess, hintRef }: P
     if (marks.includes(cell)) { setMessage('Clear the empty mark before placing a sentinel here.'); return; }
     if (!sentinelCanPlace(puzzle.regions, placed, cell)) { wrongPlacement(); return; }
     const next = [...placed, cell];
-    setPlaced(next); setWrong(0);
+    setPlaced(next);
     if (next.length === SENTINELS) {
       setMessage('All seven sentinels are in harmony. Every sanctuary rule is satisfied.');
       onWin();
