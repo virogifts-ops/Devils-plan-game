@@ -52,3 +52,12 @@ html.heaven-sky body::before,html.heaven-sky body::after{display:none!important}
 .angel-theme .ag-choir button{color:#30250f!important;border:1px solid #9b8454!important}
 .angel-theme .ag-button{color:#3b2c08!important}
 .angel-theme .footer{border-color:#dcc47e!important}
+
+/* Life-change overlays inherit Angel gold rather than the Devil's red/charcoal feedback. */
+.angel-theme .ag-life-change-card>span{color:#8b6415!important}
+.angel-theme .ag-life-change-card>strong{color:#a87916!important}
+.angel-theme .ag-life-change-card>b{color:#62480f!important}
+.angel-theme .ag-life-change-card>small{color:#80652b!important}
+.angel-theme .ag-heart-burst span{color:#b8891f!important}
+.angel-theme .lives-display .life-symbol{color:#b8891f!important}
+.angel-theme .ag-choir-help{color:#80652b!important}
