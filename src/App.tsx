@@ -31,7 +31,6 @@ import { CampaignVictory } from './CampaignVictory';
 import { AscensionVictory } from './angel/AscensionVictory';
 import { AngelEntry } from './angel/AngelLayer';
 import { AngelExpired, AngelTrial, AngelTrials } from './angel/AngelCampaign';
-import { STARTING_LIVES } from './angel/Choir';
 import { useAngelClock } from './angel/useAngelClock';
 import { useHeavenSky } from './angel/useHeavenSky';
 import { angelHoldsClock, getAngel, markDevilBeaten, openGate, restartAngelCampaign, setMode, startAngelClock, subscribeAngel, setChoirLives } from './angel/angelStore';
