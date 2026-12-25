@@ -3,7 +3,7 @@ import { generateSentinels, SENTINELS, sentinelCanPlace } from './seven-sentinel
 
 type HintRef = { current: ((tier: 1 | 2 | 3) => string) | null };
 type Props = { seed: number; onWin: () => void; onLose?: () => void; onWrongGuess?: () => boolean; hintRef?: HintRef };
-const REGIONS = ['#526d50','#496b79','#806047','#76536f','#77703e','#3f716c','#80534b'];
+const REGIONS = ['#526d50','#496b79','#806047','#76536f','#77703e','#3f716c'];
 
 export function SevenSentinels({ seed, onWin, onLose, onWrongGuess, hintRef }: Props) {
   const [round, setRound] = useState(0);
@@ -12,7 +12,7 @@ export function SevenSentinels({ seed, onWin, onLose, onWrongGuess, hintRef }: P
   const [marks, setMarks] = useState<number[]>([]);
   const [wrong, setWrong] = useState(0);
   const [marking, setMarking] = useState(false);
-  const [message, setMessage] = useState('Place seven sentinels. Every row, column and sanctuary must contain one, and no two sentinels may attack each other like chess knights.');
+  const [message, setMessage] = useState('Place six sentinels. Every row, column and sanctuary must contain one, and no two sentinels may attack each other like chess knights.');
   const [locked, setLocked] = useState(false);
   const won = placed.length === SENTINELS;
 
@@ -57,19 +57,19 @@ export function SevenSentinels({ seed, onWin, onLose, onWrongGuess, hintRef }: P
     const next = [...placed, cell];
     setPlaced(next);
     if (next.length === SENTINELS) {
-      setMessage('All seven sentinels are in harmony. Every sanctuary rule is satisfied.');
+      setMessage('All six sentinels are in harmony. Every sanctuary rule is satisfied.');
       onWin();
     } else setMessage('A valid placement. Continue: one sentinel in every row, column and sanctuary, with no knight attacks.');
   }
 
   return <div style={{width:'100%',maxWidth:540,margin:'0 auto',display:'grid',gap:10}}>
     <div style={{display:'flex',justifyContent:'space-between',gap:8,alignItems:'center',fontSize:12,letterSpacing:'.08em',fontWeight:900}}>
-      <span>✦ {placed.length} / 7 PLACED</span><span>WRONG TRIES {wrong}/3</span>
+      <span>✦ {placed.length} / 6 PLACED</span><span>WRONG TRIES {wrong}/3</span>
     </div>
-    <p className="instruction">SEVEN SANCTUARIES · One sentinel per row, column and coloured region. Sentinels cannot attack one another with a knight’s move.</p>
-    <div role="grid" aria-label="Seven Sentinels puzzle board" style={{display:'grid',gridTemplateColumns:'repeat(7,minmax(0,1fr))',width:'100%',aspectRatio:'1',gap:3,padding:4,border:'1px solid #b99b59',borderRadius:12,background:'#111a17',boxShadow:'0 8px 24px #0005'}}>
+    <p className="instruction">SIX SANCTUARIES · One sentinel per row, column and coloured region. Sentinels cannot attack one another with a knight’s move.</p>
+    <div role="grid" aria-label="Seven Sentinels puzzle board" style={{display:'grid',gridTemplateColumns:'repeat(6,minmax(0,1fr))',width:'100%',aspectRatio:'1',gap:3,padding:4,border:'1px solid #b99b59',borderRadius:12,background:'#111a17',boxShadow:'0 8px 24px #0005'}}>
       {puzzle.regions.map((region, cell) => {
-        const sentinel = placed.includes(cell), marked = marks.includes(cell), row = Math.floor(cell / 7), col = cell % 7;
+        const sentinel = placed.includes(cell), marked = marks.includes(cell), row = Math.floor(cell / SENTINELS), col = cell % SENTINELS;
         return <button key={cell} role="gridcell" aria-label={`Row ${row + 1}, column ${col + 1}${sentinel ? ', sentinel placed' : marked ? ', marked empty' : ''}`} onClick={() => tap(cell)} disabled={locked || won} style={{minWidth:0,minHeight:0,padding:0,border:'1px solid #d9c99a88',borderRadius:4,background:REGIONS[region],color:'#fff8e7',fontSize:'clamp(17px,5vw,28px)',fontWeight:900,display:'grid',placeItems:'center',cursor:locked||won?'default':'pointer',boxShadow:sentinel?'inset 0 0 0 2px #f5e3a8,0 0 12px #d7b45a88':'none',opacity:marked?.65:1}}>
           {sentinel ? '♞' : marked ? '×' : ''}
         </button>;
@@ -80,7 +80,7 @@ export function SevenSentinels({ seed, onWin, onLose, onWrongGuess, hintRef }: P
       <button className={marking?'primary-button':'secondary-button'} onClick={()=>setMarking(true)} disabled={locked||won}>MARK EMPTY</button>
     </div>
     <p className="instruction" aria-live="polite">{message}</p>
-    <p className="instruction" style={{textAlign:'center'}}>♞ SENTINEL · COLOURS = SEVEN SANCTUARIES · × = PENCIL MARK</p>
-    {won && <div className="logic-challenge-card"><strong>THE SEVEN SANCTUARIES ARE SECURE</strong><p>Every row, column and region holds one sentinel. None can attack another.</p></div>}
+    <p className="instruction" style={{textAlign:'center'}}>♞ SENTINEL · COLOURS = SIX SANCTUARIES · × = PENCIL MARK</p>
+    {won && <div className="logic-challenge-card"><strong>THE SIX SANCTUARIES ARE SECURE</strong><p>Every row, column and region holds one sentinel. None can attack another.</p></div>}
   </div>;
 }
