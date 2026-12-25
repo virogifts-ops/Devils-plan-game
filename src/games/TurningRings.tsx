@@ -20,7 +20,7 @@ export function TurningRings({ seed, onWin, onLose, hintRef }: { seed: number; o
     const wheel = counts.indexOf(Math.max(...counts));
     return tier === 1 ? 'The order of your turns never matters. Fix one ring at a time in your head, and count eight steps as a full circle.'
       : tier === 2 ? `The ${WHEELS[wheel]} wheel is part of the answer. Turn it next.`
-        : `Turn the ${WHEELS[wheel]} wheel ${counts[wheel]} time${counts[wheel] === 1 ? '' : 's'}, then work out the rest.`;
+        : counts[wheel] > 1 && rings.filter(v => v !== 0).length > 1 ? `Turn the ${WHEELS[wheel]} wheel once, then recheck how the other rings have moved.` : 'Only a small part of the alignment remains. Compare each wheel’s movement pattern before making the final turn.';
   };
 
   function turn(m: number) {
