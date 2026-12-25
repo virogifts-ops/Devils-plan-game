@@ -89,7 +89,7 @@ function CountCubes({seed,difficulty=7,advanced=false,active=true,onWin,onLose,h
  const side=advanced?6:(difficulty>=7?5:4);
  const heights=useMemo(()=>generateCountCubeHeights(seed,side,advanced),[seed,side,advanced]);
  const total=heights.reduce((sum,h)=>sum+h,0);
- if(hintRef)hintRef.current=tier=>{const rows=Array.from({length:side},(_,y)=>heights.slice(y*side,y*side+side).reduce((a,b)=>a+b,0));return tier===1?`The grid is ${side} × ${side} stacks. Work out each stack\u2019s height, add them row by row, then add the row totals. Hidden stacks are at least 1 high.`:tier===2?`Row by row the stacks hold ${rows.join(', ')} cubes. Add those together.`:`The total number of cubes is ${total}.`;};
+ if(hintRef)hintRef.current=tier=>{const rows=Array.from({length:side},(_,y)=>heights.slice(y*side,y*side+side).reduce((a,b)=>a+b,0));return tier===1?`The grid is ${side} × ${side} stacks. Work out each stack\u2019s height, add them row by row, then add the row totals. Hidden stacks are at least 1 high.`:tier===2?`Row by row the stacks hold ${rows.join(', ')} cubes. Add those together.`:`The first row contains ${rows[0]} cubes. Use the remaining row totals to finish the count.`;};
  const [answer,setAnswer]=useState('');
  const [tries,setTries]=useState(0);
  const rules=advanced?COUNT_CUBES_RULES.advanced:COUNT_CUBES_RULES.normal;const timeLimit=rules.timeLimitSec;const maxAttempts=rules.maxAttempts;const [secondsLeft,setSecondsLeft]=useState<number>(timeLimit);
@@ -188,7 +188,7 @@ function EquationPyramid({seed,active=true,onWin,onLose,hintRef}:{seed:number;ac
   const first=blanks[0];
   if(tier===1)return 'Look for a visible brick with exactly one missing support or child. You can subtract as well as add: missing lower brick = upper brick − its known partner.';
   if(tier===2)return `Start at row ${first.r+1}, position ${first.c+1}. Its value is ${target[0]}. Then use the same subtraction rule to unlock neighbouring bricks.`;
-  return 'Missing values from bottom to top: '+blanks.map((p,i)=>`row ${p.r+1}, position ${p.c+1} = ${target[i]}`).join('; ')+'.';
+  const partial=blanks.slice(0,Math.max(1,Math.ceil(blanks.length/2)));return 'Some missing values from bottom to top: '+partial.map(p=>{const i=blanks.indexOf(p);return `row ${p.r+1}, position ${p.c+1} = ${target[i]}`;}).join('; ')+'. Use the same relationships to work out the remaining bricks.';
  };
  function submit(){
   if(secondsLeft<=0||answers.some(x=>x===''))return;
@@ -205,7 +205,7 @@ function MagicSquare({seed,onWin,onLose,hintRef}:{seed:number;onWin:()=>void;onL
  if(hintRef)hintRef.current=(_tier)=>{
   const left=hidden.filter(i=>answers[i]===undefined||answers[i]===''||Number(answers[i])!==grid[i]);
   if(!left.length)return 'Every blank already matches.';
-  const fillCount=Math.max(1,Math.ceil(left.length/2));
+  const fillCount=left.length<=1?0:Math.max(1,Math.ceil(left.length/2));
   const filled=left.slice(0,fillCount);
   setAnswers(current=>{const next={...current};for(const i of filled)next[i]=String(grid[i]);return next;});
   return `Hint used: I filled in ${filled.length} of the ${left.length} remaining blank squares for you. ${left.length-filled.length} still to solve.`;
@@ -584,7 +584,7 @@ function CursedGridGame({seed,difficulty=8,onWin,onLose,hintRef}:{seed:number;di
  const puzzle=useMemo(()=>generateCursedGrid(seed,difficulty>=9?5:4),[seed,difficulty]);
  const n=puzzle.size;
  if(hintRef)hintRef.current=tier=>{const rowSum=(r:number)=>puzzle.cells.slice(r*n,r*n+n).reduce((a,b)=>a+b,0);const cell=(i:number)=>`row ${Math.floor(i/n)+1}, column ${i%n+1}`;const values=Array.from({length:n},(_,r)=>rowSum(r)-puzzle.safeRows[r]);
-  return tier===1?`Add each full row and subtract its gold safe total. The cursed value in each row is: ${values.map((v,r)=>`row ${r+1} = ${v}`).join(', ')}. In each row look for that number, then check its column.`:tier===2?`The cursed cell in row 1 is at ${cell(puzzle.cursed[0])} and in row 2 at ${cell(puzzle.cursed[1])}.`:`The cursed cells are: ${puzzle.cursed.map(cell).join('; ')}.`;};
+  return tier===1?`In row 1, subtract its gold safe total from the full row total. The cursed value there is ${values[0]}; find it in that row and check its column.`:tier===2?`The cursed cell in row 1 is at ${cell(puzzle.cursed[0])} and in row 2 at ${cell(puzzle.cursed[1])}.`:`The cursed cells in the first ${n-1} rows are: ${puzzle.cursed.slice(0,n-1).map(cell).join('; ')}. Use the remaining row and column totals to locate the last one.`;};
  const [selected,setSelected]=useState<number[]>([]);const [tries,setTries]=useState(0);
  const [message,setMessage]=useState(`Exactly one cell in each row and column is cursed. Select the ${n} cursed cells.`);
  function submit(){if(selected.length!==n||tries>=3)return;if(puzzle.cursed.every(i=>selected.includes(i))){setMessage('The curse is broken. Every cursed cell has been found.');onWin();return;}const next=tries+1;setTries(next);setSelected([]);setMessage(next>=3?'The curse consumes the grid. Three checks used.':'The runes flare — that pattern is not right. Find one cursed cell in every row and column.');if(next>=3)onLose?.();}
@@ -631,7 +631,7 @@ function CursedGridGame({seed,difficulty=8,onWin,onLose,hintRef}:{seed:number;di
 
 function ZombieVirusGame({seed,active=true,onWin,onLose,hintRef}:{seed:number;active?:boolean;onWin:()=>void;onLose?:()=>void;hintRef?:HintRef}) {
  const {rules,expected}=useMemo(()=>generateZombies(seed),[seed]);
- if(hintRef)hintRef.current=tier=>{const step=(i:number)=>{const before=i===0?rules.start:expected[i-1];const q=i+1===rules.quarantineRound?" − "+rules.quarantine+" (quarantine)":"";return "Round "+(i+1)+": "+before+" + "+before+" × "+rules.infect+" − "+rules.recover+q+" = "+expected[i];};return tier===1?step(0)+". Use that as the start of round 2.":tier===2?[0,1,2].map(step).join(". ")+".":"The totals are "+expected.join(", ")+ ".";};
+ if(hintRef)hintRef.current=tier=>{const step=(i:number)=>{const before=i===0?rules.start:expected[i-1];const q=i+1===rules.quarantineRound?" − "+rules.quarantine+" (quarantine)":"";return "Round "+(i+1)+": "+before+" + "+before+" × "+rules.infect+" − "+rules.recover+q+" = "+expected[i];};const reveal=tier===1?1:tier===2?Math.max(1,Math.ceil(expected.length/2)):Math.max(1,expected.length-1);return expected.slice(0,reveal).map((_,i)=>step(i)).join(". ")+". Work out the remaining rounds from the same rule.";};
  const [answers,setAnswers]=useState<string[]>(()=>Array(expected.length).fill(""));
  const [secondsLeft,setSecondsLeft]=useState(60);
  const [submitted,setSubmitted]=useState(false);
@@ -719,7 +719,7 @@ function EquationTrafficLightGame({seed,difficulty=7,onWin,onLose,hintRef}:{seed
  const hard=difficulty>=10;
  const puzzle=useMemo(()=>generateTrafficLight(seed,hard?4:3),[seed,hard]);
  if(hintRef)hintRef.current=tier=>{const prod=puzzle.equations.find(e=>e.op==='×');const first=prod??puzzle.equations[0];const nm=(t:number)=>puzzle.names[t];const pairs:string[]=[];if(first.op==='×')for(let a=1;a<=9;a++)for(let b=a+1;b<=9;b++)if(a*b===first.total)pairs.push(`${a}×${b}`);
-  return tier===1?(first.op==='×'?`Start with ${first.terms.map(nm).join(' × ')} = ${first.total}. With different numbers from 1 to 9 the only options are ${pairs.join(' or ')||'few'}. Check each option against the other equations.`:`Start with ${first.terms.map(nm).join(' + ')} = ${first.total} and test it against the other equations.`):tier===2?`${nm(0)} is ${puzzle.answers[0]} and ${nm(1)} is ${puzzle.answers[1]}. Use the other equations for the rest.`:`The answers are ${puzzle.names.map((n,i)=>`${n} = ${puzzle.answers[i]}`).join(', ')}.`;};
+  return tier===1?(first.op==='×'?`Start with ${first.terms.map(nm).join(' × ')} = ${first.total}. With different numbers from 1 to 9 the only options are ${pairs.join(' or ')||'few'}. Check each option against the other equations.`:`Start with ${first.terms.map(nm).join(' + ')} = ${first.total} and test it against the other equations.`):tier===2?`${nm(0)} is ${puzzle.answers[0]}. Use the connected equations to work out the other colours.`:`The values for ${puzzle.names.slice(0,-1).map((n,i)=>`${n} = ${puzzle.answers[i]}`).join(', ')} are shown. Work out the final colour from the remaining equation.`;};
  const [values,setValues]=useState<string[]>(()=>Array(hard?4:3).fill(''));const [tries,setTries]=useState(0);const [message,setMessage]=useState('Work out each colour from the equations. Different colours have different values.');
  function submit(){if(values.some(v=>v==='')||tries>=3)return;const entered=values.map(Number);const ok=entered.every((v,i)=>v===puzzle.answers[i])&&new Set(entered).size===entered.length;if(ok){setMessage('All signals are correct. The traffic system is solved.');onWin();}else{const n=tries+1;setTries(n);setMessage(n>=3?'The signals remain unsolved.':'At least one colour is wrong. Recheck each equation and remember that all values are different.');if(n>=3)onLose?.();}}
  const colour=(name:string)=>name==='RED'?'#e58b83':name==='AMBER'?'#e5b76b':name==='GREEN'?'#92b99a':'#8daed0';
@@ -831,7 +831,7 @@ function PrisonBreakGame({seed=1,onWin,onLose,onWrongGuess,hintRef}:{seed?:numbe
   const secret='2834';const guesses=['0431','2184','6087','3904','3861'];
   return {secret,clues:guesses.map(guess=>({guess,feedback:score(secret,guess)}))};
  },[seed]);
- if(hintRef)hintRef.current=tier=>{const d=puzzle.secret.split('');const absent=[...'0123456789'].filter(x=>!d.includes(x));return tier===1?`The code contains ${d.slice().sort().join(', ')} in some order, and does not contain ${absent.slice(0,3).join(', ')}.`:tier===2?`The code starts with ${d[0]} and ends with ${d[3]}.`:`The code is ${puzzle.secret}.`;};
+ if(hintRef)hintRef.current=tier=>{const d=puzzle.secret.split('');const absent=[...'0123456789'].filter(x=>!d.includes(x));return tier===1?`The code contains ${d.slice().sort().join(', ')} in some order, and does not contain ${absent.slice(0,3).join(', ')}.`:tier===2?`The first digit is ${d[0]}. Use the test feedback to place the remaining digits.`:`The last digit is ${d[3]}. The two middle positions are still for you to determine.`;};
  const [code,setCode]=useState('');const [tries,setTries]=useState(0);const [message,setMessage]=useState('Combine all five test results. Every clue gives exact feedback.');
  const [spin,setSpin]=useState(0);const [lastGuess,setLastGuess]=useState('');const [spark,setSpark]=useState(false);const [clueKind,setClueKind]=useState<'idle'|'partial'|'miss'|'success'>('idle');const [lastFeedback,setLastFeedback]=useState<{right:number;wrong:number}|null>(null);
  function submit(){
@@ -894,7 +894,7 @@ function ChapterThreeGame({gameId,seed,difficulty:_difficulty=7,onWin,onLose,hin
  function advance(){const next=stage+1;setStage(next);setAnswer('');if(isFinale){setTries(0);saveFinaleStage(next,0);}setMessage(`Stage ${stage+1} cleared. The next trial is unlocked.`);}
  function skip(){markFinaleSkipped();if(stage<FINALE_ATTEMPTS.length-1)advance();else onWin();}
  const gauntlet=['745','35','125']; const finalGauntlet=['323','157','59']; const finale=['2871','2','12','19','401'];
- if(hintRef&&c&&gameId!=='devils-plan-finale')hintRef.current=tier=>{const expected=gameId==='death-room-gauntlet'?gauntlet[stage]:gameId==='gauntlet-two'?finalGauntlet[stage]:gameId==='devils-plan-finale'?finale[stage]:c.answer;if(!expected)return c.hint;return tier===1?c.hint:tier===2?`Stage ${stage+1}: the answer has ${expected.length} character${expected.length===1?'':'s'} and starts with ${expected[0]}. ${c.hint}`:`The answer to stage ${stage+1} is ${expected}.`;};
+ if(hintRef&&c&&gameId!=='devils-plan-finale')hintRef.current=tier=>{const expected=gameId==='death-room-gauntlet'?gauntlet[stage]:gameId==='gauntlet-two'?finalGauntlet[stage]:gameId==='devils-plan-finale'?finale[stage]:c.answer;if(!expected)return c.hint;return tier===1?c.hint:tier===2?(expected.length>1?`Stage ${stage+1}: the answer has ${expected.length} characters and begins with ${expected[0]}. ${c.hint}`:c.hint):expected.length>2?`Stage ${stage+1}: the first two characters are ${expected.slice(0,2)}. Use the remaining clue to determine the rest.`:c.hint;};
  function submit(){
   const normal=answer.trim().toLowerCase().replace(/[^a-z0-9]/g,'');
   const expectedRaw=gameId==='death-room-gauntlet'?gauntlet[stage]:gameId==='gauntlet-two'?finalGauntlet[stage]:gameId==='devils-plan-finale'?finale[stage]:c.answer; const expected=expectedRaw.toLowerCase().replace(/[^a-z0-9]/g,'');
