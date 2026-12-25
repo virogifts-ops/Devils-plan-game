@@ -100,9 +100,7 @@ function CountCubes({seed,difficulty=7,advanced=false,active=true,onWin,onLose,h
  const side=advanced?6:(difficulty>=7?5:4);
  const heights=useMemo(()=>generateCountCubeHeights(seed,side,advanced),[seed,side,advanced]);
  const total=heights.reduce((sum,h)=>sum+h,0);
- if(hintRef)hintRef.current=tier=>{const rows=Array.from({length:side},(_,y)=>heights.slice(y*side,y*side+side).reduce((a,b)=>a+b,0));return tier===1?`The grid is ${side} × ${side} stacks. Work out each stack\u2019s height, add them row by row, then add the row totals. Hidden stacks are at least 1 high.`:tier===2?`Row by row the stacks hold ${rows.join(', ')} cubes. Add those together.`:`The first row contains ${rows[0]} cubes. Use the remaining row totals to finish the count.`;};
- const bestPath=useMemo(()=>{const parent=Array(size*size).fill(-1),queue=[start],seen=new Set([start]);const jumps=[[2,1],[2,-1],[-2,1],[-2,-1],[1,2],[1,-2],[-1,2],[-1,-2]];for(let head=0;head<queue.length;head++){const at=queue[head];if(at===target)break;const r=Math.floor(at/size),c=at%size;for(const [dr,dc] of jumps){const nr=r+dr,nc=c+dc;if(nr<0||nr>=size||nc<0||nc>=size)continue;const next=nr*size+nc;if(obstacles.has(next)||seen.has(next))continue;seen.add(next);parent[next]=at;queue.push(next);}}const route:number[]=[];for(let at=target;at!==-1;at=parent[at])route.push(at);return route.reverse();},[]);
- if(hintRef)hintRef.current=tier=>{const coord=(cell:number)=>String.fromCharCode(65+cell%size)+(size-Math.floor(cell/size));const steps=Math.min(bestPath.length-2,tier);return 'A shortest route begins '+bestPath.slice(0,steps+2).map(coord).join(' → ')+'. Work out the remaining knight moves without landing on a blocked square.';};
+ if(hintRef)hintRef.current=tier=>{const rows=Array.from({length:side},(_,y)=>heights.slice(y*side,y*side+side).reduce((a,b)=>a+b,0));return tier===1?`The first row contains ${rows[0]} cubes. Hidden stacks are at least 1 high, so compare each visible face with the stack behind it.`:tier===2?`Row by row the stacks hold ${rows.join(', ')} cubes. Add those together.`:`The last row contains ${rows[rows.length-1]} cubes. Use the other row totals to finish the count.`;};
  const [answer,setAnswer]=useState('');
  const [tries,setTries]=useState(0);
  const rules=advanced?COUNT_CUBES_RULES.advanced:COUNT_CUBES_RULES.normal;const timeLimit=rules.timeLimitSec;const maxAttempts=rules.maxAttempts;const [secondsLeft,setSecondsLeft]=useState<number>(timeLimit);
@@ -199,7 +197,7 @@ function EquationPyramid({seed,active=true,onWin,onLose,hintRef}:{seed:number;ac
  if(hintRef)hintRef.current=tier=>{
   const target=blanks.map(p=>vals[p.r][p.c]);
   const first=blanks[0];
-  if(tier===1)return 'Look for a visible brick with exactly one missing support or child. You can subtract as well as add: missing lower brick = upper brick − its known partner.';
+  if(tier===1)return `The first missing brick is at row ${first.r+1}, position ${first.c+1}. Its two neighbouring values determine it.`;
   if(tier===2)return `Start at row ${first.r+1}, position ${first.c+1}. Its value is ${target[0]}. Then use the same subtraction rule to unlock neighbouring bricks.`;
   const partial=blanks.slice(0,Math.max(1,Math.ceil(blanks.length/2)));return 'Some missing values from bottom to top: '+partial.map(p=>{const i=blanks.indexOf(p);return `row ${p.r+1}, position ${p.c+1} = ${target[i]}`;}).join('; ')+'. Use the same relationships to work out the remaining bricks.';
  };
@@ -254,6 +252,8 @@ function KnightsRouteGame({onWin,onLose,hintRef}:{onWin:()=>void;onLose?:()=>voi
   }
   return distances[target];
  },[]);
+ const bestPath=useMemo(()=>{const parent=Array(size*size).fill(-1),queue=[start],seen=new Set([start]);const jumps=[[2,1],[2,-1],[-2,1],[-2,-1],[1,2],[1,-2],[-1,2],[-1,-2]];for(let head=0;head<queue.length;head++){const at=queue[head];if(at===target)break;const r=Math.floor(at/size),c=at%size;for(const [dr,dc] of jumps){const nr=r+dr,nc=c+dc;if(nr<0||nr>=size||nc<0||nc>=size)continue;const next=nr*size+nc;if(obstacles.has(next)||seen.has(next))continue;seen.add(next);parent[next]=at;queue.push(next);}}const route:number[]=[];for(let at=target;at!==-1;at=parent[at])route.push(at);return route.reverse();},[]);
+ if(hintRef)hintRef.current=tier=>{const coord=(cell:number)=>String.fromCharCode(65+cell%size)+(size-Math.floor(cell/size));const steps=Math.min(bestPath.length-2,tier);return 'A shortest route begins '+bestPath.slice(0,steps+2).map(coord).join(' → ')+'. Work out the remaining knight moves without landing on a blocked square.';};
  const [answer,setAnswer]=useState('');
  const [checked,setChecked]=useState(false);
  const [message,setMessage]=useState('Study the blocked squares. Work out the shortest route in your head, then enter the number of moves.');
