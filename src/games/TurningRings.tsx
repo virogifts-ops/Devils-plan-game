@@ -19,7 +19,7 @@ export function TurningRings({ seed, onWin, onLose, hintRef }: { seed: number; o
     const counts = turnsNeeded(rings);
     const wheel = counts.indexOf(Math.max(...counts));
     return tier === 1 ? `The ${WHEELS[wheel]} wheel is currently furthest from its home position. Compare its movement pattern with the other two wheels.`
-      : tier === 2 ? `The ${WHEELS[wheel]} wheel is part of the answer. Turn it next.`
+      : tier === 2 ? rings.filter(v => v !== 0).length === 1 && counts[wheel] === 1 ? 'Only one ring remains one step from home. Check the movement table before making the final turn.' : `The ${WHEELS[wheel]} wheel is part of the answer. Turn it next.`
         : counts[wheel] > 1 && rings.filter(v => v !== 0).length > 1 ? `Turn the ${WHEELS[wheel]} wheel once, then recheck how the other rings have moved.` : 'Only a small part of the alignment remains. Compare each wheel’s movement pattern before making the final turn.';
   };
 
