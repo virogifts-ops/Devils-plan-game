@@ -848,7 +848,7 @@ function PrisonBreakGame({seed=1,onWin,onLose,onWrongGuess,hintRef}:{seed?:numbe
  const [code,setCode]=useState('');const [tries,setTries]=useState(0);const [message,setMessage]=useState('Combine all five test results. Every clue gives exact feedback.');
  const [spin,setSpin]=useState(0);const [lastGuess,setLastGuess]=useState('');const [spark,setSpark]=useState(false);const [clueKind,setClueKind]=useState<'idle'|'partial'|'miss'|'success'>('idle');const [lastFeedback,setLastFeedback]=useState<{right:number;wrong:number}|null>(null);
  function submit(){
-  if(!/^\\d{4}$/.test(code)||new Set(code).size!==4||tries>=6){setMessage('Enter exactly four different digits.');return;}
+  if(!/^\d{4}$/.test(code)||new Set(code).size!==4||tries>=6){setMessage('Enter exactly four different digits.');return;}
   let right=0,wrong=0;for(let i=0;i<4;i++)if(puzzle.secret[i]===code[i])right++;else if(puzzle.secret.includes(code[i]))wrong++;
   setSpin(v=>v+1);setLastGuess(code);setLastFeedback({right,wrong});
   if(code===puzzle.secret){setClueKind('success');playSound('correct');setMessage('The prison door unlocks. You found the only code consistent with all five tests.');onWin();return;}
