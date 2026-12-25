@@ -117,3 +117,5 @@
 
 .ag-choir-victory .ag-life-change-card{box-shadow:0 0 0 4px #c89a3344,0 0 60px #e5bd5b88,0 24px 80px #21170088}
 .ag-choir-victory .ag-heart-burst span{font-size:30px;color:#c08a16;animation:agHeartRise .8s ease both}
+
+.ag-lives-count{font:700 14px 'DM Mono',monospace;color:#8b6415!important;margin-left:2px;min-width:14px;text-align:center}
