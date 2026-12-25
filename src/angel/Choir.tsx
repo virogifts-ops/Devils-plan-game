@@ -23,7 +23,7 @@ export function Choir({ onBack, onLivesChange }: { onBack: () => void; onLivesCh
     if (getAngel().choirLives !== 0) return;
     setLives(STARTING_LIVES); setChoirLives(STARTING_LIVES); onLivesChange?.(STARTING_LIVES);
     setGainAnimation(true); setMsg('A fresh sky appears. Your five lives have been restored. Begin again.');
-  }, []);
+  }, [onLivesChange]);
 
   useEffect(() => {
     if (!lossAnimation) return;
