@@ -768,14 +768,15 @@ function HexagonMemoryGame({seed=1,active=true,onWin,onLose,hintRef}:{seed?:numb
   <p className="instruction" aria-live="polite">{message}</p>
  </div>;
 }
-function BlindGomokuGame({seed=1,onWin,onLose}:{seed?:number;onWin:()=>void;onLose?:()=>void}) {
+function BlindGomokuGame({seed=1,onWin,onLose,hintRef}:{seed?:number;onWin:()=>void;onLose?:()=>void;hintRef?:HintRef}) {
  const size=9;const [board,setBoard]=useState<number[]>(()=>Array(81).fill(0));const [turn,setTurn]=useState(0);const [ended,setEnded]=useState(false);const [message,setMessage]=useState('You play first. Remember which stones you placed — every stone looks identical.');const rng=useMemo(()=>rngFor(seed+662),[seed]);
  function wins(b:number[],at:number,who:number){const x=at%size,y=Math.floor(at/size);for(const [dx,dy] of [[1,0],[0,1],[1,1],[1,-1]]){let n=1;for(const sign of [-1,1]){let xx=x+dx*sign,yy=y+dy*sign;while(xx>=0&&xx<size&&yy>=0&&yy<size&&b[yy*size+xx]===who){n++;xx+=dx*sign;yy+=dy*sign;}}if(n>=5)return true;}return false;}
+ if(hintRef)hintRef.current=tier=>{const empty=board.map((v,i)=>v===0?i:-1).filter(i=>i>=0);const opponent=empty.find(i=>{const next=board.slice();next[i]=2;return wins(next,i,2);});if(opponent!==undefined)return 'The opponent can complete five in a row at square '+(opponent+1)+'. Check whether another line also needs defending.';const near=empty.filter(i=>Math.abs(i%size-4)<=2&&Math.abs(Math.floor(i/size)-4)<=2);const candidate=near.find(i=>{const next=board.slice();next[i]=1;return wins(next,i,1);});if(candidate!==undefined)return 'A five-stone line could be completed at square '+(candidate+1)+'. Check the other open ends before committing.';const counts=board.reduce((n,v)=>n+(v===1?1:0),0);return 'You have placed '+counts+' of your stones. Your longest current line is the largest cluster to protect; check its two open ends before placing again.';};
  function aiMove(b:number[]){const empty=b.map((v,i)=>v===0?i:-1).filter(i=>i>=0);if(!empty.length)return -1;const immediate=(who:number)=>empty.find(i=>{const t=b.slice();t[i]=who;return wins(t,i,who);});const win=immediate(2);if(win!==undefined)return win;const block=immediate(1);if(block!==undefined)return block;const near=empty.filter(i=>Math.abs(i%size-4)<=2&&Math.abs(Math.floor(i/size)-4)<=2);const pool=near.length?near:empty;return pool[Math.floor(rng()*pool.length)];}
  function play(i:number){if(ended||board[i]!==0)return;const b=board.slice();b[i]=1;if(wins(b,i,1)){setBoard(b);setEnded(true);setMessage('Five of your stones in a row. You win.');onWin();return;}const ai=aiMove(b);if(ai<0){setBoard(b);setEnded(true);setMessage('The board is full. Draw.');onLose?.();return;}b[ai]=2;setBoard(b);if(wins(b,ai,2)){setEnded(true);setMessage('The opponent made five in a row. Trial failed.');onLose?.();return;}setTurn(v=>v+1);setMessage('Your turn. All stones look identical — keep track of your own placements.');}
  return <><div style={{display:'flex',justifyContent:'space-between',padding:'10px 12px',border:'1px solid #6b705f',borderRadius:9,background:'#252d28',color:'#fff'}}><strong>BLIND GOMOKU</strong><strong>TURN {turn+1}</strong></div><p className="instruction">Take turns placing stones. Every stone looks identical after placement. Remember which ones are yours. Make an unbroken line of five of your own stones to win.</p><div style={{display:'grid',gridTemplateColumns:'repeat(9,minmax(0,1fr))',gap:3,maxWidth:390,margin:'14px auto',padding:7,background:'#b58a55',borderRadius:8}}>{board.map((v,i)=><button key={i} disabled={ended||v!==0} onClick={()=>play(i)} aria-label={`Board position ${i+1}`} style={{aspectRatio:'1',padding:0,border:'1px solid #785a36',borderRadius:3,background:v?'#d7bd8d':'#e6d1a7',color:'#25221d',fontSize:'clamp(12px,3vw,20px)',fontWeight:900}}>{v?'●':''}</button>)}</div><p className="instruction" aria-live="polite">{message}</p></>;
 }
-function MontageGame({seed=1,active=true,onWin,onLose}:{seed?:number;active?:boolean;onWin:()=>void;onLose?:()=>void}) {
+function MontageGame({seed=1,active=true,onWin,onLose,hintRef}:{seed?:number;active?:boolean;onWin:()=>void;onLose?:()=>void;hintRef?:HintRef}) {
  const people=[
   {skin:'#9b6248',hair:'#25201e',shirt:'#b58a45',style:0,detail:0},
   {skin:'#e0b58f',hair:'#5b3427',shirt:'#496b54',style:1,detail:1},
@@ -790,6 +791,7 @@ function MontageGame({seed=1,active=true,onWin,onLose}:{seed?:number;active?:boo
  const [remaining,setRemaining]=useState(45);
  const [flipped,setFlipped]=useState<number[]>([]);
  const [matched,setMatched]=useState<number[]>([]);
+ if(hintRef)hintRef.current=tier=>{const pairs=people.map((_,id)=>({id,indices:layout.map((card,index)=>card.id===id?index:-1).filter(index=>index>=0)})).filter(pair=>!pair.indices.every(index=>matched.includes(index)));const pair=pairs[Math.min(tier-1,pairs.length-1)];return pair?'The matching portraits for person '+(pair.id+1)+' are at positions '+(pair.indices[0]+1)+' and '+(pair.indices[1]+1)+'. There are still other pairs to find.':'All matching pairs have been cleared.';};
  const [attempts,setAttempts]=useState(0);
  const [busy,setBusy]=useState(false);
  const [message,setMessage]=useState('Study all 12 portraits. There are six pairs of identical people. Remember where each face is.');
@@ -1010,13 +1012,13 @@ export function NewCampaignGame({gameId,seed,difficulty=7,active=true,onWin,onLo
  if(gameId==='domino-code')return <DominoCode seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
  if(gameId==='dealers-grid')return <DealersGrid seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
  if(gameId==='entanglement')return <Entanglement seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose}/>;
- if(gameId==='nine-mens-morris')return <MorrisGame seed={seed} onWin={onWin} onLose={onLose}/>;
- if(gameId==='wall-go')return <WallGoGame seed={seed} onWin={onWin} onLose={onLose}/>;
+ if(gameId==='nine-mens-morris')return <MorrisGame seed={seed} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
+ if(gameId==='wall-go')return <WallGoGame seed={seed} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
  if(gameId==='laying-grass')return <LayingGrassGame seed={seed} onWin={onWin}/>;
  if(gameId==='equation-traffic-light')return <EquationTrafficLightGame seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
  if(gameId==='hexagon')return <HexagonMemoryGame seed={seed} active={active} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
- if(gameId==='blind-gomoku')return <BlindGomokuGame seed={seed} onWin={onWin} onLose={onLose}/>;
- if(gameId==='montage')return <MontageGame seed={seed} active={active} onWin={onWin} onLose={onLose}/>;
+ if(gameId==='blind-gomoku')return <BlindGomokuGame seed={seed} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
+ if(gameId==='montage')return <MontageGame seed={seed} active={active} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
  if(gameId==='prison-break')return <PrisonBreakGame seed={seed} onWin={onWin} onLose={onLose} onWrongGuess={onWrongGuess} hintRef={hintRef}/>;
  if(gameId==='cursed-grid')return <CursedGridGame seed={seed} difficulty={difficulty} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
  if(gameId==='cryptogram')return <CryptogramGame seed={seed} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
