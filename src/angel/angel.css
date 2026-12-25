@@ -30,7 +30,7 @@
 .ag-ascent button.picked{box-shadow:0 0 0 3px #c58d07}
 .ag-ascent button.target{background:#f7dc7d}
 .ag-choir{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin:8px auto 12px;max-width:360px;border:2px solid #b8891f;padding:2px;border-radius:6px}
-.ag-choir button{aspect-ratio:1;border:0;border-radius:4px;font-size:24px;color:#4a3a16;padding:0;touch-action:manipulation}
+.ag-choir button{aspect-ratio:1;border:1px solid #e5d6ad;border-radius:4px;font-size:24px;color:#fff8e7;padding:0;touch-action:manipulation}
 .ag-grace span{display:inline-block;margin:0 3px;font-size:22px;color:#d8caa0;transition:.4s}
 .ag-grace span.on{color:#d49a06;text-shadow:0 0 10px #ffce3a}
 .ag-grace small{display:block}
