@@ -100,7 +100,7 @@ function CountCubes({seed,difficulty=7,advanced=false,active=true,onWin,onLose,h
  const side=advanced?6:(difficulty>=7?5:4);
  const heights=useMemo(()=>generateCountCubeHeights(seed,side,advanced),[seed,side,advanced]);
  const total=heights.reduce((sum,h)=>sum+h,0);
- if(hintRef)hintRef.current=tier=>{const rows=Array.from({length:side},(_,y)=>heights.slice(y*side,y*side+side).reduce((a,b)=>a+b,0));return tier===1?`The first row contains ${rows[0]} cubes. Hidden stacks are at least 1 high, so compare each visible face with the stack behind it.`:tier===2?`Row by row the stacks hold ${rows.join(', ')} cubes. Add those together.`:`The last row contains ${rows[rows.length-1]} cubes. Use the other row totals to finish the count.`;};
+ if(hintRef)hintRef.current=tier=>{const rows=Array.from({length:side},(_,y)=>heights.slice(y*side,y*side+side).reduce((a,b)=>a+b,0));const count=tier===1?1:tier===2?Math.ceil(side/2):side-1;return `Row totals for the first ${count} rows: ${rows.slice(0,count).join(', ')}. Use the remaining rows to complete the total.`;};
  const [answer,setAnswer]=useState('');
  const [tries,setTries]=useState(0);
  const rules=advanced?COUNT_CUBES_RULES.advanced:COUNT_CUBES_RULES.normal;const timeLimit=rules.timeLimitSec;const maxAttempts=rules.maxAttempts;const [secondsLeft,setSecondsLeft]=useState<number>(timeLimit);
