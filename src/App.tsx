@@ -479,7 +479,7 @@ function GameView({player,level,seedOffset,failures,lives,onSpendLives,onHintUse
     const hint: {text?:string;cell?:[number,number]}=
       liveHint?{text:liveHint}:
       id==='memory-poker'?{text:'Use the shared cards as anchors: first identify any repeated rank or suit already visible, then build the strongest five-card hand around that group. Do not chase a flush and a straight simultaneously unless the shared cards support both.'}:
-      id==='black-box'?{text:'Treat each laser as a line of evidence. A red HIT means an atom lies somewhere on that beam’s path; a green CLEAR rules out every square on it; a yellow DEFLECT means the beam was diverted by an atom beside its route. Cross-reference all shots before choosing exactly three squares.'}:
+      id==='black-box'?{text:blackBox.hint(blackbox,tier)}:
       id==='bagh-chal'?{text:'The tiger may move diagonally as well as horizontally or vertically. Check the occupied points around C3 and eliminate every blocked neighbour before choosing.'}:
       id==='halloween-monster'?{text:'Use dynamite on a monster with 7 to 10 HP: it explodes before anyone can steal the kill. Finish weak monsters with a Dagger or Grenade, and remember the leader loses a point every round from round 4.'}:
       id==='laying-grass'?{text:'The centre pond is not part of the lawn. Check the remaining open strips for widths that can be covered exactly by whole rolls without overlap.'}:
@@ -489,7 +489,6 @@ function GameView({player,level,seedOffset,failures,lives,onSpendLives,onHintUse
       id==='death-room-gauntlet'?{text:'For the code, the reversal difference of 198 means the hundreds digit is two more than the units digit. For the remainder puzzle, look for numbers one less than a multiple of 12, then apply divisibility by 5. For the cube, use 6s² = 150 to find its side before cubing it.'}:
       id==='prison-break'?{text:'The 738 clue eliminates 7, 3 and 8. The 780 clue then tells you 0 is in the code but not in the third position. Combine that with 206 to place 0 and 2.'}:
       id==='cursed-grid'?{text:'For each row, add the whole row and subtract its safe total: that is the cursed value. Do the same for each column. Only a cell whose value fits both its row and its column can be cursed.'}:
-      id==='black-box'?{text:blackBox.hint(blackbox,tier)}:
       id==='cryptogram'?{text:'Find the coded letter that appears most often — it is probably E. Short coded words are likely A, I, THE or AND.'}:
       id==='zombie-virus'?{text:'Do one round at a time: total + total × infection rate, minus the recoveries, and in the quarantine round also minus the quarantine. Write each total down before starting the next round.'}:
       id==='knights-tour'?{text:'A strong opening is to start at square A, then move to H → E → N → Y → R. These are the first five legal moves of a complete 25-square tour. The letters identify board positions; the small numbered markers show move order. From there, keep choosing moves that preserve access to the unvisited squares; avoid creating isolated corners or dead ends. This hint gives you a useful start, not the full solution.'}:
