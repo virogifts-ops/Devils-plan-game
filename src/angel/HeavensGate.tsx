@@ -22,7 +22,7 @@ function Constellation({ onOpen, hint }: SealProps) {
   function ask() {
     const path = finishTrail(trail);
     const names = ['top', 'upper right', 'lower right', 'bottom', 'lower left', 'upper left', 'centre'];
-    setTip(!path ? 'This trail cannot be finished. Start again.' : trail.length ? `Go next to the ${names[path[trail.length]]} star.` : `Begin at the ${names[path[0]]} star.`);
+    setTip(!path ? 'This trail cannot be finished. Start again.' : path.length-trail.length<=1 ? 'Only the final thread remains. Check which unpaired connection is still open before completing the trail.' : trail.length ? `Go next to the ${names[path[trail.length]]} star.` : `Begin at the ${names[path[0]]} star.`);
   }
   return <><p>Trace every thread of light exactly once, in one unbroken journey. Tap a star to begin, then tap your way along the threads.</p>
     <svg className="ag-sky" viewBox="0 0 100 100">
@@ -48,7 +48,7 @@ function Rings({ onOpen, hint }: SealProps) {
     </svg>
     <div className="ag-row">{['SUN', 'MOON', 'EARTH'].map((n, i) => <button key={n} className="ag-button" onClick={() => turn(i)}>{n}</button>)}</div>
     <button className="ag-ghost" onClick={() => setRings(RING_START)}>RESET RINGS</button>
-    <HintBar hint={hint} text={tip} ask={() => setTip(`Turn the ${['SUN', 'MOON', 'EARTH'][nextRingMove(rings)]} wheel next.`)} /></>;
+    <HintBar hint={hint} text={tip} ask={() => setTip(rings.filter(v=>v!==0).length===1&&rings[nextRingMove(rings)]===1?'Only one ring is one step from home. Check the wheel movement table before making the final turn.':`Turn the ${['SUN', 'MOON', 'EARTH'][nextRingMove(rings)]} wheel next.`)} /></>;
 }
 
 function Ascent({ onOpen, hint }: SealProps) {
@@ -64,7 +64,7 @@ function Ascent({ onOpen, hint }: SealProps) {
     if (move) { const next = jump(board, move); setHistory([...history, next]); setPicked(null); setTip(''); playSound('clink'); if (next.filter(Boolean).length === 1) window.setTimeout(onOpen, 700); }
     else setPicked(board[i] ? i : null);
   }
-  function ask() { const path = solveAscent(board); setTip(path?.length ? `Move the feather at ${name(path[0][0])} to ${name(path[0][2])}.` : 'This ascent can no longer be finished. Step back.'); }
+  function ask() { const path = solveAscent(board); setTip(!path?.length ? 'This ascent can no longer be finished. Step back.' : path.length<=1 ? 'Only the final jump remains. Check which occupied pair can reach an empty landing hole before making it.' : `Move the feather at ${name(path[0][0])} to ${name(path[0][2])}.`); }
   return <><p>Leave a single feather. A feather jumps over a neighbour into an empty space, and the one it jumps ascends.</p>
     <div className="ag-ascent">{[0, 1, 2, 3, 4].map(r => <div key={r}>{HOLES.map(([hr], i) => hr === r && <button key={i} className={`${board[i] ? 'full' : ''} ${picked === i ? 'picked' : ''} ${moves.some(([f, , t]) => f === picked && t === i) ? 'target' : ''}`} onClick={() => tap(i)} aria-label={name(i)}>{board[i] ? '🪶' : ''}</button>)}</div>)}</div>
     <p>{left} feathers{!moves.length && left > 1 ? ' · no jumps left' : ''}</p>
