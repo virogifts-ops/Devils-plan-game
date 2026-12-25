@@ -114,3 +114,6 @@
 
 .angel-life-counter-rising{animation:agCounterRise .76s ease both}
 @keyframes agCounterRise{0%,100%{transform:translateY(0) scale(1)}35%{transform:translateY(-7px) scale(1.3)}70%{transform:translateY(2px) scale(.96)}}
+
+.ag-choir-victory .ag-life-change-card{box-shadow:0 0 0 4px #c89a3344,0 0 60px #e5bd5b88,0 24px 80px #21170088}
+.ag-choir-victory .ag-heart-burst span{font-size:30px;color:#c08a16;animation:agHeartRise .8s ease both}
