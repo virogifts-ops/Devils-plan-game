@@ -28,8 +28,9 @@ const evaluate = (cards: Card[]): Hand => {
 const compare = (a: Hand, b: Hand) => { if (a.rank !== b.rank) return a.rank - b.rank; for (let i = 0; i < Math.max(a.tie.length, b.tie.length); i++) { const d = (a.tie[i] || 0) - (b.tie[i] || 0); if (d) return d; } return 0; };
 const rankedPairs = (grid: Card[], shared: Card[]) => shuffle(choose(grid).map(pair => ({ pair, hand: evaluate([...pair, ...shared]) }))).sort((a, b) => compare(b.hand, a.hand));
 
-type Props = { onWin: () => void; onLose: () => void; active: boolean };
-export function MemoryPoker({ onWin, onLose, active }: Props) {
+type HintRef={current:((tier:1|2|3)=>string)|null};
+type Props = { onWin: () => void; onLose: () => void; active: boolean; hintRef?:HintRef };
+export function MemoryPoker({ onWin, onLose, active, hintRef }: Props) {
   const [round, setRound] = useState(1);
   const [playerWins, setPlayerWins] = useState(0);
   const [rivalWins, setRivalWins] = useState(0);
@@ -41,6 +42,7 @@ export function MemoryPoker({ onWin, onLose, active }: Props) {
   const [selected, setSelected] = useState<number[]>([]);
   const [outcome, setOutcome] = useState<{player: Hand; rival: Hand; playerCards: Card[]; rivalCards: Card[]; winner: 'player' | 'rival' | 'draw'} | null>(null);
   const [resultText, setResultText] = useState('');
+  if(hintRef)hintRef.current=tier=>{const ranked=rankedPairs(cards,shared);const pair=ranked[0]?.pair;if(!pair)return 'Wait for the cards to be dealt, then use the shared cards as anchors.';const index=cards.findIndex(card=>card.id===pair[0].id);return tier===1?'One strong candidate is card '+(index+1)+', '+rankName(pair[0].rank)+pair[0].suit+'. Keep searching for a second card that improves the same hand.':tier===2?'That candidate combines with the shared cards to make a '+ranked[0].hand.label+'. Compare the other hidden cards before choosing your pair.':'The strongest candidate hand is '+ranked[0].hand.label+'. You still need to identify both private cards that create it.';};
   const newDeal = () => { const deck = shuffle(makeDeck()); setCards(deck.slice(0, 16)); setShared(deck.slice(16, 19)); setSelected([]); setOutcome(null); setSeconds(20); setSelectionSeconds(60); setPhase('memorise'); };
   useEffect(() => { newDeal(); }, []);
   const lockSelection = (chosen = selected) => {
