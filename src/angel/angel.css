@@ -119,3 +119,8 @@
 .ag-choir-victory .ag-heart-burst span{font-size:30px;color:#c08a16;animation:agHeartRise .8s ease both}
 
 .ag-lives-count{font:700 14px 'DM Mono',monospace;color:#8b6415!important;margin-left:2px;min-width:14px;text-align:center}
+
+/* Make the Angel hint panel glow as clearly as the Devil campaign hint notice. */
+.ag-hint{border:1px solid #f0cc68;box-shadow:0 0 0 1px #f0cc6855,0 0 10px #e8bd4d88,0 0 22px #e8bd4d55;animation:ag-hint-glow 2s ease-in-out infinite alternate}
+@keyframes ag-hint-glow{from{border-color:#c69a35;box-shadow:0 0 7px #c69a3566}to{border-color:#ffe59b;box-shadow:0 0 18px #f5d46aaa,0 0 28px #e5b83f77}}
+@media(prefers-reduced-motion:reduce){.ag-hint{animation:none;box-shadow:0 0 0 2px #f0cc68aa,0 0 16px #e8bd4d88}}
