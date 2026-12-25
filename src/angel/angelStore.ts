@@ -2,9 +2,9 @@
 import { CAMPAIGN_TIME_SEC } from '../engine/campaign-clock';
 import { GOLD_TESTERS } from '../gold/goldStore';
 
-export type Angel = { devilBeaten: boolean; gatePassed: boolean; earned: boolean; mode: 'devil' | 'angel'; gateOpen: boolean; seal: number; hintUsed: boolean; choirStars: number; skipped: boolean; campaignDeadline: number | null; campaignPausedAt: number | null; campaignExpired: boolean };
+export type Angel = { devilBeaten: boolean; gatePassed: boolean; earned: boolean; mode: 'devil' | 'angel'; gateOpen: boolean; seal: number; hintUsed: boolean; choirStars: number; choirLives: number; skipped: boolean; campaignDeadline: number | null; campaignPausedAt: number | null; campaignExpired: boolean };
 const KEY = 'devils-plan-angel-v1';
-const empty: Angel = { devilBeaten: false, gatePassed: false, earned: false, mode: 'devil', gateOpen: false, seal: 0, hintUsed: false, choirStars: 0, skipped: false, campaignDeadline: null, campaignPausedAt: null, campaignExpired: false };
+const empty: Angel = { devilBeaten: false, gatePassed: false, earned: false, mode: 'devil', gateOpen: false, seal: 0, hintUsed: false, choirStars: 0, choirLives: 5, skipped: false, campaignDeadline: null, campaignPausedAt: null, campaignExpired: false };
 function load(): Angel { try { return { ...empty, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { ...empty }; } }
 let state = load();
 const applyCampaignTheme = (mode: Angel['mode']) => {
@@ -53,8 +53,9 @@ export const expireAngelClock = () => {
   if (!state.campaignExpired) save({ campaignExpired: true, campaignPausedAt: null });
 };
 /** Restart only Angel's campaign; Devil's campaign save and clock are untouched. */
-export const restartAngelCampaign = () => save({ choirStars: 0, campaignDeadline: null, campaignPausedAt: null, campaignExpired: false });
+export const restartAngelCampaign = () => save({ choirStars: 0, choirLives: 5, campaignDeadline: null, campaignPausedAt: null, campaignExpired: false });
 export const recordChoir = (stars: number) => save({ choirStars: Math.max(state.choirStars, stars) });
+export const setChoirLives = (choirLives: number) => save({ choirLives: Math.max(0, Math.min(5, Math.trunc(choirLives))) });
 export const resetAngelTest = () => save({ ...empty });
 
 /** Like the Devil's clock, the Angel's clock waits while the app is in the background or closed. */
