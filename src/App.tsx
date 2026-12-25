@@ -469,13 +469,13 @@ function GameView({player,level,seedOffset,failures,lives,onSpendLives,onHintUse
   function restart(){if(isFinale){performRestart();return;}if(restartsUsed<2){setRestartsUsed(value=>value+1);safeSet(restartKey,String(restartsUsed+1));performRestart();return;}setRestartConfirmOpen(true);}
   function confirmPaidRestart(){if(!spendLivesWithSound(1)){setRestartConfirmOpen(false);setNotice('You need at least 1 life to restart again.');return;}setRestartConfirmOpen(false);setRestartsUsed(value=>value+1);performRestart();}
   const gameHintRef=useRef<HintProvider|null>(null);
-  function askHint(){if(id==='equation-pyramid'||['perfect-sequence','impostor','colour-conspiracy','memory-dealer','domino-code','dealers-grid','entanglement','devils-plan-finale'].includes(id)||won||lost||over)return;setHintConfirmOpen(true);}
+  function askHint(){if(['perfect-sequence','impostor','colour-conspiracy','memory-dealer','domino-code','dealers-grid','entanglement','devils-plan-finale'].includes(id)||won||lost||over)return;setHintConfirmOpen(true);}
   function confirmHint(){
     if(!spendLivesWithSound(1)){setHintConfirmOpen(false);setNotice('You need at least 1 life to purchase a hint.');return;}
     setHintConfirmOpen(false);onHintUsed();setHints(v=>v+1);playSound('hint');
     const tier:1|2|3=level.difficulty>=9?3:level.difficulty>=7?2:hintTier;
     setHintTier(v=>v===3?3:(v+1) as 1|2|3);if(id==='count-the-rectangles'){setRectangleHintRects(countAllRectangles(rectangles.grid,rectangles.target).slice(0,tier===1?1:tier===2?2:3));}
-    const liveHint=gameHintRef.current?.(tier);
+    const liveHint=((NEW_CAMPAIGN_GAME_IDS as readonly string[]).includes(id)||id==='memory-poker')?gameHintRef.current?.(tier):undefined;
     const hint: {text?:string;cell?:[number,number]}=
       liveHint?{text:liveHint}:
       id==='memory-poker'?{text:'Use the shared cards as anchors: first identify any repeated rank or suit already visible, then build the strongest five-card hand around that group. Do not chase a flush and a straight simultaneously unless the shared cards support both.'}:
