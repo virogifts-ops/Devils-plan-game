@@ -243,6 +243,7 @@ export default function App() {
   useEffect(()=>{
     if(!campaignRestored||showOpening||showIntro||showGameOver||accessBlocked)return;
     if(angelView){startAngelClock();return;}
+    if(goldTrialActive()||finaleActive()||angelHoldsClock())return;
     const latest=progressRef.current;
     if(!latest.campaignDeadline&&!campaignComplete){
       const started:SavedProgress={...latest,campaignDeadline:Date.now()+CAMPAIGN_TIME_SEC*1000,campaignPausedAt:null,campaignWarnings:[]};
