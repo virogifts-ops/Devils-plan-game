@@ -155,6 +155,7 @@ export const pentominoPuzzle: GameModule<PentominoState, PentominoConfig, Pentom
     const pick = first && !(s.placements[first.piece] && JSON.stringify(s.placements[first.piece]) === JSON.stringify(first)) ? first : target;
     if (!pick) return { tier, type: 'nudge', text: 'Every piece is already in place.' };
     const remainingPieces = s.solution.filter(p => { const cur = s.placements[p.piece]; return !cur || cur.row !== p.row || cur.col !== p.col || cur.orientation !== p.orientation; }).length;
+    if(remainingPieces===0)return {tier,type:'solveStep',text:'All pieces are correctly placed.'};
     const topLeft = cellsOf(pick).reduce((a, b) => (b[0] < a[0] || (b[0] === a[0] && b[1] < a[1]) ? b : a));
     const region = `${topLeft[0] < s.rows / 3 ? 'top' : topLeft[0] >= (2 * s.rows) / 3 ? 'bottom' : 'middle'} ${topLeft[1] < s.cols / 3 ? 'left' : topLeft[1] >= (2 * s.cols) / 3 ? 'right' : 'centre'}`;
     return tier === 1
