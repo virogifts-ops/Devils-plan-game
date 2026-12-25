@@ -478,14 +478,14 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     mistakes: 'A wrong check costs one of your 3 chances. Each hint costs a life and decodes a few letters for you, but never the whole saying.'
   },
   'seven-sentinels': {
-    objective: 'Place seven sentinels so every row, column and coloured sanctuary contains exactly one, while no two sentinels can attack one another.',
+    objective: 'Place six sentinels so every row, column and coloured sanctuary contains exactly one, while no two sentinels can attack one another.',
     controls: 'Tap an empty square to place a sentinel. Use MARK EMPTY for pencil marks, then clear a mark before placing there. Three incorrect placements cost one life and generate a fresh board.',
     sections: [
-      { heading: '1 · THE SEVEN SANCTUARIES', steps: ['The 7 × 7 board is divided into seven connected coloured sanctuaries. Place exactly one sentinel in every row, every column and every sanctuary.', 'The sanctuaries are different on every attempt, and each generated board has exactly one solution.'] },
+      { heading: '1 · THE SIX SANCTUARIES', steps: ['The 6 × 6 board is divided into six connected coloured sanctuaries. Place exactly one sentinel in every row, every column and every sanctuary.', 'The sanctuaries are different on every attempt, and each generated board has exactly one solution.'] },
       { heading: '2 · THE KNIGHT’S RULE', steps: ['Sentinels move like chess knights: two squares in one direction and one square at a right angle.', 'No two sentinels may be a knight’s move apart. A square is accepted only if the remaining puzzle can still be completed.', 'Use MARK EMPTY as a pencil mark while you work out the safest positions.'] },
-      { heading: '3 · WRONG PLACEMENTS', steps: ['You may make two incorrect placements. The third costs one life and gives you a fresh sanctuary map.', 'Complete all seven rows to clear the trial before the timer runs out.'] }
+      { heading: '3 · WRONG PLACEMENTS', steps: ['You may make two incorrect placements. The third costs one life and gives you a fresh sanctuary map.', 'Complete all six rows to clear the trial before the timer runs out.'] }
     ],
-    win: 'Place all seven sentinels while satisfying the row, column, sanctuary and knight-move rules.'
+    win: 'Place all six sentinels while satisfying the row, column, sanctuary and knight-move rules.'
   },
   'gauntlet-two': {
     objective: 'Clear three escalating arithmetic and number-theory stages in the second gauntlet.',
