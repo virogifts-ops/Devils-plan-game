@@ -19,7 +19,6 @@ export function HalloweenGame({ seed, difficulty = 8, onWin, onLose, hintRef }: 
   if (hintRef) hintRef.current = tier => {
     if (over) return 'The match is over.';
     const a = suggestAction(state);
-    const names = [...a.targets.map(t => state.lanes[t]?.name ?? 'a monster'), ...(a.playerTargets ?? []).map(p => PLAYER_NAMES[p])].join(' and ');
     const reason = a.weapon === 'dynamite' ? 'Dynamite explodes before anyone can attack next round, so the kill is yours.' : a.weapon === 'dagger' ? 'Chip the weakest monster so you can finish it first.' : 'It is strong enough to finish the monster before a rival can.';
     const firstTarget=a.targets[0]!==undefined?(state.lanes[a.targets[0]]?.name??'the selected monster'):a.playerTargets?.[0]!==undefined?PLAYER_NAMES[a.playerTargets[0]]:'the current threat';
     return tier === 1 ? `Best weapon this round: ${WEAPON_INFO[a.weapon].name}. ${reason}` : `The first target to consider is ${firstTarget}. Check the monster's remaining health and whether the round requires another target before locking in.`;
