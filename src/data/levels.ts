@@ -51,7 +51,7 @@ export const levels: LevelDef[] = [
   { id: 35, gameId: 'magic-square-49', name: 'Magic Square 49', chapter: 4, difficulty: 9, skill: 'Mathematical Logic', origin: 'S3', timeLimitSec: 720, seed: 4235, isBoss: false, status: 'playable' },
   { id: 36, gameId: 'cursed-grid', name: 'Cursed Grid', chapter: 4, difficulty: 8, skill: 'Deduction', origin: 'New', timeLimitSec: 540, seed: 4236, isBoss: false, status: 'playable' },
   { id: 37, gameId: 'halloween-monster', name: 'Halloween Monster', chapter: 4, difficulty: 7, skill: 'Resource Mgmt', origin: 'S2', timeLimitSec: 480, seed: 4237, isBoss: false, status: 'playable' },
-  { id: 38, gameId: 'seven-sentinels', name: 'Seven Sentinels', chapter: 4, difficulty: 9, skill: 'Spatial Logic', origin: 'New', timeLimitSec: 420, seed: 4238, isBoss: false, status: 'playable' },
+  { id: 38, gameId: 'seven-sentinels', name: 'Six Sentinels', chapter: 4, difficulty: 7, skill: 'Spatial Logic', origin: 'New', timeLimitSec: 420, seed: 4238, isBoss: false, status: 'playable' },
   { id: 39, gameId: 'cooperative-puzzle', name: 'Puzzle Board', chapter: 4, difficulty: 9, skill: 'Spatial Reasoning', origin: 'S1', timeLimitSec: 600, seed: 4239, isBoss: false, status: 'playable' },
   { id: 24, gameId: 'turning-rings', name: 'The Turning Rings', chapter: 4, difficulty: 6, skill: 'Logic', origin: 'New', timeLimitSec: 360, seed: 4224, isBoss: false, status: 'playable' },
   { id: 41, gameId: 'montage', name: 'Montage', chapter: 5, difficulty: 10, skill: 'Visual Memory', origin: 'S1', timeLimitSec: 240, seed: 4241, isBoss: false, status: 'playable' },
