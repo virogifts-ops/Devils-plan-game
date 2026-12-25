@@ -1,191 +1,73 @@
+/* Heaven’s Gate, the Choir and the campaign switch. */
 .ag-screen{position:fixed;top:0;right:0;bottom:0;left:0;z-index:700;overflow-y:auto;overflow-x:hidden;background:radial-gradient(ellipse at 50% 0,#fffdf6,#f6ecd2 55%,#ead9ab);color:#4a3a16;text-align:center;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px calc(env(safe-area-inset-bottom,0px) + 40px)}
 .ag-inner{max-width:440px;margin:0 auto;animation:agIn .8s ease both}
-.ag-inner h1{font:700 34px 'Cinzel',serif;color:#9a6f10;margin:6px 0 12px}.ag-inner small{font:10px 'DM Mono',monospace;letter-spacing:2px;color:#8a7538}
+.ag-inner h1{font:700 34px 'Cinzel',serif;color:#9a6f10;margin:6px 0 12px}
+.ag-inner small{font:10px 'DM Mono',monospace;letter-spacing:2px;color:#8a7538}
 .ag-inner p{line-height:1.6;font-size:14px}
 .ag-button,.ag-ghost,.ag-invite button{padding:12px 16px;border-radius:30px;font:12px 'DM Mono',monospace;letter-spacing:1px;margin:5px 0}
 .ag-button{background:linear-gradient(135deg,#f2d77e,#c99a2c);border:1px solid #a87d18;color:#3b2c08;font-weight:700}
 .ag-ghost{background:transparent;border:1px solid #b89a4a;color:#6b5418;display:inline-block}
-.ag-button:disabled,.ag-ghost:disabled{opacity:.4}.ag-leave{display:table;margin:0 0 10px}
-.ag-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.ag-hint{background:#fff8e1;border:1px solid #d9b54a;border-radius:8px;padding:10px}
-.ag-seals{display:flex;justify-content:center;gap:12px;margin-bottom:10px}.ag-seals span{width:38px;height:38px;display:grid;place-items:center;border:2px solid #c9a94f;border-radius:50%;font:700 14px 'Cinzel',serif}
-.ag-seals .open{background:#d4a72c;color:#fff}.ag-seals .now{box-shadow:0 0 16px #e8c252}
-.ag-sky{width:100%;max-width:340px;touch-action:manipulation}.ag-sky line{stroke:#cdb97c;stroke-width:1.4;stroke-dasharray:3 2}.ag-sky line.lit{stroke:#c58d07;stroke-width:2.4;stroke-dasharray:none}
-.ag-sky .star{fill:#fff;stroke:#b8891f;stroke-width:1.5}.ag-sky .here{fill:#ffcc33;stroke:#7a5600;stroke-width:2}
-.ag-rings{width:100%;max-width:280px}.ag-rings circle{fill:none;stroke:#c9a94f;stroke-width:3}.ag-rings circle.mark{fill:#e0a80d;stroke:#fff}.ag-rings path{fill:#7a5600}
-.ag-ascent>div{display:flex;justify-content:center;gap:8px;margin-bottom:8px}.ag-ascent button{width:50px;height:50px;border-radius:50%;border:2px solid #c9a94f;background:#efe2bd;font-size:24px;touch-action:manipulation;padding:0}
-.ag-ascent button.full{background:#fffdf4}.ag-ascent button.picked{box-shadow:0 0 0 3px #c58d07}.ag-ascent button.target{background:#f7dc7d}
+.ag-button:disabled,.ag-ghost:disabled{opacity:.4}
+.ag-leave{display:table;margin:0 0 10px}
+.ag-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.ag-hint{background:#fff8e1;border:1px solid #d9b54a;border-radius:8px;padding:10px}
+.ag-seals{display:flex;justify-content:center;gap:12px;margin-bottom:10px}
+.ag-seals span{width:38px;height:38px;display:grid;place-items:center;border:2px solid #c9a94f;border-radius:50%;font:700 14px 'Cinzel',serif}
+.ag-seals .open{background:#d4a72c;color:#fff}
+.ag-seals .now{box-shadow:0 0 16px #e8c252}
+.ag-sky{width:100%;max-width:340px;touch-action:manipulation}
+.ag-sky line{stroke:#cdb97c;stroke-width:1.4;stroke-dasharray:3 2}
+.ag-sky line.lit{stroke:#c58d07;stroke-width:2.4;stroke-dasharray:none}
+.ag-sky .star{fill:#fff;stroke:#b8891f;stroke-width:1.5}
+.ag-sky .here{fill:#ffcc33;stroke:#7a5600;stroke-width:2}
+.ag-rings{width:100%;max-width:280px}
+.ag-rings circle{fill:none;stroke:#c9a94f;stroke-width:3}
+.ag-rings circle.mark{fill:#e0a80d;stroke:#fff}
+.ag-rings path{fill:#7a5600}
+.ag-ascent>div{display:flex;justify-content:center;gap:8px;margin-bottom:8px}
+.ag-ascent button{width:50px;height:50px;border-radius:50%;border:2px solid #c9a94f;background:#efe2bd;font-size:24px;touch-action:manipulation;padding:0}
+.ag-ascent button.full{background:#fffdf4}
+.ag-ascent button.picked{box-shadow:0 0 0 3px #c58d07}
+.ag-ascent button.target{background:#f7dc7d}
 .ag-choir{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin:8px auto 12px;max-width:360px;border:2px solid #b8891f;padding:2px;border-radius:6px}
 .ag-choir button{aspect-ratio:1;border:0;border-radius:4px;font-size:24px;color:#4a3a16;padding:0;touch-action:manipulation}
-.ag-grace span{display:inline-block;margin:0 3px;font-size:22px;color:#d8caa0;transition:.4s}.ag-grace span.on{color:#d49a06;text-shadow:0 0 10px #ffce3a}.ag-grace small{display:block}
+.ag-grace span{display:inline-block;margin:0 3px;font-size:22px;color:#d8caa0;transition:.4s}
+.ag-grace span.on{color:#d49a06;text-shadow:0 0 10px #ffce3a}
+.ag-grace small{display:block}
 .ag-stars{font-size:28px;color:#c58d07;letter-spacing:4px}
-.ag-me{display:flex;flex-direction:column;align-items:center;margin:22px 0 8px;font:700 14px 'Cinzel',serif}.ag-me svg{width:84px;height:102px}
-.ag-level{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;padding:14px;margin-top:10px;background:#fffaf0;border:1px solid #c9a94f;border-radius:14px;color:#4a3a16}
-.ag-level b{font:700 20px 'Cinzel',serif;color:#9a6f10}.ag-level span{display:grid;font:700 15px 'Cinzel',serif}.ag-level em{font-style:normal;color:#c58d07;font-size:12px}.ag-level:disabled{opacity:.5}
 .ag-switch{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid #c9a94f;border-radius:30px;margin:10px 0;background:#0e0a08}
 .ag-switch button{border:0;border-radius:30px;padding:11px 4px;background:transparent;color:#b9a87a;font:11px 'DM Mono',monospace;letter-spacing:1px}
 .ag-switch button[aria-pressed="true"]{background:linear-gradient(135deg,#f6dd8a,#c99a2c);color:#2b1f04;font-weight:700}
-.ag-screen .ag-switch{background:#fff8e6}.ag-screen .ag-switch button{color:#7a6428}.ag-screen .ag-switch button[aria-pressed="true"]{color:#2b1f04}
+.ag-screen .ag-switch{background:#fff8e6}
+.ag-screen .ag-switch button{color:#7a6428}
+.ag-screen .ag-switch button[aria-pressed="true"]{color:#2b1f04}
 .ag-invite{display:grid;justify-items:center;gap:6px;margin:14px 0;padding:18px;border:1px solid #d9b54a;border-radius:14px;background:linear-gradient(160deg,#fff8e3,#ecd9a4);color:#4a3a16;box-shadow:0 0 28px #e8c25255}
-.ag-invite small{font:9px 'DM Mono',monospace;letter-spacing:2px}.ag-invite strong{font:700 26px 'Cinzel',serif}.ag-invite button{background:#b8891f;color:#fff;border:0}
+.ag-invite small{font:9px 'DM Mono',monospace;letter-spacing:2px}
+.ag-invite strong{font:700 26px 'Cinzel',serif}
+.ag-invite button{background:#b8891f;color:#fff;border:0}
 @keyframes agIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.ag-inner{animation:none}}
-
-
-/* Match the Devil's Plan layout without changing Angel's original gold/ivory theme. */
 .ag-screen{
   position:fixed;inset:0;z-index:700;overflow-y:auto;overflow-x:hidden;
   min-height:100dvh;
   text-align:left;
 }
-.ag-screen .topbar{gap:12px}
-.ag-screen .top-avatar{min-width:0}
-.ag-screen .top-avatar span{max-width:38vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ag-screen .top-avatar svg{width:40px;height:44px;flex:none}
-.ag-header-status{display:flex;align-items:center;gap:8px;font:8px 'DM Mono',monospace;letter-spacing:.8px}
-.ag-header-status span{padding:7px 9px;border:1px solid currentColor;border-radius:4px}
-.ag-screen .hero{padding:48px 0 34px}
-.ag-screen .campaign{padding-bottom:50px}
 .ag-switch{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid #c9a94f;border-radius:30px;margin:18px 0;background:#fff8e6}
 .ag-switch button{min-height:42px;border:0;border-radius:30px;padding:10px 8px;background:transparent;color:#7a6428;font:9px 'DM Mono',monospace;letter-spacing:1px}
 .ag-switch button[aria-pressed="true"]{background:linear-gradient(135deg,#f6dd8a,#c99a2c);color:#2b1f04;font-weight:700}
-.ag-level-grid{margin-top:18px}
-.ag-rules{margin-top:28px;padding:20px}
-.ag-rules p{margin:10px 0;font-size:12px;line-height:1.65}
-.ag-playing .ag-switch{margin-top:16px}
-.ag-game-content{padding:28px 0;max-width:620px}
-.ag-game-content .game-panel{padding:22px}
-.ag-game-content h1{font:700 clamp(30px,6vw,46px) 'Cinzel';margin:12px 0}
-.ag-game-content p{font-size:12px;line-height:1.65}
-.ag-game-content .ag-choir button{touch-action:manipulation}
-.ag-game-content .ag-button,.ag-game-content .ag-ghost{border-radius:30px;padding:12px 16px;font:10px 'DM Mono';letter-spacing:1px}
-.ag-expired{max-width:620px;margin:12vh auto 0;padding:30px 22px;text-align:center;border:1px solid #c9a94f;border-radius:14px;background:linear-gradient(160deg,#fff8e3,#ecd9a4);color:#4a3a16}
-.ag-expired h2{font:700 clamp(34px,8vw,58px) 'Cinzel',serif;line-height:1.05;margin:18px 0;color:#9a6f10}
-.ag-expired h2 em{font-style:normal;color:#b8891f}
-.ag-expired p{font-size:13px;line-height:1.7}
-.ag-expired .ag-button{margin-top:14px;padding:13px 18px}
-@media(max-width:520px){
- .ag-screen .hero{padding:38px 0 28px}
- .ag-screen .topbar{gap:8px}
- .ag-header-status{gap:4px;font-size:7px;letter-spacing:.3px}
- .ag-header-status span{padding:6px 5px}
- .ag-game-content{padding:24px 0}
- .ag-game-content .game-panel{padding:16px}
-}
-
-/* Campaign selector stays with the campaign heading, not the top banner. */
-.ag-switch.campaign-selector{width:min(100%,320px);margin:16px 0 20px;padding:4px;display:grid;grid-template-columns:1fr 1fr;gap:4px;border-radius:30px}
-.ag-switch.campaign-selector button{min-height:40px;padding:9px 6px;font-size:9px;letter-spacing:.5px}
-.ag-screen .ag-switch.campaign-selector.angel-mode{background:#fff8e6;border-color:#c9a94f}
-.ag-screen .ag-switch.campaign-selector.angel-mode button{color:#7a6428}
-.ag-screen .ag-switch.campaign-selector.angel-mode button[aria-pressed="true"]{background:linear-gradient(135deg,#f6dd8a,#c99a2c);color:#2b1f04}
-.ag-switch.campaign-selector.devil-mode{background:#170d0d;border-color:#78302b}
-.ag-switch.campaign-selector.devil-mode button{color:#c4aaa0}
-.ag-switch.campaign-selector.devil-mode button[aria-pressed="true"]{background:linear-gradient(135deg,#8e3028,#4c1115);color:#fff0df}
-.ag-leaderboard{padding:14px 0 18px;margin:0 0 18px;border-bottom:1px solid #c9a94f;color:#4a3a16;scroll-margin-top:12px}
-.ag-leaderboard-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.ag-leaderboard-heading small,.ag-profile-heading small{font:9px 'DM Mono',monospace;letter-spacing:1.5px;color:#8a7538}
-.ag-leaderboard-heading h2{font:600 22px 'Cinzel',serif;color:#8a6414;margin:4px 0 0}
-.ag-leaderboard-heading>button,.ag-profile-heading>button{display:flex;align-items:center;gap:5px;padding:7px 10px;border:1px solid #c9a94f;border-radius:4px;background:#fff8e6;color:#765716;font:9px 'DM Mono',monospace}
-.ag-leaderboard.is-open .ag-leaderboard-heading>button svg{transform:rotate(180deg)}
-.ag-leaderboard-intro,.ag-profile-note{font-size:11px;line-height:1.6;color:#75643d}
-.ag-leaderboard-columns{display:grid;grid-template-columns:minmax(0,1fr) 44px 42px 66px;gap:5px;padding:8px 5px 5px;font:7px 'DM Mono',monospace;letter-spacing:.5px;color:#8a7538}
-.ag-leaderboard-list{list-style:none;padding:0;margin:0;border-top:1px solid #d8c796}
-.ag-leaderboard-list li{display:flex;align-items:center;gap:7px;padding:5px;border-bottom:1px solid #e3d7b6;min-width:0}
-.ag-leaderboard-list li.is-you{background:#f4e8c5;box-shadow:inset 2px 0 #b8891f}
-.ag-rank{width:18px;flex:none;font:10px 'DM Mono';color:#9a6f10}
-.ag-player-entry{display:grid;grid-template-columns:25px minmax(0,1fr) 44px 42px 66px;align-items:center;gap:5px;width:100%;min-width:0;padding:0;border:0;background:transparent;color:#4a3a16;text-align:left}
-.ag-player-entry svg{width:23px;height:28px}
-.ag-player-entry strong{font:600 10px 'Cinzel';overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ag-player-entry strong small{display:inline-block;margin-left:4px;font:7px 'DM Mono';color:#9a6f10}
-.ag-score,.ag-trials,.ag-bonus{font:8px 'DM Mono';text-align:right;white-space:nowrap;color:#80621c}
-.ag-bonus{font-size:7px}
-.ag-leaderboard-error,.ag-leaderboard-empty{font-size:11px;color:#80621c}
-.ag-leaderboard-error button{margin-left:8px;border:1px solid #c9a94f;background:#fff8e6;color:#765716;padding:5px 8px}
-.ag-profile{margin-top:14px;padding:12px;border:1px solid #d6c28b;border-radius:10px;background:#fff8e8}
-.ag-profile-heading{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
-.ag-profile-heading h3{display:flex;align-items:center;gap:8px;font:600 17px 'Cinzel';margin:6px 0;color:#6e5010}
-.ag-profile-heading h3 svg{width:30px;height:36px}
-.ag-profile-heading p{font-size:9px;line-height:1.5;color:#806f49}
-.ag-profile-records{border-top:1px solid #e2d5b3}
-.ag-profile-row{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:6px;align-items:center;padding:6px 2px;border-bottom:1px solid #eadfc4;font-size:8px;color:#7b6944}
-.ag-profile-row.played{color:#59431b}
-.ag-profile-row>b{font:9px 'DM Mono';color:#a17a25}
-.ag-profile-row>span:nth-child(2){font:10px 'Cinzel'}
-.ag-profile-row small{display:block;margin-top:2px;font:7px 'DM Mono';color:#9a875e}
-.ag-profile-row>span:last-child{text-align:right;font:7px 'DM Mono';white-space:nowrap}
-@media(max-width:520px){
- .ag-screen .ag-topbar{gap:4px}
- .ag-screen .ag-topbar .top-avatar{flex-basis:57px;gap:3px}
- .ag-screen .ag-topbar .top-avatar svg{width:32px;height:38px}
- .ag-screen .ag-topbar .top-avatar span{font-size:7px}
- .ag-screen .ag-header-status{gap:2px}
- .ag-screen .ag-header-status span{font-size:6px;letter-spacing:0;padding:5px 3px}
- .ag-stats-button{flex-basis:29px;width:29px;height:29px}
- .ag-player-entry{grid-template-columns:22px minmax(0,1fr) 36px 32px 56px;gap:3px}
- .ag-leaderboard-columns{grid-template-columns:minmax(0,1fr) 36px 32px 56px}
- .ag-profile-row{grid-template-columns:20px minmax(0,1fr);gap:4px}
- .ag-profile-row>span:last-child{grid-column:2;text-align:left;white-space:normal;line-height:1.5}
-}
-
-
-/* Keep Angel's own banner in its ivory-and-gold palette. */
-.ag-screen .ag-topbar{background:transparent;color:#80621c;border-bottom:1px solid #d8c796}
-.ag-screen .ag-topbar .top-avatar{color:#8a6414}
-.ag-screen .ag-topbar .ag-header-status{color:#8a7538}
-.ag-screen .ag-topbar .ag-header-status span{border-color:#d2bd83;background:#fff9e9}
-.ag-screen .ag-topbar .ag-stats-button{color:#9a6f10;border:1px solid #c9a94f;background:#fff8e6}
-
-/* Stronger text contrast throughout Angel's Plan while preserving ivory and gold. */
 .ag-screen{color:#30250f}
 .ag-screen p,.ag-screen li,.ag-screen label{color:#493817}
-.ag-screen .eyebrow,.ag-screen .ag-inner small,.ag-screen .ag-header-status{color:#654b12}
-.ag-screen .hero p,.ag-screen .ag-rules p,.ag-screen .ag-leaderboard-intro,.ag-screen .ag-profile-note{color:#514326}
-.ag-screen .level-card,.ag-screen .level-card strong,.ag-screen .level-meta,.ag-screen .level-bottom{color:#3c2d12}
-.ag-screen .level-card .level-meta,.ag-screen .level-card .level-bottom{opacity:1}
+.ag-screen .eyebrow,.ag-screen .ag-inner small{color:#654b12}
+.ag-screen .level-meta,.ag-screen .level-bottom{color:#3c2d12}
 .ag-screen .ag-ghost{color:#513b0d;border-color:#9d7a27;background:#fff9e9}
-.ag-screen .ag-game-content .game-panel{color:#3d2d12}
-.ag-screen .ag-game-content .game-panel p{color:#493817}
 .ag-screen .ag-choir button{color:#30250f;border:1px solid #9b8454}
-.ag-screen .ag-leaderboard-columns,.ag-screen .ag-leaderboard-heading small,.ag-screen .ag-profile-heading small{color:#66501f}
-.ag-screen .ag-player-entry,.ag-screen .ag-player-entry strong,.ag-screen .ag-score,.ag-screen .ag-trials,.ag-screen .ag-bonus{color:#443313}
-.ag-screen .ag-profile-row,.ag-screen .ag-profile-row small,.ag-screen .ag-profile-heading p{color:#554321}
 .ag-screen .ag-lives{display:flex;justify-content:center;align-items:center;gap:7px;margin:12px 0;color:#6e1d1d}
 .ag-screen .ag-lives span{font-size:22px;color:#c9bda0}
 .ag-screen .ag-lives span.on{color:#a52a24;text-shadow:0 1px 2px #0002}
 .ag-screen .ag-lives small{display:block;margin-left:5px;color:#654b12;font:9px 'DM Mono',monospace;letter-spacing:1px}
-
-
-/* Final Angel theme isolation: override shared Devil campaign primitives. */
 .ag-screen{--red:#a77a20;--red-deep:#765313;--gold:#a87916;--stone:#6c5527;--stone-hi:#fff8e7;--stone-lo:#d9c38c;color-scheme:light;isolation:isolate;background:linear-gradient(180deg,#fffdf7 0%,#f8f0dc 48%,#eee0b8 100%)!important;color:#30250f!important}
-.ag-screen .topbar.ag-topbar{position:relative;z-index:2;height:76px;padding:0;margin:0;overflow:visible;background:linear-gradient(110deg,#e7d39c 0%,#fff9e9 34%,#f8edcf 68%,#dfc681 100%)!important;border-bottom:1px solid #b99a50!important;color:#46330f!important;box-shadow:0 5px 16px #8c6b2814}
-.ag-screen .ag-topbar *{color:#46330f!important;text-shadow:none!important}
-.ag-screen .ag-topbar .top-avatar span{font-size:9px!important;font-weight:700}
-.ag-screen .ag-topbar .ag-header-status{font-size:9px!important;letter-spacing:.55px!important}
-.ag-screen .ag-topbar .ag-header-status span{background:#fffaf0!important;border:1px solid #b99a50!important;color:#59400e!important;padding:7px 9px!important;border-radius:5px}
-.ag-screen .ag-topbar .ag-stats-button{background:#fff8e6!important;border:1px solid #b99a50!important;color:#765313!important;box-shadow:none!important}
-.ag-screen .hero h1{background:linear-gradient(180deg,#72500e 0%,#a87916 48%,#6f4d12 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;filter:none!important}
-.ag-screen .hero h1 em{background:linear-gradient(180deg,#c49b3c 0%,#8c6415 55%,#63450d 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important}
-.ag-screen .hero h1 .solo-title{color:#74530f!important;-webkit-text-fill-color:#74530f!important}
-.ag-screen .hero::before{opacity:.07!important;filter:sepia(.5)!important}
-.ag-screen .eyebrow,.ag-screen .eyebrow.left{color:#6b5019!important}.ag-screen .eyebrow-line{background:#b99a50!important}
-.ag-screen .hero>p,.ag-screen .campaign p{color:#493817!important}
-.ag-screen .section-heading{border-color:#c9b77f!important}.ag-screen .section-heading h2{color:#765313!important}
-.ag-screen .completion{color:#59451c!important}.ag-screen .completion strong{color:#9a6f10!important}
-.ag-screen .level-card{background:linear-gradient(135deg,#fffdf6 0%,#f4e9c9 100%)!important;border:1px solid #c5a85d!important;border-radius:8px!important;color:#3d2d12!important;box-shadow:0 3px 12px #80601b12}
-.ag-screen .level-card strong{color:#59400e!important}.ag-screen .level-card .level-top,.ag-screen .level-card .level-bottom,.ag-screen .level-card .level-meta{color:#654b12!important;opacity:1!important}
-.ag-screen .level-card .level-meta i,.ag-screen .level-card .level-bottom{color:#8c6415!important}
-.ag-screen .ag-rules{background:#fff9e9!important;border:1px solid #d5c18a!important;border-radius:10px}
-.ag-screen .ag-rules p,.ag-screen .ag-rules strong{color:#493817!important}.ag-screen .footer{color:#6b572d!important}
-.ag-screen .ag-game-content .game-panel{background:linear-gradient(145deg,#fffdf6,#f2e6c5)!important;border:1px solid #c5a85d!important;color:#3d2d12!important}
-.ag-screen .ag-game-content .game-panel *{text-shadow:none}.ag-screen .ag-game-content h1,.ag-screen .ag-game-content h2{color:#765313!important}
-.ag-screen .ag-game-content p,.ag-screen .ag-game-content label{color:#493817!important}
-.ag-screen .ag-switch.campaign-selector.angel-mode{background:#fff8e6!important;border-color:#b99a50!important}
-.ag-screen .ag-switch.campaign-selector.angel-mode button{color:#59400e!important}
-.ag-screen .ag-switch.campaign-selector.angel-mode button[aria-pressed="true"]{background:linear-gradient(110deg,#e5c66e,#b8891f)!important;color:#2b1f04!important}
-@media(max-width:520px){.ag-screen .topbar.ag-topbar{height:64px;padding:0;margin:0}.ag-screen .ag-topbar .top-avatar span{font-size:8px!important}.ag-screen .ag-topbar .ag-header-status{font-size:8px!important}.ag-screen .ag-topbar .ag-header-status span{padding:6px 5px!important}}
-
-
-/* Heaven's Gate seal II: centred eclipse orbits and distinct celestial bodies. */
+.ag-screen .eyebrow,.ag-screen .eyebrow.left{color:#6b5019!important}
+.ag-screen .eyebrow-line{background:#b99a50!important}
 .ag-screen .ag-rings{display:block;width:min(82vw,280px);height:auto;margin:18px auto 22px;overflow:visible}
 .ag-screen .ag-orbit{transform-box:view-box;transform-origin:100px 100px;transition:transform .5s ease}
 .ag-screen .ag-orbit-track{fill:none;stroke:#b99a50;stroke-width:2.5}
@@ -197,29 +79,4 @@
 .ag-screen .ag-earth-disc{fill:#287fc1;stroke:#15548b;stroke-width:1.5}
 .ag-screen .ag-earth-land{fill:#55a85b;stroke:#347b3c;stroke-width:.7}
 .ag-screen .ag-eclipse-instruction{margin:12px 0 2px;font:700 15px 'Cinzel',serif;letter-spacing:1.6px;color:#8b6415!important}
-
-/* Emoji artwork keeps the Sun, Moon and Earth naturally round and recognisable. */
 .ag-screen .ag-rings text{font-family:system-ui,'Apple Color Emoji','Segoe UI Emoji',sans-serif;font-size:20px;}
-
-
-/* Campaign header geometry is shared with Devil's Plan; only the palette changes. */
-.ag-screen .topbar.ag-topbar{
-  position:sticky;top:0;z-index:30;height:76px;padding:0;margin:0;
-  display:flex;align-items:center;justify-content:space-between;gap:8px;
-  overflow:hidden;background:linear-gradient(110deg,#e7d39c 0%,#fff9e9 34%,#f8edcf 68%,#dfc681 100%)!important;
-}
-.ag-screen .ag-topbar .lives-display{
-  display:flex;align-items:center;gap:7px;padding:7px 11px;
-  border:1px solid #b99a50;background:#fff8e6;color:#59400e;
-}
-.ag-screen .ag-topbar .lives-display .life-symbol{color:#b52d28}
-.ag-screen .ag-topbar .lives-display strong{color:#46330f}
-.ag-screen .ag-topbar .lives-display small{color:#765d25}
-.ag-screen .ag-topbar .campaign-clock{display:flex;align-items:center;gap:7px;white-space:nowrap;color:#765313;font:9px 'DM Mono';letter-spacing:1px}
-@media(max-width:520px){
-  .ag-screen .topbar.ag-topbar{height:64px;padding:0;margin:0;gap:8px}
-  .ag-screen .ag-topbar .lives-display{padding:6px 8px;gap:5px}
-  .ag-screen .ag-topbar .lives-display strong{font-size:14px}
-  .ag-screen .ag-topbar .lives-display small{font-size:7px}
-  .ag-screen .ag-topbar .campaign-clock{font-size:7px;letter-spacing:.3px}
-}

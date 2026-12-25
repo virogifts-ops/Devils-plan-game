@@ -1181,3 +1181,6 @@ html, body, #root { min-height: var(--app-viewport-height, 100dvh); }
 /* Prevent pinch/double-tap zoom while playing; retain normal vertical game scrolling. */
 .game-shell,.game-content,.game-panel,.ag-screen,.ag-game-content,.jail-slam,.gold-screen,.gold-game-screen{touch-action:pan-y;overscroll-behavior:contain;}
 html,body{overscroll-behavior:none;}
+
+/* Both campaigns share one screen: reserve the same room for either wording and any life count. */
+.campaign-swap{display:inline-grid;justify-items:center;vertical-align:top}.campaign-swap>span{grid-area:1/1}.campaign-swap>.swap-off{visibility:hidden}.lives-display strong{min-width:26px;font-variant-numeric:tabular-nums;text-align:center}

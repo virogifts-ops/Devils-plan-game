@@ -29,8 +29,7 @@ export function Choir({ onBack, onLivesChange }: { onBack: () => void; onLivesCh
       setMsg(next ? 'Not there. You have lost a life.' : 'No lives remain. Restart the trial to try again.');
     }
   }
-  return <><button className="ag-ghost ag-leave" onClick={onBack}>← THE ASCENSION</button><small>TRIAL I</small><h1>Choir of Seven</h1>
-    <div className="ag-lives" aria-label={`${lives} of ${STARTING_LIVES} lives`}>{Array.from({ length: STARTING_LIVES }, (_, i) => <span key={i} className={i < lives ? 'on' : ''}>♥</span>)}<small>LIVES</small></div>
+  return <><div className="ag-lives" aria-label={`${lives} of ${STARTING_LIVES} lives`}>{Array.from({ length: STARTING_LIVES }, (_, i) => <span key={i} className={i < lives ? 'on' : ''}>♥</span>)}<small>LIVES</small></div>
     <p aria-live="polite">{msg}</p>
     <div className="ag-choir">{puzzle.regions.map((cloud, i) => <button key={i} style={{ background: CLOUDS[cloud] }} onClick={() => tap(i)} aria-label={`Row ${Math.floor(i / CHOIR) + 1} column ${i % CHOIR + 1}`}>{angels.includes(i) ? '👼' : marks.includes(i) ? '·' : ''}</button>)}</div>
     {won ? <><p className="ag-stars">{'★'.repeat(lives)}{'☆'.repeat(STARTING_LIVES - lives)}</p><button className="ag-button" onClick={onBack}>RETURN</button></>

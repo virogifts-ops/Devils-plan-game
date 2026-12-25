@@ -12,6 +12,7 @@ export function PieceIcon({ className = '' }: { className?: string }) {
 
 // Which secret spot was touched. Nothing here lives in the top banner.
 function spotFor(el: Element): string | null {
+  if (el.closest('.angel-theme')) return null; // the hidden pieces belong to the Devil's Plan
   if (el.closest('.hero h1')) return 'hero';
   if (el.closest('.section-heading h2')) return 'trials';
   if (el.closest('#global-leaderboard h2')) return 'leaderboard';

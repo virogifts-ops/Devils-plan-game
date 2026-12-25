@@ -1,0 +1,54 @@
+/*
+ * Angel's Plan is the Devil's Plan screen repainted. Only colours belong in this file: never a size,
+ * margin, padding, font or border width, so that nothing moves when the campaign is switched.
+ */
+.angel-theme{--red:#a77a20;--red-deep:#8a6414;--gold:#a87916;--stone:#6c5527;--stone-hi:#fff8e7;--stone-lo:#d9c38c;--bg:#fffdf6;--panel:#fff8e7;--line:#d9c38c;--muted:#7a6638;--green:#765313;color-scheme:light;color:#30250f!important}
+html.heaven-sky body{background:linear-gradient(180deg,#fffdf6,#f8f0dc 60%,#eee0b8) fixed!important}
+html.heaven-sky body::before,html.heaven-sky body::after{display:none!important}
+
+/* every word and every surface starts from ink on parchment */
+.angel-theme :is(h1,h2,h3,h4,p,li,strong,b,em,span,small,label,summary,dt,dd,time,i,div){color:#493817!important;text-shadow:none!important}
+.angel-theme :is(h2,h3,h4,strong){color:#30250f!important}
+.angel-theme :is(.eyebrow,.chapter-number,.level-bottom,.level-bottom *,.solo-title,.solo-title *,.game-solo,.game-kicker,.game-kicker *,.game-wordmark b,.brand-wordmark span){color:#8a6414!important;-webkit-text-fill-color:#8a6414!important}
+.angel-theme .eyebrow-line{background:#b99a50!important}
+
+/* top bars */
+.angel-theme :is(.topbar,.game-topbar){background:#fffdf6!important;border-color:#e2cf9a!important;box-shadow:0 1px 0 #e2cf9a!important}
+.angel-theme :is(.lives-display,.campaign-clock,.icon-button,.back-button,.subtle-button,.new-campaign-button,.top-avatar){border-color:#c9a94f!important;color:#6b5019!important}
+.angel-theme :is(.lives-display,.icon-button,.back-button,.subtle-button,.new-campaign-button){background:#fff8e6!important;box-shadow:none!important}
+.angel-theme :is(.campaign-clock,.campaign-clock *,.life-symbol){color:#9a6f10!important}
+
+/* hero */
+.angel-theme .hero::before{filter:sepia(1) saturate(2.2) brightness(1.7)!important;opacity:.22!important}
+.angel-theme .hero::after{opacity:.15!important}
+.angel-theme .hero h1,.angel-theme .intro-panel h2{background:linear-gradient(180deg,#d6a62f,#9a6f10 55%,#6b4a08)!important;-webkit-background-clip:text!important;background-clip:text!important;filter:drop-shadow(0 1px 0 #fff)!important}
+.angel-theme .hero h1 *{color:transparent!important;-webkit-text-fill-color:transparent!important}
+.angel-theme .hero h1 :is(.solo-title,.solo-title *){color:#8a6414!important;-webkit-text-fill-color:#8a6414!important}
+.angel-theme .hero h1 em{background:linear-gradient(180deg,#e0ad2c,#8a6008)!important;-webkit-background-clip:text!important;background-clip:text!important}
+
+/* panels and cards */
+.angel-theme :is(.contestant-picker,.global-leaderboard,.records-section,.gold-panel,.chapter,.game-panel,.leaderboard-entry,.leaderboard-profile,.intro-panel){border-color:#dcc47e!important;box-shadow:none!important}
+.angel-theme :is(.contestant-picker,.records-section,.gold-panel,.game-panel,.intro-panel){background:linear-gradient(160deg,#fffdf6,#f8efd6)!important}
+.angel-theme :is(.leaderboard-entry,.leaderboard-profile){background:#fff9e9!important}
+.angel-theme .campaign{border-color:#dcc47e!important}
+.angel-theme :is(.global-leaderboard button,.global-leaderboard :is(input,select)){background:#fff8e6!important;box-shadow:none!important}
+.angel-theme :is(.global-leaderboard,.records-list p,summary,details,.subtle-button,.tester-controls){background:transparent!important}
+.angel-theme .level-card{background:linear-gradient(160deg,#fffefa,#f6ebcb)!important;border-color:#cfae58!important;box-shadow:0 8px 20px #8a641414!important}
+.angel-theme .level-card.done{background:linear-gradient(160deg,#fff6d5,#f0dc9c)!important}
+.angel-theme .level-card.muted{background:#f3ead0!important;box-shadow:none!important}
+.angel-theme .level-card>svg,.angel-theme .level-top svg{color:#8a6414!important}
+.angel-theme :is(button:not(.level-card):not(.campaign-selector button),input,select){color:#513b0d!important;border-color:#c9a94f!important}
+.angel-theme :is(input,select){background:#fffefa!important}
+.angel-theme .contestant-picker button{background:#fff9e9!important}
+.angel-theme .primary-button{background:linear-gradient(135deg,#f6dd8a,#c99a2c)!important;color:#2b1f04!important}
+.angel-theme .primary-button *{color:#2b1f04!important}
+
+/* the trial screen's choir keeps its own cloud colours */
+.angel-theme .game-panel{text-align:center}
+.angel-theme .ag-lives{display:flex;justify-content:center;align-items:center;gap:7px;margin:12px 0}
+.angel-theme .ag-lives span{font-size:22px;color:#c9bda0!important}
+.angel-theme .ag-lives span.on{color:#a52a24!important}
+.angel-theme .ag-lives small{margin-left:5px;font:9px 'DM Mono',monospace;letter-spacing:1px}
+.angel-theme .ag-choir button{color:#30250f!important;border:1px solid #9b8454!important}
+.angel-theme .ag-button{color:#3b2c08!important}
+.angel-theme .footer{border-color:#dcc47e!important}
