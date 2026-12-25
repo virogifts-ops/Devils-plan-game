@@ -84,13 +84,13 @@ export function Choir({ onBack, onLivesChange }: { onBack: () => void; onLivesCh
   return <>
     <div className="ag-lives" aria-label={`${lives} of ${STARTING_LIVES} lives`}>
       {Array.from({ length: STARTING_LIVES }, (_, i) => <span key={i} className={i < lives ? 'on' : ''}>♥</span>)}
-      <small>LIVES</small>
+      <b className="ag-lives-count">{lives}</b><small>LIVES</small>
     </div>
     <p aria-live="polite">{msg}</p>
     <div className="ag-choir">{puzzle.regions.map((cloud, i) => <button key={i} className={`${angels.includes(i) ? 'angel-placed' : ''} ${marks.includes(i) ? 'angel-marked' : ''}`} style={{ background: CLOUDS[cloud] }} onClick={() => tap(i)} disabled={fallen || lossAnimation || gainAnimation || won} aria-label={`Row ${Math.floor(i / CHOIR) + 1} column ${i % CHOIR + 1}`}>{angels.includes(i) ? '👼' : marks.includes(i) ? '×' : ''}</button>)}</div>
     <div className="ag-row"><button className={placing ? 'ag-button' : 'ag-ghost'} onClick={() => setPlacing(true)} disabled={fallen || lossAnimation || gainAnimation || won}>PLACE ANGEL</button><button className={placing ? 'ag-ghost' : 'ag-button'} onClick={() => setPlacing(false)} disabled={fallen || lossAnimation || gainAnimation || won}>MARK EMPTY</button></div>
     <p className="ag-choir-help">Use MARK EMPTY as a pencil mark. Marked cells cannot receive an angel until you clear the mark.</p>
-    {won && <><p className="ag-stars">{'★'.repeat(lives)}{'☆'.repeat(STARTING_LIVES - lives)}</p><button className="ag-button" onClick={onBack}>RETURN</button></>}
+    {won && <><p className="ag-stars">{'★'.repeat(Math.min(STARTING_LIVES, lives))}{'☆'.repeat(Math.max(0, STARTING_LIVES - lives))}</p><button className="ag-button" onClick={onBack}>RETURN</button></>}
     {isAngelTester() && !won && <button className="ag-ghost" onClick={() => { setAngels(puzzle.solution.map((c, r) => r * CHOIR + c)); recordChoir(lives); }}>TEST ONLY: REVEAL ALL</button>}
     {lossAnimation && <div className="ag-life-change-overlay ag-life-loss" role="status" aria-live="assertive"><div className="ag-life-change-card"><span>THE CHOIR · LIFE LOST</span><strong>−1 LIFE</strong><div className="ag-heart-burst" aria-hidden="true">{Array.from({length:5}, (_, i) => <span key={i}>♥</span>)}</div><b>{lives} LIVES REMAINING</b><small>{lives ? 'STEADY YOURSELF. THE PUZZLE CONTINUES.' : 'THE SKY IS BEING RENEWED.'}</small></div></div>}
     {winAnimation && <div className="ag-life-change-overlay ag-choir-victory" role="status" aria-live="polite"><div className="ag-life-change-card"><span>THE FIRST HEAVEN · TRIAL CLEARED</span><strong>CHOIR COMPLETE</strong><div className="ag-heart-burst" aria-hidden="true">{Array.from({length:7}, (_, i) => <span key={i}>✦</span>)}</div><b>{lives} STARS EARNED</b><small>HARMONY RESTORED.</small></div></div>}
