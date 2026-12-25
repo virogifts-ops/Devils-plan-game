@@ -6,7 +6,8 @@ const NEIGHBOURS: number[][] = POINTS.map((_,i)=>MILLS.flatMap(line=>line.includ
 type Piece = 'p'|'a'|null;
 type Counts = {p:number;a:number};
 
-export function MorrisGame({seed,onWin,onLose}:{seed:number;onWin:()=>void;onLose?:()=>void}) {
+type HintRef={current:((tier:1|2|3)=>string)|null};
+export function MorrisGame({seed,onWin,onLose,hintRef}:{seed:number;onWin:()=>void;onLose?:()=>void;hintRef?:HintRef}) {
  const [board,setBoard]=useState<Piece[]>(()=>Array(24).fill(null));
  const [placed,setPlaced]=useState<Counts>({p:0,a:0});
  const [removed,setRemoved]=useState<Counts>({p:0,a:0});
@@ -20,6 +21,7 @@ export function MorrisGame({seed,onWin,onLose}:{seed:number;onWin:()=>void;onLos
  const mill=(b:Piece[],i:number,s:'p'|'a')=>MILLS.some(line=>line.includes(i)&&line.every(n=>b[n]===s));
  const targets=(b:Piece[],s:'p'|'a')=>{const all=b.map((v,i)=>v===s?i:-1).filter(i=>i>=0),outside=all.filter(i=>!MILLS.some(line=>line.includes(i)&&line.every(n=>b[n]===s)));return outside.length?outside:all;};
  const legal=(b:Piece[],s:'p'|'a')=>{const empty=b.map((v,i)=>v===null?i:-1).filter(i=>i>=0),pieces=b.map((v,i)=>v===s?i:-1).filter(i=>i>=0);return pieces.flatMap(from=>(pieces.length===3?empty:NEIGHBOURS[from].filter(to=>b[to]===null)).map(to=>[from,to] as [number,number]));};
+ if(hintRef)hintRef.current=tier=>{const empty=board.map((v,i)=>v===null?i:-1).filter(i=>i>=0);const winning=empty.filter(i=>{const next=[...board];next[i]='p';return mill(next,i,'p');});const threat=empty.filter(i=>{const next=[...board];next[i]='a';return mill(next,i,'a');});if(placed.p<9){if(winning.length)return 'Placing at point '+(winning[0]+1)+' would complete one of your mills. You will still need to choose a legal capture.';if(threat.length)return 'The rival can complete a mill at point '+(threat[0]+1)+'. Consider whether that line needs blocking.';return 'You have placed '+placed.p+' of 9 pieces. The next available points include '+empty.slice(0,3).map(i=>i+1).join(', ')+'.';}const options=legal(board,'p');const creates=options.find(([from,to])=>{const next=[...board];next[from]=null;next[to]='p';return mill(next,to,'p');});if(creates)return 'Moving from point '+(creates[0]+1)+' to point '+(creates[1]+1)+' would form a mill. You still need to select a capture.';const threats=legal(board,'a').filter(([from,to])=>{const next=[...board];next[from]=null;next[to]='a';return mill(next,to,'a');});if(threats.length)return 'The rival threatens a mill at point '+(threats[0][1]+1)+'. Check your legal moves for a way to interrupt it.';return 'A legal move starts at point '+(options[0]?.[0]+1)+' and ends at point '+(options[0]?.[1]+1)+'.';};
  const choosePlace=(b:Piece[],s:'p'|'a')=>{const empty=b.map((v,i)=>v===null?i:-1).filter(i=>i>=0),wins=empty.filter(i=>{const c=[...b];c[i]=s;return mill(c,i,s);});if(wins.length&&random()<0.45)return wins[Math.floor(random()*wins.length)];return empty[Math.floor(random()*empty.length)];};
  const finish=(winner:'p'|'a')=>{setFinished(true);setMessage(winner==='p'?'You win. The rival has been reduced to two pieces or fewer.':'The rival wins. Your pieces have been reduced to two or your moves are blocked.');if(winner==='p')onWin();else onLose?.();};
  function rivalTurn(startBoard:Piece[],startPlaced:Counts,startRemoved:Counts){
