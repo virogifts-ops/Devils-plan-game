@@ -106,9 +106,10 @@ export const zoo:GameModule<ZooState,ZooConfig,ZooAction>={
  isWon:state=>state.phase==='won',isLost:()=>false,
  hint(state,tier):HintPayload{
   const missing=state.animals.find(animal=>!state.assignments[animal.id]);
-  const clue=state.clues.find(value=>!state.assignments[value.a]||(value.b&&!state.assignments[value.b]));
+  const openClues=state.clues.filter(value=>!state.assignments[value.a]||(value.b&&!state.assignments[value.b]));
+  const clue=openClues[Math.min(tier-1,openClues.length-1)];
   const remaining=state.animals.filter(animal=>!state.assignments[animal.id]).length;
-  return tier===1?{tier,type:'nudge',text:'Only use habitats listed as suitable for each species. Each enclosure must hold exactly three animals, so combine the habitat limits with the relationship clues.'}:tier===2?{tier,type:'reveal',cell:[0,0],text:clue?clue.text:'Check the remaining animal against the enclosure capacities.'}:{tier,type:'solveStep',text:missing&&remaining>1?`Check ${missing.name} against the habitat limits and the relationship clues before assigning its enclosure.`:'Review the capacity and relationship clues once more; do not guess the final enclosure from a single remaining space.'};
+  return tier<3?{tier,type:'reveal',cell:[0,0],text:clue?clue.text:'Check the remaining animal against the enclosure capacities.'}:{tier,type:'solveStep',text:missing&&remaining>1?`The next animal to place is ${missing.name}. Check its allowed habitats against the relationship clues before assigning it.`:'Review the capacity and relationship clues once more; do not guess the final enclosure from a single remaining space.'};
  },
  progress:state=>state.animals.filter(animal=>state.assignments[animal.id]===state.solution[animal.id]).length/state.animals.length
 };
