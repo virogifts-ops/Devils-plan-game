@@ -103,7 +103,7 @@ export const blackBox={
     if(!candidates.length)return 'Your beam results conflict with every possible layout. Recheck the entry and result recorded for your most recent shot.';
     const frequency=Array.from({length:state.size*state.size},(_,cell)=>({cell,count:candidates.filter(layout=>layout.includes(cell)).length})).sort((a,b)=>b.count-a.count);
     const certain=frequency.filter(v=>v.count===candidates.length);
-    const reveal=certain.length?certain.slice(0,Math.min(2,certain.length)):frequency.slice(0,Math.min(2,frequency.length));
+    const revealCount=tier===1?1:2;const reveal=certain.length?certain.slice(0,Math.min(revealCount,certain.length)):frequency.slice(0,revealCount);
     return certain.length?reveal.map(v=>'Every remaining layout places an atom at square '+(v.cell+1)+'.').join(' ')+ ' '+candidates.length+' layouts still fit your beam results; at least one atom location remains unresolved.':'Square '+(frequency[0].cell+1)+' appears in '+frequency[0].count+' of '+candidates.length+' layouts that fit your beam results. Compare it with the next-most-likely squares before selecting.';
   },
   candidateCount(state:State):number{
