@@ -17,6 +17,7 @@ export function Choir({ onBack, onLivesChange }: { onBack: () => void; onLivesCh
   const [msg, setMsg] = useState(INTRO);
   const [lossAnimation, setLossAnimation] = useState(false);
   const [gainAnimation, setGainAnimation] = useState(false);
+  const [winAnimation, setWinAnimation] = useState(false);
   const won = angels.length === CHOIR, fallen = lives === 0;
 
   useEffect(() => {
@@ -41,6 +42,12 @@ export function Choir({ onBack, onLivesChange }: { onBack: () => void; onLivesCh
     }, 2200);
     return () => window.clearTimeout(timer);
   }, [lossAnimation, lives, onLivesChange]);
+
+  useEffect(() => {
+    if (!winAnimation) return;
+    const timer = window.setTimeout(() => setWinAnimation(false), 2600);
+    return () => window.clearTimeout(timer);
+  }, [winAnimation]);
 
   useEffect(() => {
     if (!gainAnimation) return;
@@ -70,7 +77,7 @@ export function Choir({ onBack, onLivesChange }: { onBack: () => void; onLivesCh
     const next = [...angels, i];
     setAngels(next); playSound('correct');
     if (next.length === CHOIR) {
-      recordChoir(lives); playSound('win'); setMsg('The choir is complete. All seven rules are satisfied.');
+      recordChoir(lives); playSound('win'); setWinAnimation(true); setMsg('The choir is complete. All seven rules are satisfied.');
     } else setMsg('A valid placement. Keep one angel in each row, column and cloud, with no touching.');
   }
 
@@ -86,6 +93,7 @@ export function Choir({ onBack, onLivesChange }: { onBack: () => void; onLivesCh
     {won && <><p className="ag-stars">{'★'.repeat(lives)}{'☆'.repeat(STARTING_LIVES - lives)}</p><button className="ag-button" onClick={onBack}>RETURN</button></>}
     {isAngelTester() && !won && <button className="ag-ghost" onClick={() => { setAngels(puzzle.solution.map((c, r) => r * CHOIR + c)); recordChoir(lives); }}>TEST ONLY: REVEAL ALL</button>}
     {lossAnimation && <div className="ag-life-change-overlay ag-life-loss" role="status" aria-live="assertive"><div className="ag-life-change-card"><span>THE CHOIR · LIFE LOST</span><strong>−1 LIFE</strong><div className="ag-heart-burst" aria-hidden="true">{Array.from({length:5}, (_, i) => <span key={i}>♥</span>)}</div><b>{lives} LIVES REMAINING</b><small>{lives ? 'STEADY YOURSELF. THE PUZZLE CONTINUES.' : 'THE SKY IS BEING RENEWED.'}</small></div></div>}
+    {winAnimation && <div className="ag-life-change-overlay ag-choir-victory" role="status" aria-live="polite"><div className="ag-life-change-card"><span>THE FIRST HEAVEN · TRIAL CLEARED</span><strong>CHOIR COMPLETE</strong><div className="ag-heart-burst" aria-hidden="true">{Array.from({length:7}, (_, i) => <span key={i}>✦</span>)}</div><b>{lives} STARS EARNED</b><small>HARMONY RESTORED.</small></div></div>}
     {gainAnimation && <div className="ag-life-change-overlay ag-life-gain" role="status" aria-live="polite"><div className="ag-life-change-card"><span>THE CHOIR · NEW BEGINNING</span><strong>+5 LIVES</strong><div className="ag-heart-burst" aria-hidden="true">{'♥'.repeat(5)}</div><b>FRESH PUZZLE · FIVE LIVES RESTORED</b><small>A NEW SKY AWAITS.</small></div></div>}
   </>;
 }
