@@ -154,12 +154,13 @@ export const pentominoPuzzle: GameModule<PentominoState, PentominoConfig, Pentom
     const first = s.solution.find(p => cellsOf(p).some(([r, c]) => r * s.cols + c === s.board.indexOf(true))) ;
     const pick = first && !(s.placements[first.piece] && JSON.stringify(s.placements[first.piece]) === JSON.stringify(first)) ? first : target;
     if (!pick) return { tier, type: 'nudge', text: 'Every piece is already in place.' };
+    const remainingPieces = s.solution.filter(p => { const cur = s.placements[p.piece]; return !cur || cur.row !== p.row || cur.col !== p.col || cur.orientation !== p.orientation; }).length;
     const topLeft = cellsOf(pick).reduce((a, b) => (b[0] < a[0] || (b[0] === a[0] && b[1] < a[1]) ? b : a));
     const region = `${topLeft[0] < s.rows / 3 ? 'top' : topLeft[0] >= (2 * s.rows) / 3 ? 'bottom' : 'middle'} ${topLeft[1] < s.cols / 3 ? 'left' : topLeft[1] >= (2 * s.cols) / 3 ? 'right' : 'centre'}`;
     return tier === 1
       ? { tier, type: 'nudge', text: `Piece ${pick.piece} fits in the ${region} of the silhouette. Try it there, turning and flipping it until it fills the corner or gap.` }
       : tier === 2
-        ? { tier, type: 'reveal', cell: topLeft, text: `Piece ${pick.piece} covers row ${topLeft[0] + 1}, column ${topLeft[1] + 1}, with its top-left square there. It needs orientation ${pick.orientation + 1} of ${orientationCount(pick.piece)} (press ROTATE / FLIP until it matches).` }
+        ? remainingPieces <= 1 ? { tier, type: 'reveal', text: 'Only one piece remains. Compare its outline with the uncovered silhouette before choosing its final orientation and position.' } : { tier, type: 'reveal', cell: topLeft, text: `Piece ${pick.piece} covers row ${topLeft[0] + 1}, column ${topLeft[1] + 1}, with its top-left square there. It needs orientation ${pick.orientation + 1} of ${orientationCount(pick.piece)} (press ROTATE / FLIP until it matches).` }
         : { tier, type: 'solveStep', cell: topLeft, text: `Place piece ${pick.piece} in orientation ${pick.orientation + 1} of ${orientationCount(pick.piece)} with its top-left square on row ${topLeft[0] + 1}, column ${topLeft[1] + 1}.`, action: { type: 'PLACE', ...pick } };
   },
   progress: s => s.pieces.filter(id => s.placements[id]).length / s.pieces.length
