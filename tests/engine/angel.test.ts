@@ -11,7 +11,10 @@ describe("Angel's Plan puzzles", () => {
     expect(choirCanPlace(puzzle.regions, [], solutionCells[0])).toBe(true);
     expect(choirCanPlace(puzzle.regions, [solutionCells[0]], solutionCells[1])).toBe(true);
     expect(choirCanPlace(puzzle.regions, [solutionCells[0]], solutionCells[0])).toBe(false);
-    expect(choirCanPlace(puzzle.regions, [solutionCells[0]], solutionCells[0] + 1)).toBe(false);
+    const sameRowAlternative = Math.floor(solutionCells[0] / CHOIR) * CHOIR + ((solutionCells[0] % CHOIR + 1) % CHOIR);
+    expect(choirCanPlace(puzzle.regions, [solutionCells[0]], sameRowAlternative)).toBe(false);
+    let partial: number[] = [];
+    for (const cell of solutionCells) { expect(choirCanPlace(puzzle.regions, partial, cell)).toBe(true); partial = [...partial, cell]; }
   });
   it('every choir has exactly one solution', () => { for (let s = 1; s <= 15; s++) { const p = generateChoir(s); expect(p.regions).toHaveLength(CHOIR * CHOIR); expect(choirSolutions(p.regions)).toEqual([p.solution]); } });
 });
