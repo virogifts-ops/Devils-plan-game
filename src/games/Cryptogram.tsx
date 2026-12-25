@@ -25,11 +25,13 @@ export function CryptogramGame({ seed, onWin, onLose, hintRef }: { seed: number;
     const list = (n: number) => wrongOnes.slice(0, n).map(l => `coded ${puzzle.key[l]} = ${l}`).join(', ');
     hintRef.current = tier => {
       if (!wrongOnes.length) return 'Every letter you have entered so far is correct. Fill in any empty coded letters, then press CHECK THE CODE.';
+      const safeCount = Math.max(0, wrongOnes.length - 1);
+      const revealCount = Math.min(safeCount, tier === 1 ? 2 : tier === 2 ? 4 : 6);
       return tier === 1
-        ? `Three letters decoded: ${list(3)}. Enter them and look at which words start to appear.`
+        ? `Two letters decoded: ${list(revealCount)}. Enter them and check which words begin to emerge.`
         : tier === 2
-          ? `Five letters decoded: ${list(5)}. The saying is about ${puzzle.theme}.`
-          : `Seven letters decoded: ${list(7)}. Enter them and the remaining words should become readable.`;
+          ? `${revealCount} letters decoded: ${list(revealCount)}. The saying is about ${puzzle.theme}.`
+          : `${revealCount} letters decoded: ${list(revealCount)}. At least one coded letter remains for you to solve.`;
     };
   }
 
