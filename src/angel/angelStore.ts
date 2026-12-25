@@ -5,7 +5,7 @@ import { GOLD_TESTERS } from '../gold/goldStore';
 export type Angel = { devilBeaten: boolean; gatePassed: boolean; earned: boolean; mode: 'devil' | 'angel'; gateOpen: boolean; seal: number; hintUsed: boolean; choirStars: number; choirLives: number; skipped: boolean; campaignDeadline: number | null; campaignPausedAt: number | null; campaignExpired: boolean };
 const KEY = 'devils-plan-angel-v1';
 const empty: Angel = { devilBeaten: false, gatePassed: false, earned: false, mode: 'devil', gateOpen: false, seal: 0, hintUsed: false, choirStars: 0, choirLives: 5, skipped: false, campaignDeadline: null, campaignPausedAt: null, campaignExpired: false };
-function load(): Angel { try { return { ...empty, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { ...empty }; } }
+function load(): Angel { try { const saved = JSON.parse(localStorage.getItem(KEY) || '{}'); return { ...empty, ...saved, choirLives: Number.isFinite(saved.choirLives) ? Math.max(0, Math.min(5, Math.trunc(saved.choirLives))) : 5 }; } catch { return { ...empty }; } }
 let state = load();
 const applyCampaignTheme = (mode: Angel['mode']) => {
   try { document.documentElement.dataset.campaignTheme = mode; } catch { /* document unavailable */ }
