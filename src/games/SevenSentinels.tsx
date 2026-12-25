@@ -3,7 +3,7 @@ import { generateSentinels, SENTINELS, sentinelCanPlace } from './seven-sentinel
 
 type HintRef = { current: ((tier: 1 | 2 | 3) => string) | null };
 type Props = { seed: number; onWin: () => void; onLose?: () => void; onWrongGuess?: () => boolean; hintRef?: HintRef };
-const REGIONS = ['#e8d7b7','#d7e3d0','#d4dfeb','#ead6d2','#e4d9ee','#e9e1bd','#cfe2dc'];
+const REGIONS = ['#526d50','#496b79','#806047','#76536f','#77703e','#3f716c','#80534b'];
 
 export function SevenSentinels({ seed, onWin, onLose, onWrongGuess, hintRef }: Props) {
   const [round, setRound] = useState(0);
@@ -70,7 +70,7 @@ export function SevenSentinels({ seed, onWin, onLose, onWrongGuess, hintRef }: P
     <div role="grid" aria-label="Seven Sentinels puzzle board" style={{display:'grid',gridTemplateColumns:'repeat(7,minmax(0,1fr))',width:'100%',aspectRatio:'1',gap:3,padding:4,border:'1px solid #b99b59',borderRadius:12,background:'#111a17',boxShadow:'0 8px 24px #0005'}}>
       {puzzle.regions.map((region, cell) => {
         const sentinel = placed.includes(cell), marked = marks.includes(cell), row = Math.floor(cell / 7), col = cell % 7;
-        return <button key={cell} role="gridcell" aria-label={`Row ${row + 1}, column ${col + 1}${sentinel ? ', sentinel placed' : marked ? ', marked empty' : ''}`} onClick={() => tap(cell)} disabled={locked || won} style={{minWidth:0,minHeight:0,padding:0,border:'1px solid #8b8c7d66',borderRadius:4,background:REGIONS[region],color:'#1b211d',fontSize:'clamp(17px,5vw,28px)',fontWeight:900,display:'grid',placeItems:'center',cursor:locked||won?'default':'pointer',boxShadow:sentinel?'inset 0 0 0 2px #f5e3a8,0 0 12px #d7b45a88':'none',opacity:marked?.65:1}}>
+        return <button key={cell} role="gridcell" aria-label={`Row ${row + 1}, column ${col + 1}${sentinel ? ', sentinel placed' : marked ? ', marked empty' : ''}`} onClick={() => tap(cell)} disabled={locked || won} style={{minWidth:0,minHeight:0,padding:0,border:'1px solid #d9c99a88',borderRadius:4,background:REGIONS[region],color:'#fff8e7',fontSize:'clamp(17px,5vw,28px)',fontWeight:900,display:'grid',placeItems:'center',cursor:locked||won?'default':'pointer',boxShadow:sentinel?'inset 0 0 0 2px #f5e3a8,0 0 12px #d7b45a88':'none',opacity:marked?.65:1}}>
           {sentinel ? '♞' : marked ? '×' : ''}
         </button>;
       })}
