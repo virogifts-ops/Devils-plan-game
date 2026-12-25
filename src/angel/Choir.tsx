@@ -13,6 +13,7 @@ export function Choir({ onBack, onLivesChange }: { onBack: () => void; onLivesCh
   const [angels, setAngels] = useState<number[]>([]);
   const [marks, setMarks] = useState<number[]>([]);
   const [lives, setLives] = useState(() => getAngel().choirLives);
+  const [wrongTries, setWrongTries] = useState(0);
   const [placing, setPlacing] = useState(true);
   const [msg, setMsg] = useState(INTRO);
   const [lossAnimation, setLossAnimation] = useState(false);
@@ -35,7 +36,7 @@ export function Choir({ onBack, onLivesChange }: { onBack: () => void; onLivesCh
     const timer = window.setTimeout(() => {
       setLossAnimation(false);
       setSeed(Math.floor(Math.random() * 1e9));
-      setAngels([]); setMarks([]); setPlacing(true);
+      setAngels([]); setMarks([]); setWrongTries(0); setPlacing(true);
       setLives(STARTING_LIVES); setChoirLives(STARTING_LIVES); onLivesChange?.(STARTING_LIVES);
       setGainAnimation(true); playSound('clink');
       setMsg('A fresh sky appears. Your five lives have been restored. Begin again.');
@@ -56,6 +57,7 @@ export function Choir({ onBack, onLivesChange }: { onBack: () => void; onLivesCh
   }, [gainAnimation]);
 
   function loseLife(reason: string) {
+    setWrongTries(0);
     const next = Math.max(0, lives - 1);
     setLives(next); setChoirLives(next); onLivesChange?.(next);
     setLossAnimation(true); playSound('wrong'); playSound('life-lost'); if (next === 0) playSound('lose');
@@ -72,7 +74,14 @@ export function Choir({ onBack, onLivesChange }: { onBack: () => void; onLivesCh
     if (angels.includes(i)) return;
     if (marks.includes(i)) { setMsg('You marked this position as empty. Remove the mark before placing an angel here.'); return; }
     if (!choirCanPlace(puzzle.regions, angels, i)) {
-      loseLife('That placement breaks a rule or leaves no possible way to complete the choir.');
+      const nextWrongTries = wrongTries + 1;
+      playSound('wrong');
+      if (nextWrongTries >= 3) {
+        loseLife('Three incorrect placements.');
+      } else {
+        setWrongTries(nextWrongTries);
+        setMsg(`That placement is incorrect. ${3 - nextWrongTries} ${3 - nextWrongTries === 1 ? 'wrong try' : 'wrong tries'} left before you lose a life. Check the row, column, cloud and touching rules.`);
+      }
       return;
     }
     const next = [...angels, i];
@@ -88,6 +97,7 @@ export function Choir({ onBack, onLivesChange }: { onBack: () => void; onLivesCh
       <b className="ag-lives-count">{lives}</b><small>LIVES</small>
     </div>
     <p aria-live="polite">{msg}</p>
+    <p className="ag-choir-help" aria-live="polite">WRONG TRIES: {wrongTries}/3 · Three incorrect placements cost one life.</p>
     <div className="ag-choir">{puzzle.regions.map((cloud, i) => <button key={i} className={`${angels.includes(i) ? 'angel-placed' : ''} ${marks.includes(i) ? 'angel-marked' : ''}`} style={{ background: CLOUDS[cloud] }} onClick={() => tap(i)} disabled={fallen || lossAnimation || gainAnimation || won} aria-label={`Row ${Math.floor(i / CHOIR) + 1} column ${i % CHOIR + 1}`}>{angels.includes(i) ? '👼' : marks.includes(i) ? '×' : ''}</button>)}</div>
     <div className="ag-row"><button className={placing ? 'ag-button' : 'ag-ghost'} onClick={() => setPlacing(true)} disabled={fallen || lossAnimation || gainAnimation || won}>PLACE ANGEL</button><button className={placing ? 'ag-ghost' : 'ag-button'} onClick={() => setPlacing(false)} disabled={fallen || lossAnimation || gainAnimation || won}>MARK EMPTY</button></div>
     <p className="ag-choir-help">Use MARK EMPTY as a pencil mark. Marked cells cannot receive an angel until you clear the mark.</p>
