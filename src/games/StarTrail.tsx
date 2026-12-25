@@ -22,7 +22,8 @@ export function StarTrail({ seed, onWin, onLose, hintRef }: { seed: number; onWi
     if (tier === 1) return 'Count the threads at each eye. If two eyes have an odd number, your journey must begin at one of them and end at the other.';
     const path = finishTrail(sky, trail);
     if (!path) return 'This trail can no longer be finished. Tap BEGIN AGAIN.';
-    if (!trail.length) return `Begin at the ${place(path[0])} eye.`;
+    if (!trail.length && path.length > 1) return `Begin at the ${place(path[0])} eye.`;
+    if (path.length - trail.length <= 1) return 'Only the final thread remains. Check the two eyes with an unpaired connection before completing the trail.';
     return `From here, go to the ${place(path[trail.length])} eye.`;
   };
 
