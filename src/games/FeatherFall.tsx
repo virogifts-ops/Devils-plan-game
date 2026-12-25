@@ -17,10 +17,10 @@ export function FeatherFall({ seed, onWin, onLose, hintRef }: { seed: number; on
   const name = (i: number) => `row ${HOLES[i][0] + 1}, place ${HOLES[i][1] + 1}`;
 
   if (hintRef) hintRef.current = tier => {
-    if (tier === 1) return 'Think backwards: the last jump needs two feathers side by side. Keep your feathers close together.';
     const path = solveAscent(board);
     if (!path?.length) return 'This board can no longer be finished. Tap START AGAIN.';
     if (path.length <= 1) { const empty=board.findIndex(v=>!v); return 'There are '+board.filter(Boolean).length+' feathers left. The remaining empty landing hole is '+name(empty)+'. Work out which adjacent feather can reach it.'; }
+    if (tier === 1) return 'One useful jump begins at '+name(path[0][0])+'. Work out which empty landing hole it can reach.';
     return tier === 2 ? `Move the feather at ${name(path[0][0])}.` : `Move the feather at ${name(path[0][0])} to ${name(path[0][2])}.`;
   };
 
