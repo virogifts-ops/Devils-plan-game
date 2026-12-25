@@ -109,3 +109,5 @@
 @keyframes agHeartFloat{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
 @keyframes agCounterCrack{0%,100%{transform:translateY(0) scale(1)}20%{transform:translateY(-4px) rotate(-9deg) scale(1.2)}45%{transform:translateY(2px) rotate(8deg) scale(.9)}70%{transform:translateY(-2px) rotate(-4deg) scale(1.08)}}
 @media(prefers-reduced-motion:reduce){.ag-life-change-overlay,.ag-life-change-card,.ag-heart-burst span,.angel-life-counter-cracking{animation:none!important}}
+
+.angel-trial-top-spacer{display:block;width:44px;height:44px;flex:0 0 44px}
