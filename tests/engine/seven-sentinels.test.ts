@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { generateSentinels, SENTINELS, sentinelCanPlace, sentinelSolutions } from '../../src/games/seven-sentinels';
 
-describe('Seven Sentinels', () => {
+describe('Six Sentinels', () => {
   it('generates connected-region boards with exactly one valid solution', () => {
     for (let seed = 1; seed <= 8; seed++) {
       const puzzle = generateSentinels(seed);
-      expect(puzzle.regions).toHaveLength(SENTINELS * SENTINELS);
+      expect(puzzle.regions).toHaveLength(36);
       expect(new Set(puzzle.regions).size).toBe(SENTINELS);
       expect(sentinelSolutions(puzzle.regions)).toEqual([puzzle.solution]);
     }
