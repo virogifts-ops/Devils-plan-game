@@ -76,7 +76,8 @@ export const fragmentsOfMemory: GameModule<MemoryState, MemoryConfig, MemoryActi
     const cell = wrong >= 0 ? wrong : state.placements.findIndex(value => value === null);
     if (tier === 1) return { tier, type: 'nudge', text: 'Look for the pieces with the most distinctive colours first.' };
     if (tier === 2) return { tier, type: 'reveal', cell: cell < 0 ? undefined : [Math.floor(cell / state.size), cell % state.size] };
-    return { tier, type: 'solveStep', text: 'Place the highlighted fragment in its matching position.', action: cell < 0 ? undefined : { type: 'PLACE', cell, fragment: state.target[cell] } };
+    const remaining = state.placements.filter((value, index) => value !== state.target[index]).length;
+    return { tier, type: 'solveStep', text: remaining <= 1 ? 'Only one position remains uncertain. Compare its neighbouring colours and shapes before placing the final fragment.' : 'The highlighted position is one of the most constrained. Compare its neighbouring fragments before deciding which piece belongs there.', action: remaining <= 1 || cell < 0 ? undefined : { type: 'PLACE', cell, fragment: state.target[cell] } };
   },
   progress: state => state.placements.reduce<number>((total, value, index) => total + (value === state.target[index] ? 1 : 0), 0) / state.target.length
 };
