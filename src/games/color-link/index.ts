@@ -76,7 +76,7 @@ export const colorLink:GameModule<LinkState,LinkConfig,LinkAction>={
   if(!solved)return tier===1?{tier,type:'nudge',text:'Start with the squares that have only two open neighbours: the route has to pass straight through them.'}:{tier,type:'nudge',text:'Erase a route and redraw it, keeping every square used.'};
   const r=routes[pick];
   const partial=(count:number)=>r.slice(0,Math.min(count,Math.max(1,r.length-1)));
-  return tier===1?{tier,type:'nudge',text:`Pair ${pick+1} uses ${r.length} squares and begins ${partial(3).map(label).join(' → ')}. Every other square must belong to one of the other pairs.`}:tier===2?{tier,type:'reveal',cell:[Math.floor(r[0]/n),r[0]%n],text:`Pair ${pick+1} begins ${partial(Math.ceil(r.length/2)).map(label).join(' → ')}.`}:{tier,type:'solveStep',text:`Pair ${pick+1} continues ${partial(3).map(label).join(' → ')}. Work out the remaining turns without crossing another path.`};
+  return tier===1?{tier,type:'nudge',text:`Pair ${pick+1} uses ${r.length} squares and begins ${partial(3).map(label).join(' → ')}. Every other square must belong to one of the other pairs.`}:tier===2?{tier,type:'reveal',cell:[Math.floor(r[0]/n),r[0]%n],text:`Pair ${pick+1} begins ${partial(Math.ceil(r.length/2)).map(label).join(' → ')}.`}:{tier,type:'solveStep',text:`Pair ${pick+1} follows ${partial(3).map(label).join(' → ')}. Work out the remaining turns without crossing another path.`};
  },
  progress:s=>s.pairs.filter((_,i)=>(s.paths[i]?.length||0)>1).length/s.pairs.length
 };
