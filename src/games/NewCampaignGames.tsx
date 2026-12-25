@@ -197,7 +197,7 @@ function EquationPyramid({seed,active=true,onWin,onLose,hintRef}:{seed:number;ac
  if(hintRef)hintRef.current=tier=>{
   const target=blanks.map(p=>vals[p.r][p.c]);
   const first=blanks[0];
- if(blanks.length<=1)return 'Only one missing brick remains. Check the two supporting bricks and calculate it yourself.';
+ if(blanks.length<=1){const support=vals[first.r+1]?.[first.c];return 'Only one missing brick remains at row '+(first.r+1)+', position '+(first.c+1)+'. One supporting brick directly below it is '+support+'; work out the other support before adding them.';}
   if(tier===1)return `The first missing brick is at row ${first.r+1}, position ${first.c+1}. Its two neighbouring values determine it.`;
   if(tier===2)return `Start at row ${first.r+1}, position ${first.c+1}. Its value is ${target[0]}. Then use the same subtraction rule to unlock neighbouring bricks.`;
   const partial=blanks.slice(0,Math.max(1,Math.ceil(blanks.length/2)));return 'Some missing values from bottom to top: '+partial.map(p=>{const i=blanks.indexOf(p);return `row ${p.r+1}, position ${p.c+1} = ${target[i]}`;}).join('; ')+'. Use the same relationships to work out the remaining bricks.';
