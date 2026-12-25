@@ -46,8 +46,8 @@ export const divineTest: GameModule<DivineState, DivineConfig, DivineAction> = {
     return tier === 1
       ? { tier, type: 'nudge', text: `Claim ${n === 1 ? 2 : 1} cannot be the true one: if it were true, another claim would also have to be true.` }
       : tier === 2
-        ? { tier, type: 'reveal', cell: [0, n - 1], text: `Claims ${[1, 2, 3].filter(c => c !== n).join(' and ')} are both false. Only one claim is left.` }
-        : { tier, type: 'solveStep', text: `Claim ${n} is the only true statement.` };
+        ? { tier, type: 'reveal', cell: [0, n - 1], text: `Claim ${n === 1 ? 2 : 1} is false. Recheck the remaining statements against one another.` }
+        : { tier, type: 'solveStep', text: `If claim ${n} were true, which other claim would that force to be true as well? Test that implication before choosing.` };
   },
   progress: s => (s.phase === 'won' ? 1 : 0)
 };
