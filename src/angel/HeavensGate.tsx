@@ -64,7 +64,7 @@ function Ascent({ onOpen, hint }: SealProps) {
     if (move) { const next = jump(board, move); setHistory([...history, next]); setPicked(null); setTip(''); playSound('clink'); if (next.filter(Boolean).length === 1) window.setTimeout(onOpen, 700); }
     else setPicked(board[i] ? i : null);
   }
-  function ask() { const path = solveAscent(board); setTip(!path?.length ? 'This ascent can no longer be finished. Step back.' : path.length<=1 ? 'Only the final jump remains. Check which occupied pair can reach an empty landing hole before making it.' : `Move the feather at ${name(path[0][0])} to ${name(path[0][2])}.`); }
+  function ask() { const path = solveAscent(board); setTip(!path?.length ? 'This ascent can no longer be finished. Step back.' : path.length<=1 ? 'There are '+left+' feathers left and '+board.filter(v=>!v).length+' empty holes. Check which occupied pair can reach one of those holes before the final jump.' : `Move the feather at ${name(path[0][0])} to ${name(path[0][2])}.`); }
   return <><p>Leave a single feather. A feather jumps over a neighbour into an empty space, and the one it jumps ascends.</p>
     <div className="ag-ascent">{[0, 1, 2, 3, 4].map(r => <div key={r}>{HOLES.map(([hr], i) => hr === r && <button key={i} className={`${board[i] ? 'full' : ''} ${picked === i ? 'picked' : ''} ${moves.some(([f, , t]) => f === picked && t === i) ? 'target' : ''}`} onClick={() => tap(i)} aria-label={name(i)}>{board[i] ? '🪶' : ''}</button>)}</div>)}</div>
     <p>{left} feathers{!moves.length && left > 1 ? ' · no jumps left' : ''}</p>
