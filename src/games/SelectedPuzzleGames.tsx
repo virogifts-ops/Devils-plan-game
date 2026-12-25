@@ -62,7 +62,7 @@ export function Impostor({seed,onWin,onLose}:Props){
    <div style={{display:'grid',gap:8}}>{puzzle.clues.map((clue,i)=><div key={i} style={{display:'flex',gap:10,alignItems:'flex-start',padding:'9px 10px',borderRadius:8,background:'#303b32',color:'#f5e8bd',fontSize:13,lineHeight:1.4}}><b style={{color:'#d9b96b',flex:'0 0 auto'}}>EVIDENCE {i+1}</b><span>{clue.text}</span></div>)}</div>
   </div>
   <div style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:9}}>
-   {puzzle.suspects.map((suspect,i)=>{const isSelected=selected===suspect.name;return <button key={suspect.name} onClick={()=>choose(suspect.name)} disabled={finished} style={{...tile,minHeight:112,padding:10,display:'grid',gap:5,alignContent:'center',borderColor:isSelected?'#e3c77e':'#756c55',background:isSelected?'#31553c':'linear-gradient(145deg,#27352f,#111a17)',opacity:finished&&!isSelected?.55:1}}>
+   {puzzle.suspects.map(suspect=>{const isSelected=selected===suspect.name;return <button key={suspect.name} onClick={()=>choose(suspect.name)} disabled={finished} style={{...tile,minHeight:112,padding:10,display:'grid',gap:5,alignContent:'center',borderColor:isSelected?'#e3c77e':'#756c55',background:isSelected?'#31553c':'linear-gradient(145deg,#27352f,#111a17)',opacity:finished&&!isSelected?.55:1}}>
     <strong style={{fontSize:16,letterSpacing:1}}>{suspect.name}</strong>
     <span style={{fontSize:11,color:'#e3c77e'}}>BADGE · {suspect.badge}</span>
     <span style={{fontSize:11}}>EMBLEM · {suspect.emblem}</span>
