@@ -102,7 +102,7 @@ export const lightsOut: GameModule<LightsOutState, LightsOutConfig, LightsOutAct
       ? { tier, type: 'nudge', cell: at, text: best && best.length > 1 && at ? `A useful first press is row ${at[0] + 1}, column ${at[1] + 1}. Check which neighbouring lights it changes before choosing your next press.` : 'Only one press remains. Compare the affected row and column before making that final move.' }
       : tier === 2
         ? { tier, type: 'reveal', cell: at, text: best ? `The board can be cleared in ${best.length} more presses. The highlighted square is one useful candidate.` : 'Check whether any lights remain on.' }
-        : { tier, type: 'solveStep', cell: at, text: best && best.length > 1 && at ? `One useful move is row ${at[0] + 1}, column ${at[1] + 1}. Check how that press changes its neighbours before choosing the next move.` : 'The remaining pattern needs more than a single automatic answer: compare the affected row and column before making your final press.', action: best && best.length > 1 && cell !== undefined ? { type: 'PRESS', cell } : undefined };
+        : { tier, type: 'solveStep', cell: at, text: best && best.length > 1 && at ? `One useful move is row ${at[0] + 1}, column ${at[1] + 1}. Check how that press changes its neighbours before choosing the next move.` : `The remaining lit squares are in rows ${best?Array.from(new Set(best.map(i=>Math.floor(i/SIZE)+1))).join(', '):'the final row'}. Compare which press affects those cells together before choosing the last move.`, action: best && best.length > 1 && cell !== undefined ? { type: 'PRESS', cell } : undefined };
   },
   progress: s => 1 - s.lights.filter(Boolean).length / s.lights.length
 };
