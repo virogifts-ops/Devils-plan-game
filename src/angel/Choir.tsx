@@ -26,7 +26,11 @@ export function Choir({ onBack, onLivesChange }: { onBack: () => void; onLivesCh
   }, []);
 
   useEffect(() => {
-    if (!lossAnimation || lives !== 0) return;
+    if (!lossAnimation) return;
+    if (lives > 0) {
+      const timer = window.setTimeout(() => setLossAnimation(false), 1500);
+      return () => window.clearTimeout(timer);
+    }
     const timer = window.setTimeout(() => {
       setLossAnimation(false);
       setSeed(Math.floor(Math.random() * 1e9));
