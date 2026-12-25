@@ -84,3 +84,28 @@
 .ag-switch.devil-mode{background:#150c0d;border-color:#6e2426}
 .ag-switch.devil-mode button{color:#c0b9ae}
 .ag-switch.devil-mode button[aria-pressed="true"]{background:linear-gradient(135deg,#c4161c,#7a0e12);color:#f3e8d2}
+
+/* Angel campaign life feedback mirrors the Devil's loss/reward beats in the gold-and-ivory palette. */
+.ag-life-change-overlay{position:fixed;inset:0;z-index:1400;display:grid;place-items:center;padding:24px;background:#342608c9;backdrop-filter:blur(9px);animation:agLifeOverlayIn .22s ease both}
+.ag-life-change-card{width:min(100%,390px);padding:28px 22px;text-align:center;border:1px solid #c79a32;border-radius:14px;background:radial-gradient(circle at 50% 0,#fffef4,#f6e7bc 72%,#e5cd8b);box-shadow:0 0 0 4px #b88a2633,0 24px 80px #21170088;color:#493817;animation:agLifeCardIn .38s cubic-bezier(.2,.8,.2,1) both}
+.ag-life-change-card>span{display:block;font:10px 'DM Mono',monospace;letter-spacing:.18em;color:#8b6415}
+.ag-life-change-card>strong{display:block;margin:12px 0;font:900 clamp(42px,12vw,58px)/1 'Cinzel',serif;color:#a87916}
+.ag-life-change-card>b{display:block;margin-top:12px;font:700 13px 'DM Mono',monospace;color:#62480f}
+.ag-life-change-card>small{display:block;margin-top:9px;font:9px 'DM Mono',monospace;letter-spacing:.12em;color:#80652b}
+.ag-heart-burst{display:flex;justify-content:center;gap:12px;margin:20px 0;color:#c18b18}
+.ag-heart-burst span{display:inline-block;font-size:28px;animation:agHeartFloat .8s ease both}
+.ag-heart-burst span:nth-child(2){animation-delay:.08s}.ag-heart-burst span:nth-child(3){animation-delay:.16s}.ag-heart-burst span:nth-child(4){animation-delay:.24s}.ag-heart-burst span:nth-child(5){animation-delay:.32s}
+.ag-life-loss .ag-heart-burst span{animation-name:agHeartCrack}
+.ag-life-gain .ag-heart-burst span{animation-name:agHeartRise}
+.ag-choir-help{margin:4px auto 12px;max-width:340px;font-size:11px!important;color:#80652b!important}
+.ag-choir button.angel-marked{box-shadow:inset 0 0 0 3px #8b6415!important;font-weight:900;font-size:20px}
+.ag-choir button.angel-placed{box-shadow:inset 0 0 0 2px #fff9!important}
+.ag-lives span.on{color:#b8891f!important;text-shadow:0 1px 8px #e2bd5c99!important}
+.angel-life-counter-cracking{animation:agCounterCrack .76s ease both}
+@keyframes agLifeOverlayIn{from{opacity:0}to{opacity:1}}
+@keyframes agLifeCardIn{from{opacity:0;transform:translateY(18px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes agHeartCrack{0%{opacity:1;transform:scale(1) rotate(0)}35%{opacity:1;transform:scale(1.35) rotate(-12deg)}100%{opacity:.18;transform:translateY(-22px) scale(.55) rotate(22deg)}}
+@keyframes agHeartRise{0%{opacity:0;transform:translateY(24px) scale(.45)}65%{opacity:1;transform:translateY(-7px) scale(1.22)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes agHeartFloat{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes agCounterCrack{0%,100%{transform:translateY(0) scale(1)}20%{transform:translateY(-4px) rotate(-9deg) scale(1.2)}45%{transform:translateY(2px) rotate(8deg) scale(.9)}70%{transform:translateY(-2px) rotate(-4deg) scale(1.08)}}
+@media(prefers-reduced-motion:reduce){.ag-life-change-overlay,.ag-life-change-card,.ag-heart-burst span,.angel-life-counter-cracking{animation:none!important}}
