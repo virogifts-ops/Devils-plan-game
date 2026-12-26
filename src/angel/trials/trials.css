@@ -40,3 +40,4 @@
 .at-isle text{fill:#30250f;font:700 20px 'DM Sans',sans-serif;text-anchor:middle}
 .at-isle.full circle{fill:#f6dd8a}
 .at-isle.picked circle{stroke:#c4161c;stroke-width:5}
+.angel-theme .at-note{min-height:18px;font-size:12px;margin:8px 0}

@@ -3,7 +3,9 @@
  * margin, padding, font or border width, so that nothing moves when the campaign is switched.
  */
 .angel-theme{--red:#a77a20;--red-deep:#8a6414;--gold:#a87916;--stone:#6c5527;--stone-hi:#fff8e7;--stone-lo:#d9c38c;--bg:#fffdf6;--panel:#fff8e7;--line:#d9c38c;--muted:#7a6638;--green:#765313;color-scheme:light;color:#30250f!important}
-html.heaven-sky body{background:linear-gradient(180deg,#fffdf6,#f8f0dc 60%,#eee0b8) fixed!important}
+/* Keep a solid background colour: the phone tints the strip above the app from it. */
+html.heaven-sky body{background:#fffdf6 linear-gradient(180deg,#fffdf6,#f8f0dc 60%,#eee0b8) fixed!important}
+.angel-theme::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:#fffdf6;z-index:61;pointer-events:none}
 html.heaven-sky body::before,html.heaven-sky body::after{display:none!important}
 
 /* every word and every surface starts from ink on parchment */
@@ -61,3 +63,26 @@ html.heaven-sky body::before,html.heaven-sky body::after{display:none!important}
 .angel-theme .ag-heart-burst span{color:#b8891f!important}
 .angel-theme .lives-display .life-symbol{color:#b8891f!important}
 .angel-theme .ag-choir-help{color:#80652b!important}
+
+/* The trial screen: the Devil's layout in parchment and gold. */
+.angel-theme .game-subline{background:#fffaec!important;border-color:#e2cf9a!important;box-shadow:0 6px 16px #8a641418!important}
+.angel-theme .game-subline b{color:#a52a24!important}
+.angel-theme .timer-track{background:#eee0b8!important}
+.angel-theme .timer-fill{background:linear-gradient(90deg,#c99a2c,#f2d77e)!important}
+.angel-theme .panel-intro{border-color:#dcc47e!important;color:#8a6414!important}
+.angel-theme .panel-intro svg{color:#a87916!important}
+.angel-theme .notice{background:#fff6d8!important;border-color:#c9a94f!important}
+.angel-theme .game-actions{border-color:#dcc47e!important}
+.angel-theme :is(.briefing-overlay,.intro-overlay,.trial-cleared-overlay){background:#f3ead0ee!important}
+.angel-theme :is(.briefing-panel,.intro-panel,.trial-cleared-popup){background:linear-gradient(160deg,#fffdf6,#f6ebcb)!important;border-color:#c9a94f!important;box-shadow:0 20px 60px #8a641444!important}
+.angel-theme .briefing-panel :is(div,article){border-color:#dcc47e!important;background:transparent!important}
+.angel-theme :is(.briefing-emblem,.trial-cleared-emblem,.hint-confirm-icon,.cleared-stamp){color:#a87916!important;border-color:#c9a94f!important;background:#fff6d8!important}
+.angel-theme :is(.briefing-panel,.intro-panel,.trial-cleared-popup) :is(h2,h3,h4,em){background:none!important;-webkit-text-fill-color:currentColor!important;filter:none!important}
+.angel-theme :is(.briefing-panel,.intro-panel,.trial-cleared-popup) :is(h2 em,.eyebrow){color:#8a6414!important}
+.angel-theme .trial-cleared-rule{color:#c58d07!important}
+.angel-theme .primary-button:disabled{opacity:.45}
+.angel-theme .instruction-open-button{background:#fff8e6!important}
+.angel-theme .symmetry-progress{color:#80652b!important}
+.angel-theme .game-panel .ag-choir button{color:#fff8e7!important;border-color:#e5d6ad!important}
+.angel-theme .hint-cost-line{background:#fff6d8!important;border-color:#dcc47e!important}
+.angel-theme .hint-cost-line :is(span,strong){color:#5d4712!important}

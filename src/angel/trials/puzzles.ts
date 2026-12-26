@@ -409,3 +409,25 @@ export function generateIsles(seed: number): Isles {
   }
   return generateIsles(seed + 7919);
 }
+
+// ── Next-move helpers for hints ─────────────────────────────────────────
+/** The first move on a shortest way from here to the goal, or null if there is none. */
+function firstMove<S, M>(start: S, key: (s: S) => string, moves: (s: S) => Array<[M, S]>, done: (s: S) => boolean, limit = 200000): M | null {
+  const seen = new Set([key(start)]);
+  const queue: Array<{ state: S; first: M | null }> = [{ state: start, first: null }];
+  for (let head = 0; head < queue.length && seen.size < limit; head++) {
+    const { state, first } = queue[head];
+    for (const [move, next] of moves(state)) {
+      if (done(next)) return first ?? move;
+      const k = key(next);
+      if (!seen.has(k)) { seen.add(k); queue.push({ state: next, first: first ?? move }); }
+    }
+  }
+  return null;
+}
+export const nextPour = (levels: number[], caps: number[], target: number) =>
+  firstMove(levels, s => s.join(), s => POURS.map(([a, b]): [[number, number], number[]] => [[a, b], pour(s, caps, a, b)]), s => s.includes(target));
+export const nextDrift = (at: number, gate: number, clouds: Set<number>) =>
+  firstMove(at, String, s => [0, 1, 2, 3].map((d): [number, number] => [d, drift(s, d, clouds)]), s => s === gate);
+export const nextDecant = (vials: number[][]) =>
+  firstMove(vials, s => s.map(v => v.join('')).join('|'), s => s.flatMap((_, a) => s.flatMap((__, b): Array<[[number, number], number[][]]> => canDecant(s, a, b) ? [[[a, b], decant(s, a, b)]] : [])), vialsSorted);

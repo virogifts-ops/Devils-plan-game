@@ -1,13 +1,20 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { playSound } from '../../audio';
+import { CHOIR, choirCanPlace, generateChoir } from '../puzzles';
 import * as P from './puzzles';
 
 /** What every game is given by the trial screen around it. */
-export type Play = { seed: number; over: boolean; tester: boolean; lose: () => void; win: () => void };
+export type Moves = { hint: () => string; solve: () => void };
+export type Play = { seed: number; over: boolean; tester: boolean; lose: () => void; win: () => void; moves: { current: Moves | null } };
 type Game = (play: Play) => ReactNode;
 
-const Solve = ({ play, onSolve }: { play: Play; onSolve: () => void }) =>
-  play.tester && !play.over ? <button className="ag-ghost" onClick={() => { onSolve(); play.win(); }}>TEST ONLY: SOLVE IT</button> : null;
+/** Hands the screen around the game its hint and auto-clear, and shows the tester's solve button. */
+function Solve({ play, onSolve, hint }: { play: Play; onSolve: () => void; hint: () => string }) {
+  useEffect(() => { play.moves.current = { hint, solve: onSolve }; });
+  return play.tester && !play.over ? <button className="ag-ghost" onClick={() => { onSolve(); play.win(); }}>TEST ONLY: SOLVE IT</button> : null;
+}
+const place = (cell: number, width: number) => `row ${Math.floor(cell / width) + 1}, column ${cell % width + 1}`;
+const STUCK = 'There is no way to finish from here. Start again.';
 
 const Counter = ({ used, limit, onReset }: { used: number; limit: number; onReset: () => void }) =>
   <div className="at-counter"><span>{Math.max(0, limit - used)} MOVES LEFT</span><button className="ag-ghost" onClick={onReset}>START AGAIN (−1 ♥)</button></div>;
@@ -35,7 +42,7 @@ const Chalices: Game = play => {
       <span className="at-cup" style={{ height: `${60 + cap * 10}px` }}><span className="at-fill" style={{ height: `${levels[i] / cap * 100}%` }} /></span>
       <strong>{levels[i]}</strong><small>holds {cap}</small></button>)}</div>
     <Counter used={used} limit={limit} onReset={restart} />
-    <Solve play={play} onSolve={() => setLevels([puzzle.target, 0, 0])} />
+    <Solve play={play} onSolve={() => setLevels([puzzle.target, 0, 0])} hint={() => { const m = P.nextPour(levels, puzzle.caps, puzzle.target); return m ? `Pour the chalice that holds ${puzzle.caps[m[0]]} into the chalice that holds ${puzzle.caps[m[1]]}.` : STUCK; }} />
   </>;
 };
 
@@ -58,7 +65,7 @@ const Halo: Game = play => {
       <div key={i} className={`at-cell ${clouds.has(i) ? 'at-cloud' : ''} ${i === puzzle.gate ? 'at-gate' : ''}`}>{i === at ? '◎' : clouds.has(i) ? '☁' : i === puzzle.gate ? '⛩' : ''}</div>)}</div>
     <div className="at-pad">{['▲', '▶', '▼', '◀'].map((arrow, d) => <button key={d} className={`at-arrow at-arrow-${d}`} onClick={() => go(d)} aria-label={['Up', 'Right', 'Down', 'Left'][d]}>{arrow}</button>)}</div>
     <Counter used={used} limit={limit} onReset={restart} />
-    <Solve play={play} onSolve={() => setAt(puzzle.gate)} />
+    <Solve play={play} onSolve={() => setAt(puzzle.gate)} hint={() => { const d = P.nextDrift(at, puzzle.gate, clouds); return d === null ? STUCK : `Send the halo ${['up', 'right', 'down', 'left'][d]}.`; }} />
   </>;
 };
 
@@ -81,7 +88,7 @@ const Lanterns: Game = play => {
       {line.map(y => [<div key={`c${y}`} className="at-clue at-clue-row">{puzzle.rows[y].join(' ')}</div>,
         ...line.map(x => { const i = y * P.LANTERNS + x; return <button key={i} className={`at-cell ${lit.includes(i) ? 'at-on' : ''}`} onClick={() => tap(i)} aria-label={`Row ${y + 1} column ${x + 1}`}>{lit.includes(i) ? '✦' : dark.includes(i) ? '×' : ''}</button>; })])}</div>
     <div className="ag-row"><button className={lighting ? 'ag-button' : 'ag-ghost'} onClick={() => setLighting(true)}>LIGHT</button><button className={lighting ? 'ag-ghost' : 'ag-button'} onClick={() => setLighting(false)}>MARK DARK</button></div>
-    <Solve play={play} onSolve={() => setLit(puzzle.solution.map((v, i) => v ? i : -1).filter(i => i >= 0))} />
+    <Solve play={play} onSolve={() => setLit(puzzle.solution.map((v, i) => v ? i : -1).filter(i => i >= 0))} hint={() => `The square in ${place(puzzle.solution.findIndex((v, i) => v && !lit.includes(i)), P.LANTERNS)} is a lantern.`} />
   </>;
 };
 
@@ -107,7 +114,7 @@ const Vials: Game = play => {
     <div className="at-row at-vials">{vials.map((vial, i) => <button key={i} className={`at-vial ${from === i ? 'picked' : ''}`} onClick={() => tap(i)} aria-label={`Vial ${i + 1}, ${vial.length} drops`}>
       {vial.map((c, n) => <span key={n} style={{ background: VIRTUES[c][0] }}>{VIRTUES[c][1]}</span>)}</button>)}</div>
     <Counter used={used} limit={limit} onReset={restart} />
-    <Solve play={play} onSolve={() => setVials([0, 1, 2, 3].map(c => Array<number>(P.VIAL).fill(c)).concat([[], []]))} />
+    <Solve play={play} onSolve={() => setVials([0, 1, 2, 3].map(c => Array<number>(P.VIAL).fill(c)).concat([[], []]))} hint={() => { const m = P.nextDecant(vials); return m ? `Pour vial ${m[0] + 1} into vial ${m[1] + 1}, counting from the left.` : STUCK; }} />
   </>;
 };
 
@@ -124,7 +131,8 @@ function useNumberSquare(play: Play, solution: number[], givens: number[]) {
   }
   const cell = (i: number) => <button key={i} className={`at-cell ${givens[i] ? 'at-given' : ''} ${pick === i ? 'picked' : ''}`} onClick={() => { if (!grid[i]) setPick(i); }} aria-label={`Square ${i + 1}`}>{grid[i] || ''}</button>;
   const keys = (n: number) => <div className="at-keys">{Array.from({ length: n }, (_, i) => <button key={i} className="ag-ghost" onClick={() => enter(i + 1)}>{i + 1}</button>)}</div>;
-  return { cell, keys, solve: () => setGrid(solution) };
+  const hint = () => { const i = grid.findIndex(v => !v); return `The square in ${place(i, Math.sqrt(grid.length))} holds ${solution[i]}.`; };
+  return { cell, keys, hint, solve: () => setGrid(solution) };
 }
 
 const Towers: Game = play => {
@@ -140,7 +148,7 @@ const Towers: Game = play => {
       <div />{line.map(x => clue(n + x, `b${x}`))}<div />
     </div>
     {square.keys(n)}
-    <Solve play={play} onSolve={square.solve} />
+    <Solve play={play} onSolve={square.solve} hint={square.hint} />
   </>;
 };
 
@@ -156,7 +164,7 @@ const Ladder: Game = play => {
       return <div key={`s${k}`} className="at-sign">{gy % 2 === 0 ? sign(at, at + 1, '>', '<') : gx % 2 === 0 ? sign(at, at + n, '∨', '∧') : ''}</div>;
     })}</div>
     {square.keys(n)}
-    <Solve play={play} onSolve={square.solve} />
+    <Solve play={play} onSolve={square.solve} hint={square.hint} />
   </>;
 };
 
@@ -177,7 +185,7 @@ const Pilgrim: Game = play => {
     <p className="at-target">PLACE NUMBER <b>{Math.min(head + 1, P.PATH * P.PATH)}</b></p>
     <div className="at-grid" style={{ gridTemplateColumns: `repeat(${P.PATH},1fr)` }}>{grid.map((v, i) =>
       <button key={i} className={`at-cell ${puzzle.givens[i] ? 'at-given' : ''} ${v === head ? 'picked' : ''}`} onClick={() => tap(i)} aria-label={`Square ${i + 1}`}>{v || ''}</button>)}</div>
-    <Solve play={play} onSolve={() => setGrid(puzzle.solution)} />
+    <Solve play={play} onSolve={() => setGrid(puzzle.solution)} hint={() => `Number ${head + 1} goes in ${place(puzzle.solution.indexOf(head + 1), P.PATH)}.`} />
   </>;
 };
 
@@ -200,7 +208,7 @@ const Candles: Game = play => {
       ? <button key={i} className={`at-cell ${lit.has(i) ? 'at-lit' : ''}`} onClick={() => tap(i)} aria-label={`Square ${i + 1}`}>{candles.includes(i) ? '🕯️' : marks.includes(i) ? '×' : ''}</button>
       : <div key={i} className="at-cell at-stone">{v >= 0 ? v : ''}</div>)}</div>
     <div className="ag-row"><button className={placing ? 'ag-button' : 'ag-ghost'} onClick={() => setPlacing(true)}>PLACE CANDLE</button><button className={placing ? 'ag-ghost' : 'ag-button'} onClick={() => setPlacing(false)}>MARK EMPTY</button></div>
-    <Solve play={play} onSolve={() => setCandles(puzzle.solution)} />
+    <Solve play={play} onSolve={() => setCandles(puzzle.solution)} hint={() => `A candle belongs in ${place(puzzle.solution.find(c => !candles.includes(c))!, P.LIGHT)}.`} />
   </>;
 };
 
@@ -231,8 +239,39 @@ const Bridges: Game = play => {
       {puzzle.islands.map((cell, i) => { const [x, y] = centre(cell); return <g key={cell} className={`at-isle ${from === i ? 'picked' : ''} ${have(i) === puzzle.need[i] ? 'full' : ''}`} onClick={() => tap(i)} role="button" aria-label={`Island needing ${puzzle.need[i]} bridges, has ${have(i)}`}>
         <circle cx={x} cy={y} r="21" /><text x={x} y={y + 7}>{puzzle.need[i]}</text></g>; })}
     </svg>
-    <Solve play={play} onSolve={() => setBuilt(puzzle.answer)} />
+    <Solve play={play} onSolve={() => setBuilt(puzzle.answer)} hint={() => { const k = puzzle.answer.findIndex((v, n) => built[n] < v); const s = puzzle.spans[k]; return `Add a bridge between the islands in ${place(puzzle.islands[s.a], P.SEA)} and ${place(puzzle.islands[s.b], P.SEA)} of the sea.`; }} />
   </>;
 };
 
-export const GAMES = { chalices: Chalices, drift: Halo, lanterns: Lanterns, vials: Vials, towers: Towers, ladder: Ladder, path: Pilgrim, light: Candles, bridges: Bridges };
+const Choir: Game = play => {
+  const puzzle = useMemo(() => generateChoir(play.seed), [play.seed]);
+  const [angels, setAngels] = useState<number[]>([]);
+  const [marks, setMarks] = useState<number[]>([]);
+  const [wrong, setWrong] = useState(0);
+  const [note, setNote] = useState('');
+  const [placing, setPlacing] = useState(true);
+  const all = puzzle.solution.map((c, r) => r * CHOIR + c);
+  function tap(i: number) {
+    if (play.over || angels.includes(i)) return;
+    if (!placing) { setMarks(m => m.includes(i) ? m.filter(x => x !== i) : [...m, i]); return; }
+    if (marks.includes(i)) { setNote('You marked this square as empty. Remove the mark before placing an angel here.'); return; }
+    if (!choirCanPlace(puzzle.regions, angels, i)) {
+      playSound('wrong');
+      if (wrong + 1 >= 3) { setWrong(0); setNote(''); play.lose(); return; }
+      setWrong(wrong + 1); setNote(`That placement is incorrect. ${2 - wrong} wrong ${wrong === 1 ? 'try' : 'tries'} left before you lose a life.`);
+      return;
+    }
+    const next = [...angels, i]; setAngels(next); setNote(''); playSound('correct');
+    if (next.length === CHOIR) play.win();
+  }
+  return <>
+    <p className="symmetry-progress">WRONG TRIES {wrong} / 3 · {angels.length} / {CHOIR} ANGELS PLACED</p>
+    <div className="ag-choir">{puzzle.regions.map((cloud, i) => <button key={i} className={angels.includes(i) ? 'angel-placed' : marks.includes(i) ? 'angel-marked' : ''} style={{ background: CLOUDS[cloud] }} onClick={() => tap(i)} aria-label={`Row ${Math.floor(i / CHOIR) + 1} column ${i % CHOIR + 1}`}>{angels.includes(i) ? '👼' : marks.includes(i) ? '×' : ''}</button>)}</div>
+    <div className="ag-row"><button className={placing ? 'ag-button' : 'ag-ghost'} onClick={() => setPlacing(true)}>PLACE ANGEL</button><button className={placing ? 'ag-ghost' : 'ag-button'} onClick={() => setPlacing(false)}>MARK EMPTY</button></div>
+    <p className="at-note" aria-live="polite">{note}</p>
+    <Solve play={play} onSolve={() => setAngels(all)} hint={() => `There is an angel in ${place(all.find(c => !angels.includes(c))!, CHOIR)}.`} />
+  </>;
+};
+const CLOUDS = ['#87524a', '#3f627f', '#80652c', '#4f7049', '#70527f', '#895d35', '#356f6a'];
+
+export const GAMES = { choir: Choir, chalices: Chalices, drift: Halo, lanterns: Lanterns, vials: Vials, towers: Towers, ladder: Ladder, path: Pilgrim, light: Candles, bridges: Bridges };
