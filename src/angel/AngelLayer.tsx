@@ -9,7 +9,7 @@ import './angel.css';
 
 const SCROLL = 'devils-plan-switch-scroll';
 /** iPhones only recolour the strip above the app when a page loads, so switching there reloads and returns to the same spot. */
-function switchCampaign(mode: 'devil' | 'angel') {
+export function switchCampaign(mode: 'devil' | 'angel') {
   if (mode === getAngel().mode) return;
   setMode(mode);
   if (!/iPhone|iPad|iPod/.test(navigator.userAgent) && !(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return;

@@ -5,7 +5,7 @@ import { GOLD_TESTERS } from '../gold/goldStore';
 export type Angel = { devilBeaten: boolean; gatePassed: boolean; earned: boolean; mode: 'devil' | 'angel'; gateOpen: boolean; seal: number; hintUsed: boolean; stars: Record<string, number>; choirLives: number; skipped: boolean; campaignDeadline: number | null; campaignPausedAt: number | null; campaignExpired: boolean; backdoor: boolean; backdoorWon: boolean; fails: Record<string, number>; restarts: Record<string, number>; prison: AngelPrison | null };
 export type AngelPrison = { reason: 'failures' | 'restarts'; stage: 'slam' | 'intro' | 'game' };
 const KEY = 'devils-plan-angel-v1';
-/** Lives at the start of an Angel campaign, and what an empty pool is filled back to. */
+/** Lives at the start of an Angel campaign. Losing the last one ends the campaign. */
 export const ANGEL_LIVES = 12;
 const empty: Angel = { fails: {}, restarts: {}, prison: null, backdoor: false, backdoorWon: false, devilBeaten: false, gatePassed: false, earned: false, mode: 'devil', gateOpen: false, seal: 0, hintUsed: false, stars: {}, choirLives: ANGEL_LIVES, skipped: false, campaignDeadline: null, campaignPausedAt: null, campaignExpired: false };
 function load(): Angel {
@@ -22,6 +22,8 @@ function load(): Angel {
   } catch { return { ...empty }; }
 }
 let state = load();
+// A campaign that ended in prison has no prison left to sit in.
+if (!state.choirLives) state.prison = null;
 const applyCampaignTheme = (mode: Angel['mode']) => {
   try { document.documentElement.dataset.campaignTheme = mode; } catch { /* document unavailable */ }
 };
@@ -78,17 +80,18 @@ export const recordTrial = (id: string, stars: number) => save({ stars: { ...sta
 export const setChoirLives = (choirLives: number) => save({ choirLives: Math.max(0, Math.min(99, Math.trunc(choirLives))) });
 /** Five failures, or five restarts, on one trial send the player to the Angel's prison. */
 function strike(tally: 'fails' | 'restarts', id: string) {
+  if (!state.choirLives) return false; // the campaign is already over; there is no one left to jail
   const next = (state[tally][id] || 0) + 1, jailed = next >= 5;
-  save({ [tally]: { ...state[tally], [id]: jailed ? 0 : next }, ...(jailed ? { prison: { reason: tally === 'fails' ? 'failures' : 'restarts', stage: 'slam' }, choirLives: state.choirLives || ANGEL_LIVES } : {}) } as Partial<Angel>);
+  save({ [tally]: { ...state[tally], [id]: jailed ? 0 : next }, ...(jailed ? { prison: { reason: tally === 'fails' ? 'failures' : 'restarts', stage: 'slam' } } : {}) } as Partial<Angel>);
   return jailed;
 }
 export const angelFail = (id: string) => strike('fails', id);
 export const angelRestart = (id: string) => strike('restarts', id);
 export const angelRestarts = (id: string) => state.restarts[id] || 0;
 export const setPrisonStage = (stage: AngelPrison['stage']) => { if (state.prison) save({ prison: { ...state.prison, stage } }); };
-/** A wrong answer costs five lives. Nobody dies up here: an empty pool is filled again. */
+/** A wrong answer in prison costs five lives. */
 export function angelPrisonMiss() {
-  const left = Math.max(0, state.choirLives - 5) || ANGEL_LIVES;
+  const left = Math.max(0, state.choirLives - 5);
   save({ choirLives: left });
   return left;
 }
