@@ -2,7 +2,7 @@
 import { Check, ChevronRight, LockKeyhole, RotateCcw } from 'lucide-react';
 import { Avatar } from '../art/ShowArt';
 import { CAST_NAMES, castFor } from '../art/show';
-import { isAngelTester, restartAngelCampaign, startAngelClock } from './angelStore';
+import { restartAngelCampaign, startAngelClock } from './angelStore';
 import { ANGEL_TRIALS, type TrialId } from './trials/catalogue';
 import './angel.css';
 import './angel-theme.css';
@@ -11,11 +11,10 @@ type ListProps = { stars: Record<string, number>; onPlay: (id: TrialId) => void 
 
 export function AngelTrials({ stars, onPlay }: ListProps) {
   const rival = (n: number) => castFor(CAST_NAMES[n % CAST_NAMES.length]);
-  const tester = isAngelTester();
   return <>
     <section className="chapter"><div className="chapter-head"><div className="chapter-number">01</div><div><h3>The First Heaven</h3><p>Harmony restored, one angel at a time.</p></div><div className="chapter-progress">{ANGEL_TRIALS.filter(t => t.id in stars).length}/{ANGEL_TRIALS.length}</div></div>
       <div className="level-grid">{ANGEL_TRIALS.map((trial, i) => {
-        const done = trial.id in stars, earned = stars[trial.id] || 0, open = tester || done || i === 0 || ANGEL_TRIALS[i - 1].id in stars;
+        const done = trial.id in stars, earned = stars[trial.id] || 0, previousDone = i === 0 || ANGEL_TRIALS[i - 1].id in stars, open = done || previousDone;
         return <button key={trial.id} className={`level-card ${done ? 'done' : ''} ${open ? '' : 'muted'}`} disabled={!open} onClick={() => { startAngelClock(); onPlay(trial.id); }}><Avatar className="level-avatar" variant={rival(i + 1).variant} skin={rival(i + 1).skin} /><span className="level-top"><span>LEVEL {String(i + 1).padStart(2, '0')}</span>{done ? <Check size={14} /> : open ? <ChevronRight size={15} /> : <LockKeyhole size={13} />}</span><strong>{trial.name}</strong><span className="level-meta">{trial.skill.toUpperCase()} <i>·</i> {trial.difficulty}/10</span><span className="level-bottom">{done ? (earned ? `CLEARED · ${'★'.repeat(earned)}` : 'AUTO-CLEARED · 0 STARS') : open ? 'ENTER TRIAL' : 'LOCKED'}</span></button>;
       })}</div>
     </section>
