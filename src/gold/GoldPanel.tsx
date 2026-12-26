@@ -1,6 +1,7 @@
 import { useState, useSyncExternalStore } from 'react';
 import { PieceIcon } from './GoldLayer';
 import { PIECES_NEEDED, getGold, goldEnabled, isGoldTester, goldOnBonusWin, goldOnLevelClear, goldOnPrisonEscape, exchangePiecesForLives, startTrial, subscribeGold, testClue, testGive, testKey, testReset } from './goldStore';
+import { testReaper } from '../reaper/reaperStore';
 
 /** Sits above the trials. The vault message stays hidden until ten pieces are held. */
 export function GoldPanel({ onExchangePieces, onOpenFinale, onPreviewVictory }: { onExchangePieces: () => void; onOpenFinale: () => void; onPreviewVictory: (kind: 'crown' | 'wings') => void }) {
@@ -19,6 +20,7 @@ export function GoldPanel({ onExchangePieces, onOpenFinale, onPreviewVictory }: 
       <button onClick={() => goldOnLevelClear({ stars: 5, firstClear: true, chapter: 1, chapterCleared: true, newChapter: true, allFive: true })}>Perfect chapter</button>
       <button onClick={goldOnBonusWin}>Bonus win</button>
       <button onClick={goldOnPrisonEscape}>Prison escape</button>
+      <button onClick={testReaper}>Grim Reaper’s Trial</button>
       <button onClick={() => testGive(PIECES_NEEDED)}>+{PIECES_NEEDED} pieces</button>
       <button onClick={testClue}>Show a clue</button>
       <button onClick={testKey}>Key animation</button>

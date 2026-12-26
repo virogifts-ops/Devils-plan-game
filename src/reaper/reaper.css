@@ -1,0 +1,45 @@
+.gr-screen{position:fixed;inset:0;z-index:250;display:flex;overflow-y:auto;padding:calc(18px + env(safe-area-inset-top,0px)) 14px calc(24px + env(safe-area-inset-bottom,0px));background:radial-gradient(ellipse at 50% 10%,#2a1020,#050304 72%);color:#e6dccb;text-align:center}
+.gr-card{position:relative;margin:auto;width:100%;max-width:380px;animation:grIn .5s ease both}
+.gr-card small{display:block;font:10px 'DM Mono',monospace;letter-spacing:.2em;color:#c4565c}
+.gr-card h2{margin:10px 0 12px;font:700 26px 'Cinzel',serif;line-height:1.2;color:#f3e8d2}
+.gr-card p{margin:0 0 12px;font-size:14px;line-height:1.55}
+.gr-card .primary-button{width:100%;justify-content:center;margin-top:8px}
+.gr-card .primary-button:disabled{opacity:.45}
+.gr-reaper{display:block;width:190px;margin:0 auto 8px;filter:drop-shadow(0 0 26px #7a1030aa)}
+.gr-intro .gr-reaper{animation:grRise 1.9s cubic-bezier(.2,.8,.3,1) both}
+.gr-scythe{transform-origin:135px 140px}
+.gr-intro .gr-scythe{animation:grSwing 1s 1.6s cubic-bezier(.5,0,.2,1) both}
+.gr-eyes{animation:grEyes 1.6s ease-in-out infinite alternate}
+.gr-fog{position:absolute;left:-30%;right:-30%;top:110px;height:120px;background:radial-gradient(ellipse,#b9b0c033,transparent 70%);animation:grFog 5s ease-in-out infinite alternate;pointer-events:none}
+.gr-intro>:not(.gr-reaper):not(.gr-fog){animation:grIn .6s 2.1s ease both}
+.gr-stakes{margin:12px 0;border:1px solid #5a2a35;border-radius:6px;padding:10px 10px 0;font-size:13px}
+.gr-stakes b{display:inline-block;width:46px;font:11px 'DM Mono',monospace;color:#e8b923}
+.gr-clock{font:700 24px 'DM Mono',monospace!important;color:#f3e8d2}
+.gr-clock.low{color:#ff5347;animation:grEyes .5s ease-in-out infinite alternate}
+.gr-board{display:flex;flex-direction:column;max-width:330px;margin:0 auto 10px}
+.gr-soul{align-self:flex-start;font-size:24px}.gr-door{align-self:flex-end;font-size:24px}
+.gr-stones{display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
+.gr-stones button{aspect-ratio:1;padding:0;border:1px solid #3d3138;border-radius:5px;background:#17110f;touch-action:manipulation;cursor:pointer}
+.gr-stones svg{display:block;width:100%;height:100%}
+.gr-stones line{stroke:#6f6470;stroke-width:7;stroke-linecap:round}
+.gr-stones circle{fill:#6f6470}
+.gr-stones button.lit{background:#2b1f0c;border-color:#b8891f}
+.gr-stones button.lit line{stroke:#ffd95a}.gr-stones button.lit circle{fill:#fff6c8}
+.gr-graves{display:grid;gap:7px;margin:0 0 8px}
+.gr-graves button{display:grid;grid-template-columns:38px 1fr;align-items:center;gap:8px;padding:11px 12px;text-align:left;border:1px solid #4b424c;border-radius:20px 20px 6px 6px;background:#1c181d;color:#e6dccb;font-size:13px;touch-action:manipulation;cursor:pointer}
+.gr-graves b{font:700 18px 'Cinzel',serif;color:#c4565c;text-align:center}
+.gr-graves button.picked{border-color:#ffd95a;background:#2b2110;box-shadow:0 0 14px #ffd95a44}
+.gr-prizes{display:flex;justify-content:center;align-items:center;gap:12px;margin:8px 0 12px}
+.gr-prizes>*{width:48px;height:48px;animation:grPrize .8s cubic-bezier(.2,1.6,.4,1) both}
+.gr-prizes>*:nth-child(2){animation-delay:.2s}.gr-prizes>*:nth-child(3){animation-delay:.4s}.gr-prizes>*:nth-child(4){animation-delay:.6s}
+.gr-heart{color:#e0313a;font-size:46px;line-height:48px}
+.gr-whisper{margin:14px 0 6px;padding:14px 14px 4px;border:1px solid #b8891f;border-radius:8px;background:#f3e8d20d;animation:grIn 1s 1.2s ease both}
+.gr-whisper small{color:#e8b923}
+.gr-whisper p{margin-top:8px;font-style:italic;color:#ffe7a3}
+.gr-skip{margin-top:14px;background:none;border:1px dashed #6b5d66;border-radius:5px;color:#a89880;font:10px 'DM Mono',monospace;letter-spacing:.12em;padding:9px 12px}
+@keyframes grIn{from{opacity:0;transform:translateY(12px)}}
+@keyframes grRise{from{opacity:0;transform:translateY(120px) scale(.6)}}
+@keyframes grSwing{0%{transform:rotate(38deg)}100%{transform:rotate(0)}}
+@keyframes grEyes{from{opacity:.45}}
+@keyframes grFog{from{transform:translateX(-12%)}to{transform:translateX(12%)}}
+@keyframes grPrize{from{opacity:0;transform:scale(.2) rotate(-60deg)}}
