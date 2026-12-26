@@ -1190,3 +1190,11 @@ html,body{overscroll-behavior:none;}
 .notice.hint-notice{position:relative;border:1px solid #e7c46f;box-shadow:0 0 0 1px #e7c46f55,0 0 10px #e7c46f77,0 0 24px #e7c46f44,inset 0 0 16px #e7c46f12;animation:hint-border-glow 2s ease-in-out infinite alternate}
 @keyframes hint-border-glow{from{border-color:#b98d42;box-shadow:0 0 0 1px #b98d4244,0 0 7px #d5a84e55,inset 0 0 10px #d5a84e0d}to{border-color:#ffe19a;box-shadow:0 0 0 2px #f0ca7955,0 0 18px #f0ca79aa,0 0 30px #d9a94e66,inset 0 0 18px #f0ca7922}}
 @media(prefers-reduced-motion:reduce){.notice.hint-notice{animation:none;box-shadow:0 0 0 2px #f0ca79aa,0 0 16px #f0ca79aa}}
+
+/* Phones held sideways: cover the game until it is upright again. */
+.rotate-notice{display:none}
+@media (orientation:landscape) and (max-height:500px) and (min-width:560px) and (pointer:coarse){
+  .rotate-notice{display:flex;position:fixed;inset:0;z-index:2147483647;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#050304;color:#eee9df;text-align:center;touch-action:none}
+  .rotate-notice span{font-size:44px}.rotate-notice strong{letter-spacing:3px}.rotate-notice p{margin:0;opacity:.7}
+  html.heaven-sky .rotate-notice{background:#f6efdc;color:#4a3b16}
+}

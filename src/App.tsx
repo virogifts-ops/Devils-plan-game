@@ -93,14 +93,31 @@ export default function App() {
       const root = document.getElementById('root');
       if (root) { void root.getBoundingClientRect().height; }
     };
+    // At the moment of rotation iOS still reports the old size and can leave the page
+    // shifted, so taps land away from what is on screen. Settle it a few times.
+    let timers: number[] = [];
+    const settleRotation = () => {
+      timers.forEach(window.clearTimeout);
+      timers = [0, 120, 350, 800].map(delay => window.setTimeout(() => {
+        (document.activeElement as HTMLElement | null)?.blur?.();
+        window.scrollTo(0, 0);
+        document.body.scrollTop = 0;
+        document.documentElement.scrollTop = 0;
+        syncViewport();
+        // Nudging the scroller makes iOS rebuild its touch targets.
+        const root = document.getElementById('root');
+        if (root) { const top = root.scrollTop; root.scrollTop = top + 1; root.scrollTop = top; }
+      }, delay));
+    };
     syncViewport();
     window.addEventListener('resize', syncViewport);
-    window.addEventListener('orientationchange', syncViewport);
+    window.addEventListener('orientationchange', settleRotation);
     window.addEventListener('pageshow', syncViewport);
     window.visualViewport?.addEventListener('resize', syncViewport);
     return () => {
       window.removeEventListener('resize', syncViewport);
-      window.removeEventListener('orientationchange', syncViewport);
+      window.removeEventListener('orientationchange', settleRotation);
+      timers.forEach(window.clearTimeout);
       window.removeEventListener('pageshow', syncViewport);
       window.visualViewport?.removeEventListener('resize', syncViewport);
     };
