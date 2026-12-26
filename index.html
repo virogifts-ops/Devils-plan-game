@@ -43,6 +43,17 @@
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "GBP" }
       }
     </script>
+    <!-- iPhones colour the strip above the app as the page loads, so go cream before the first paint in the Angel's Plan. -->
+    <script>
+      try {
+        var angel = JSON.parse(localStorage.getItem('devils-plan-angel-v1') || '{}');
+        if (angel.mode === 'angel' && angel.gatePassed) {
+          document.documentElement.classList.add('heaven-sky');
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#fffdf6');
+          document.write('<style>html.heaven-sky,html.heaven-sky body{background-color:#fffdf6!important}</style>');
+        }
+      } catch (e) {}
+    </script>
     <title>The Devil's Plan — Solo | 50 Logic & Strategy Challenges</title>
   </head>
   <body>
