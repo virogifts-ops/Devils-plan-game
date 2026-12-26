@@ -61,8 +61,8 @@ export const levels: LevelDef[] = [
   { id: 45, gameId: 'memory-poker', name: 'Memory Poker', chapter: 5, difficulty: 9, skill: 'Memory & Probability', origin: 'S3', timeLimitSec: 480, seed: 4245, isBoss: false, status: 'playable' },
   { id: 46, gameId: 'hexagon', name: 'Hexagon', chapter: 5, difficulty: 8, skill: 'Memory & Spatial Recall', origin: 'S1', timeLimitSec: 180, seed: 4246, isBoss: false, status: 'playable' },
   { id: 47, gameId: 'dealers-grid', name: 'Dealer’s Grid', chapter: 5, difficulty: 10, skill: 'Card Logic', origin: 'New', timeLimitSec: 480, seed: 4247, isBoss: false, status: 'playable' },
-  { id: 48, gameId: 'entanglement', name: 'Entanglement', chapter: 5, difficulty: 10, skill: 'Spatial Logic', origin: 'New', timeLimitSec: 420, seed: 4248, isBoss: false, status: 'playable' },
   { id: 49, gameId: 'nine-mens-morris', name: 'Nine Men’s Morris', chapter: 5, difficulty: 10, skill: 'Strategy', origin: 'New', timeLimitSec: 600, seed: 4249, isBoss: true, status: 'playable' },
+  { id: 48, gameId: 'entanglement', name: 'Entanglement', chapter: 5, difficulty: 10, skill: 'Spatial Logic', origin: 'New', timeLimitSec: 420, seed: 4248, isBoss: false, status: 'playable' },
   { id: 50, gameId: 'devils-plan-finale', name: "The Devil's Plan", chapter: 5, difficulty: 10, skill: 'All', origin: 'Meta', timeLimitSec: 1200, seed: 4250, isBoss: true, status: 'playable' }
 ];
 
