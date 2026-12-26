@@ -7,13 +7,39 @@ import { HeavensGate } from './HeavensGate';
 import { useHeavenSky } from './useHeavenSky';
 import './angel.css';
 
+const SCROLL = 'devils-plan-switch-scroll';
+/** iPhones only recolour the strip above the app when a page loads, so switching there reloads and returns to the same spot. */
+function switchCampaign(mode: 'devil' | 'angel') {
+  if (mode === getAngel().mode) return;
+  setMode(mode);
+  if (!/iPhone|iPad|iPod/.test(navigator.userAgent) && !(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return;
+  try { sessionStorage.setItem(SCROLL, String(document.getElementById('root')?.scrollTop ?? 0)); } catch { /* storage unavailable */ }
+  const veil = document.body.appendChild(document.createElement('div'));
+  veil.style.cssText = `position:fixed;inset:0;z-index:2000;opacity:0;transition:opacity .16s;background:${mode === 'angel' ? '#fffdf6' : '#050304'}`;
+  requestAnimationFrame(() => { veil.style.opacity = '1'; });
+  window.setTimeout(() => window.location.reload(), 190);
+}
+/** Puts the board back where it was after a switch. The board fills in over a moment, so try a few times. */
+function useSwitchScroll() {
+  useEffect(() => {
+    let top = 0;
+    try { top = Number(sessionStorage.getItem(SCROLL)); } catch { return; }
+    if (!top) return;
+    const timers = [0, 120, 400].map((ms, i) => window.setTimeout(() => {
+      document.getElementById('root')?.scrollTo(0, top);
+      if (i === 2) sessionStorage.removeItem(SCROLL);
+    }, ms));
+    return () => timers.forEach(window.clearTimeout);
+  }, []);
+}
+
 /** Shared campaign selector, kept in the same campaign-heading position on both home screens. */
 export function CampaignSwitch() {
   const angel = useSyncExternalStore(subscribeAngel, getAngel);
   if (!angel.gatePassed) return null;
   return <div className={`ag-switch campaign-selector ${angel.mode === 'devil' ? 'devil-mode' : 'angel-mode'}`} role="group" aria-label="Choose a campaign">
-    <button aria-pressed={angel.mode === 'devil'} onClick={() => setMode('devil')}>DEVIL’S PLAN</button>
-    <button aria-pressed={angel.mode === 'angel'} onClick={() => setMode('angel')}>ANGEL’S PLAN</button></div>;
+    <button aria-pressed={angel.mode === 'devil'} onClick={() => switchCampaign('devil')}>DEVIL’S PLAN</button>
+    <button aria-pressed={angel.mode === 'angel'} onClick={() => switchCampaign('angel')}>ANGEL’S PLAN</button></div>;
 }
 
 const qualifies = (devilBeaten: boolean) => devilBeaten && getGold().key;
@@ -34,6 +60,7 @@ export function AngelLayer() {
   const angel = useSyncExternalStore(subscribeAngel, getAngel);
   useEffect(() => { window.dispatchEvent(new CustomEvent('gold-trial')); }, []);
   useHeavenSky(angel.gateOpen);
+  useSwitchScroll();
   if (angel.backdoorWon) return <BackDoorDone />;
   if (!angel.gateOpen) return null;
   return createPortal(<HeavensGate angel={angel} qualified={qualifies(angel.devilBeaten)} />, document.body);

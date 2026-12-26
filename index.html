@@ -46,6 +46,8 @@
     <!-- iPhones colour the strip above the app as the page loads, so go cream before the first paint in the Angel's Plan. -->
     <script>
       try {
+        // Straight after a campaign switch, don't flash the plain text that stands in before the game loads.
+        if (sessionStorage.getItem('devils-plan-switch-scroll') !== null) document.write('<style>#root>main:not([class]){visibility:hidden}</style>');
         var angel = JSON.parse(localStorage.getItem('devils-plan-angel-v1') || '{}');
         if (angel.mode === 'angel' && angel.gatePassed) {
           document.documentElement.classList.add('heaven-sky');
