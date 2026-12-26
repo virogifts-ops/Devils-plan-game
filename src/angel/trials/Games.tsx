@@ -5,7 +5,7 @@ import * as P from './puzzles';
 
 /** What every game is given by the trial screen around it. */
 export type Moves = { hint: () => string; solve: () => void };
-export type Play = { seed: number; over: boolean; tester: boolean; lose: () => void; win: () => void; moves: { current: Moves | null } };
+export type Play = { seed: number; over: boolean; tester: boolean; lose: () => void; again: () => void; win: () => void; moves: { current: Moves | null } };
 type Game = (play: Play) => ReactNode;
 
 /** Hands the screen around the game its hint and auto-clear, and shows the tester's solve button. */
@@ -26,7 +26,7 @@ const Chalices: Game = play => {
   const [from, setFrom] = useState<number | null>(null);
   const [used, setUsed] = useState(0);
   const limit = puzzle.par + 3;
-  const restart = () => { play.lose(); setLevels(fresh()); setUsed(0); setFrom(null); };
+  const restart = () => { play.again(); setLevels(fresh()); setUsed(0); setFrom(null); };
   function tap(i: number) {
     if (play.over) return;
     if (from === null) { if (levels[i]) setFrom(i); return; }
@@ -52,7 +52,7 @@ const Halo: Game = play => {
   const [at, setAt] = useState(puzzle.start);
   const [used, setUsed] = useState(0);
   const limit = puzzle.par + 2;
-  const restart = () => { play.lose(); setAt(puzzle.start); setUsed(0); };
+  const restart = () => { play.again(); setAt(puzzle.start); setUsed(0); };
   function go(dir: number) {
     if (play.over) return;
     const next = P.drift(at, dir, clouds);
@@ -99,7 +99,7 @@ const Vials: Game = play => {
   const [from, setFrom] = useState<number | null>(null);
   const [used, setUsed] = useState(0);
   const limit = puzzle.par + 5;
-  const restart = () => { play.lose(); setVials(puzzle.vials); setUsed(0); setFrom(null); };
+  const restart = () => { play.again(); setVials(puzzle.vials); setUsed(0); setFrom(null); };
   function tap(i: number) {
     if (play.over) return;
     if (from === null) { if (vials[i].length) setFrom(i); return; }
