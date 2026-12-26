@@ -126,11 +126,71 @@ export function DominoCode({seed,onWin,onLose}:Props){
  return <div style={shell}><div style={{textAlign:'center',color:'#f3d88b',fontWeight:900}}>DOMINO TABLE · {placed.length}/9 CONNECTED</div><div style={{display:'flex',justifyContent:'center',gap:5,flexWrap:'wrap',minHeight:62,alignItems:'center',padding:8,background:'#101a15',border:'1px solid #8d7748',borderRadius:12}}>{placed.map(i=>{const d=oriented(i);return <span key={i} style={{display:'inline-flex',alignItems:'center',background:'#f3ead1',color:'#171714',borderRadius:6,padding:'4px 5px',border:'2px solid #c5a96c',boxShadow:'0 2px 5px #0008'}}>{pips(d[0])}<i style={{width:2,height:34,background:'#6d6046'}}/>{pips(d[1])}</span>})}</div><div style={{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:8}}>{puzzle.map((d,i)=>{const v=oriented(i);return <div key={d.id} style={{display:'grid',gap:3,opacity:placed.includes(i)?.35:1}}><button disabled={placed.includes(i)} onClick={()=>place(i)} style={{...tile,minHeight:60,display:'flex',alignItems:'center',justifyContent:'center',gap:4,background:'linear-gradient(145deg,#f4ebd3,#d8c9a4)',color:'#171714',border:'2px solid #b79b60',borderRadius:7}}>{pips(v[0])}<i style={{width:2,height:35,background:'#74674e'}}/>{pips(v[1])}</button><button disabled={placed.includes(i)||d.start} onClick={()=>setRotated(v=>v.includes(i)?v.filter(x=>x!==i):[...v,i])} style={{...button,padding:'5px 2px',fontSize:10}}>{d.start?'FIRST · FIXED':'ROTATE ↻'}</button></div>})}</div><Status>{message} · {4-wrong} mistakes left</Status></div>;
 }
 export function DealersGrid({seed,onWin,onLose}:Props){
- const puzzle=useMemo(()=>{const r=rng(seed),nums=shuffle([1,2,3,4,5,6,7,8,9],r),hide=shuffle([1,2,3,4,5,6,7,8,9].map((_,i)=>i),r).slice(0,4);return{nums,hide};},[seed]);
- const [values,setValues]=useState<Record<number,number>>({}),[active,setActive]=useState<number|null>(null),[checks,setChecks]=useState(0),[message,setMessage]=useState('Place each card from 1 to 9 once. Every row and column must match its target total.');
- const rowTargets=[puzzle.nums[0]+puzzle.nums[1]+puzzle.nums[2],puzzle.nums[3]+puzzle.nums[4]+puzzle.nums[5],puzzle.nums[6]+puzzle.nums[7]+puzzle.nums[8]];
- const colTargets=[0,1,2].map(c=>puzzle.nums[c]+puzzle.nums[c+3]+puzzle.nums[c+6]);
- const place=(n:number)=>{if(active===null)return;setValues(v=>({...v,[active]:n}));setActive(null);};
- const check=()=>{const complete=puzzle.hide.every(i=>values[i]!==undefined);const all=[...puzzle.nums];puzzle.hide.forEach(i=>{all[i]=values[i]||0;});const good=complete&&all.every((v,i)=>v===puzzle.nums[i])&&new Set(all).size===9;if(good){setMessage('The dealer’s grid is correct.');onWin();}else{const n=checks+1;setChecks(n);setMessage('Not yet. Check the row and column totals, and use each card once.');if(n>=3)onLose?.();}};
- return <div style={shell}><div style={{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:7}}>{puzzle.nums.map((n,i)=><button key={i} onClick={()=>puzzle.hide.includes(i)&&setActive(i)} disabled={!puzzle.hide.includes(i)} style={{...tile,minHeight:62,background:active===i?'#705324':puzzle.hide.includes(i)?(values[i]?'#285b3b':'#17231e'):'#34473b'}}>{puzzle.hide.includes(i)?values[i]||'＋':n}</button>)}</div><div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:6}}>{rowTargets.map((n,i)=><small key={'r'+i} style={note}>ROW {i+1}: {n}</small>)}{colTargets.map((n,i)=><small key={'c'+i} style={note}>COL {i+1}: {n}</small>)}</div><div style={{display:'flex',gap:6,justifyContent:'center',flexWrap:'wrap'}}>{[1,2,3,4,5,6,7,8,9].map(n=><button key={n} style={{...button,padding:'8px 12px'}} onClick={()=>place(n)}>{n}</button>)}</div><button style={button} onClick={check}>CHECK GRID</button><Status>{message} · {3-checks} checks left</Status></div>;
+ const puzzle=useMemo(()=>{
+  const r=rng(seed);
+  for(let attempt=0;attempt<500;attempt++){
+   const nums=shuffle([1,2,3,4,5,6,7,8,9],r);
+   const hide=shuffle([0,1,2,3,4,5,6,7,8],r).slice(0,4);
+   const rowTargets=[0,1,2].map(row=>nums[row*3]+nums[row*3+1]+nums[row*3+2]);
+   const colTargets=[0,1,2].map(col=>nums[col]+nums[col+3]+nums[col+6]);
+   const fixed=nums.filter((_,i)=>!hide.includes(i));
+   const missing=[1,2,3,4,5,6,7,8,9].filter(n=>!fixed.includes(n));
+   let solutions=0;
+   const candidate=[...nums];
+   const visit=(depth:number,remaining:number[])=>{
+    if(solutions>1)return;
+    if(depth===hide.length){
+     const rows=[0,1,2].every(row=>candidate[row*3]+candidate[row*3+1]+candidate[row*3+2]===rowTargets[row]);
+     const cols=[0,1,2].every(col=>candidate[col]+candidate[col+3]+candidate[col+6]===colTargets[col]);
+     if(rows&&cols)solutions++;
+     return;
+    }
+    for(let i=0;i<remaining.length;i++){
+     candidate[hide[depth]]=remaining[i];
+     visit(depth+1,remaining.filter((_,j)=>j!==i));
+    }
+   };
+   visit(0,missing);
+   if(solutions===1)return{nums,hide,rowTargets,colTargets};
+  }
+  // A fixed, verified fallback pattern is still generated from the seeded shuffle.
+  const nums=shuffle([1,2,3,4,5,6,7,8,9],r);
+  const hide=[0,1,3,5];
+  return{nums,hide,rowTargets:[0,1,2].map(row=>nums[row*3]+nums[row*3+1]+nums[row*3+2]),colTargets:[0,1,2].map(col=>nums[col]+nums[col+3]+nums[col+6])};
+ },[seed]);
+ const [values,setValues]=useState<Record<number,number>>({}),[active,setActive]=useState<number|null>(null),[checks,setChecks]=useState(0),[message,setMessage]=useState('Tap an empty square, then choose one of the unused cards. Match every row and column total.');
+ const used=new Set([...puzzle.nums.filter((_,i)=>!puzzle.hide.includes(i)),...Object.entries(values).filter(([i])=>!puzzle.hide.includes(Number(i))).map(([,n])=>n)]);
+ const place=(n:number)=>{if(active===null||used.has(n)&&values[active]!==n)return;setValues(v=>({...v,[active]:n}));setActive(null);};
+ const check=()=>{
+  if(!puzzle.hide.every(i=>values[i]!==undefined)){setMessage('Fill all four empty squares before checking the grid.');return;}
+  const all=[...puzzle.nums];puzzle.hide.forEach(i=>{all[i]=values[i];});
+  const rows=puzzle.rowTargets.every((target,row)=>all[row*3]+all[row*3+1]+all[row*3+2]===target);
+  const cols=puzzle.colTargets.every((target,col)=>all[col]+all[col+3]+all[col+6]===target);
+  const good=rows&&cols&&new Set(all).size===9;
+  if(good){setMessage('The dealer’s grid is correct.');onWin();}
+  else{const n=checks+1;setChecks(n);setMessage('Those placements do not satisfy every total. You can change any empty square before trying again.');if(n>=3)onLose?.();}
+ };
+ return <div style={shell}>
+  <div style={{textAlign:'center',...note}}>SELECT AN EMPTY SQUARE, THEN PLACE AN UNUSED NUMBER</div>
+  <div style={{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:7}}>
+   {puzzle.nums.map((n,i)=>{
+    const missing=puzzle.hide.includes(i),value=values[i];
+    return <button key={i} onClick={()=>missing&&setActive(i)} disabled={!missing} aria-label={missing?('Row '+(Math.floor(i/3)+1)+', column '+(i%3+1)+', '+(value??'empty')):('Fixed '+n)} style={{...tile,minHeight:68,background:active===i?'#80602a':missing?(value?'#285b3b':'#17231e'):'#34473b',border:active===i?'2px solid #f3d88b':'1px solid #9c895d',position:'relative'}}>
+     {missing?value??'＋':n}
+     {missing&&<small style={{position:'absolute',bottom:3,left:0,right:0,fontSize:9,color:'#d8d0b9'}}>R{Math.floor(i/3)+1} C{i%3+1}</small>}
+    </button>;
+   })}
+  </div>
+  <div style={{display:'grid',gap:6}}>
+   <strong style={{...note,textAlign:'left'}}>ROW TOTALS</strong>
+   <div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:6}}>{puzzle.rowTargets.map((n,i)=><small key={'r'+i} style={note}>ROW {i+1}<br/>{n}</small>)}</div>
+   <strong style={{...note,textAlign:'left'}}>COLUMN TOTALS</strong>
+   <div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:6}}>{puzzle.colTargets.map((n,i)=><small key={'c'+i} style={note}>COL {i+1}<br/>{n}</small>)}</div>
+  </div>
+  <div style={{display:'flex',gap:6,justifyContent:'center',flexWrap:'wrap'}}>
+   {[1,2,3,4,5,6,7,8,9].map(n=><button key={n} disabled={used.has(n)&&values[active??-1]!==n} style={{...button,padding:'8px 12px',opacity:used.has(n)&&values[active??-1]!==n?.4:1,cursor:used.has(n)&&values[active??-1]!==n?'not-allowed':'pointer'}} onClick={()=>place(n)}>{n}{used.has(n)&&values[active??-1]!==n?' ✓':''}</button>)}
+  </div>
+  <button style={button} onClick={check}>CHECK GRID</button>
+  <Status>{active===null?'Choose an empty square to place a card.':('Placing a card in row '+(Math.floor(active/3)+1)+', column '+(active%3+1)+'.')} {message} · {3-checks} checks left</Status>
+ </div>;
 }
