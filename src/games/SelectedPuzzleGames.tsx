@@ -159,7 +159,7 @@ export function DealersGrid({seed,onWin,onLose}:Props){
   return{nums,hide,rowTargets:[0,1,2].map(row=>nums[row*3]+nums[row*3+1]+nums[row*3+2]),colTargets:[0,1,2].map(col=>nums[col]+nums[col+3]+nums[col+6])};
  },[seed]);
  const [values,setValues]=useState<Record<number,number>>({}),[active,setActive]=useState<number|null>(null),[checks,setChecks]=useState(0),[message,setMessage]=useState('Tap an empty square, then choose one of the unused cards. Match every row and column total.');
- const used=new Set([...puzzle.nums.filter((_,i)=>!puzzle.hide.includes(i)),...Object.entries(values).filter(([i])=>!puzzle.hide.includes(Number(i))).map(([,n])=>n)]);
+ const used=new Set([...puzzle.nums.filter((_,i)=>!puzzle.hide.includes(i)),...Object.entries(values).filter(([i])=>puzzle.hide.includes(Number(i))).map(([,n])=>n)]);
  const place=(n:number)=>{if(active===null||used.has(n)&&values[active]!==n)return;setValues(v=>({...v,[active]:n}));setActive(null);};
  const check=()=>{
   if(!puzzle.hide.every(i=>values[i]!==undefined)){setMessage('Fill all four empty squares before checking the grid.');return;}
