@@ -2,9 +2,9 @@
 import { CAMPAIGN_TIME_SEC } from '../engine/campaign-clock';
 import { GOLD_TESTERS } from '../gold/goldStore';
 
-export type Angel = { devilBeaten: boolean; gatePassed: boolean; earned: boolean; mode: 'devil' | 'angel'; gateOpen: boolean; seal: number; hintUsed: boolean; stars: Record<string, number>; choirLives: number; skipped: boolean; campaignDeadline: number | null; campaignPausedAt: number | null; campaignExpired: boolean };
+export type Angel = { devilBeaten: boolean; gatePassed: boolean; earned: boolean; mode: 'devil' | 'angel'; gateOpen: boolean; seal: number; hintUsed: boolean; stars: Record<string, number>; choirLives: number; skipped: boolean; campaignDeadline: number | null; campaignPausedAt: number | null; campaignExpired: boolean; backdoor: boolean; backdoorWon: boolean };
 const KEY = 'devils-plan-angel-v1';
-const empty: Angel = { devilBeaten: false, gatePassed: false, earned: false, mode: 'devil', gateOpen: false, seal: 0, hintUsed: false, stars: {}, choirLives: 5, skipped: false, campaignDeadline: null, campaignPausedAt: null, campaignExpired: false };
+const empty: Angel = { backdoor: false, backdoorWon: false, devilBeaten: false, gatePassed: false, earned: false, mode: 'devil', gateOpen: false, seal: 0, hintUsed: false, stars: {}, choirLives: 5, skipped: false, campaignDeadline: null, campaignPausedAt: null, campaignExpired: false };
 function load(): Angel {
   try {
     const { choirStars, ...saved } = JSON.parse(localStorage.getItem(KEY) || '{}');
@@ -33,12 +33,16 @@ function save(patch: Partial<Angel>) {
 }
 export const isAngelTester = () => { try { return GOLD_TESTERS.includes((localStorage.getItem('devils-plan-display-name') || '').trim().toLowerCase()); } catch { return false; } };
 let ascending = false;
-export const angelHoldsClock = () => ascending || state.gateOpen || state.mode === 'angel';
+export const angelHoldsClock = () => ascending || state.gateOpen || state.backdoorWon || state.mode === 'angel';
 /** The wings ending holds the clock too, so a finished champion cannot be timed out while reading it. */
 export function holdForAscension(on: boolean) { ascending = on; window.dispatchEvent(new CustomEvent('gold-trial')); }
 export const markDevilBeaten = () => save({ devilBeaten: true });
-export const openGate = () => save({ gateOpen: true, seal: 0, hintUsed: false, skipped: false });
+export const openGate = () => save({ backdoor: false, gateOpen: true, seal: 0, hintUsed: false, skipped: false });
 export const closeGate = () => save({ gateOpen: false });
+/** The back door shows the same three seals, but finishing them never passes the gate. */
+export const openBackDoor = () => save({ backdoor: true, backdoorWon: false, gateOpen: true, seal: 0, hintUsed: false, skipped: false });
+export const winBackDoor = () => save({ gateOpen: false, backdoorWon: true });
+export const closeBackDoor = () => save({ backdoor: false, backdoorWon: false });
 export const markSkipped = () => save({ skipped: true });
 export const nextSeal = () => save({ seal: state.seal + 1 });
 export const useGateHint = () => save({ hintUsed: true });

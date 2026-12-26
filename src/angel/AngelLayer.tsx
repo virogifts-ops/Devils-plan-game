@@ -2,6 +2,7 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { getGold, subscribeGold } from '../gold/goldStore';
 import { getAngel, isAngelTester, markDevilBeaten, openGate, resetAngelTest, setMode, subscribeAngel } from './angelStore';
+import { BackDoorDone } from './BackDoor';
 import { HeavensGate } from './HeavensGate';
 import { useHeavenSky } from './useHeavenSky';
 import './angel.css';
@@ -33,6 +34,7 @@ export function AngelLayer() {
   const angel = useSyncExternalStore(subscribeAngel, getAngel);
   useEffect(() => { window.dispatchEvent(new CustomEvent('gold-trial')); }, []);
   useHeavenSky(angel.gateOpen);
+  if (angel.backdoorWon) return <BackDoorDone />;
   if (!angel.gateOpen) return null;
   return createPortal(<HeavensGate angel={angel} qualified={qualifies(angel.devilBeaten)} />, document.body);
 }

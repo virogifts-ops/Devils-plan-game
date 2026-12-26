@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { playSound } from '../audio';
-import { closeGate, getAngel, isAngelTester, markSkipped, nextSeal, passGate, useGateHint, type Angel } from './angelStore';
+import { closeGate, getAngel, isAngelTester, markSkipped, nextSeal, passGate, useGateHint, winBackDoor, type Angel } from './angelStore';
 import { ASCENT_START, HOLES, JUMPS, RING_START, STARS, THREADS, canJump, finishTrail, jump, nextRingMove, solveAscent, threadBetween, turnRings } from './puzzles';
 
 type SealProps = { onOpen: () => void; hint: { used: boolean; take: () => void } };
@@ -73,11 +73,11 @@ function Ascent({ onOpen, hint }: SealProps) {
 }
 
 export function HeavensGate({ angel, qualified }: { angel: Angel; qualified: boolean }) {
-  const open = () => { playSound('win'); if (angel.seal >= 2) passGate(qualified && !getAngel().skipped); else nextSeal(); };
+  const open = () => { playSound('win'); if (angel.seal < 2) nextSeal(); else if (angel.backdoor) winBackDoor(); else passGate(qualified && !getAngel().skipped); };
   const Seal = [Constellation, Rings, Ascent][Math.min(angel.seal, 2)];
   return <div className="ag-screen" role="dialog" aria-modal="true" aria-label="Heaven's Gate">
     <div className="ag-inner"><button className="ag-ghost ag-leave" onClick={closeGate}>← LEAVE FOR NOW</button>
-      <small>NO CLOCK · UNLIMITED ATTEMPTS · ONE FREE HINT</small><h1>Heaven’s Gate</h1>
+      <small>{angel.backdoor ? 'THE BACK DOOR · ' : ''}NO CLOCK · UNLIMITED ATTEMPTS · ONE FREE HINT</small><h1>Heaven’s Gate</h1>
       <div className="ag-seals">{[0, 1, 2].map(i => <span key={i} className={i < angel.seal ? 'open' : i === angel.seal ? 'now' : ''}>{['I', 'II', 'III'][i]}</span>)}</div>
       <Seal key={angel.seal} onOpen={open} hint={{ used: angel.hintUsed, take: useGateHint }} />
       {isAngelTester() && <button className="ag-ghost" onClick={() => { markSkipped(); open(); }}>TEST ONLY: SKIP SEAL</button>}

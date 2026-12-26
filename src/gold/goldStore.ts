@@ -21,7 +21,7 @@ export const SECRETS: Array<{ id: SecretId; clue: string }> = [
 ];
 
 export type Trial = { seed: number; deadline: number; stage: number };
-export type Gold = { pieces: number; key: boolean; found: SecretId[]; perfectClaimed: number[]; trial: Trial | null; messageSeen: boolean; campaignId?: string; campaignFound?: SecretId[]; tapPatterns?: Record<string, string[]>; usedTapPatterns?: string[] };
+export type Gold = { pieces: number; key: boolean; found: SecretId[]; perfectClaimed: number[]; trial: Trial | null; messageSeen: boolean; campaignId?: string; backdoorCampaign?: string; campaignFound?: SecretId[]; tapPatterns?: Record<string, string[]>; usedTapPatterns?: string[] };
 export type Popup =
   | { kind: 'piece'; count: number; source: string }
   | { kind: 'clue'; text: string }
@@ -138,6 +138,14 @@ export function findSecret(id: SecretId) {
   save({ found: [...new Set([...state.found, id])], campaignFound: isGoldTester() ? campaignFound : [...campaignFound, id] });
   awardPieces(1, 'Secret discovered');
   maybeClue();
+}
+/** The back door works once in each campaign: completing it uses it up (testers can repeat it). */
+export const backDoorUsed = () => !isGoldTester() && !!state.campaignId && state.backdoorCampaign === state.campaignId;
+export function claimBackDoor() {
+  ensureGoldCampaign();
+  if (backDoorUsed()) return;
+  save({ backdoorCampaign: state.campaignId });
+  awardPieces(2, 'The back door');
 }
 export function goldOnLevelClear(r: { stars: number; firstClear: boolean; chapter: number; chapterCleared: boolean; newChapter: boolean; allFive: boolean }) {
   const tester = isGoldTester();
