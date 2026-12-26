@@ -114,3 +114,12 @@ html.heaven-sky body::before,html.heaven-sky body::after{display:none!important}
 .angel-prison .prison-lives-count>b{color:#c43a32!important;text-shadow:none!important}
 .angel-prison .prison-lives-count>strong{color:#4a3a16!important;text-shadow:none!important}
 .angel-prison .prison-footer .prison-lives-caption{color:#6d5210!important}
+/* The fail and escape animations, which have their own red cards, bars and pills. */
+.angel-prison .loss-animation-card{background:linear-gradient(160deg,#fffdf6,#f6e4ab)!important;border-color:#c9a94f!important;box-shadow:0 24px 70px #8a641455!important}
+.angel-prison .loss-animation-card::before,.angel-prison .loss-animation-card::after{border-color:#c9a94f!important}
+.angel-prison .loss-animation-card :is(span,strong,b,small){text-shadow:none!important}
+.angel-prison .loss-animation-card .lost-heart-row span{color:#c43a32!important}
+.angel-prison .escape-victory-copy b{background:linear-gradient(135deg,#f8e08e,#d3a52f)!important;color:#4a3a16!important;text-shadow:none!important;box-shadow:0 0 28px #e5bd5b88!important}
+.angel-prison .escape-victory-copy strong{text-shadow:0 0 26px #fff,0 2px 0 #fff!important}
+.angel-prison .escape-open-bars span{background:linear-gradient(90deg,#6d5210,#f6dd8a 50%,#8a6414)!important}
+.angel-prison .escape-open-bars .escape-rail{background:linear-gradient(180deg,#f6dd8a,#a87916)!important}
