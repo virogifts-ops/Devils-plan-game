@@ -76,8 +76,10 @@ export function PentominoGame({seed,difficulty=9,onWin,hintRef}:{seed:number;dif
  .pb-piece{min-width:72px;min-height:72px;padding:8px;border-radius:10px;border:1px solid #657c6c;background:#263b30;color:#c4d9bd;display:grid;place-items:center;gap:5px;touch-action:none;cursor:grab;box-shadow:0 4px 0 #142018;transition:transform .15s,opacity .15s}
  .pb-piece.selected{border:2px solid #e4c77d;box-shadow:0 0 14px #d8b96a66,0 4px 0 #142018;transform:translateY(-2px)}
  .pb-piece.placed{opacity:.45}
- .pb-controls{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin:12px auto}
- .pb-controls button{min-width:58px;min-height:48px;border-radius:24px;border:1px solid #ddc78e;background:#263b30;color:#fff;font-size:23px}
+ .pb-controls{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin:12px auto}
+ .pb-control{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:72px}
+ .pb-controls button{width:58px;min-width:58px;min-height:48px;border-radius:24px;border:1px solid #ddc78e;background:#263b30;color:#fff;font-size:23px}
+ .pb-control small{font-size:11px;font-weight:700;letter-spacing:.08em;color:#e4d8b8;text-transform:uppercase}
  @media(prefers-reduced-motion:reduce){.pb-cell,.pb-piece{transition:none}}
  `}</style>
  <p className="instruction">Drag each piece from the rack onto the silhouette. Pieces snap to the grid. Green shows a valid fit; red shows an overlap or a piece outside the shape. You can also drag a placed piece to move it.</p>
@@ -85,7 +87,7 @@ export function PentominoGame({seed,difficulty=9,onWin,hintRef}:{seed:number;dif
  {state.board.map((on,i)=>{const owner=taken.get(i),isCandidate=candidate.includes(i),flashCell=flash?.cells.includes(i);const colour=owner?palette[state.pieces.indexOf(owner)%palette.length]:isCandidate?(legal?'#55c879':'#e15d5d'):flashCell?(flash!.valid?'#55c879':'#e15d5d'):undefined;return on?<div key={i} className={`pb-cell ${owner?'filled':''} ${isCandidate?(legal?'preview':'invalid'):''}`} onPointerDown={e=>{if(owner)startDrag(owner,'board',e);}} style={{background:colour??'#30483b',cursor:owner?'grab':'default'}} aria-label={owner?`Piece ${owner}`:'Empty silhouette square'}/>:<span key={i} className="pb-void"/>;})}
  </div>
  <div className="pb-rack">{state.pieces.map(id=>{const placed=!!state.placements[id],orientation=orient[id]??0;return <button key={id} type="button" disabled={placed} onPointerDown={e=>{if(!placed)startDrag(id,'tray',e);}} onClick={()=>{setSelected(id);setMessage(`Piece ${id} selected. Drag it onto the silhouette.`);}} className={`pb-piece ${selected===id?'selected':''} ${placed?'placed':''}`} style={{color:palette[state.pieces.indexOf(id)%palette.length]}}><Mini piece={id} orientation={orientation}/><small>{placed?'PLACED':id}</small></button>;})}</div>
- <div className="pb-controls"><button type="button" aria-label="Rotate piece" disabled={!selected} onPointerDown={e=>e.stopPropagation()} onClick={()=>rotate(1)}>↻</button><button type="button" aria-label="Flip piece" disabled={!selected} onPointerDown={e=>e.stopPropagation()} onClick={flip}>⇋</button><span className="instruction" style={{alignSelf:'center'}}>ROTATE / FLIP SELECTED PIECE</span></div>
+ <div className="pb-controls"><div className="pb-control"><button type="button" aria-label="Rotate piece" disabled={!selected} onPointerDown={e=>e.stopPropagation()} onClick={()=>rotate(1)}>↻</button><small>Rotate</small></div><div className="pb-control"><button type="button" aria-label="Mirror flip piece" disabled={!selected} onPointerDown={e=>e.stopPropagation()} onClick={flip}>⇋</button><small>Mirror flip</small></div></div>
  <p className="memory-progress">{placedCount} / {state.pieces.length} PIECES PLACED</p>
  <p className="instruction" aria-live="polite">{message}</p>
  {ghost&&drag&&<div aria-hidden="true" style={{position:'fixed',left:drag.x,top:drag.y,transform:'translate(-50%,-50%)',pointerEvents:'none',zIndex:9998,opacity:.9,filter:'drop-shadow(0 5px 8px #0008)'}}><Mini piece={drag.piece} orientation={orient[drag.piece]??0}/></div>}
