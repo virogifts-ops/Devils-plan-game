@@ -11,7 +11,7 @@ const KEY = 'devils-plan-gold-v1';
 export type SecretId = 'hero' | 'mastery' | 'footer' | 'leaderboard' | 'trials' | 'combo-312' | 'combo-countdown' | 'combo-oath';
 export const SECRETS: Array<{ id: SecretId; clue: string }> = [
   { id: 'hero', clue: 'On the campaign board, tap twice on the big “WELCOME TO THE DEVIL’S PLAN” title.' },
-  { id: 'trials', clue: 'On the campaign board, tap twice on the words “The Trials”.' },
+  { id: 'trials', clue: 'A secret tapping combination is hidden on the campaign board.' },
   { id: 'leaderboard', clue: 'On the campaign board, tap twice on the word “Leaderboard”.' },
   { id: 'mastery', clue: 'Below the trials, tap twice on the words “MASTERY RATING”.' },
   { id: 'footer', clue: 'At the very bottom of the board, tap twice on “AN UNOFFICIAL FAN PROJECT”.' },
@@ -55,7 +55,8 @@ export const hasGoldKey = () => goldEnabled() && state.key;
 export const goldTrialActive = () => goldEnabled() && !!state.trial;
 const roll = (chance: number) => isGoldTester() || Math.random() < chance;
 
-const TAP_SPOTS = ['hero', 'trials', 'leaderboard', 'mastery', 'footer', 'oath', 'c1', 'c2', 'c3', 'c4', 'c5'];
+// “The Trials” is not a secret spot: three taps there open the back door to Heaven's Gate.
+const TAP_SPOTS = ['hero', 'leaderboard', 'mastery', 'footer', 'oath', 'c1', 'c2', 'c3', 'c4', 'c5'];
 const TAP_PATTERN_COUNT = SECRETS.length;
 const containsSequence = (whole: string[], part: string[]) =>
   part.length <= whole.length && whole.some((_, i) => whole.slice(i, i + part.length).join(',') === part.join(','));
@@ -93,7 +94,25 @@ export function makeTapPatterns(excluded: string[] = []): Record<string, string[
   }
   return patterns;
 }
+/** Saves from before the back door may hide pieces on “The Trials”. Move just those, so other clues still hold. */
+function moveSecretsOffTrials() {
+  const patterns = { ...state.tapPatterns };
+  const stale = Object.keys(patterns).filter(id => patterns[id].includes('trials'));
+  if (!stale.length) return;
+  const kept = Object.keys(patterns).filter(id => !stale.includes(id)).map(id => patterns[id]);
+  for (const id of stale) {
+    let next: string[] = [];
+    for (let attempt = 0; attempt < 100; attempt++) {
+      next = makeTapPatterns(state.usedTapPatterns || [])[id];
+      if (!kept.some(other => containsSequence(next, other) || containsSequence(other, next))) break;
+    }
+    patterns[id] = next;
+    kept.push(next);
+  }
+  save({ tapPatterns: patterns });
+}
 export function ensureGoldCampaign() {
+  moveSecretsOffTrials();
   if (state.campaignId && state.tapPatterns && Object.keys(state.tapPatterns).length === TAP_PATTERN_COUNT) return;
   const used = state.usedTapPatterns || [];
   save({ campaignId: state.campaignId || (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()), campaignFound: state.campaignFound || [], tapPatterns: makeTapPatterns(used), usedTapPatterns: used });
@@ -121,7 +140,7 @@ export function recordSecretTap(spot: string, history: string[]): { history: str
 }
 function clueFor(id: SecretId): string {
   const sequence = state.tapPatterns?.[id] || [];
-  const names: Record<string, string> = { hero: 'the welcome title', trials: 'The Trials heading', leaderboard: 'Leaderboard', mastery: 'Mastery Rating', footer: 'the footer message', oath: 'Trust No One', c1: 'Chapter 01', c2: 'Chapter 02', c3: 'Chapter 03', c4: 'Chapter 04', c5: 'Chapter 05' };
+  const names: Record<string, string> = { hero: 'the welcome title', leaderboard: 'Leaderboard', mastery: 'Mastery Rating', footer: 'the footer message', oath: 'Trust No One', c1: 'Chapter 01', c2: 'Chapter 02', c3: 'Chapter 03', c4: 'Chapter 04', c5: 'Chapter 05' };
   return `On the campaign board, tap ${sequence.map(s => names[s] || s).join(' → ')} in that exact order.`;
 }
 export function maybeClue() {
