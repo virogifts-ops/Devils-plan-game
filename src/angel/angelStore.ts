@@ -2,9 +2,10 @@
 import { CAMPAIGN_TIME_SEC } from '../engine/campaign-clock';
 import { GOLD_TESTERS } from '../gold/goldStore';
 
-export type Angel = { devilBeaten: boolean; gatePassed: boolean; earned: boolean; mode: 'devil' | 'angel'; gateOpen: boolean; seal: number; hintUsed: boolean; stars: Record<string, number>; choirLives: number; skipped: boolean; campaignDeadline: number | null; campaignPausedAt: number | null; campaignExpired: boolean; backdoor: boolean; backdoorWon: boolean };
+export type Angel = { devilBeaten: boolean; gatePassed: boolean; earned: boolean; mode: 'devil' | 'angel'; gateOpen: boolean; seal: number; hintUsed: boolean; stars: Record<string, number>; choirLives: number; skipped: boolean; campaignDeadline: number | null; campaignPausedAt: number | null; campaignExpired: boolean; backdoor: boolean; backdoorWon: boolean; fails: Record<string, number>; restarts: Record<string, number>; prison: AngelPrison | null };
+export type AngelPrison = { reason: 'failures' | 'restarts'; stage: 'slam' | 'intro' | 'game' };
 const KEY = 'devils-plan-angel-v1';
-const empty: Angel = { backdoor: false, backdoorWon: false, devilBeaten: false, gatePassed: false, earned: false, mode: 'devil', gateOpen: false, seal: 0, hintUsed: false, stars: {}, choirLives: 5, skipped: false, campaignDeadline: null, campaignPausedAt: null, campaignExpired: false };
+const empty: Angel = { fails: {}, restarts: {}, prison: null, backdoor: false, backdoorWon: false, devilBeaten: false, gatePassed: false, earned: false, mode: 'devil', gateOpen: false, seal: 0, hintUsed: false, stars: {}, choirLives: 5, skipped: false, campaignDeadline: null, campaignPausedAt: null, campaignExpired: false };
 function load(): Angel {
   try {
     const { choirStars, ...saved } = JSON.parse(localStorage.getItem(KEY) || '{}');
@@ -67,10 +68,28 @@ export const expireAngelClock = () => {
   if (!state.campaignExpired) save({ campaignExpired: true, campaignPausedAt: null });
 };
 /** Restart only Angel's campaign; Devil's campaign save and clock are untouched. */
-export const restartAngelCampaign = () => save({ stars: {}, choirLives: 5, campaignDeadline: null, campaignPausedAt: null, campaignExpired: false });
+export const restartAngelCampaign = () => save({ stars: {}, choirLives: 5, campaignDeadline: null, campaignPausedAt: null, campaignExpired: false, fails: {}, restarts: {}, prison: null });
 export const recordTrial = (id: string, stars: number) => save({ stars: { ...state.stars, [id]: Math.max(state.stars[id] || 0, Math.min(5, Math.trunc(stars))) } });
 /** One pool of lives for every Angel trial (the name is from when the Choir was the only one). */
 export const setChoirLives = (choirLives: number) => save({ choirLives: Math.max(0, Math.min(99, Math.trunc(choirLives))) });
+/** Five failures, or five restarts, on one trial send the player to the Angel's prison. */
+function strike(tally: 'fails' | 'restarts', id: string) {
+  const next = (state[tally][id] || 0) + 1, jailed = next >= 5;
+  save({ [tally]: { ...state[tally], [id]: jailed ? 0 : next }, ...(jailed ? { prison: { reason: tally === 'fails' ? 'failures' : 'restarts', stage: 'slam' }, choirLives: state.choirLives || 5 } : {}) } as Partial<Angel>);
+  return jailed;
+}
+export const angelFail = (id: string) => strike('fails', id);
+export const angelRestart = (id: string) => strike('restarts', id);
+export const angelRestarts = (id: string) => state.restarts[id] || 0;
+export const setPrisonStage = (stage: AngelPrison['stage']) => { if (state.prison) save({ prison: { ...state.prison, stage } }); };
+/** A wrong answer costs five lives. Nobody dies up here: an empty pool is filled again. */
+export function angelPrisonMiss() {
+  const left = Math.max(0, state.choirLives - 5) || 5;
+  save({ choirLives: left });
+  return left;
+}
+export const angelPrisonReward = () => setChoirLives(state.choirLives + 10);
+export const leaveAngelPrison = () => save({ prison: null, fails: {}, restarts: {} });
 export const resetAngelTest = () => save({ ...empty });
 
 /** Like the Devil's clock, the Angel's clock waits while the app is in the background or closed. */

@@ -5,7 +5,7 @@ import { playSound } from '../../audio';
 import { Avatar } from '../../art/ShowArt';
 import { contestantNumber } from '../../art/show';
 import { CAMPAIGN_TIME_SEC } from '../../engine/campaign-clock';
-import { getAngel, isAngelTester, recordTrial, setChoirLives, subscribeAngel } from '../angelStore';
+import { angelFail, angelRestart, angelRestarts, getAngel, isAngelTester, recordTrial, setChoirLives, subscribeAngel } from '../angelStore';
 import { ANGEL_TRIALS, type TrialId } from './catalogue';
 import { GAMES, type Moves } from './Games';
 import '../angel.css';
@@ -61,10 +61,11 @@ export function AngelTrial({ id, variant, skin, secondsLeft, onBack, onNext }: P
   const lose = () => {
     playSound('wrong'); spend(1);
     setNotice(getAngel().choirLives ? 'Not that way. One life lost.' : 'No lives remain. A fresh puzzle is coming.');
+    if (angelFail(id)) onBack(); // the fifth failure: off to prison
   };
   const finish = (stars: number) => { setWon(stars); setNotice(''); recordTrial(id, stars); playSound('win'); };
   const win = () => finish(Math.min(STARTING_LIVES, getAngel().choirLives));
-  const restart = () => { setSeed(newSeed()); setElapsed(0); setHints(0); setWon(null); setNotice(''); };
+  const restart = () => { if (angelRestart(id)) { onBack(); return; } setSeed(newSeed()); setElapsed(0); setHints(0); setWon(null); setNotice(''); };
   const askRestart = () => { if (restarts < 2) { setRestarts(restarts + 1); restart(); } else setAsk('restart'); };
   const confirm = () => {
     const what = ask; setAsk(null);
@@ -88,7 +89,7 @@ export function AngelTrial({ id, variant, skin, secondsLeft, onBack, onNext }: P
     </div>
     {won !== null && !effect && <div className="trial-cleared-overlay" role="dialog" aria-modal="true" aria-labelledby="trial-cleared-title"><section className="trial-cleared-popup"><div className="trial-cleared-emblem"><Trophy size={28} /></div><div className="cleared-stamp" aria-hidden="true">CLEARED</div><Avatar className="trial-cleared-avatar" variant={variant} skin={skin} halo /><div className="trial-cleared-kicker">THE ANGEL’S PLAN — SOLO · LEVEL {level}</div><h2 id="trial-cleared-title">TRIAL<br /><em>CLEARED.</em></h2><p>{won ? 'Your result has been saved.' : 'Auto-cleared with 0 stars.'}</p><div className="trial-cleared-rule ag-stars">{'★'.repeat(won)}{'☆'.repeat(STARTING_LIVES - won)}</div><button className="primary-button trial-cleared-continue" onClick={() => next ? onNext(next.id) : onBack()}>CONTINUE <ArrowRight size={16} /></button><button className="subtle-button" onClick={onBack}>RETURN TO CAMPAIGN</button></section></div>}
     {offer('hint', <Lightbulb size={28} />, 'HINT REQUEST', ['BUY A', 'HINT?'], <>This hint will cost <strong>1 life</strong>. It points to one correct next move.</>, 1, 'USE 1 LIFE FOR HINT', 2)}
-    {offer('restart', <RotateCcw size={27} />, 'RESTART', ['ONE MORE', 'CHANCE?'], <>You’ve used your 2 free restarts for this trial. Restarting again will cost <strong>1 life</strong>.</>, 1, 'USE 1 LIFE TO RESTART', 1)}
+    {offer('restart', <RotateCcw size={27} />, 'RESTART', ['ONE MORE', 'CHANCE?'], <>You’ve used your 2 free restarts for this trial. Restarting again will cost <strong>1 life</strong>.{angelRestarts(id) === 4 && <> <strong>This is your fifth restart of this trial, and it will send you to prison.</strong></>}</>, 1, 'USE 1 LIFE TO RESTART', 1)}
     {offer('auto', <Skull size={28} />, 'FINAL OFFER', ['SACRIFICE', 'FIVE LIVES?'], <>Give up <strong>5 lives</strong> to complete this trial automatically. You’ll receive <strong>0 stars</strong> for it.</>, 5, 'SACRIFICE 5 LIVES', 5)}
     {briefing && <div className="briefing-overlay" role="dialog" aria-modal="true" aria-labelledby="briefing-title"><section className="briefing-panel"><div className="briefing-topline"><span>THE ANGEL’S PLAN — SOLO</span><span>OFFICIAL TRIAL BRIEFING</span></div><div className="briefing-emblem">♟</div><div className="briefing-eyebrow">LEVEL {level} · CHAPTER 01</div><h2 id="briefing-title">INSTRUCTIONS</h2><h3>{info.name}</h3><div className="briefing-objective"><span>OBJECTIVE</span><p>{info.objective}</p></div><div className="briefing-control"><span>WHAT TO PRESS</span><p>{info.controls}</p></div><div className="briefing-sections"><article className="briefing-section"><h4>HOW TO PLAY</h4><ol>{info.steps.map(step => <li key={step}>{step}</li>)}</ol></article></div><div className="briefing-win"><strong>TO CLEAR THIS TRIAL</strong><p>{info.win}</p><small>{info.mistakes}</small></div><div className="briefing-footer"><div className="briefing-countdown">READ AT YOUR PACE · BEGIN WHEN READY</div><button className="primary-button" onClick={() => setBriefing(false)}>BEGIN TRIAL <ArrowRight size={15} /></button></div></section></div>}
     {effect === 'loss' && <div className="ag-life-change-overlay ag-life-loss" role="status" aria-live="assertive"><div className="ag-life-change-card"><span>THE ANGEL’S PLAN · LIFE SPENT</span><strong>{lives ? 'LIFE LOST' : 'NO LIVES'}</strong><div className="ag-heart-burst" aria-hidden="true">{Array.from({ length: 5 }, (_, i) => <span key={i}>♥</span>)}</div><b>{lives} LIVES REMAINING</b><small>{lives ? 'STEADY YOURSELF. THE PUZZLE CONTINUES.' : over ? 'YOUR LIVES RETURN AT THE NEXT TRIAL.' : 'THE SKY IS BEING RENEWED.'}</small></div></div>}
