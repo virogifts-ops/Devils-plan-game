@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import * as P from '../../src/angel/trials/puzzles';
+import * as Q from '../../src/angel/trials/puzzles2';
 import { ANGEL_TRIALS } from '../../src/angel/trials/catalogue';
 
 const seeds = Array.from({ length: 10 }, (_, i) => (i + 1) * 7321);
 
 describe("Angel's Plan trials", () => {
-  it('has ten trials in rising difficulty', () => {
-    expect(ANGEL_TRIALS).toHaveLength(10);
+  it('has twenty trials in rising difficulty', () => {
+    expect(ANGEL_TRIALS).toHaveLength(20);
     expect(ANGEL_TRIALS.map(t => t.difficulty)).toEqual([...ANGEL_TRIALS.map(t => t.difficulty)].sort((a, b) => a - b));
   });
   it('pouring, gliding and sorting puzzles can be solved', () => {
@@ -26,4 +27,25 @@ describe("Angel's Plan trials", () => {
       const b = P.generateIsles(s); expect(P.bridgeSolutions(b.islands, b.spans, b.need)).toEqual([b.answer]);
     }
   });
+  it('the Second Heaven puzzles can all be finished', () => {
+    for (const s of seeds.slice(0, 5)) {
+      const st = Q.generateStars(s); expect(st.par).toBe(Q.starSolution(st.lit)!.length);
+      const g = Q.generateGarden(s); expect(Q.gardenSolutions(g.trees, g.rows, g.cols)).toEqual([g.tents]);
+      const d = Q.generateDusk(s); expect(Q.duskSolutions(d.givens)).toEqual([d.solution]);
+      const a = Q.generateAltar(s); expect(Q.altarSolutions(a.values, a.rows, a.cols)).toEqual([a.keep]);
+      const m = Q.generateMeadow(s); expect(Q.meadowSolutions(m.clues)).toEqual([m.plots]);
+      const w = Q.generateGates(s); expect(Q.gatesNeeded(w.gates)).toBe(w.par);
+      const r = Q.generateRoad(s); expect(Q.roadSearch(r.clouds, r.at)!.distance).toBe(r.par);
+      let sky = Q.generateTide(s).sky, moves = 0;
+      while (!Q.flooded(sky)) { sky = Q.flood(sky, Q.bestTide(sky)); moves++; }
+      expect(moves).toBeLessThanOrEqual(Q.generateTide(s).limit);
+    }
+  });
+  it('three weighings always find the false feather', () => {
+    for (let feather = 0; feather < Q.FEATHERS; feather++) for (const heavy of [true, false]) {
+      const log: Q.Weighing[] = [];
+      for (let n = 0; n < Q.WEIGHINGS; n++) { const w = Q.bestWeighing(Q.suspects(log)); log.push({ ...w, tilt: Q.weigh({ feather, heavy }, w.left, w.right) }); }
+      expect(new Set(Q.suspects(log).map(f => f.feather)).size).toBe(1);
+    }
+  }, 30000);
 });

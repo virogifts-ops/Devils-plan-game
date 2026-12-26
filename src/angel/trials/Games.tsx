@@ -1,23 +1,10 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useState } from 'react';
 import { playSound } from '../../audio';
 import { CHOIR, choirCanPlace, generateChoir } from '../puzzles';
 import * as P from './puzzles';
-
-/** What every game is given by the trial screen around it. */
-export type Moves = { hint: () => string; solve: () => void };
-export type Play = { seed: number; over: boolean; tester: boolean; lose: () => void; again: () => void; win: () => void; moves: { current: Moves | null } };
-type Game = (play: Play) => ReactNode;
-
-/** Hands the screen around the game its hint and auto-clear, and shows the tester's solve button. */
-function Solve({ play, onSolve, hint }: { play: Play; onSolve: () => void; hint: () => string }) {
-  useEffect(() => { play.moves.current = { hint, solve: onSolve }; });
-  return play.tester && !play.over ? <button className="ag-ghost" onClick={() => { onSolve(); play.win(); }}>TEST ONLY: SOLVE IT</button> : null;
-}
-const place = (cell: number, width: number) => `row ${Math.floor(cell / width) + 1}, column ${cell % width + 1}`;
-const STUCK = 'There is no way to finish from here. Start again.';
-
-const Counter = ({ used, limit, onReset }: { used: number; limit: number; onReset: () => void }) =>
-  <div className="at-counter"><span>{Math.max(0, limit - used)} MOVES LEFT</span><button className="ag-ghost" onClick={onReset}>START AGAIN (−1 ♥)</button></div>;
+import { Counter, Solve, STUCK, place, type Game, type Play } from './shared';
+import { SECOND_GAMES } from './Games2';
+export type { Moves } from './shared';
 
 const Chalices: Game = play => {
   const puzzle = useMemo(() => P.generateChalices(play.seed), [play.seed]);
@@ -274,4 +261,4 @@ const Choir: Game = play => {
 };
 const CLOUDS = ['#87524a', '#3f627f', '#80652c', '#4f7049', '#70527f', '#895d35', '#356f6a'];
 
-export const GAMES = { choir: Choir, chalices: Chalices, drift: Halo, lanterns: Lanterns, vials: Vials, towers: Towers, ladder: Ladder, path: Pilgrim, light: Candles, bridges: Bridges };
+export const GAMES = { choir: Choir, chalices: Chalices, drift: Halo, lanterns: Lanterns, vials: Vials, towers: Towers, ladder: Ladder, path: Pilgrim, light: Candles, bridges: Bridges, ...SECOND_GAMES };
