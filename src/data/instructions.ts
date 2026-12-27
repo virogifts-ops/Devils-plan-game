@@ -508,12 +508,12 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     objective: 'Steal both keycards, disable the security system and escape without being caught three times or running out of moves.',
     controls: 'Tap an adjacent square to move one step. Every move advances all guards along their patrol routes. Tap DISABLE SECURITY when you are standing on the console and have both keycards. Use the campaign restart control if you need to restart. Your first two restarts are free; later restarts require you to accept a one-life cost.',
     sections: [
-      { heading: '1 · COLLECT THE KEYCARDS', steps: ['Find both blue keycard squares. You must collect both before the security console will work.', 'The keycards stay collected if a guard catches you and sends you back to the entry point.'] },
+      { heading: '1 · COLLECT THE KEYCARDS', steps: ['The building layout changes every time you play. Find both blue keycard squares. You must collect both before the security console will work.', 'The keycards stay collected if a guard catches you and sends you back to the entry point.'] },
       { heading: '2 · WATCH THE GUARDS', steps: ['Red squares show guards. Their patrol routes are predictable and advance after every move.', 'Look at the guard positions before moving. A square that is safe now may be occupied after the guards move.', 'If a guard catches you, your alarm count increases and you return to the entry point. Three detections end the heist.'] },
-      { heading: '3 · DISABLE SECURITY AND ESCAPE', steps: ['After collecting both keycards, reach the purple security console at D2.', 'Tap DISABLE SECURITY while standing on the console. This action also advances the guards, so check their positions first.', 'Reach the gold EXIT at G7 after security is disabled. You must escape before the move limit.'] }
+      { heading: '3 · DISABLE SECURITY AND ESCAPE', steps: ['After collecting both keycards, reach the purple security console.', 'Tap DISABLE SECURITY while standing on the console. This unlocks the exit door and also advances the guards, so check their positions first.', 'The exit is walled in. Go through the unlocked door to the gold EXIT before you run out of moves.'] }
     ],
     win: 'Collect both keycards, disable security at the console and reach the exit before the move limit, without triggering three alarms.',
-    mistakes: 'You cannot move diagonally or through walls. Guards move after each action, including disabling security. The exit remains locked until both keycards are collected and security is disabled.'
+    mistakes: 'You cannot move diagonally or through walls. Guards move after each action, including disabling security. The exit door stays locked until both keycards are collected and security is disabled.'
   },
   'wall-go': {
     objective: 'Cut the board into rooms and own more land than the rival by moving counters and building permanent walls.',
