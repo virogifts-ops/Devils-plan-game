@@ -103,7 +103,7 @@ export function CurseLayer() {
   useGreedWatch();
   useShamanSummons();
   useEffect(() => { document.documentElement.classList.toggle('cursed', curse.cursed); }, [curse.cursed]);
-  useEffect(() => { if (curse.view) playSound(curse.view === 'cursed' ? 'lose' : 'hint'); }, [curse.view]);
+  useEffect(() => { if (curse.view) playSound(curse.view === 'cursed' || curse.view === 'paid' ? 'lose' : 'hint'); }, [curse.view]);
   useEffect(() => {
     if (!curse.strikes) return;
     setStriking(curse.strikes);
@@ -112,11 +112,11 @@ export function CurseLayer() {
   }, [curse.strikes]);
   return createPortal(<>
     {striking > 0 && <div className="curse-strike" key={striking} role="status"><Symbols /><strong>THE CURSE TAKES TWO</strong></div>}
-    {curse.view === 'cursed' && <div className="curse-overlay" role="alertdialog" aria-modal="true" aria-labelledby="curse-title"><Symbols /><section className="curse-card">
+    {(curse.view === 'cursed' || curse.view === 'paid') && <div className="curse-overlay" role="alertdialog" aria-modal="true" aria-labelledby="curse-title"><Symbols /><section className="curse-card">
       <div className="curse-skull" aria-hidden="true">☠</div>
-      <h2 id="curse-title">YOU HAVE BEEN CURSED FOR YOUR GREED</h2>
+      <h2 id="curse-title">{curse.view === 'paid' ? 'YOUR GREED HAS ALREADY BEEN PAID' : 'YOU HAVE BEEN CURSED FOR YOUR GREED'}</h2>
       <p>Every failure now costs you <b>two lives</b>. A new campaign will not wash it off.</p>
-      <p className="curse-gift">Your greed is paid: <b>2 gold pieces</b> are yours.</p>
+      {curse.view === 'cursed' && <p className="curse-gift">Your greed is paid: <b>2 gold pieces</b> are yours.</p>}
       <p>To break the curse, <b>find the Shaman</b>.</p>
       <blockquote>Walk down past every trial you face,<br />to where three embers mark the place.<br />Don’t tap and run like one who steals:<br />hold down, and count to three. He feels.</blockquote>
       <button className="primary-button" onClick={() => { closeCurseView(); if (takeCurseGift()) goldOnCurse(); }}>I UNDERSTAND</button>

@@ -1,7 +1,7 @@
 // The Curse of Greed. Kept apart from campaign progress, so a new campaign never washes it off.
 // Test accounts are excused by the callers, never cursed by their own secret controls.
 const KEY = 'devils-plan-curse-v1';
-export type CurseView = 'cursed' | 'shaman' | 'barred' | 'washed' | null;
+export type CurseView = 'cursed' | 'paid' | 'shaman' | 'barred' | 'washed' | null;
 /** `deaths` counts game overs in a row while cursed; `gift` is the pieces still to be handed over. */
 type State = { cursed: boolean; view: CurseView; strikes: number; deaths: number; gift: boolean };
 
@@ -28,7 +28,7 @@ export const isCursed = () => state.cursed;
 /** What one failure costs. */
 export const curseCost = () => state.cursed ? 2 : 1;
 /** Curses the player, or reminds one already cursed. */
-export const curseForGreed = () => set(state.cursed ? { view: 'cursed' } : { cursed: true, view: 'cursed', deaths: 0, gift: true });
+export const curseForGreed = () => set(state.cursed ? { view: 'paid' } : { cursed: true, view: 'cursed', deaths: 0, gift: true });
 /** True once per curse: the pieces owed for the greed that earned it. */
 export const takeCurseGift = () => { if (!state.gift) return false; set({ gift: false }); return true; };
 /** Two game overs in a row burn the curse away. */
