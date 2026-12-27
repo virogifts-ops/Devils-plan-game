@@ -9,8 +9,20 @@
 .dd-table{perspective:900px;perspective-origin:68% 0;padding:4px 0 14px}
 .dd-board{position:relative;display:grid;width:max-content;margin:0 auto;transform-style:preserve-3d;transform:rotateX(34deg)}
 .dd-board>div:not(.dd-roller){display:grid;place-items:center;border:1px solid #8c3430;border-radius:6px;background:#1c0f10;font-size:22px}
-.dd-board>div.stone:not(.dd-roller){background:#5a4a48;border-color:#7a6764;box-shadow:0 5px 0 #2f2524}
-.dd-board>div.gate:not(.dd-roller){border-color:#ffd95a;background:#3a1a10;box-shadow:0 0 12px #ff8a2a inset}
+.dd-board>div.stone,.dd-board>div.gate{position:relative;transform-style:preserve-3d}
+/* Raised blocks: grey stones stand 22px tall, the fire sits on a low glowing brazier. */
+.dd-board>div.stone{--h:22px;background:#6b5957;border-color:#8a7673}
+.dd-board>div.gate{--h:9px;background:#2a120c;border-color:#ffd95a;box-shadow:0 0 18px 2px rgba(255,138,42,.55)}
+.dd-board i{position:absolute;display:block;pointer-events:none}
+.blk-top{inset:0;transform:translateZ(var(--h));border-radius:5px;background:#7d6a67;box-shadow:inset 0 0 0 2px rgba(255,255,255,.08)}
+.gate .blk-top{background:radial-gradient(circle,#ffb347 0,#c4451c 55%,#3a1a10 100%)}
+.blk-near{left:0;right:0;bottom:0;height:var(--h);transform-origin:50% 100%;transform:rotateX(-90deg);background:#473a38}
+.blk-right{top:0;bottom:0;right:0;width:var(--h);transform-origin:100% 50%;transform:rotateY(90deg);background:#32282a}
+.gate .blk-near{background:#6a2a14}.gate .blk-right{background:#4a1c0e}
+.flame{background:radial-gradient(ellipse at 50% 75%,#fff4b0 0,#ffc83a 28%,#ff7a1a 58%,#d62d10 100%);filter:drop-shadow(0 0 6px #ff8a2a);animation:ddflick .55s ease-in-out infinite alternate}
+.flame.fa{left:2px;right:2px;bottom:26px;height:104px;transform-origin:50% 100%;transform:translateZ(var(--h)) rotateX(-90deg);clip-path:polygon(52% 0,60% 20%,78% 38%,92% 66%,78% 92%,50% 100%,22% 92%,8% 66%,24% 42%,40% 24%)}
+.flame.fb{left:-78px;width:104px;top:2px;bottom:2px;transform-origin:100% 50%;transform:translateZ(var(--h)) rotateY(90deg);background:radial-gradient(ellipse at 75% 50%,#fff4b0 0,#ffc83a 28%,#ff7a1a 58%,#d62d10 100%);clip-path:polygon(0 48%,20% 40%,38% 22%,66% 8%,92% 34%,100% 50%,92% 78%,66% 92%,38% 78%,20% 60%);animation-delay:-.25s}
+@keyframes ddflick{from{opacity:.85;scale:1 .88}to{opacity:1;scale:1 1.08}}
 .dd-roller{position:absolute;transform-style:preserve-3d;pointer-events:none}
 .dd-roller span{position:absolute;inset:0;display:grid;place-items:center;border:2px solid #ffd9c0;border-radius:4px;background:#a3231f;color:#fff;font:700 22px 'DM Sans',sans-serif;backface-visibility:hidden}
 .dd-roller b{display:block}

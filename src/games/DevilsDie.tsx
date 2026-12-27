@@ -54,7 +54,13 @@ export function DevilsDie({ seed, onWin, onLose, hintRef }: { seed: number; onWi
     <p className="dd-where">THE SKULL ☠ IS <b>{FACE_NAMES[die.faces.indexOf(1)].toUpperCase()}</b></p>
     <div className="dd-stage"><div className="dd-cube"><span className="top">{face(top)}</span><span className="near">{face(near)}</span><span className="right">{face(right)}</span></div></div>
     <div className="dd-table"><div className="dd-board" style={{ gridTemplateColumns: `repeat(${ROLL},${CELL}px)`, gridAutoRows: `${CELL}px`, gap: GAP }}>
-      {Array.from({ length: ROLL * ROLL }, (_, i) => <div key={i} className={puzzle.stones.includes(i) ? 'stone' : i === puzzle.gate ? 'gate' : ''}>{i === puzzle.gate ? '🔥' : ''}</div>)}
+      {Array.from({ length: ROLL * ROLL }, (_, i) => {
+        const stone = puzzle.stones.includes(i), gate = i === puzzle.gate;
+        return <div key={i} className={stone ? 'stone' : gate ? 'gate' : ''}>
+          {(stone || gate) && <><i className="blk-top" /><i className="blk-near" /><i className="blk-right" /></>}
+          {gate && <><i className="flame fa" /><i className="flame fb" /></>}
+        </div>;
+      })}
       <div className="dd-roller" aria-hidden="true" style={{
         width: EDGE, height: EDGE,
         left: (die.at % ROLL) * (CELL + GAP) + (CELL - EDGE) / 2, top: Math.floor(die.at / ROLL) * (CELL + GAP) + (CELL - EDGE) / 2,
