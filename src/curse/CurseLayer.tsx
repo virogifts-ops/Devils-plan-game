@@ -2,8 +2,8 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { playSound } from '../audio';
 import { getAngel, setChoirLives } from '../angel/angelStore';
-import { isGoldTester } from '../gold/goldStore';
-import { LIVES_HALVED, closeCurseView, curseForGreed, getCurse, liftCurse, meetShaman, shamanPrice, subscribeCurse } from './curseStore';
+import { goldOnCurse, isGoldTester } from '../gold/goldStore';
+import { LIVES_HALVED, closeCurseView, curseForGreed, getCurse, liftCurse, meetShaman, shamanPrice, subscribeCurse, takeCurseGift } from './curseStore';
 import './curse.css';
 
 const ADMIN_SPOTS = '.topbar .admin-secret-trigger, .topbar .lives-display, .topbar .campaign-clock';
@@ -79,7 +79,10 @@ function ShamanScene() {
   const [line, setLine] = useState(0);
   const [freed, setFreed] = useState(false);
   const devil = devilLives(), angel = getAngel().gatePassed ? getAngel().choirLives : null;
+  // He will not take a last life, so he will not deal with anyone down to one.
+  const tooWeak = devil <= 1 || (angel !== null && angel <= 1);
   function accept() {
+    if (tooWeak) return;
     liftCurse(); setFreed(true); playSound('win');
     window.dispatchEvent(new CustomEvent(LIVES_HALVED));
     if (angel !== null) setChoirLives(angel - shamanPrice(angel));
@@ -89,6 +92,7 @@ function ShamanScene() {
     <small>THE SHAMAN</small>
     {freed ? <><h2>THE CURSE IS BROKEN</h2><p>Go. And take only what is yours.</p><button className="primary-button" onClick={closeCurseView}>LEAVE THE FIRE</button></>
       : line < WORDS.length ? <><p className="shaman-words" key={line}>“{WORDS[line]}”</p><button className="primary-button" onClick={() => setLine(line + 1)}>{line < WORDS.length - 1 ? 'LISTEN' : 'HEAR HIS PRICE'}</button></>
+      : tooWeak ? <><h2>I REFUSE</h2><p>“You have but one life. I will not take it, and I take nothing less than half. Come back when you have more.”</p><button className="primary-button" onClick={closeCurseView}>LEAVE THE FIRE</button></>
       : <><h2>HALF OF YOUR LIFE</h2><p>Devil’s Plan: <b>♥ {devil} → {devil - shamanPrice(devil)}</b>{angel !== null && <><br />Angel’s Plan: <b>♥ {angel} → {angel - shamanPrice(angel)}</b></>}</p><button className="primary-button" onClick={accept}>PAY THE PRICE</button><button className="subtle-button" onClick={closeCurseView}>NOT YET</button></>}
   </div>;
 }
@@ -112,10 +116,23 @@ export function CurseLayer() {
       <div className="curse-skull" aria-hidden="true">☠</div>
       <h2 id="curse-title">YOU HAVE BEEN CURSED FOR YOUR GREED</h2>
       <p>Every failure now costs you <b>two lives</b>. A new campaign will not wash it off.</p>
-      <p>The only way to break the curse is to <b>find the Shaman</b>.</p>
-      <blockquote>Walk down past every trial you face,<br />to where the last words mark the place.<br />Don’t tap and run like one who steals:<br />lay down your hand, and wait. He feels.</blockquote>
-      <button className="primary-button" onClick={closeCurseView}>I UNDERSTAND</button>
+      <p className="curse-gift">Your greed is paid: <b>2 gold pieces</b> are yours.</p>
+      <p>To break the curse, <b>find the Shaman</b>.</p>
+      <blockquote>Walk down past every trial you face,<br />to where three embers mark the place.<br />Don’t tap and run like one who steals:<br />hold down, and count to three. He feels.</blockquote>
+      <button className="primary-button" onClick={() => { closeCurseView(); if (takeCurseGift()) goldOnCurse(); }}>I UNDERSTAND</button>
     </section></div>}
     {curse.view === 'shaman' && <ShamanScene />}
+    {curse.view === 'barred' && <div className="curse-overlay" role="alertdialog" aria-modal="true" aria-labelledby="barred-title"><Symbols /><section className="curse-card">
+      <div className="curse-skull" aria-hidden="true">⛩</div>
+      <h2 id="barred-title">YOU CANNOT ASCEND</h2>
+      <p>Heaven’s Gate stays shut until the curse is broken.</p>
+      <blockquote>At the foot of the main page,<br />by the three red embers, lies a warning.<br />Rest your finger on its words<br />and hold while you count: one, two, three.</blockquote>
+      <button className="primary-button" onClick={closeCurseView}>TURN BACK</button>
+    </section></div>}
+    {curse.view === 'washed' && <div className="curse-overlay washed" role="alertdialog" aria-modal="true" aria-labelledby="washed-title"><section className="curse-card">
+      <h2 id="washed-title">THE CURSE HAS BURNED AWAY</h2>
+      <p>Two deaths in a row have paid your debt.</p>
+      <button className="primary-button" onClick={closeCurseView}>BEGIN CLEAN</button>
+    </section></div>}
   </>, document.body);
 }

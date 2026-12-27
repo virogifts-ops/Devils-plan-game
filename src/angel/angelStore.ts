@@ -1,5 +1,6 @@
 // The Angel's Plan has its own save. The Devil's campaign clock is held whenever the player is up here.
 import { CAMPAIGN_TIME_SEC } from '../engine/campaign-clock';
+import { barFromHeaven, curseDeath } from '../curse/curseStore';
 import { GOLD_TESTERS } from '../gold/goldStore';
 
 export type Angel = { devilBeaten: boolean; gatePassed: boolean; earned: boolean; mode: 'devil' | 'angel'; gateOpen: boolean; seal: number; hintUsed: boolean; stars: Record<string, number>; choirLives: number; skipped: boolean; campaignDeadline: number | null; campaignPausedAt: number | null; campaignExpired: boolean; backdoor: boolean; backdoorWon: boolean; fails: Record<string, number>; restarts: Record<string, number>; prison: AngelPrison | null };
@@ -32,6 +33,7 @@ const listeners = new Set<() => void>();
 export const subscribeAngel = (f: () => void) => { listeners.add(f); return () => { listeners.delete(f); }; };
 export const getAngel = () => state;
 function save(patch: Partial<Angel>) {
+  if (patch.choirLives === 0 && state.choirLives > 0) curseDeath();
   state = { ...state, ...patch };
   applyCampaignTheme(state.mode);
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* storage unavailable */ }
@@ -44,10 +46,10 @@ export const angelHoldsClock = () => ascending || state.gateOpen || state.backdo
 /** The wings ending holds the clock too, so a finished champion cannot be timed out while reading it. */
 export function holdForAscension(on: boolean) { ascending = on; window.dispatchEvent(new CustomEvent('gold-trial')); }
 export const markDevilBeaten = () => save({ devilBeaten: true });
-export const openGate = () => save({ backdoor: false, gateOpen: true, seal: 0, hintUsed: false, skipped: false });
+export const openGate = () => barFromHeaven() || save({ backdoor: false, gateOpen: true, seal: 0, hintUsed: false, skipped: false });
 export const closeGate = () => save({ gateOpen: false });
 /** The back door shows the same three seals, but finishing them never passes the gate. */
-export const openBackDoor = () => save({ backdoor: true, backdoorWon: false, gateOpen: true, seal: 0, hintUsed: false, skipped: false });
+export const openBackDoor = () => barFromHeaven() || save({ backdoor: true, backdoorWon: false, gateOpen: true, seal: 0, hintUsed: false, skipped: false });
 export const winBackDoor = () => save({ gateOpen: false, backdoorWon: true });
 export const closeBackDoor = () => save({ backdoor: false, backdoorWon: false });
 export const markSkipped = () => save({ skipped: true });

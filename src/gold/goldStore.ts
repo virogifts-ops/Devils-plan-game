@@ -183,6 +183,8 @@ export function goldOnLevelClear(r: { stars: number; firstClear: boolean; chapte
 export function goldOnBonusWin() { if (!goldEnabled()) return; if (roll(0.8)) awardPieces(1, 'Bonus game won'); maybeClue(); }
 export function goldOnPrisonEscape() { if (!goldEnabled()) return; awardPieces(3, 'Prison escaped'); maybeClue(); }
 
+export function goldOnCurse() { if (goldEnabled()) awardPieces(2, 'The price of greed'); }
+
 export function goldOnReaperWin() { if (goldEnabled()) awardPieces(2, 'Grim Reaper’s Trial'); }
 
 export const TRIAL_SECONDS = 15 * 60;
