@@ -1,10 +1,12 @@
+import { HIGHER_TRIALS } from './catalogue3';
 export type TrialId = 'chalices' | 'drift' | 'lanterns' | 'choir' | 'vials' | 'towers' | 'ladder' | 'path' | 'light' | 'bridges'
-  | 'stars' | 'tide' | 'song' | 'garden' | 'dusk' | 'altar' | 'gates' | 'meadow' | 'feather' | 'chariot';
+  | 'stars' | 'tide' | 'song' | 'garden' | 'dusk' | 'altar' | 'gates' | 'meadow' | 'feather' | 'chariot'
+  | 'pairs' | 'whisper' | 'six' | 'rivers' | 'thorns' | 'feathers' | 'twins' | 'tiers' | 'censers' | 'mirrors' | 'veils' | 'seek' | 'jigsaw' | 'tangle' | 'pools' | 'reliquary' | 'hitori' | 'dots' | 'court' | 'flock' | 'psalms' | 'balance' | 'magic' | 'fleet' | 'wheels' | 'killer' | 'bread' | 'souls' | 'calc' | 'fence';
 /** The same parts as a Devil's Plan briefing, plus the banner above the board and the line beneath it. */
 export type TrialInfo = { id: TrialId; name: string; skill: string; difficulty: number; banner: string; tip: string; objective: string; controls: string; steps: string[]; win: string; mistakes: string };
 
 /** Level order is difficulty order; each trial opens once the one before it is cleared. */
-export const ANGEL_TRIALS: TrialInfo[] = [
+const LOWER_TRIALS: TrialInfo[] = [
   { id: 'chalices', name: 'Chalices of Light', skill: 'Measuring', difficulty: 2,
     banner: 'POUR THE LIGHT. MEASURE IT EXACTLY.', tip: 'Tap one chalice, then another, to pour between them.',
     objective: 'Leave exactly the target amount in any one chalice.',
@@ -127,9 +129,14 @@ export const ANGEL_TRIALS: TrialInfo[] = [
     win: 'The chariot reaches the right edge within the move limit.', mistakes: 'Running out of moves, or starting again, costs a life.' },
 ];
 
+export const ANGEL_TRIALS: TrialInfo[] = [...LOWER_TRIALS, ...HIGHER_TRIALS];
+
 /** Ten trials to a heaven, in list order. */
 export const HEAVENS = [
   { name: 'The First Heaven', subtitle: 'Harmony restored, one angel at a time.' },
   { name: 'The Second Heaven', subtitle: 'Higher still, where patience is tested.' },
+  { name: 'The Third Heaven', subtitle: 'Where wits are weighed.' },
+  { name: 'The Fourth Heaven', subtitle: 'Few climb this far.' },
+  { name: 'The Fifth Heaven', subtitle: 'The last ascent.' },
 ];
 export const PER_HEAVEN = 10;

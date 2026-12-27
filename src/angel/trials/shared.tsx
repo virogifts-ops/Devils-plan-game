@@ -17,3 +17,10 @@ export const STUCK = 'There is no way to finish from here. Start again.';
 
 export const Counter = ({ used, limit, onReset }: { used: number; limit: number; onReset: () => void }) =>
   <div className="at-counter"><span>{Math.max(0, limit - used)} MOVES LEFT</span><button className="ag-ghost" onClick={onReset}>START AGAIN (−{curseCost()} ♥)</button></div>;
+
+export const Modes = ({ first, second, on, set }: { first: string; second: string; on: boolean; set: (v: boolean) => void }) =>
+  <div className="ag-row"><button className={on ? 'ag-button' : 'ag-ghost'} onClick={() => set(true)}>{first}</button><button className={on ? 'ag-ghost' : 'ag-button'} onClick={() => set(false)}>{second}</button></div>;
+export const cellName = (i: number, n: number) => `Row ${Math.floor(i / n) + 1} column ${i % n + 1}`;
+export const Arrows = ({ go }: { go: (d: number) => void }) =>
+  <div className="at-pad">{['▲', '▶', '▼', '◀'].map((arrow, d) => <button key={d} className={`at-arrow at-arrow-${d}`} onClick={() => go(d)} aria-label={['Up', 'Right', 'Down', 'Left'][d]}>{arrow}</button>)}</div>;
+export const ARROW_NAMES = ['Up', 'Right', 'Down', 'Left'];

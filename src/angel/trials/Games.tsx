@@ -4,6 +4,8 @@ import { CHOIR, choirCanPlace, generateChoir } from '../puzzles';
 import * as P from './puzzles';
 import { Counter, Solve, STUCK, place, type Game, type Play } from './shared';
 import { SECOND_GAMES } from './Games2';
+import { GRID_GAMES } from './Games3';
+import { PLAY_GAMES } from './Games4';
 export type { Moves } from './shared';
 
 const Chalices: Game = play => {
@@ -261,4 +263,4 @@ const Choir: Game = play => {
 };
 const CLOUDS = ['#87524a', '#3f627f', '#80652c', '#4f7049', '#70527f', '#895d35', '#356f6a'];
 
-export const GAMES = { choir: Choir, chalices: Chalices, drift: Halo, lanterns: Lanterns, vials: Vials, towers: Towers, ladder: Ladder, path: Pilgrim, light: Candles, bridges: Bridges, ...SECOND_GAMES };
+export const GAMES = { choir: Choir, chalices: Chalices, drift: Halo, lanterns: Lanterns, vials: Vials, towers: Towers, ladder: Ladder, path: Pilgrim, light: Candles, bridges: Bridges, ...SECOND_GAMES, ...GRID_GAMES, ...PLAY_GAMES };

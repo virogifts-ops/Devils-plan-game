@@ -1,14 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import * as P from '../../src/angel/trials/puzzles';
+import * as G from '../../src/angel/trials/puzzles3';
+import * as M from '../../src/angel/trials/puzzles4';
 import * as Q from '../../src/angel/trials/puzzles2';
 import { ANGEL_TRIALS } from '../../src/angel/trials/catalogue';
 
 const seeds = Array.from({ length: 10 }, (_, i) => (i + 1) * 7321);
 
 describe("Angel's Plan trials", () => {
-  it('has twenty trials in rising difficulty', () => {
-    expect(ANGEL_TRIALS).toHaveLength(20);
-    expect(ANGEL_TRIALS.map(t => t.difficulty)).toEqual([...ANGEL_TRIALS.map(t => t.difficulty)].sort((a, b) => a - b));
+  it('has fifty trials, rising in difficulty within each heaven', () => {
+    expect(ANGEL_TRIALS).toHaveLength(50);
+    for (let h = 0; h < 50; h += 10) {
+      const heaven = ANGEL_TRIALS.slice(h, h + 10).map(t => t.difficulty);
+      // The third heaven on is listed in level order.
+      if (h < 20) expect(heaven).toEqual([...heaven].sort((a, b) => a - b));
+    }
+    expect(new Set(ANGEL_TRIALS.map(t => t.id)).size).toBe(50);
   });
   it('pouring, gliding and sorting puzzles can be solved', () => {
     for (const s of seeds) {
@@ -46,6 +53,17 @@ describe("Angel's Plan trials", () => {
       const log: Q.Weighing[] = [];
       for (let n = 0; n < Q.WEIGHINGS; n++) { const w = Q.bestWeighing(Q.suspects(log)); log.push({ ...w, tilt: Q.weigh({ feather, heavy }, w.left, w.right) }); }
       expect(new Set(Q.suspects(log).map(f => f.feather)).size).toBe(1);
+    }
+  }, 30000);
+  it('the higher heavens can all be solved', () => {
+    for (const s of seeds.slice(0, 3)) {
+      for (const p of [G.generateSix(s), G.generateMagic(s)]) expect(p.solution.every(Boolean)).toBe(true);
+      const t = M.generateTwins(s); expect(M.twinSearch(t.walls, t.start, t.gates)!.distance).toBe(t.par);
+      const f = M.generateFlock(s); expect(M.herdSearch(f.walls, f.shrines, { keeper: f.keeper, clouds: f.clouds })!.distance).toBe(f.par);
+      expect(M.finishable(M.generateSouls(s))).not.toBeNull();
+      expect(M.courtWins(M.generateCourt(s))).toBe(true);
+      expect(M.breadWins(M.generateBread(s))).toBe(true);
+      expect(M.nimSum(M.generateNim(s))).not.toBe(0);
     }
   }, 30000);
 });

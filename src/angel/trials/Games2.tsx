@@ -1,14 +1,11 @@
 // Boards for the Second Heaven.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { playSound } from '../../audio';
-import { Counter, Solve, STUCK, place, type Game } from './shared';
+import { Counter, Modes, Solve, STUCK, place, type Game } from './shared';
 import * as P from './puzzles2';
 
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 const columns = (n: number) => ({ gridTemplateColumns: `repeat(${n},1fr)` });
-const Modes = ({ first, second, on, set }: { first: string; second: string; on: boolean; set: (v: boolean) => void }) =>
-  <div className="ag-row"><button className={on ? 'ag-button' : 'ag-ghost'} onClick={() => set(true)}>{first}</button><button className={on ? 'ag-ghost' : 'ag-button'} onClick={() => set(false)}>{second}</button></div>;
-
 const Relight: Game = play => {
   const puzzle = useMemo(() => P.generateStars(play.seed), [play.seed]);
   const [lit, setLit] = useState(puzzle.lit);
