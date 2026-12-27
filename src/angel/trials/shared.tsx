@@ -1,5 +1,6 @@
 // What both sets of Angel boards are built from.
 import { useEffect, type ReactNode } from 'react';
+import { curseCost } from '../../curse/curseStore';
 
 /** What every game is given by the trial screen around it. */
 export type Moves = { hint: () => string; solve: () => void };
@@ -15,4 +16,4 @@ export const place = (cell: number, width: number) => `row ${Math.floor(cell / w
 export const STUCK = 'There is no way to finish from here. Start again.';
 
 export const Counter = ({ used, limit, onReset }: { used: number; limit: number; onReset: () => void }) =>
-  <div className="at-counter"><span>{Math.max(0, limit - used)} MOVES LEFT</span><button className="ag-ghost" onClick={onReset}>START AGAIN (−1 ♥)</button></div>;
+  <div className="at-counter"><span>{Math.max(0, limit - used)} MOVES LEFT</span><button className="ag-ghost" onClick={onReset}>START AGAIN (−{curseCost()} ♥)</button></div>;

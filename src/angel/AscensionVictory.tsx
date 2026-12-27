@@ -42,7 +42,7 @@ export function AscensionVictory({ variant, skin, name, number, trials, stars, m
         <div className="champ-flash" />
         <div className="champ-player">
           <svg className="asc-halo" viewBox="0 0 100 30"><ellipse cx="50" cy="15" rx="40" ry="9" /></svg>
-          <Avatar variant={variant} skin={skin} className="champ-avatar" />
+          <Avatar own variant={variant} skin={skin} className="champ-avatar" />
         </div>
       </div>
       <h1 id="asc-title" aria-label="Ascended">{'ASCENDED'.split('').map((c, i) => <span key={i} aria-hidden="true" style={{ animationDelay: `${2.4 + i * .09}s` }}>{c}</span>)}</h1>

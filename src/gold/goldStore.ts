@@ -1,3 +1,5 @@
+import { curseForGreed } from '../curse/curseStore';
+
 // Gold puzzle pieces. Stored apart from campaign progress, so a campaign reset never wipes them.
 
 // The gold-piece feature is live for every player. These accounts retain the private tester experience.
@@ -129,9 +131,10 @@ export function recordSecretTap(spot: string, history: string[]): { history: str
   const patterns = state.tapPatterns || {};
   const alreadyFound = state.campaignFound || [];
   for (const secret of SECRETS) {
-    if (!isGoldTester() && alreadyFound.includes(secret.id)) continue;
     const pattern = patterns[secret.id] || [];
     if (pattern.length && next.length >= pattern.length && next.slice(-pattern.length).join(',') === pattern.join(',')) {
+      // Going back for a piece already taken is greed.
+      if (!isGoldTester() && alreadyFound.includes(secret.id)) { curseForGreed(); return { history: [], found: null }; }
       findSecret(secret.id);
       return { history: [], found: secret.id };
     }

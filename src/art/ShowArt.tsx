@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import { useSyncExternalStore, type ReactNode } from 'react';
+import { isCursed, subscribeCurse } from '../curse/curseStore';
 import { avatarShapes, handShapes, type Shape } from './show';
 
 function Shapes({ shapes }: { shapes: Shape[] }) {
@@ -8,10 +9,12 @@ function Shapes({ shapes }: { shapes: Shape[] }) {
   })}</>;
 }
 
-export function Avatar({ variant = 0, skin, className = '', title, halo = false }: { variant?: number; skin?: number; className?: string; title?: string; halo?: boolean }) {
+export function Avatar({ variant = 0, skin, className = '', title, halo = false, own = false }: { own?: boolean; variant?: number; skin?: number; className?: string; title?: string; halo?: boolean }) {
+  const cursed = useSyncExternalStore(subscribeCurse, isCursed) && own;
   return <svg className={`show-avatar ${className}`} viewBox="0 0 100 122" overflow="visible" role={title ? 'img' : undefined} aria-label={title} aria-hidden={title ? undefined : true}>
     <Shapes shapes={avatarShapes(variant, skin ?? variant)} />
-    {halo && <ellipse cx="50" cy="5" rx="27" ry="6" fill="none" stroke="#ffd95a" strokeWidth="4" style={{ filter: 'drop-shadow(0 0 5px #ffc400)' }} />}
+    {cursed && <ellipse className="cursed-halo" cx="50" cy="5" rx="27" ry="6" fill="none" stroke="#ff1f36" strokeWidth="5" style={{ filter: 'drop-shadow(0 0 6px #ff0022)' }} />}
+    {halo && !cursed && <ellipse cx="50" cy="5" rx="27" ry="6" fill="none" stroke="#ffd95a" strokeWidth="4" style={{ filter: 'drop-shadow(0 0 5px #ffc400)' }} />}
   </svg>;
 }
 

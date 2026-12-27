@@ -5,6 +5,7 @@ import { registerSW } from 'virtual:pwa-register';
 import App from './App';
 import { GoldLayer } from './gold/GoldLayer';
 import { AngelLayer } from './angel/AngelLayer';
+import { CurseLayer } from './curse/CurseLayer';
 import './styles.css';
 
 // Register the PWA worker so new deployments activate automatically.
@@ -16,6 +17,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
       <App />
       <GoldLayer />
       <AngelLayer />
+      <CurseLayer />
     </BrowserRouter>
   </React.StrictMode>
 );

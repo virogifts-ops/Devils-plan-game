@@ -43,7 +43,7 @@ export function CampaignVictory({ variant, skin, name, number, trials, stars, ma
             <path d="M12 68h96" stroke="#fff0a8" strokeWidth="5" strokeLinecap="round" />
             <circle cx="60" cy="46" r="7" fill="#c4161c" /><circle cx="33" cy="50" r="4" fill="#c4161c" /><circle cx="87" cy="50" r="4" fill="#c4161c" />
           </svg>
-          <Avatar variant={variant} skin={skin} className="champ-avatar" />
+          <Avatar own variant={variant} skin={skin} className="champ-avatar" />
         </div>
       </div>
       <h1 id="champ-title" aria-label="Champion">{'CHAMPION'.split('').map((c, i) => <span key={i} aria-hidden="true" style={{ animationDelay: `${2.6 + i * .09}s` }}>{c}</span>)}</h1>

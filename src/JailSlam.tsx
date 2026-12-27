@@ -18,7 +18,7 @@ export function JailSlam({ variant, skin, onDone, angel }: { variant: number; sk
   return (
     <div className={`jail-slam ${angel ? 'angel' : ''}`} role="alert" aria-label="You are going to jail" onClick={onDone} style={{ ['--slam-at' as string]: `${SLAM_AT}s` }}>
       <div className="jail-slam-stage">
-        <Avatar variant={variant} skin={skin} className="jail-slam-avatar" />
+        <Avatar own variant={variant} skin={skin} className="jail-slam-avatar" />
         <div className="jail-slam-bars" aria-hidden="true">
           {Array.from({ length: BAR_COUNT }, (_, i) => (
             <span key={i} style={{ animationDelay: `${BAR_START + i * BAR_GAP}s` }} />
