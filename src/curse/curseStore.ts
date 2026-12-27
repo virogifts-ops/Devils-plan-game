@@ -16,6 +16,11 @@ function load(): State {
   } catch { return fresh; }
 }
 let state: State = load();
+/** The pieces are only ever paid once, however many times the curse returns. */
+const PAID = 'devils-plan-curse-paid';
+const paid = () => { try { return localStorage.getItem(PAID) === '1'; } catch { return false; } };
+const markPaid = () => { try { localStorage.setItem(PAID, '1'); } catch { /* storage unavailable */ } };
+if (state.cursed && !state.gift) markPaid();
 const listeners = new Set<() => void>();
 function set(patch: Partial<State>) {
   state = { ...state, ...patch };
@@ -28,9 +33,9 @@ export const isCursed = () => state.cursed;
 /** What one failure costs. */
 export const curseCost = () => state.cursed ? 2 : 1;
 /** Curses the player, or reminds one already cursed. */
-export const curseForGreed = () => set(state.cursed ? { view: 'paid' } : { cursed: true, view: 'cursed', deaths: 0, gift: true });
+export const curseForGreed = () => set(state.cursed ? { view: 'paid' } : { cursed: true, view: 'cursed', deaths: 0, gift: !paid() });
 /** True once per curse: the pieces owed for the greed that earned it. */
-export const takeCurseGift = () => { if (!state.gift) return false; set({ gift: false }); return true; };
+export const takeCurseGift = () => { if (!state.gift) return false; markPaid(); set({ gift: false }); return true; };
 /** Two game overs in a row burn the curse away. */
 export const curseDeath = () => { if (state.cursed) set(state.deaths >= 1 ? { cursed: false, deaths: 0, view: 'washed' } : { deaths: state.deaths + 1 }); };
 /** Choosing to start again breaks the run of game overs. */

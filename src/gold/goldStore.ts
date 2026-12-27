@@ -120,6 +120,8 @@ export function ensureGoldCampaign() {
   const used = state.usedTapPatterns || [];
   save({ campaignId: state.campaignId || (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()), campaignFound: state.campaignFound || [], tapPatterns: makeTapPatterns(used), usedTapPatterns: used });
 }
+/** A new Devil's campaign starts with empty hands. Heaven's Key, once won, is kept. */
+export const resetPieces = () => save({ pieces: 0, messageSeen: false });
 export function beginGoldCampaign(campaignId: string) {
   if (!campaignId || state.campaignId === campaignId) return;
   const previous = Object.values(state.tapPatterns || {}).map(pattern => pattern.join(','));
