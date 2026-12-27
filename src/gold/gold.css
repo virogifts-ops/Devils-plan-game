@@ -1,7 +1,7 @@
 .gold-overlay{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;overflow-y:auto;padding:24px 16px;background:rgba(4,2,3,.95);backdrop-filter:blur(10px)}
-.gold-overlay.gold-piece{overflow:hidden;padding:env(safe-area-inset-top,12px) 16px env(safe-area-inset-bottom,12px);background:transparent;backdrop-filter:none;pointer-events:none}
-.gold-overlay.gold-piece .gold-piece-reward{display:grid;place-items:center;width:88px;height:88px;margin:0;background:transparent;border:0;border-radius:0;box-shadow:none;animation:goldPieceReward 1.8s ease both}
-.gold-overlay.gold-piece .gold-piece{display:block;width:52px;height:52px;filter:drop-shadow(0 0 7px #ffcf3a) drop-shadow(0 0 18px #ffd95a99);animation:goldPieceFloat 1.8s ease both}
+.gold-overlay.gold-pop-piece{overflow:hidden;padding:env(safe-area-inset-top,12px) 16px env(safe-area-inset-bottom,12px);background:transparent;backdrop-filter:none;pointer-events:none}
+.gold-overlay.gold-pop-piece .gold-piece-reward{display:grid;place-items:center;width:88px;height:88px;margin:0;background:transparent;border:0;border-radius:0;box-shadow:none;animation:goldPieceReward 1.8s ease both}
+.gold-overlay.gold-pop-piece .gold-piece{display:block;width:52px;height:52px;filter:drop-shadow(0 0 7px #ffcf3a) drop-shadow(0 0 18px #ffd95a99);animation:goldPieceFloat 1.8s ease both}
 .gold-card{margin:auto;width:min(100%,420px);text-align:center;color:#d6c9b0;padding:22px;border:1px solid #c9a227;border-radius:5px;background:linear-gradient(160deg,#231b12,#0d0a09);box-shadow:0 0 40px #c9a22744;animation:goldIn .4s ease both}
 .gold-card h2{font:900 28px/1.15 'Cinzel',serif;color:#ffd95a;margin:8px 0}.gold-card small{font:11px 'DM Mono',monospace;letter-spacing:2px;text-transform:uppercase}
 .gold-stage{position:relative;height:220px;display:grid;place-items:center;overflow:hidden}
@@ -48,7 +48,7 @@
 @keyframes goldGather{0%{opacity:0;transform:translate(var(--x),var(--y)) rotate(-180deg)}30%{opacity:1}100%{opacity:0;transform:translate(0,0) scale(.3)}}
 @keyframes goldKey{0%{opacity:0;transform:scale(.2) rotateY(720deg)}100%{opacity:1;transform:scale(1) rotateY(0)}}
 @keyframes goldPieceReward{0%{opacity:0;transform:scale(.9)}18%,72%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.96)}}
-@media(prefers-reduced-motion:reduce){.gold-card,.gold-piece,.gold-scroll,.gold-key,.gold-message,.gold-rays{animation:none}.gold-gather,.gold-stage i{display:none}.gold-overlay.gold-piece .gold-piece-reward{animation:none;opacity:1}.gold-overlay.gold-piece .gold-piece{animation:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.gold-card,.gold-piece,.gold-scroll,.gold-key,.gold-message,.gold-rays{animation:none}.gold-gather,.gold-stage i{display:none}.gold-overlay.gold-pop-piece .gold-piece-reward{animation:none;opacity:1}.gold-overlay.gold-pop-piece .gold-piece{animation:none;opacity:1}}
 
 /* Ten pieces circle in, merge in a flash, and come out as five hearts */
 .gc-piece{position:absolute;left:50%;top:50%;width:38px;height:38px;margin:-19px;opacity:0;animation:gcPiece 1.9s ease-in both}
@@ -56,8 +56,20 @@
 .gc-flash{position:absolute;width:60px;height:60px;border-radius:50%;background:radial-gradient(circle,#fff 0,#ffd95a 40%,transparent 70%);opacity:0;animation:gcFlash .8s 1.75s ease-out both}
 .gc-hearts{position:absolute;display:flex;gap:10px}
 .gc-hearts span{font-size:42px;color:#ff4a3a;text-shadow:0 0 16px #ff4a3a;opacity:0;animation:gcHeart .6s cubic-bezier(.2,.9,.3,1.6) both}
-.gold-lives h2{animation:goldIn .5s 3s ease both}
+.gold-pop-lives h2{animation:goldIn .5s 3s ease both}
 @keyframes gcPiece{0%{opacity:0;transform:rotate(var(--a)) translateY(-135px) rotate(calc(-1 * var(--a))) scale(.4)}20%{opacity:1;transform:rotate(var(--a)) translateY(-90px) rotate(calc(-1 * var(--a))) scale(1)}65%{opacity:1;transform:rotate(calc(var(--a) + 200deg)) translateY(-80px) rotate(calc(-1 * var(--a) - 200deg))}100%{opacity:0;transform:rotate(calc(var(--a) + 360deg)) translateY(0) scale(.2)}}
 @keyframes gcFlash{0%{opacity:0;transform:scale(.2)}30%{opacity:1;transform:scale(3)}100%{opacity:0;transform:scale(5)}}
 @keyframes gcHeart{from{opacity:0;transform:scale(0) translateY(20px)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){.gc-piece,.gc-flash{display:none}.gc-hearts span,.gold-lives h2{animation:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.gc-piece,.gc-flash{display:none}.gc-hearts span,.gold-pop-lives h2{animation:none;opacity:1}}
+
+/* Ten pieces fly in and lock into one, which opens the way to the secret levels. */
+.forge{display:block;width:100%;max-width:340px;margin:18px auto;overflow:visible}
+.forge-piece{transform-box:fill-box;transform-origin:center;animation:forgeIn .9s cubic-bezier(.2,.8,.25,1.15) both}
+.forge-piece path{fill:url(#forgegold);stroke:#5a3b00;stroke-width:1.4}
+.forge-whole{fill:none;stroke:#fff6c2;stroke-width:4;opacity:0;animation:forgeSeal 1.1s 2.7s ease-out both}
+.forge-burst{opacity:0;transform-origin:100px 40px;animation:forgeBurst 1s 2.75s ease-out both}
+.gold-pop-forge h2,.gold-pop-forge p,.gold-pop-forge button{animation:goldIn .5s 3.2s ease both}
+@keyframes forgeIn{from{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(.5)}to{opacity:1;transform:none}}
+@keyframes forgeSeal{0%{opacity:0}35%{opacity:1;filter:drop-shadow(0 0 14px #fff)}100%{opacity:1;filter:drop-shadow(0 0 7px #ffcf3a)}}
+@keyframes forgeBurst{0%{opacity:0;transform:scale(.2)}30%{opacity:.9}100%{opacity:0;transform:scale(2.4)}}
+@media(prefers-reduced-motion:reduce){.forge-piece,.forge-whole,.gold-pop-forge h2,.gold-pop-forge p,.gold-pop-forge button{animation:none;opacity:1}.forge-burst{display:none}}

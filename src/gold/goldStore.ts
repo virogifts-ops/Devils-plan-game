@@ -29,7 +29,8 @@ export type Popup =
   | { kind: 'clue'; text: string }
   | { kind: 'message' }
   | { kind: 'key' }
-  | { kind: 'lives' };
+  | { kind: 'lives' }
+  | { kind: 'forge' };
 
 const empty = (): Gold => ({ pieces: 0, key: false, found: [], perfectClaimed: [], trial: null, messageSeen: false, campaignId: '', campaignFound: [], tapPatterns: {}, usedTapPatterns: [] });
 function load(): Gold { try { return { ...empty(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return empty(); } }
@@ -199,7 +200,10 @@ export function startTrial() {
   if (state.pieces < PIECES_NEEDED || state.trial) return;
   const pieces = state.pieces - PIECES_NEEDED;
   save({ pieces, messageSeen: pieces >= PIECES_NEEDED, trial: { seed: Math.floor(Math.random() * 1e9), deadline: Date.now() + TRIAL_SECONDS * 1000, stage: 0 } });
+  push({ kind: 'forge' });
 }
+/** The clock restarts in full once the joining animation is left. */
+export function beginForgedTrial() { if (state.trial) save({ trial: { ...state.trial, deadline: Date.now() + TRIAL_SECONDS * 1000 } }); }
 export function advanceTrial() { if (state.trial) save({ trial: { ...state.trial, stage: state.trial.stage + 1 } }); }
 export function penaliseTrial(seconds: number) { if (state.trial) save({ trial: { ...state.trial, deadline: state.trial.deadline - seconds * 1000 } }); }
 export function endTrial(won: boolean) { save({ trial: null, ...(won ? { key: true } : {}) }); if (won) push({ kind: 'key' }); }
