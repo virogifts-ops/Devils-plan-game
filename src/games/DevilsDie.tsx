@@ -6,7 +6,7 @@ import './devils-die.css';
 
 type HintRef = { current: ((tier: 1 | 2 | 3) => string) | null };
 
-const SPARE_ROLLS = 6;
+const ROLL_LIMIT = 50;
 const CELL = 52, GAP = 4, EDGE = 44, ROLL_MS = 320;
 // Each roll turns the cube about the edge it is falling over, then slides it the rest of the way to the next square.
 const TUMBLE = [
@@ -26,7 +26,7 @@ export function DevilsDie({ seed, onWin, onLose, hintRef }: { seed: number; onWi
   const [die, setDie] = useState(puzzle.die);
   const [used, setUsed] = useState(0);
   const [rolling, setRolling] = useState<number | null>(null);
-  const limit = puzzle.par + SPARE_ROLLS;
+  const limit = Math.max(ROLL_LIMIT, puzzle.par);
   const home = die.at === puzzle.gate && die.faces[0] === 1;
   const spent = used >= limit;
   const [top, , , near, right] = die.faces;
