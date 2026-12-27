@@ -74,7 +74,6 @@ const HALO_MARK = 1000;
 const getPlayerId = () => { try { let id=safeGet('devils-plan-player-id'); if(!id){id=crypto.randomUUID();safeSet('devils-plan-player-id',id);} return id; } catch { return crypto.randomUUID(); } };
 const formatClock = (seconds: number) => `${String(Math.floor(Math.max(0,seconds)/60)).padStart(2,'0')}:${String(Math.max(0,seconds)%60).padStart(2,'0')}`;
 const normaliseCampaignClock = (deadline: number | null) => typeof deadline === 'number' && Number.isFinite(deadline) ? deadline : null;
-const resumePausedCampaignClock = (deadline: number | null, pausedAt: number | null | undefined) => deadline && pausedAt ? deadline + Math.max(0, Date.now() - pausedAt) : deadline;
 const loadProgress = (): SavedProgress => {
   try {
     const saved = JSON.parse(safeGet('devils-plan-progress') || '{"completed":[],"stars":{},"bestTimes":{}}');
