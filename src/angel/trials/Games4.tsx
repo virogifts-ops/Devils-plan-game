@@ -66,23 +66,6 @@ const Tiers: Game = play => {
   </>;
 };
 
-const FACE_NAMES = ['on top', 'underneath', 'on the far side', 'on the near side', 'on the right', 'on the left'];
-const face = (v: number) => v === 1 ? '✦' : v;
-const Reliquary: Game = play => {
-  const puzzle = useMemo(() => P.generateReliquary(play.seed), [play.seed]);
-  const m = useMoves(play, puzzle.die, puzzle.par + 6, d => d.at === puzzle.gate && d.faces[0] === 1);
-  const go = (d: number) => { const next = P.roll(m.state, d, puzzle.stones); if (next) m.move(next); };
-  const [top, , , near, right] = m.state.faces;
-  return <>
-    <p className="at-target">THE GOLD FACE ✦ IS <b>{FACE_NAMES[m.state.faces.indexOf(1)].toUpperCase()}</b></p>
-    <div className="at-cube-stage"><div className="at-cube"><span className="top">{face(top)}</span><span className="near">{face(near)}</span><span className="right">{face(right)}</span></div></div>
-    <div className="at-grid" style={columns(P.ROLL)}>{range(P.ROLL * P.ROLL).map(i => <div key={i} className={`at-cell ${puzzle.stones.includes(i) ? 'at-stone' : i === puzzle.gate ? 'at-gate' : ''}`}>{i === m.state.at ? <span className="at-die">{face(top)}</span> : i === puzzle.gate ? '⛩' : ''}</div>)}</div>
-    <Arrows go={go} />
-    {m.counter}
-    <Solve play={play} onSolve={() => m.setState({ at: puzzle.gate, faces: [1, 6, 2, 5, 3, 4] })} hint={() => { const found = P.rollSearch(m.state, puzzle.gate, puzzle.stones); return found && found.move !== null ? `Roll “${ARROW_NAMES[found.move]}”.` : STUCK; }} />
-  </>;
-};
-
 const Flock: Game = play => {
   const puzzle = useMemo(() => P.generateFlock(play.seed), [play.seed]);
   const m = useMoves<P.Herd>(play, useMemo(() => ({ keeper: puzzle.keeper, clouds: puzzle.clouds }), [puzzle]), puzzle.par + 12, s => P.herded(puzzle.shrines, s.clouds));
@@ -423,4 +406,4 @@ const Veils: Game = play => {
   </>;
 };
 
-export const PLAY_GAMES = { rivers: Rivers, twins: Twins, tiers: Tiers, reliquary: Reliquary, flock: Flock, mirrors: Mirrors, wheels: Wheels, souls: Souls, tangle: Tangle, balance: Balance, feathers: Feathers, court: Court, bread: Bread, whisper: Whisper, psalms: Psalms, seek: Seek, pairs: Pairs, veils: Veils };
+export const PLAY_GAMES = { rivers: Rivers, twins: Twins, tiers: Tiers, flock: Flock, mirrors: Mirrors, wheels: Wheels, souls: Souls, tangle: Tangle, balance: Balance, feathers: Feathers, court: Court, bread: Bread, whisper: Whisper, psalms: Psalms, seek: Seek, pairs: Pairs, veils: Veils };

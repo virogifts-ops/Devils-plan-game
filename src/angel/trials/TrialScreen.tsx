@@ -85,7 +85,7 @@ export function AngelTrial({ id, variant, skin, secondsLeft, onBack, onNext }: P
       <div className="game-subline"><span className="game-lives"><b>♥ {lives}</b> LIVES</span><span>DIFFICULTY {info.difficulty}/10</span><span className="total-clock"><Clock3 size={13} /> TOTAL {clock(secondsLeft)}</span><span>{clock(elapsed)}</span><span className="failure-counter">FAILED {getAngel().fails[id] || 0}/5 · RESTARTS {angelRestarts(id)}/5</span></div><div className="timer-track"><div className="timer-fill" style={{ width: `${Math.min(100, (CAMPAIGN_TIME_SEC - secondsLeft) / CAMPAIGN_TIME_SEC * 100)}%` }} /></div>
       <div className={`game-panel ${over ? 'game-won' : ''}`}>
         <div className="panel-intro"><Sparkles size={18} /><span>{info.banner}</span></div>
-        <Game key={seed} seed={seed} over={over || lives === 0} tester={isAngelTester()} lose={lose} again={again} win={win} moves={moves} />
+        <Game key={seed} seed={seed} over={over || lives === 0} paused={briefing || !!ask} tester={isAngelTester()} lose={lose} again={again} win={win} moves={moves} />
         <p className="instruction">{info.tip}</p>
       </div>
       {notice && !over && <div className={`notice ${notice.startsWith('HINT ·') ? 'hint-notice' : ''}`} aria-live="polite"><Lightbulb size={16} />{notice}</div>}

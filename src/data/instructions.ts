@@ -211,15 +211,15 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     ],
     win: 'Visit all 25 squares exactly once.'
   },
-  'count-the-cubes-hard': {
-    objective: 'Spot the repeating 3 × 3 stack pattern in a 6 × 6 sculpture and use it to calculate the total.',
-    controls: 'Inspect the sculpture and count the stacks in one 3 × 3 chunk. The same chunk appears four times. Multiply your chunk total by four and enter the answer. You have three minutes and one attempt.',
+  'devils-die': {
+    objective: 'Roll the die into the fire so that it arrives with the skull on top.',
+    controls: 'Press the arrows to tip the die one square at a time.',
     sections: [
-      { heading: '1 · SPOT THE REPEATING CHUNK', steps: ['The 6 × 6 board is made from four identical 3 × 3 chunks.', 'Each chunk uses the same stack-height pattern: 1, 2, 3 / 2, 3, 1 / 3, 1, 2.', 'You do not need to count all 36 stacks separately.'] },
-      { heading: '2 · CALCULATE THE TOTAL', steps: ['Add the nine stack heights in one 3 × 3 chunk.', 'Multiply that subtotal by four because the chunk repeats four times.', 'Use the rotating view to confirm the four sections match.'] },
-      { heading: '3 · SUBMIT THE TOTAL', steps: ['Enter one whole-number total.', 'You have three minutes and one attempt. An incorrect answer ends the trial.'] }
+      { heading: '1 · HOW THE DIE ROLLS', steps: ['Rolling moves the faces round, just like a real die.', 'The model shows the top, near and right faces, and the line above it says where the skull is.', 'Grey stones cannot be rolled onto.'] },
+      { heading: '2 · A WAY IN', steps: ['Reaching the fire is not enough: the skull must be on top when you get there.', 'Rolling a loop round four squares turns the faces without taking you far.', 'Rolls are limited, so think before you tip.'] }
     ],
-    win: 'Use the repeating pattern to calculate and submit the exact total within three minutes.'
+    win: 'Stop on the fire with the skull uppermost before your rolls or the timer run out.',
+    mistakes: 'Running out of rolls loses the trial.'
   },
   'count-the-cubes': {
     objective: 'Count every individual cube across a dense field of vertical stacks.',

@@ -16,6 +16,7 @@ import { PerfectSequence, Impostor, SigilSequence, MemoryDealer, DominoCode, Dea
 import { Entanglement } from './Entanglement3D';
 import { TurningRings } from './TurningRings';
 import { FeatherFall } from './FeatherFall';
+import { DevilsDie } from './DevilsDie';
 import { StarTrail } from './StarTrail';
 import { FINALE_ATTEMPTS, isFinaleTester, loadFinaleStage, markFinaleSkipped, saveFinaleStage } from '../finale';
 import { magicSquareGrid, magicSquareHiddenCells } from './magic-square';
@@ -94,16 +95,15 @@ function TheHeist({seed,difficulty=6,onWin,onLose,cinematic=false,hintRef}:{seed
  <p className="instruction">GUARDS: {guards.map((g,i)=>'Guard '+(i+1)+' at '+label(g)).join(' · ')}. They move after every step. Avoid red G squares.</p>
  </>;
 }
-function CountCubes({seed,difficulty=7,advanced=false,active=true,onWin,onLose,hintRef}:{seed:number;difficulty?:number;advanced?:boolean;active?:boolean;onWin:()=>void;onLose?:()=>void;hintRef?:HintRef}) {
- // The advanced variant expands the field and increases the range of stack heights.
+function CountCubes({seed,difficulty=7,active=true,onWin,onLose,hintRef}:{seed:number;difficulty?:number;advanced?:boolean;active?:boolean;onWin:()=>void;onLose?:()=>void;hintRef?:HintRef}) {
  // The full volume exists, but perspective hides many cubes; rotation helps inspection.
- const side=advanced?6:(difficulty>=7?5:4);
- const heights=useMemo(()=>generateCountCubeHeights(seed,side,advanced),[seed,side,advanced]);
+ const side=difficulty>=7?5:4;
+ const heights=useMemo(()=>generateCountCubeHeights(seed,side),[seed,side]);
  const total=heights.reduce((sum,h)=>sum+h,0);
  if(hintRef)hintRef.current=tier=>{const rows=Array.from({length:side},(_,y)=>heights.slice(y*side,y*side+side).reduce((a,b)=>a+b,0));const count=tier===1?1:tier===2?Math.ceil(side/2):side-1;return `Row totals for the first ${count} rows: ${rows.slice(0,count).join(', ')}. Use the remaining rows to complete the total.`;};
  const [answer,setAnswer]=useState('');
  const [tries,setTries]=useState(0);
- const rules=advanced?COUNT_CUBES_RULES.advanced:COUNT_CUBES_RULES.normal;const timeLimit=rules.timeLimitSec;const maxAttempts=rules.maxAttempts;const [secondsLeft,setSecondsLeft]=useState<number>(timeLimit);
+ const rules=COUNT_CUBES_RULES.normal;const timeLimit=rules.timeLimitSec;const maxAttempts=rules.maxAttempts;const [secondsLeft,setSecondsLeft]=useState<number>(timeLimit);
  const [paused,setPaused]=useState(false);
  const [message,setMessage]=useState('Study the sculpture as it turns. Work out the cubes hidden behind the visible faces.');
  useEffect(()=>{if(!active)return;const timer=window.setInterval(()=>{if(document.visibilityState==='hidden')return;setSecondsLeft(current=>{if(current<=1){window.clearInterval(timer);return 0;}return current-1;});},1000);return()=>window.clearInterval(timer);},[active]);
@@ -118,12 +118,12 @@ function CountCubes({seed,difficulty=7,advanced=false,active=true,onWin,onLose,h
   const n=Number(answer);
   if(!answer||!Number.isInteger(n)||tries>=maxAttempts||secondsLeft===0)return;
   if(n===total){setMessage('Correct. You reconstructed the hidden volume.');onWin();}
-  else{const next=tries+1;setTries(next);setMessage(next>=maxAttempts?(advanced?'Incorrect answer. The trial is over.':'Third incorrect answer. The trial is over.'):`Not quite. ${maxAttempts-next} ${maxAttempts-next===1?'attempt':'attempts'} remaining. Recount the hidden stacks and try again.`);if(next>=maxAttempts)onLose?.();}
+  else{const next=tries+1;setTries(next);setMessage(next>=maxAttempts?'Third incorrect answer. The trial is over.':`Not quite. ${maxAttempts-next} ${maxAttempts-next===1?'attempt':'attempts'} remaining. Recount the hidden stacks and try again.`);if(next>=maxAttempts)onLose?.();}
  }
  const face=(name:string,transform:string)=> <span className={`cube-face ${name}`} style={{transform}}/>;
  return <>
-  <div className="panel-intro"><strong>{advanced?'COUNT THE CUBES — ADVANCED':'COUNT THE CUBES'}</strong></div>
-  <p className="instruction">{advanced?'This 6 × 6 sculpture is built from four identical 3 × 3 chunks. The stack heights repeat in the same pattern in each chunk. Work out one chunk, then multiply by four. You have three minutes and one attempt.':'A solid sculpture made from unit cubes is rotating slowly. Count every cube, including those hidden behind the visible faces. You have 90 seconds and three attempts.'}</p>
+  <div className="panel-intro"><strong>COUNT THE CUBES</strong></div>
+  <p className="instruction">A solid sculpture made from unit cubes is rotating slowly. Count every cube, including those hidden behind the visible faces. You have 90 seconds and three attempts.</p>
   <style>{`
    .cube-scene{height:410px;max-width:100%;width:100%;display:grid;place-items:center;perspective:850px;overflow:hidden;background:radial-gradient(ellipse at center,#33443b 0%,#17231e 72%);border:1px solid #596b5e;border-radius:14px;margin:14px auto}
    .cube-rotator{position:relative;top:42px;width:1px;height:1px;transform-style:preserve-3d;animation:cube-slow-turn 26s linear infinite}
@@ -156,7 +156,7 @@ function CountCubes({seed,difficulty=7,advanced=false,active=true,onWin,onLose,h
   <button className="subtle-button" onClick={()=>setPaused(v=>!v)}>{paused?'RESUME ROTATION':'PAUSE ROTATION'}</button>
   <div className="number-entry"><input type="number" inputMode="numeric" value={answer} onChange={e=>setAnswer(e.target.value)} placeholder="Total number of cubes"/><button className="primary-button" disabled={!answer||tries>=maxAttempts||secondsLeft===0} onClick={submit}>SUBMIT</button></div>
   <p className="instruction" aria-live="polite">{message}</p>
-  <p className="instruction">{maxAttempts} ATTEMPT{maxAttempts===1?'':'S'} · {Math.floor(timeLimit/60)} MINUTES · {side*side} STACKS · INSPECT ALL ANGLES BEFORE ANSWERING · {Math.max(0,maxAttempts-tries)} LEFT</p>
+  <p className="instruction">{maxAttempts} ATTEMPTS · {Math.floor(timeLimit/60)} MINUTES · {side*side} STACKS · INSPECT ALL ANGLES BEFORE ANSWERING · {Math.max(0,maxAttempts-tries)} LEFT</p>
  </>;
 }
 function EquationPyramid({seed,active=true,onWin,onLose,hintRef}:{seed:number;active?:boolean;onWin:()=>void;onLose?:()=>void;hintRef?:HintRef}) {
@@ -1035,7 +1035,7 @@ export function NewCampaignGame({gameId,seed,difficulty=7,active=true,onWin,onLo
  if(gameId==='gyul-hap')return <DeductionGridGame seed={seed} onWin={onWin} hintRef={hintRef}/>;
  if(gameId==='treasure-island'||gameId==='the-heist')return <TheHeist seed={seed} difficulty={difficulty} cinematic={gameId==='the-heist'} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
  if(gameId==='count-the-cubes')return <CountCubes seed={seed} difficulty={difficulty} active={active} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
- if(gameId==='count-the-cubes-hard')return <CountCubes seed={seed} difficulty={difficulty} advanced active={active} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
+ if(gameId==='devils-die')return <DevilsDie seed={seed} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
  if(gameId==='cooperative-puzzle')return <PentominoGame seed={seed} difficulty={difficulty} onWin={onWin} hintRef={hintRef}/>;
  if(gameId==='equation-pyramid')return <EquationPyramid seed={seed} active={active} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
  if(gameId==='magic-square-49')return <MagicSquare seed={seed} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;

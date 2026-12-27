@@ -171,3 +171,18 @@
 .at-cupface{position:absolute;left:12%;right:12%;top:20px;height:74px;display:grid;place-items:center;border-radius:36px 36px 8px 8px;background:linear-gradient(#ffe27a,#c99318);font-size:28px;transition:transform .3s}
 .at-hidden-halo{position:absolute;left:0;right:0;bottom:12px;font-size:30px;color:#c58d07}
 .at-veil.lifted .at-cupface{transform:translateY(-38px)}
+
+/* Pillars of Heaven */
+.at-pillar-scene{height:300px;display:grid;place-items:center;perspective:850px;overflow:hidden;margin:12px 0;border:1px solid #dcc47e;border-radius:12px;background:radial-gradient(ellipse at center,#fffefa 0%,#e4eefb 78%)}
+.at-pillar-turn{position:relative;top:34px;width:1px;height:1px;transform-style:preserve-3d;animation:at-pillar-spin 26s linear infinite}
+.at-pillar-turn.still{animation-play-state:paused}
+@keyframes at-pillar-spin{from{transform:rotateX(-28deg) rotateY(0deg)}to{transform:rotateX(-28deg) rotateY(360deg)}}
+.at-stonecube{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;transform-style:preserve-3d}
+.at-stonecube span{position:absolute;inset:0;border:1px solid #a87916;backface-visibility:hidden;background:#f3dc9a}
+.at-stonecube .front{transform:translateZ(15px)}
+.at-stonecube .back{transform:rotateY(180deg) translateZ(15px);background:#d9b45c}
+.at-stonecube .right{transform:rotateY(90deg) translateZ(15px);background:#dfbe6c}
+.at-stonecube .left{transform:rotateY(-90deg) translateZ(15px);background:#ecd080}
+.at-stonecube .top{transform:rotateX(90deg) translateZ(15px);background:#fff6cf}
+.at-total{display:flex;gap:8px;justify-content:center;margin:12px 0}
+.angel-theme .at-total input{width:140px;padding:10px;border:1px solid #a87916;border-radius:8px;background:#fffefa;color:#4a3710;font-size:16px;text-align:center}
