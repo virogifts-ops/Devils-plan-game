@@ -107,6 +107,7 @@ const holdAngelClock = () => {
   if (state.campaignDeadline && !state.campaignPausedAt && !state.campaignExpired) save({ campaignPausedAt: Date.now() });
 };
 const releaseAngelClock = () => {
+  if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
   if (state.mode !== 'angel' || !state.campaignDeadline || !state.campaignPausedAt) return;
   save({ campaignDeadline: state.campaignDeadline + Math.max(0, Date.now() - state.campaignPausedAt), campaignPausedAt: null });
 };
