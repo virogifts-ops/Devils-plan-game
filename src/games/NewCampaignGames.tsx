@@ -372,7 +372,7 @@ function LayingGrassGame({seed,onWin,hintRef}:{seed:number;onWin:()=>void;hintRe
  placements.forEach(p=>p.cells.forEach(cell=>occupied.set(cell,p.id)));
  const chosen=pieces.find(p=>p.id===selected);
  const orientation=chosen?grassNormalise(grassRotate(chosen.cells,turns[chosen.id]??0).map(([r,c])=>[r,flipped[chosen.id]?-c:c] as GrassCell)):[];
- const palette=['#afa594','#c5a66d','#7f9fb0','#b78c9b','#c18e68','#8c91bd','#aea393'];
+ const palette=['#8eaf83','#c5a66d','#7f9fb0','#b78c9b','#c18e68','#8c91bd','#9aab72'];
  const placedIds=new Set(placements.map(p=>p.id));
  if(hintRef)hintRef.current=tier=>{const remaining=pieces.filter(piece=>!placedIds.has(piece.id));const piece=remaining[Math.min(tier-1,remaining.length-1)];if(!piece)return 'Every turf piece is already placed.';const height=Math.max(...piece.cells.map(([r])=>r))+1,width=Math.max(...piece.cells.map(([,c])=>c))+1;return 'Piece '+piece.id+' covers '+piece.cells.length+' squares in a '+height+' × '+width+' bounding shape. Its cells are '+piece.cells.map(([r,c])=>'('+ (r+1)+','+(c+1)+')').join(', ')+'. Match that outline to an open part of the lawn.';};
  function getAnchor(clientX:number,clientY:number):number|null {
