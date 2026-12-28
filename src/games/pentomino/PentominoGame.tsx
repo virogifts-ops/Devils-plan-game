@@ -65,26 +65,26 @@ export function PentominoGame({seed,difficulty=9,onWin,hintRef}:{seed:number;dif
  const ghost=drag?shape(drag.piece):null,candidate=drag?previewCells(drag.anchor,drag.piece):[],legal=!!drag&&drag.anchor!==null&&canPlace(state,{piece:drag.piece,orientation:orient[drag.piece]??0,row:Math.floor(drag.anchor/state.cols),col:drag.anchor%state.cols});
  return <div ref={rootRef} tabIndex={0} onPointerMove={moveDrag} onPointerUp={finishDrag} onPointerCancel={()=>setDrag(null)} style={{position:'relative',outline:'none',userSelect:'none',touchAction:'pan-y'}}>
  <style>{`
- .pb-board{display:grid;gap:3px;margin:14px auto;width:min(100%,390px);background:#18241f;padding:5px;border:1px solid #637969;border-radius:12px;box-shadow:0 8px 24px #0006}
+ .pb-board{display:grid;gap:3px;margin:14px auto;width:min(100%,390px);background:#262020;padding:5px;border:1px solid #836f6f;border-radius:12px;box-shadow:0 8px 24px #0006}
  .pb-cell,.pb-void{aspect-ratio:1;min-width:0;min-height:0;border-radius:4px}
  .pb-void{background:transparent}
- .pb-cell{border:1px dashed #68796c;background:#26382e;touch-action:none;cursor:grab;transition:background .1s,transform .1s}
+ .pb-cell{border:1px dashed #857070;background:#3b3131;touch-action:none;cursor:grab;transition:background .1s,transform .1s}
  .pb-cell.filled{border:1px solid #ffffff55}
  .pb-cell.preview{outline:2px solid #78d28d;outline-offset:-2px;filter:brightness(1.3)}
  .pb-cell.invalid{outline:2px solid #f06a70;outline-offset:-2px;background:#7c3037}
  .pb-rack{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:440px;margin:14px auto;min-height:84px}
- .pb-piece{min-width:72px;min-height:72px;padding:8px;border-radius:10px;border:1px solid #657c6c;background:#263b30;color:#c4d9bd;display:grid;place-items:center;gap:5px;touch-action:none;cursor:grab;box-shadow:0 4px 0 #142018;transition:transform .15s,opacity .15s}
- .pb-piece.selected{border:2px solid #e4c77d;box-shadow:0 0 14px #d8b96a66,0 4px 0 #142018;transform:translateY(-2px)}
+ .pb-piece{min-width:72px;min-height:72px;padding:8px;border-radius:10px;border:1px solid #877171;background:#3e3535;color:#d7d3cb;display:grid;place-items:center;gap:5px;touch-action:none;cursor:grab;box-shadow:0 4px 0 #211c1c;transition:transform .15s,opacity .15s}
+ .pb-piece.selected{border:2px solid #e4c77d;box-shadow:0 0 14px #d8b96a66,0 4px 0 #211c1c;transform:translateY(-2px)}
  .pb-piece.placed{opacity:.45}
  .pb-controls{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin:12px auto}
  .pb-control{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:72px}
- .pb-controls button{width:58px;min-width:58px;min-height:48px;border-radius:24px;border:1px solid #ddc78e;background:#263b30;color:#fff;font-size:23px}
+ .pb-controls button{width:58px;min-width:58px;min-height:48px;border-radius:24px;border:1px solid #ddc78e;background:#3e3535;color:#fff;font-size:23px}
  .pb-control small{font-size:11px;font-weight:700;letter-spacing:.08em;color:#e4d8b8;text-transform:uppercase}
  @media(prefers-reduced-motion:reduce){.pb-cell,.pb-piece{transition:none}}
  `}</style>
  <p className="instruction">Drag each piece from the rack onto the silhouette. Pieces snap to the grid. Green shows a valid fit; red shows an overlap or a piece outside the shape. You can also drag a placed piece to move it.</p>
  <div ref={boardRef} className="pb-board" style={{gridTemplateColumns:`repeat(${state.cols},minmax(0,1fr))`,maxWidth:Math.min(390,state.cols*48)}}>
- {state.board.map((on,i)=>{const owner=taken.get(i),isCandidate=candidate.includes(i),flashCell=flash?.cells.includes(i);const colour=owner?palette[state.pieces.indexOf(owner)%palette.length]:isCandidate?(legal?'#55c879':'#e15d5d'):flashCell?(flash!.valid?'#55c879':'#e15d5d'):undefined;return on?<div key={i} className={`pb-cell ${owner?'filled':''} ${isCandidate?(legal?'preview':'invalid'):''}`} onPointerDown={e=>{if(owner)startDrag(owner,'board',e);}} style={{background:colour??'#30483b',cursor:owner?'grab':'default'}} aria-label={owner?`Piece ${owner}`:'Empty silhouette square'}/>:<span key={i} className="pb-void"/>;})}
+ {state.board.map((on,i)=>{const owner=taken.get(i),isCandidate=candidate.includes(i),flashCell=flash?.cells.includes(i);const colour=owner?palette[state.pieces.indexOf(owner)%palette.length]:isCandidate?(legal?'#55c879':'#e15d5d'):flashCell?(flash!.valid?'#55c879':'#e15d5d'):undefined;return on?<div key={i} className={`pb-cell ${owner?'filled':''} ${isCandidate?(legal?'preview':'invalid'):''}`} onPointerDown={e=>{if(owner)startDrag(owner,'board',e);}} style={{background:colour??'#4c4040',cursor:owner?'grab':'default'}} aria-label={owner?`Piece ${owner}`:'Empty silhouette square'}/>:<span key={i} className="pb-void"/>;})}
  </div>
  <div className="pb-rack">{state.pieces.map(id=>{const placed=!!state.placements[id],orientation=orient[id]??0;return <button key={id} type="button" disabled={placed} onPointerDown={e=>{if(!placed)startDrag(id,'tray',e);}} onClick={()=>{setSelected(id);setMessage(`Piece ${id} selected. Drag it onto the silhouette.`);}} className={`pb-piece ${selected===id?'selected':''} ${placed?'placed':''}`} style={{color:palette[state.pieces.indexOf(id)%palette.length]}}><Mini piece={id} orientation={orientation}/><small>{placed?'PLACED':id}</small></button>;})}</div>
  <div className="pb-controls"><div className="pb-control"><button type="button" aria-label="Rotate piece" disabled={!selected} onPointerDown={e=>e.stopPropagation()} onClick={()=>rotate(1)}>↻</button><small style={{fontSize:13,fontWeight:800,letterSpacing:.4,display:"block",marginTop:3}}>Rotate</small></div><div className="pb-control"><button type="button" aria-label="Mirror flip piece" disabled={!selected} onPointerDown={e=>e.stopPropagation()} onClick={flip}>⇋</button><small style={{fontSize:13,fontWeight:800,letterSpacing:.4,display:"block",marginTop:3}}>Mirror Flip</small></div></div>
