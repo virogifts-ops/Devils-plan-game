@@ -8,6 +8,7 @@ import { AngelLayer } from './angel/AngelLayer';
 import { CurseLayer } from './curse/CurseLayer';
 import './styles.css';
 import './polish.css';
+import './motion';
 
 // Register the PWA worker so new deployments activate automatically.
 registerSW({ immediate: true });

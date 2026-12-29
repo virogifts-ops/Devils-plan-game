@@ -47,3 +47,6 @@ body,input,button{font-variant-numeric:slashed-zero}
 /* Narrow phones: the move counter takes its own line, and the die board fits its panel. */
 .angel-theme .at-counter{flex-wrap:wrap;justify-content:center}
 @media(max-width:380px){.dd-table{zoom:.9}}
+
+/* The instructions scroll under this bar, so it has to be solid. */
+.angel-theme .briefing-overlay .briefing-panel>div.briefing-footer{background:#fbf3de!important}

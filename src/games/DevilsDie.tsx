@@ -61,10 +61,10 @@ export function DevilsDie({ seed, onWin, onLose, hintRef }: { seed: number; onWi
           {gate && <><i className="flame fa" /><i className="flame fb" /></>}
         </div>;
       })}
-      <div className="dd-roller" aria-hidden="true" style={{
+      <div key={used} className={`dd-roller ${used ? 'landed' : ''}`} aria-hidden="true" style={{
         width: EDGE, height: EDGE,
         left: (die.at % ROLL) * (CELL + GAP) + (CELL - EDGE) / 2, top: Math.floor(die.at / ROLL) * (CELL + GAP) + (CELL - EDGE) / 2,
-        ...(rolling === null ? {} : { transformOrigin: TUMBLE[rolling].origin, transform: TUMBLE[rolling].turn, transition: `transform ${ROLL_MS}ms cubic-bezier(.45,.05,.55,.95)` }),
+        ...(rolling === null ? {} : { transformOrigin: TUMBLE[rolling].origin, transform: TUMBLE[rolling].turn, transition: `transform ${ROLL_MS}ms cubic-bezier(.5,-.22,.55,1)` }),
       }}>{die.faces.map((v, i) => <span key={i} className={SIDES[i]}><b>{face(v)}</b></span>)}</div>
     </div></div>
     <div className="dd-pad">{ARROWS.map((arrow, d) => <button key={d} className={`dd-arrow-${d}`} disabled={home || spent} onClick={() => go(d)} aria-label={`Roll ${NAMES[d]}`}>{arrow}</button>)}</div>
