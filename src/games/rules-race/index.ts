@@ -9,9 +9,9 @@ export const rulesRace:GameModule<RulesState,RulesConfig,RulesAction>={
  id:'rules-race',meta:{name:'Secret Sequence',chapter:2,difficulty:7,skills:['induction','logic'],origin:'S1'},
  generate(seed,cfg){
   const rng=mulberry32(seed);
-  // Keep sequences approachable and make sure every generated sequence rises.
-  // Most use a steady increase; some use steadily widening gaps, with rare doubling.
-  const kinds:RulesKind[]=['adding','adding','adding','adding','growing-gaps','growing-gaps','doubling'];
+  // Every sequence rises by progressively larger steps (e.g. +2, +3, +4, +5).
+  // Keep the pattern clear and approachable; vary the starting gap and growth rate.
+  const kinds:RulesKind[]=['growing-gaps','growing-gaps','growing-gaps','growing-gaps','growing-gaps','growing-gaps','growing-gaps'];
   const rule=kinds[Math.floor(rng()*kinds.length)];
   const pick=(n:number)=>1+Math.floor(rng()*n);
   const length=Math.max(5,cfg.length);
@@ -36,7 +36,7 @@ export const rulesRace:GameModule<RulesState,RulesConfig,RulesAction>={
    sequence.push(8+pick(12));
    next=t=>t[t.length-1]+(t.length%2===1?first:second);
   }else{
-   const start=pick(4)+1,growth=pick(3)+1;
+   const start=pick(3)+1,growth=pick(2);
    parameters.push(start,growth);
    sequence.push(pick(10));
    next=t=>t[t.length-1]+start+growth*(t.length-1);
