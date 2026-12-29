@@ -9,11 +9,9 @@ export const rulesRace:GameModule<RulesState,RulesConfig,RulesAction>={
  id:'rules-race',meta:{name:'Secret Sequence',chapter:2,difficulty:7,skills:['induction','logic'],origin:'S1'},
  generate(seed,cfg){
   const rng=mulberry32(seed);
-  // A fair level-13 challenge: several recognisable rule families, including
-  // changing gaps, without relying on Fibonacci or square-number knowledge.
-  // Keep the challenge only slightly above a simple sequence: most rounds use
-  // a consistent step or doubling, with occasional alternating or growing gaps.
-  const kinds:RulesKind[]=['adding','adding','subtracting','subtracting','doubling','alternating','growing-gaps'];
+  // Keep sequences approachable and make sure every generated sequence rises.
+  // Most use a steady increase; some use steadily widening gaps, with rare doubling.
+  const kinds:RulesKind[]=['adding','adding','adding','adding','growing-gaps','growing-gaps','doubling'];
   const rule=kinds[Math.floor(rng()*kinds.length)];
   const pick=(n:number)=>1+Math.floor(rng()*n);
   const length=Math.max(5,cfg.length);
