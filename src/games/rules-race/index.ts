@@ -1,59 +1,39 @@
 import type{GameModule,HintPayload}from'../../engine/GameModule';
 import{mulberry32}from'../../engine/rng';
 export interface RulesConfig{length:number}
-export type RulesKind='quadratic'|'alternating'|'multiplyAdd'|'fibonacci'|'squares'|'cubes'|'differences'|'primeGaps';
+export type RulesKind='alternating'|'doubling'|'fibonacci'|'squares'|'growing';
 export interface RulesState{sequence:number[];answer:number;rule:RulesKind;guess:number|null;attempts:number;phase:'play'|'won'|'lost'}
 export const MAX_ATTEMPTS=3;
 export type RulesAction={type:'GUESS';value:number};
-const isPrime=(n:number)=>{if(n<2)return false;for(let i=2;i*i<=n;i++)if(n%i===0)return false;return true;};
 export const rulesRace:GameModule<RulesState,RulesConfig,RulesAction>={
  id:'rules-race',meta:{name:'Secret Sequence',chapter:2,difficulty:6,skills:['induction','logic'],origin:'S1'},
  generate(seed,cfg){
   const rng=mulberry32(seed);
-  const kinds:RulesKind[]=['quadratic','alternating','multiplyAdd','fibonacci','squares','cubes','differences','primeGaps'];
+  // Kept deliberately approachable: five small patterns, small numbers, and always five terms shown.
+  const kinds:RulesKind[]=['alternating','doubling','fibonacci','squares','growing'];
   const rule=kinds[Math.floor(rng()*kinds.length)];
-  const start=Math.floor(rng()*5)+2;
-  const a=Math.floor(rng()*4)+2;
-  const b=Math.floor(rng()*4)+2;
-  const length=Math.max(4,cfg.length);
+  const pick=(n:number)=>1+Math.floor(rng()*n);
+  const length=Math.max(5,cfg.length);
+  let next:(terms:number[])=>number;
   const sequence:number[]=[];
-  let answer=0;
-  if(rule==='quadratic'){
-   const firstGap=a+b;
-   for(let i=0;i<length;i++)sequence.push(i===0?start:sequence[i-1]+firstGap+(i-1)*a);
-   answer=sequence[length-1]+firstGap+(length-1)*a;
-  }else if(rule==='alternating'){
-   const x=a,y=b+4;
-   for(let i=0;i<length;i++)sequence.push(i===0?start:sequence[i-1]+(i%2===1?x:y));
-   answer=sequence[length-1]+(length%2===0?y:x);
-  }else if(rule==='multiplyAdd'){
-   const multiplier=2+(Math.floor(rng()*2));
-   const add=b;
-   for(let i=0;i<length;i++)sequence.push(i===0?start:sequence[i-1]*multiplier+add);
-   answer=sequence[length-1]*multiplier+add;
+  if(rule==='alternating'){
+   const x=1+pick(3),y=x+1+pick(2);
+   sequence.push(pick(5));next=t=>t[t.length-1]+(t.length%2===1?x:y);
+  }else if(rule==='doubling'){
+   const add=pick(3)-1;
+   sequence.push(pick(4));next=t=>t[t.length-1]*2+add;
   }else if(rule==='fibonacci'){
-   sequence.push(start,start+b);
-   while(sequence.length<length)sequence.push(sequence[sequence.length-1]+sequence[sequence.length-2]);
-   answer=sequence[length-1]+sequence[length-2];
+   const first=pick(3);
+   sequence.push(first,first+pick(3));next=t=>t[t.length-1]+t[t.length-2];
   }else if(rule==='squares'){
-   const offset=Math.floor(rng()*5)+1;
-   for(let i=0;i<length;i++)sequence.push((i+offset)*(i+offset)+start);
-   const n=length+offset;
-   answer=n*n+start;
-  }else if(rule==='cubes'){
-   const offset=Math.floor(rng()*3)+1;
-   for(let i=0;i<length;i++)sequence.push(Math.pow(i+offset,3)+start);
-   answer=Math.pow(length+offset,3)+start;
-  }else if(rule==='differences'){
-   let value=start,gap=a;
-   for(let i=0;i<length;i++){sequence.push(value);value+=gap;gap+=b+(i%2);}
-   answer=value;
+   const extra=pick(4)-1;
+   sequence.push(1+extra);next=t=>(t.length+1)**2+extra;
   }else{
-   const primes:number[]=[];let n=start;
-   while(primes.length<length+1){if(isPrime(n))primes.push(n);n++;}
-   for(let i=0;i<length;i++)sequence.push(primes[i]*b);
-   answer=primes[length]*b;
+   const gap=1+pick(3),grow=pick(2);
+   sequence.push(pick(5));next=t=>t[t.length-1]+gap+(t.length-1)*grow;
   }
+  while(sequence.length<length)sequence.push(next(sequence));
+  const answer=next(sequence);
   return{sequence,answer,rule,guess:null,attempts:0,phase:'play'};
  },
  reduce(s,a){if(s.phase!=='play'||!Number.isInteger(a.value))return s;const attempts=a.value===s.answer?s.attempts:s.attempts+1;return{...s,guess:a.value,attempts,phase:a.value===s.answer?'won':attempts>=MAX_ATTEMPTS?'lost':'play'};},
