@@ -12,4 +12,16 @@ export function addRestart(level: number) {
   write(counts);
   return next >= RESTART_LIMIT;
 }
-export const clearRestarts = () => write({});
+export const clearRestarts = () => {
+  write({});
+  // Free restart allowances are campaign-scoped too. Clear their per-level
+  // counters whenever a campaign ends or a fresh one begins.
+  try {
+    const keys: string[] = [];
+    for (let i = 0; i < localStorage.length; i += 1) {
+      const key = localStorage.key(i);
+      if (key?.startsWith('devils-plan-restarts-')) keys.push(key);
+    }
+    keys.forEach(key => localStorage.removeItem(key));
+  } catch { /* storage unavailable */ }
+};
