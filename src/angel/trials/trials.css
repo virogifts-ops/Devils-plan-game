@@ -186,3 +186,24 @@
 .at-stonecube .top{transform:rotateX(90deg) translateZ(15px);background:#fff6cf}
 .at-total{display:flex;gap:8px;justify-content:center;margin:12px 0}
 .angel-theme .at-total input{width:140px;padding:10px;border:1px solid #a87916;border-radius:8px;background:#fffefa;color:#4a3710;font-size:16px;text-align:center}
+
+
+/* Angel trials use the shared compact navigation layout, retaining the ivory-and-gold theme. */
+.angel-theme .game-topbar .back-button{
+  width:46px;height:46px;min-width:46px;padding:0;display:grid;place-items:center;
+  border:1.5px solid #b99a55;border-radius:5px;background:#fff9e9;color:#654b20;
+}
+.angel-theme .game-topbar .back-button:hover{background:#f4e7c5;border-color:#8f6d2d}
+.angel-theme .game-topbar .level-number-only{justify-self:center;font:700 25px/1 'DM Mono',monospace;letter-spacing:2px;color:#654b20}
+.angel-theme .game-topbar .instruction-open-button{min-width:112px;min-height:44px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;background:#fff9e9;color:#654b20;font:700 10px 'DM Mono',monospace;letter-spacing:.7px;border:1px solid #b99a55;border-radius:4px}
+.angel-theme .game-topbar .instruction-open-button:hover{background:#f4e7c5;border-color:#8f6d2d}
+.angel-theme .game-topbar .reset-game-button{min-height:44px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1.5px solid #b99a55;border-radius:4px;background:#fff9e9;color:#654b20;font:700 10px 'DM Mono',monospace;letter-spacing:.7px;white-space:nowrap}
+.angel-theme .game-topbar .reset-game-button:hover{background:#f4e7c5;border-color:#8f6d2d}
+@media(max-width:520px){
+ .angel-theme .game-topbar{grid-template-columns:42px minmax(0,1fr) auto;gap:6px;padding-left:8px;padding-right:8px}
+ .angel-theme .game-topbar .back-button{width:40px;height:42px;min-width:40px}
+ .angel-theme .game-topbar .level-number-only{font-size:23px}
+ .angel-theme .game-top-actions{gap:6px}
+ .angel-theme .game-topbar .instruction-open-button{min-width:100px;min-height:42px;padding:0 8px;font-size:9px}
+ .angel-theme .game-topbar .reset-game-button{min-height:42px;padding:0 8px;gap:5px;font-size:10px;letter-spacing:.2px}
+}
