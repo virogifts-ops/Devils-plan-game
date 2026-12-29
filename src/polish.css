@@ -141,3 +141,26 @@ body,input,button{font-variant-numeric:slashed-zero}
   .game-actions>.subtle-button:nth-child(1),
   .game-actions>.subtle-button:nth-child(2){animation:none}
 }
+
+
+/* Give Hint and Auto-Clear labels more breathing room, with a quieter glow. */
+.game-actions>.subtle-button:nth-child(1),
+.game-actions>.subtle-button:nth-child(2){
+  padding:9px 16px!important;
+  border-radius:6px;
+  box-shadow:0 0 0 1px #e5bd5520,0 0 5px #e5bd5530,inset 0 0 4px #e5bd550c;
+  animation:game-action-glow-soft 3s ease-in-out infinite;
+}
+.game-actions>.subtle-button:nth-child(1):hover,
+.game-actions>.subtle-button:nth-child(2):hover{
+  border-color:#f0d27e!important;
+  box-shadow:0 0 0 1px #e5bd5533,0 0 7px #f2c85c55,inset 0 0 5px #f2c85c18;
+}
+@keyframes game-action-glow-soft{
+  0%,100%{box-shadow:0 0 0 1px #e5bd5520,0 0 4px #e5bd5528,inset 0 0 3px #e5bd550a}
+  50%{box-shadow:0 0 0 1px #e5bd5540,0 0 7px #e5bd5550,inset 0 0 5px #e5bd5518}
+}
+@media(prefers-reduced-motion:reduce){
+  .game-actions>.subtle-button:nth-child(1),
+  .game-actions>.subtle-button:nth-child(2){animation:none}
+}
