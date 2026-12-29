@@ -41,7 +41,7 @@ export const rulesRace:GameModule<RulesState,RulesConfig,RulesAction>={
    sequence.push(pick(10));
    next=t=>t[t.length-1]+start+growth*(t.length-1);
   }else{
-   const multiplier=pick(5),offset=pick(2);
+   const multiplier=pick(4)+1,offset=pick(2);
    parameters.push(multiplier,offset);
    sequence.push(pick(5));
    next=t=>multiplier*t[t.length-1]+offset;
