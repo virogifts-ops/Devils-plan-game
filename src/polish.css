@@ -164,3 +164,24 @@ body,input,button{font-variant-numeric:slashed-zero}
   .game-actions>.subtle-button:nth-child(1),
   .game-actions>.subtle-button:nth-child(2){animation:none}
 }
+
+
+/* Extra room around Hint and Auto-Clear, with a restrained border glow. */
+.game-actions>.subtle-button:nth-child(1),
+.game-actions>.subtle-button:nth-child(2){
+  padding:11px 20px!important;
+  min-height:46px;
+  border-radius:7px;
+  box-shadow:0 0 0 1px #e5bd5518,0 0 3px #e5bd5520,inset 0 0 2px #e5bd5508;
+  animation:game-action-glow-gentle 3.6s ease-in-out infinite;
+}
+.game-actions>.subtle-button:nth-child(1):hover,
+.game-actions>.subtle-button:nth-child(2):hover{
+  border-color:#e5bd55!important;
+  box-shadow:0 0 0 1px #e5bd5528,0 0 5px #e5bd5538,inset 0 0 3px #e5bd5510;
+}
+@keyframes game-action-glow-gentle{
+  0%,100%{box-shadow:0 0 0 1px #e5bd5518,0 0 2px #e5bd5518,inset 0 0 2px #e5bd5508}
+  50%{box-shadow:0 0 0 1px #e5bd5530,0 0 5px #e5bd5538,inset 0 0 3px #e5bd5510}
+}
+@media(prefers-reduced-motion:reduce){.game-actions>.subtle-button:nth-child(1),.game-actions>.subtle-button:nth-child(2){animation:none}}
