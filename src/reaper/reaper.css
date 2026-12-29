@@ -10,7 +10,7 @@
 .gr-scythe{transform-origin:135px 140px}
 .gr-intro .gr-scythe{animation:grSwing 1s 1.6s cubic-bezier(.5,0,.2,1) both}
 .gr-eyes{animation:grEyes 1.6s ease-in-out infinite alternate}
-.gr-fog{position:absolute;left:-30%;right:-30%;top:110px;height:120px;background:radial-gradient(ellipse,#b9b0c033,transparent 70%);animation:grFog 5s ease-in-out infinite alternate;pointer-events:none}
+.gr-fog{position:absolute;left:-30%;right:-30%;top:110px;height:120px;background:radial-gradient(ellipse,#c0b2b033 0%,#c0b2b02d 14%,#c0b2b021 28%,#c0b2b012 42%,#c0b2b006 56%,#c0b2b000 70%);animation:grFog 5s ease-in-out infinite alternate;pointer-events:none}
 .gr-intro>:not(.gr-reaper):not(.gr-fog){animation:grIn .6s 2.1s ease both}
 .gr-stakes{margin:12px 0;border:1px solid #5a2a35;border-radius:6px;padding:10px 10px 0;font-size:13px}
 .gr-stakes b{display:inline-block;width:46px;font:11px 'DM Mono',monospace;color:#e8b923}

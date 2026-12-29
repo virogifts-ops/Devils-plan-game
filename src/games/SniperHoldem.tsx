@@ -3,7 +3,7 @@ import { compare, createDeck, evaluate, type HandRank } from './sniperHoldemLogi
 
 type Deal = { hand:number; players:[{cards:number[]},{cards:number[]}]; board:number[]; pot:number; result?:string; winner?:number|null; phase:'call'|'result'|'over'; message:string };
 const labels:Record<number,string>={7:'Four of a kind',6:'Full house',5:'Straight',4:'Three of a kind',3:'Two pair',2:'One pair',1:'High card'};
-const card:React.CSSProperties={width:46,height:62,borderRadius:8,background:'linear-gradient(145deg,#fffdf4,#e6dfc9)',color:'#251f1f',display:'grid',placeItems:'center',fontWeight:900,fontSize:25,border:'1px solid #c6bda7',boxShadow:'0 3px 8px #0005'};
+const card:React.CSSProperties={width:46,height:62,borderRadius:8,background:'linear-gradient(145deg,#fffdf4,#e6dfc9)',color:'#251f1f',display:'grid',placeItems:'center',fontWeight:900,fontSize:25,border:'1px solid #c6bda7',boxShadow:'0 3px 8px rgb(var(--shadow-rgb) / 0.33)'};
 const button:React.CSSProperties={border:'1px solid #8c7f69',borderRadius:9,padding:'11px 14px',background:'#433939',color:'#f4f0df',fontWeight:850,cursor:'pointer'};
 const muted:React.CSSProperties={fontSize:12,color:'#cbc5bb',lineHeight:1.5};
 function shuffled<T>(items:T[],rand:()=>number){const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
@@ -64,7 +64,7 @@ export function SniperHoldem({seed,onWin,onLose}:{seed:number;onWin:()=>void;onL
   <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8,margin:'14px 0'}}>
    {[{name:'YOU',value:chips[0]},{name:'RIVAL',value:chips[1]}].map((p,i)=><div key={p.name} style={{padding:10,borderRadius:9,border:i===0?'1px solid #d2b66d':'1px solid #6f5d5d',background:'#302929',textAlign:'center'}}><div style={{fontSize:11,fontWeight:900,letterSpacing:1}}>{p.name}</div><div style={{fontSize:26,fontWeight:950,color:'#f5efdc'}}>{p.value}</div><div style={{fontSize:10,color:'#cac4b9'}}>CHIPS</div></div>)}
   </div>
-  <div style={{borderRadius:16,padding:13,background:'radial-gradient(ellipse at center,#5a4c4c,#312929 70%)',border:'2px solid #b59a5e',boxShadow:'inset 0 0 0 4px #272121,0 8px 20px #0005'}}>
+  <div style={{borderRadius:16,padding:13,background:'radial-gradient(ellipse at center,#5a4c4c,#312929 70%)',border:'2px solid #b59a5e',boxShadow:'inset 0 0 0 4px #272121,0 8px 20px rgb(var(--shadow-rgb) / 0.33)'}}>
    <div style={{display:'flex',justifyContent:'space-between',fontSize:11,color:'#d8c58d',fontWeight:900}}><span>HAND {game.hand} / 10</span><span>POT {game.pot} CHIPS</span></div>
    <div style={{textAlign:'center',margin:'16px 0 8px',fontSize:10,letterSpacing:2,color:'#d3c28c'}}>THREE SHARED CARDS</div>
    <div style={{display:'flex',justifyContent:'center',gap:8}}>{game.board.map((n,i)=><div key={i}>{cardView(n)}</div>)}</div>

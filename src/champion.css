@@ -1,7 +1,7 @@
 .champ{position:fixed;top:0;right:0;bottom:0;left:0;z-index:600;overflow-y:auto;overflow-x:hidden;display:flex;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px calc(env(safe-area-inset-bottom,0px) + 24px);background:radial-gradient(ellipse at 50% 30%,#2a0d0f,#070405 65%);color:#d6c9b0;text-align:center}
 .champ-inner{position:relative;z-index:2;width:min(100%,440px);margin:auto;flex:none;height:max-content}
 .champ-over{font:10px 'DM Mono',monospace;letter-spacing:3px;color:#ff4a3a;margin:0}
-.champ-beam{position:fixed;top:-10%;left:50%;width:380px;height:75%;transform:translateX(-50%);pointer-events:none;background:linear-gradient(180deg,#ffe6a640,#ffe6a608);clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);animation:champBeam 1.4s ease both}
+.champ-beam{position:fixed;top:-10%;left:50%;width:380px;height:75%;transform:translateX(-50%);pointer-events:none;background:linear-gradient(180deg,#ffe6a640,#ffe6a62e 30%,#ffe6a616 60%,#ffe6a605 85%,#ffe6a600);clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);animation:champBeam 1.4s ease both}
 .champ-stage{position:relative;width:280px;height:280px;margin:8px auto 4px}
 .champ-light{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:#ffd95a;box-shadow:0 0 8px #ffb300;transform:rotate(var(--a)) translateY(-130px);animation:champLight .5s ease both}
 .champ-player{position:absolute;top:50%;left:50%;width:130px;transform:translate(-50%,-44%)}
@@ -14,7 +14,7 @@
 .champ-name{font:700 20px 'Cinzel',serif;color:#fff;margin:6px 0}.champ-name small{display:block;font:10px 'DM Mono',monospace;letter-spacing:2px;color:#99938a}
 .champ dl{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:16px 0}
 .champ dl div{border:1px solid #8c3430;border-radius:5px;padding:10px 2px;background:#140c0d}
-.champ dt{font:8px 'DM Mono',monospace;letter-spacing:1px;color:#99938a}.champ dd{margin:4px 0 0;font:700 22px 'DM Mono',monospace;color:#ffd95a}.champ dd small{font-size:10px;color:#99938a}
+.champ dt{font:10px 'DM Mono',monospace;letter-spacing:1px;color:#99938a}.champ dd{margin:4px 0 0;font:700 22px 'DM Mono',monospace;color:#ffd95a}.champ dd small{font-size:10px;color:#99938a}
 .champ-new{display:flex;width:100%;justify-content:center;align-items:center;gap:8px;margin-top:10px;padding:12px;background:none;border:1px solid #6d5520;border-radius:5px;color:#d6c9b0;font:11px 'DM Mono',monospace;letter-spacing:1px}
 .champ-warn{color:#ff8a7a}
 .champ-embers{position:fixed;top:0;right:0;bottom:0;left:0;pointer-events:none;overflow:hidden}

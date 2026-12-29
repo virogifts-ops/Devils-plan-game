@@ -10,7 +10,7 @@
 .at-fill{display:block;width:100%;background:linear-gradient(#ffe27a,#d99a0b);transition:height .35s}
 .at-grid{display:grid;gap:3px;max-width:360px;margin:10px auto}
 .angel-theme .at-cell{aspect-ratio:1;min-width:0;display:grid;place-items:center;padding:0;border:1px solid #bfa45e!important;border-radius:6px;background:#fffefa;font:700 19px 'DM Sans',sans-serif;touch-action:manipulation}
-.angel-theme .at-cell.at-cloud{background:#dbe7f3}
+.angel-theme .at-cell.at-cloud{background:#f3ecdb}
 .angel-theme .at-cell.at-gate{background:#ffe9a3}
 .angel-theme .at-cell.at-on{background:#ffd75a}
 .angel-theme .at-cell.at-lit{background:#ffeea6}
@@ -62,7 +62,7 @@
 .angel-theme .at-cell.at-gap{border-style:dashed!important;background:transparent}
 .at-feathers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:330px;margin:10px auto}
 .angel-theme button.at-feather{display:flex;flex-direction:column;align-items:center;min-height:76px;padding:6px 2px;border:2px solid #dcc47e!important;border-radius:12px;background:#fffefa;touch-action:manipulation}
-.at-feather span{font-size:22px}.at-feather small{font-size:9px;letter-spacing:1px}
+.at-feather span{font-size:22px}.at-feather small{font-size:10px;letter-spacing:1px}
 .angel-theme button.at-feather.side-1{background:#dbe7f8;border-color:#3f7fd1!important}
 .angel-theme button.at-feather.side-2{background:#f8dfdc;border-color:#c9596b!important}
 .angel-theme button.at-feather.cleared{opacity:.45}
@@ -130,14 +130,14 @@
 .at-tangle line{stroke:#a87916;stroke-width:1.2}.at-tangle line.bad{stroke:#c4161c}
 .at-tangle g{cursor:pointer;transition:transform .35s}.at-tangle circle{fill:#fffefa;stroke:#a87916;stroke-width:1.2}
 .at-tangle g.picked circle{fill:#ffd75a;stroke:#c4161c;stroke-width:1.8}
-.at-tangle text{fill:#30250f;font:700 7px 'DM Sans',sans-serif;text-anchor:middle}
+.at-tangle text{fill:#30250f;font:700 10px 'DM Sans',sans-serif;text-anchor:middle}
 .at-beam-bar{display:flex;gap:2px;margin:14px 0 0;border-bottom:6px solid #a87916;transition:transform .6s}
 .angel-theme button.at-hook{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;height:66px;padding:4px 0;border:1px dashed #bfa45e!important;border-radius:6px 6px 0 0;background:#fffefa}
 .angel-theme button.at-hook.first{margin-left:10px}
 .angel-theme button.at-hook.fixed{background:#6e5a2c;color:#fff!important}
 .angel-theme button.at-hook.fixed *{color:#fff!important}
 .angel-theme button.at-hook.mine{background:#ffd75a;border-style:solid!important}
-.at-hook b{font-size:18px}.at-hook small{font-size:9px}
+.at-hook b{font-size:18px}.at-hook small{font-size:10px}
 .at-fulcrum{text-align:center;color:#a87916;font-size:24px;line-height:1}
 .at-piles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
 .at-piles>div{display:flex;flex-direction:column;gap:4px;align-items:stretch}
@@ -173,7 +173,7 @@
 .at-veil.lifted .at-cupface{transform:translateY(-38px)}
 
 /* Pillars of Heaven */
-.at-pillar-scene{height:300px;display:grid;place-items:center;perspective:850px;overflow:hidden;margin:12px 0;border:1px solid #dcc47e;border-radius:12px;background:radial-gradient(ellipse at center,#fffefa 0%,#e4eefb 78%)}
+.at-pillar-scene{height:300px;display:grid;place-items:center;perspective:850px;overflow:hidden;margin:12px 0;border:1px solid #dcc47e;border-radius:12px;background:radial-gradient(ellipse at center,#fffefa 0%,#fbf4e4 78%)}
 .at-pillar-turn{position:relative;top:34px;width:1px;height:1px;transform-style:preserve-3d;animation:at-pillar-spin 26s linear infinite}
 .at-pillar-turn.still{animation-play-state:paused}
 @keyframes at-pillar-spin{from{transform:rotateX(-28deg) rotateY(0deg)}to{transform:rotateX(-28deg) rotateY(360deg)}}

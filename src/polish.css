@@ -1,0 +1,49 @@
+/* Finishing rules, loaded last so they win over the screens they tidy. */
+:root{--shadow-rgb:40 4 8}
+.angel-theme,.heaven-sky{--shadow-rgb:96 66 8}
+
+/* Keyboard and switch users can always see where they are. */
+:where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid var(--gold,#e8b923);outline-offset:3px}
+.contestant-name-input:focus-visible{outline:2px solid var(--gold,#e8b923);outline-offset:2px}
+.fence-svg g:focus-visible .fence-hit{stroke:#e8b92366}
+
+/* A button's label stays on one line. */
+.primary-button,.secondary-button,.subtle-button,.coin-button,.ag-ghost,.ag-button{white-space:nowrap}
+h1,h2,h3,.eyebrow,blockquote{text-wrap:balance}
+
+/* Codes and counters: a zero can't be mistaken for an O. */
+body,input,button{font-variant-numeric:slashed-zero}
+.campaign-clock,.total-clock,.game-meta{font-variant-numeric:slashed-zero tabular-nums}
+
+/* Opening quote marks sit in the margin, so the words line up. */
+.shaman-words,.gr-screen button>span,blockquote{hanging-punctuation:first last}
+@supports not (hanging-punctuation:first){.shaman-words,.gr-screen button>span{text-indent:-.45em}}
+
+/* Highlighted rows reach just past their text, which stays in line with everything around it. */
+.leaderboard-entry{margin-inline:-6px;width:calc(100% + 12px);border-radius:6px}
+
+@media(max-width:520px){
+  /* One left edge: the chapter number sits over its title instead of pushing it inwards. */
+  .chapter-head{flex-wrap:wrap;column-gap:10px;row-gap:2px}
+  .chapter-head>.chapter-number{flex:0 0 100%}
+}
+@media(max-width:380px){
+  /* Narrow phones: the whole top bar fits, clock included. */
+  .topbar{gap:5px}
+  .topbar .top-avatar{font-size:0;gap:0}
+  .topbar .lives-display{padding:5px 6px;gap:4px}
+  .topbar .lives-display small{letter-spacing:0}
+  .topbar .campaign-clock{font-size:10px;letter-spacing:0}
+  .topbar .campaign-clock svg{display:none}
+  .primary-button,.secondary-button,.subtle-button,.coin-button,.ag-ghost,.ag-button{letter-spacing:.4px}
+}
+
+/* Urgency is said in words, not left to colour. */
+.urgent::after,.gr-clock.low::after,.hurry::after{content:' · HURRY';font-size:max(10px,.6em);letter-spacing:1px;white-space:nowrap}
+
+/* The virus replay wraps, so the arrows between its columns go. */
+.zv-tree .zv-round-column:not(:last-child)::after{display:none}
+
+/* Narrow phones: the move counter takes its own line, and the die board fits its panel. */
+.angel-theme .at-counter{flex-wrap:wrap;justify-content:center}
+@media(max-width:380px){.dd-table{zoom:.9}}

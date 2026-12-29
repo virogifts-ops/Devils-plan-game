@@ -5,7 +5,7 @@
 .gold-card{margin:auto;width:min(100%,420px);text-align:center;color:#d6c9b0;padding:22px;border:1px solid #c9a227;border-radius:5px;background:linear-gradient(160deg,#231b12,#0d0a09);box-shadow:0 0 40px #c9a22744;animation:goldIn .4s ease both}
 .gold-card h2{font:900 28px/1.15 'Cinzel',serif;color:#ffd95a;margin:8px 0}.gold-card small{font:11px 'DM Mono',monospace;letter-spacing:2px;text-transform:uppercase}
 .gold-stage{position:relative;height:220px;display:grid;place-items:center;overflow:hidden}
-.gold-rays{position:absolute;width:420px;height:420px;border-radius:50%;background:repeating-conic-gradient(#ffd95a2e 0 8deg,transparent 8deg 24deg);-webkit-mask:radial-gradient(circle,#000 10%,transparent 68%);mask:radial-gradient(circle,#000 10%,transparent 68%);animation:goldSpin 14s linear infinite}
+.gold-rays{position:absolute;width:420px;height:420px;border-radius:50%;background:repeating-conic-gradient(#ffd95a2e 0 8deg,transparent 8deg 24deg);-webkit-mask:radial-gradient(circle,#000 10%,#000000e0 21.6%,#000000a6 33.2%,#00000059 44.8%,#0000001f 56.4%,#00000000 68%);mask:radial-gradient(circle,#000 10%,#000000e0 21.6%,#000000a6 33.2%,#00000059 44.8%,#0000001f 56.4%,#00000000 68%);animation:goldSpin 14s linear infinite}
 .gold-piece{width:120px;height:120px;position:relative;filter:drop-shadow(0 0 18px #ffcf3a);animation:goldDrop 1.1s cubic-bezier(.2,.9,.3,1.3) both;margin:0 auto}
 .gold-stage i{position:absolute;width:7px;height:7px;border-radius:50%;background:#ffe27a;opacity:0;animation:goldSpark .9s ease-out both}
 .gold-scroll{font-size:54px;color:#ffd95a;animation:goldDrop 1s both}
@@ -31,7 +31,7 @@
 .gt-sigils button{aspect-ratio:1;font-size:24px;background:#17110f;border:1px solid #6d5520;color:#6d5520;border-radius:5px;touch-action:manipulation}
 .gt-sigils button.lit{background:#ffd95a;color:#2b1f0c;box-shadow:0 0 22px #ffd95a}
 .gt-alcoves{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.gt-alcoves>div{display:grid;gap:4px}
-.gt-alcoves button{display:grid;justify-items:center;gap:2px;min-height:58px;padding:5px 0;background:#17110f;border:1px solid #6d5520;border-radius:5px;color:#fff;font-size:9px;cursor:pointer;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;position:relative;z-index:1}
+.gt-alcoves button{display:grid;justify-items:center;gap:2px;min-height:58px;padding:5px 0;background:#17110f;border:1px solid #6d5520;border-radius:5px;color:#fff;font-size:10px;cursor:pointer;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;position:relative;z-index:1}
 .gt-alcoves b{font-size:22px;color:#ffd95a}.gt-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:10px;font-size:12px}
 .gt-clues{text-align:left;line-height:1.5;padding-left:20px}
 .gt-conduits{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;max-width:340px;margin:0 auto}
@@ -39,7 +39,7 @@
 .gt-conduits svg{width:100%;height:100%;display:block;stroke:#5d5146;fill:#5d5146;stroke-width:7}
 .gt-conduits .fed svg{stroke:#ffd95a;fill:#ffd95a;filter:drop-shadow(0 0 4px #ffb300)}.gt-conduits .source{border-color:#ffd95a}
 .gt-fragments{display:flex;gap:8px;justify-content:center}.gt-fragments div{border:1px solid #c9a227;border-radius:5px;padding:10px;display:grid;gap:4px}
-.gt-fragments small{font-size:9px}.gt-fragments b{font:28px 'DM Mono',monospace;letter-spacing:4px;color:#ffd95a}.gt-inscription{font-family:'Cinzel',serif}
+.gt-fragments small{font-size:10px}.gt-fragments b{font:28px 'DM Mono',monospace;letter-spacing:4px;color:#ffd95a}.gt-inscription{font-family:'Cinzel',serif}
 @keyframes goldIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
 @keyframes goldPieceFloat{0%{opacity:0;transform:translateY(-12px) scale(.65)}24%{opacity:1;transform:translateY(0) scale(1.08)}45%,75%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-4px) scale(.92)}}
 @keyframes goldSpin{to{transform:rotate(360deg)}}

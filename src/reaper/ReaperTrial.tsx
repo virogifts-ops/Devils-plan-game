@@ -12,8 +12,8 @@ const NUMERALS = ['I', 'II', 'III', 'IV', 'V'];
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
 const Reaper = () => <svg className="gr-reaper" viewBox="0 0 200 220" aria-hidden="true">
-  <g className="gr-scythe"><path d="M156 30 L124 214" stroke="#6b4a2b" strokeWidth="7" strokeLinecap="round" /><path d="M158 32 C118 2 62 10 34 52 C76 34 116 36 152 50 Z" fill="#d7dde3" stroke="#fff" strokeWidth="1.5" /></g>
-  <path d="M96 34 C58 36 48 78 52 108 C30 138 26 186 18 216 L48 204 L64 218 L84 204 L102 218 L120 204 L140 218 L158 202 C150 168 148 132 138 108 C142 74 132 36 96 34Z" fill="#0b090c" stroke="#3a2d40" strokeWidth="2" />
+  <g className="gr-scythe"><path d="M156 30 L124 214" stroke="#6b4a2b" strokeWidth="7" strokeLinecap="round" /><path d="M158 32 C118 2 62 10 34 52 C76 34 116 36 152 50 Z" fill="#e3d9d7" stroke="#fff" strokeWidth="1.5" /></g>
+  <path d="M96 34 C58 36 48 78 52 108 C30 138 26 186 18 216 L48 204 L64 218 L84 204 L102 218 L120 204 L140 218 L158 202 C150 168 148 132 138 108 C142 74 132 36 96 34Z" fill="#0b090c" stroke="#40302d" strokeWidth="2" />
   <path d="M96 52 C76 54 70 76 72 94 C78 118 114 118 120 94 C122 74 114 52 96 52Z" fill="#000" />
   <g className="gr-eyes" fill="#ff3b2f"><ellipse cx="86" cy="86" rx="5" ry="3.5" /><ellipse cx="108" cy="86" rx="5" ry="3.5" /></g>
   <g fill="#cfc8b8"><rect x="125" y="138" width="20" height="6" rx="3" transform="rotate(12 135 141)" /><rect x="123" y="148" width="20" height="6" rx="3" transform="rotate(12 133 151)" /></g>

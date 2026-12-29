@@ -67,7 +67,7 @@ export function SevenSentinels({ seed, onWin, onLose, onWrongGuess, hintRef }: P
       <span>✦ {placed.length} / 6 PLACED</span><span>WRONG TRIES {wrong}/3</span>
     </div>
     <p className="instruction">SIX SANCTUARIES · One sentinel per row, column and coloured region. Sentinels cannot attack one another with a knight’s move.</p>
-    <div role="grid" aria-label="Seven Sentinels puzzle board" style={{display:'grid',gridTemplateColumns:'repeat(6,minmax(0,1fr))',width:'100%',aspectRatio:'1',gap:3,padding:4,border:'1px solid #b99b59',borderRadius:12,background:'#111a17',boxShadow:'0 8px 24px #0005'}}>
+    <div role="grid" aria-label="Seven Sentinels puzzle board" style={{display:'grid',gridTemplateColumns:'repeat(6,minmax(0,1fr))',width:'100%',aspectRatio:'1',gap:3,padding:4,border:'1px solid #b99b59',borderRadius:12,background:'#1a1211',boxShadow:'0 8px 24px rgb(var(--shadow-rgb) / 0.33)'}}>
       {puzzle.regions.map((region, cell) => {
         const sentinel = placed.includes(cell), marked = marks.includes(cell), row = Math.floor(cell / SENTINELS), col = cell % SENTINELS;
         return <button key={cell} role="gridcell" aria-label={`Row ${row + 1}, column ${col + 1}${sentinel ? ', sentinel placed' : marked ? ', marked empty' : ''}`} onClick={() => tap(cell)} disabled={locked || won} style={{minWidth:0,minHeight:0,padding:0,border:'1px solid #d9c99a88',borderRadius:4,background:REGIONS[region],color:'#fff8e7',fontSize:'clamp(17px,5vw,28px)',fontWeight:900,display:'grid',placeItems:'center',cursor:locked||won?'default':'pointer',boxShadow:sentinel?'inset 0 0 0 2px #f5e3a8,0 0 12px #d7b45a88':'none',opacity:marked?.65:1}}>

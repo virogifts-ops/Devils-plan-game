@@ -65,7 +65,7 @@ export function PentominoGame({seed,difficulty=9,onWin,hintRef}:{seed:number;dif
  const ghost=drag?shape(drag.piece):null,candidate=drag?previewCells(drag.anchor,drag.piece):[],legal=!!drag&&drag.anchor!==null&&canPlace(state,{piece:drag.piece,orientation:orient[drag.piece]??0,row:Math.floor(drag.anchor/state.cols),col:drag.anchor%state.cols});
  return <div ref={rootRef} tabIndex={0} onPointerMove={moveDrag} onPointerUp={finishDrag} onPointerCancel={()=>setDrag(null)} style={{position:'relative',outline:'none',userSelect:'none',touchAction:'pan-y'}}>
  <style>{`
- .pb-board{display:grid;gap:3px;margin:14px auto;width:min(100%,390px);background:#262020;padding:5px;border:1px solid #836f6f;border-radius:12px;box-shadow:0 8px 24px #0006}
+ .pb-board{display:grid;gap:3px;margin:14px auto;width:min(100%,390px);background:#262020;padding:5px;border:1px solid #836f6f;border-radius:12px;box-shadow:0 8px 24px rgb(var(--shadow-rgb) / 0.4)}
  .pb-cell,.pb-void{aspect-ratio:1;min-width:0;min-height:0;border-radius:4px}
  .pb-void{background:transparent}
  .pb-cell{border:1px dashed #857070;background:#3b3131;touch-action:none;cursor:grab;transition:background .1s,transform .1s}
@@ -90,6 +90,6 @@ export function PentominoGame({seed,difficulty=9,onWin,hintRef}:{seed:number;dif
  <div className="pb-controls"><div className="pb-control"><button type="button" aria-label="Rotate piece" disabled={!selected} onPointerDown={e=>e.stopPropagation()} onClick={()=>rotate(1)}>↻</button><small style={{fontSize:13,fontWeight:800,letterSpacing:.4,display:"block",marginTop:3}}>Rotate</small></div><div className="pb-control"><button type="button" aria-label="Mirror flip piece" disabled={!selected} onPointerDown={e=>e.stopPropagation()} onClick={flip}>⇋</button><small style={{fontSize:13,fontWeight:800,letterSpacing:.4,display:"block",marginTop:3}}>Mirror Flip</small></div></div>
  <p className="memory-progress">{placedCount} / {state.pieces.length} PIECES PLACED</p>
  <p className="instruction" aria-live="polite">{message}</p>
- {ghost&&drag&&<div aria-hidden="true" style={{position:'fixed',left:drag.x,top:drag.y,transform:'translate(-50%,-50%)',pointerEvents:'none',zIndex:9998,opacity:.9,filter:'drop-shadow(0 5px 8px #0008)'}}><Mini piece={drag.piece} orientation={orient[drag.piece]??0}/></div>}
+ {ghost&&drag&&<div aria-hidden="true" style={{position:'fixed',left:drag.x,top:drag.y,transform:'translate(-50%,-50%)',pointerEvents:'none',zIndex:9998,opacity:.9,filter:'drop-shadow(0 5px 8px rgb(var(--shadow-rgb) / 0.53))'}}><Mini piece={drag.piece} orientation={orient[drag.piece]??0}/></div>}
  </div>;
 }

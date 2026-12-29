@@ -12,5 +12,5 @@
 .tr-wheels button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 2px;border:1px solid #8c3430;border-radius:6px;background:#1c0f10;color:#f0e4ce}
 .tr-wheels button:disabled{opacity:.5}
 .tr-wheels b{font:700 14px 'Cinzel',serif;color:#ffd95a;margin-bottom:2px}
-.tr-wheels small{font:9px 'DM Mono',monospace;letter-spacing:.5px}.tr-wheels small.still{opacity:.35}
+.tr-wheels small{font:10px 'DM Mono',monospace;letter-spacing:.5px}.tr-wheels small.still{opacity:.35}
 .tr-note{font-size:12px;opacity:.75}

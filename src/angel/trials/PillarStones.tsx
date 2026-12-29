@@ -48,7 +48,7 @@ export function PillarStones(play: Play) {
           </div>))}
       </div>
     </div>
-    <p className="at-target">TIME LEFT <b>{clock(left)}</b></p>
+    <p className={`at-target ${left <= 30 ? 'hurry' : ''}`}>TIME LEFT <b>{clock(left)}</b></p>
     <div className="ag-row"><button className="ag-ghost" onClick={() => setTurning(v => !v)}>{turning ? 'PAUSE ROTATION' : 'RESUME ROTATION'}</button></div>
     <div className="at-total"><input type="number" inputMode="numeric" value={answer} onChange={e => setAnswer(e.target.value)} placeholder="Total cubes" aria-label="Total cubes" /><button className="ag-button" disabled={!answer || play.over} onClick={submit}>SUBMIT</button></div>
     <p className="at-note" aria-live="polite">{note}</p>
