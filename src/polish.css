@@ -50,3 +50,67 @@ body,input,button{font-variant-numeric:slashed-zero}
 
 /* The instructions scroll under this bar, so it has to be solid. */
 .angel-theme .briefing-overlay .briefing-panel>div.briefing-footer{background:#fbf3de!important}
+
+
+/* Compact shared header for Devil's Plan and Angel's Plan trials. */
+.game-topbar{
+  display:grid;
+  grid-template-columns:48px minmax(0,1fr) auto;
+  align-items:center;
+  gap:12px;
+}
+.game-topbar .back-button{
+  width:46px;
+  height:46px;
+  min-width:46px;
+  padding:0;
+  display:grid;
+  place-items:center;
+  border:0;
+  border-radius:50%;
+  background:transparent;
+  color:#f0e7dc;
+}
+.game-topbar .back-button:hover{background:#ffffff10}
+.game-topbar .level-number-only{
+  justify-self:center;
+  font:700 25px/1 'DM Mono',monospace;
+  letter-spacing:2px;
+  color:#f1e7d9;
+}
+.game-top-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px}
+.game-topbar .instruction-open-button{
+  width:44px;
+  height:44px;
+  min-width:44px;
+  padding:0;
+  justify-content:center;
+  background:#281010;
+  border:1px solid #8e2424;
+  border-radius:4px;
+}
+.game-topbar .instruction-open-button:hover{background:#401313;border-color:#e14a3b}
+.game-topbar .reset-game-button{
+  min-height:44px;
+  padding:0 12px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  border:1.5px solid #58b978;
+  border-radius:4px;
+  background:#14251a;
+  color:#c9f0d4;
+  font:700 10px 'DM Mono',monospace;
+  letter-spacing:.7px;
+  white-space:nowrap;
+}
+.game-topbar .reset-game-button:hover{background:#1c3826;border-color:#79d796}
+@media(max-width:520px){
+  .game-topbar{grid-template-columns:42px minmax(0,1fr) auto;gap:6px;padding-left:8px;padding-right:8px}
+  .game-topbar .back-button{width:40px;height:42px;min-width:40px}
+  .game-topbar .level-number-only{font-size:23px}
+  .game-top-actions{gap:6px}
+  .game-topbar .instruction-open-button{width:40px;height:42px;min-width:40px}
+  .game-topbar .reset-game-button{min-height:42px;padding:0 8px;gap:5px;font-size:10px;letter-spacing:.2px}
+}
