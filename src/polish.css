@@ -208,3 +208,13 @@ body,input,button{font-variant-numeric:slashed-zero}
   .game-actions>.subtle-button{padding-inline:8px!important;font-size:11px}
   .game-actions>.subtle-button span{font-size:9px}
 }
+
+/* Narrow phones: keep "Trial 11" on one line, the back button off the edge, and both action labels inside their buttons. */
+#root .game-topbar .level-number-only{white-space:nowrap}
+#root .game-topbar .back-button{margin-left:7px}
+@media(max-width:380px){
+  #root .game-topbar .level-number-only{font-size:14px;letter-spacing:0}
+  #root .game-topbar .instruction-open-button{min-width:0;padding:0 6px;letter-spacing:0}
+  #root .game-topbar .reset-game-button{padding:0 6px;letter-spacing:0}
+  .game-actions>.subtle-button{flex-direction:column!important;align-items:center;justify-content:center;gap:3px}
+}
