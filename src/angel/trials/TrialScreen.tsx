@@ -1,6 +1,6 @@
 // One screen for every Angel trial, built from the same parts and class names as the Devil's trial screen.
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
-import { ArrowLeft, ArrowRight, BookOpen, Clock3, Lightbulb, RotateCcw, Skull, Sparkles, Trophy } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Clock3, Lightbulb, RotateCcw, Skull, Sparkles, Trophy } from 'lucide-react';
 import { playSound } from '../../audio';
 import { Avatar } from '../../art/ShowArt';
 import { contestantNumber } from '../../art/show';
