@@ -120,3 +120,24 @@ body,input,button{font-variant-numeric:slashed-zero}
   .game-topbar .instruction-open-button{min-width:100px;min-height:42px;padding:0 8px;font-size:9px}
   .game-topbar .reset-game-button{min-height:42px;padding:0 8px;gap:5px;font-size:10px;letter-spacing:.2px}
 }
+
+/* Make the two key in-game actions stand out with a soft animated glow. */
+.game-actions>.subtle-button:nth-child(1),
+.game-actions>.subtle-button:nth-child(2){
+  border:1.5px solid #e5bd55!important;
+  box-shadow:0 0 0 1px #e5bd5533,0 0 9px #e5bd5566,inset 0 0 8px #e5bd5518;
+  animation:game-action-glow 2.4s ease-in-out infinite;
+}
+.game-actions>.subtle-button:nth-child(1):hover,
+.game-actions>.subtle-button:nth-child(2):hover{
+  border-color:#ffe18a!important;
+  box-shadow:0 0 0 1px #ffe18a66,0 0 15px #f2c85caa,inset 0 0 10px #f2c85c33;
+}
+@keyframes game-action-glow{
+  0%,100%{box-shadow:0 0 0 1px #e5bd5533,0 0 7px #e5bd554d,inset 0 0 6px #e5bd5512}
+  50%{box-shadow:0 0 0 2px #e5bd5570,0 0 13px #e5bd5599,inset 0 0 9px #e5bd5528}
+}
+@media(prefers-reduced-motion:reduce){
+  .game-actions>.subtle-button:nth-child(1),
+  .game-actions>.subtle-button:nth-child(2){animation:none}
+}
