@@ -26,11 +26,10 @@ export const rulesRace:GameModule<RulesState,RulesConfig,RulesAction>={
    const answer=coefficient*(length+1)+offset;
    if(terms.every(n=>n<=100)&&answer<=100)linearCandidates.push({coefficient,offset,terms,answer});
   }
-  // Rotate families by seed rather than flipping a coin: four out of every five
-  // generated puzzles are linear a*n+x, with one increasing-gap puzzle.
-  // Restart seeds advance by a fixed odd stride, so this rotation cannot stick
-  // on one family across consecutive replays.
-  const useLinear=linearCandidates.length>0&&(Math.abs(seed)%5)!==0;
+  // Rotate families by seed for a reliable 60/40 balance: three out of every
+  // five puzzles use increasing gaps, and two use linear a*n+x sequences.
+  // The seed-based cycle avoids random streaks of the same family.
+  const useLinear=linearCandidates.length>0&&(Math.abs(seed)%5)===0||(linearCandidates.length>0&&(Math.abs(seed)%5)===1);
   const rule:RulesKind=useLinear?'linear':'growing-gaps';
   const chosen=useLinear
    ?linearCandidates[Math.floor(rng()*linearCandidates.length)]
