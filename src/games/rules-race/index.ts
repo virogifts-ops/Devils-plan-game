@@ -11,7 +11,9 @@ export const rulesRace:GameModule<RulesState,RulesConfig,RulesAction>={
   const rng=mulberry32(seed);
   // A fair level-13 challenge: several recognisable rule families, including
   // changing gaps, without relying on Fibonacci or square-number knowledge.
-  const kinds:RulesKind[]=['adding','subtracting','doubling','alternating','growing-gaps'];
+  // Keep straightforward constant-step puzzles in the mix, but make them less common.
+  // Most rounds now use a small repeating or gradually changing pattern instead.
+  const kinds:RulesKind[]=['adding','subtracting','doubling','alternating','alternating','growing-gaps','growing-gaps'];
   const rule=kinds[Math.floor(rng()*kinds.length)];
   const pick=(n:number)=>1+Math.floor(rng()*n);
   const length=Math.max(5,cfg.length);
