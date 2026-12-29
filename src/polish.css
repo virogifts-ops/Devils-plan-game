@@ -66,12 +66,12 @@ body,input,button{font-variant-numeric:slashed-zero}
   padding:0;
   display:grid;
   place-items:center;
-  border:0;
-  border-radius:50%;
-  background:transparent;
+  border:1.5px solid #b79b76;
+  border-radius:5px;
+  background:#211916;
   color:#f0e7dc;
 }
-.game-topbar .back-button:hover{background:#ffffff10}
+.game-topbar .back-button:hover{background:#3a2b22;border-color:#e4c59a}
 .game-topbar .level-number-only{
   justify-self:center;
   font:700 25px/1 'DM Mono',monospace;
@@ -80,12 +80,18 @@ body,input,button{font-variant-numeric:slashed-zero}
 }
 .game-top-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px}
 .game-topbar .instruction-open-button{
-  width:44px;
-  height:44px;
-  min-width:44px;
-  padding:0;
+  min-width:112px;
+  min-height:44px;
+  padding:0 12px;
+  display:inline-flex;
+  align-items:center;
   justify-content:center;
   background:#281010;
+  color:#f3e8dc;
+  font-weight:700;
+  font-size:10px;
+  font-family:'DM Mono',monospace;
+  letter-spacing:.7px;
   border:1px solid #8e2424;
   border-radius:4px;
 }
@@ -111,6 +117,6 @@ body,input,button{font-variant-numeric:slashed-zero}
   .game-topbar .back-button{width:40px;height:42px;min-width:40px}
   .game-topbar .level-number-only{font-size:23px}
   .game-top-actions{gap:6px}
-  .game-topbar .instruction-open-button{width:40px;height:42px;min-width:40px}
+  .game-topbar .instruction-open-button{min-width:100px;min-height:42px;padding:0 8px;font-size:9px}
   .game-topbar .reset-game-button{min-height:42px;padding:0 8px;gap:5px;font-size:10px;letter-spacing:.2px}
 }
