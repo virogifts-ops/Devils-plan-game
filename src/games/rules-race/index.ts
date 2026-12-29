@@ -9,45 +9,35 @@ export const rulesRace:GameModule<RulesState,RulesConfig,RulesAction>={
  id:'rules-race',meta:{name:'Secret Sequence',chapter:2,difficulty:7,skills:['induction','logic'],origin:'S1'},
  generate(seed,cfg){
   const rng=mulberry32(seed);
-  // Mix progressively increasing gaps with simple rules of the form a*n+x.
-  // The multiplier a never exceeds 5; x is a small positive offset (1 or 2).
-  const kinds:RulesKind[]=['growing-gaps','growing-gaps','growing-gaps','multiply-add','multiply-add','multiply-add','multiply-add'];
-  const rule=kinds[Math.floor(rng()*kinds.length)];
-  const pick=(n:number)=>1+Math.floor(rng()*n);
+  // Secret Sequence must always increase, and every displayed term and answer
+  // must stay at or below 100. Multiplication patterns are deliberately short
+  // so they cannot grow into oversized numbers.
   const length=Math.max(5,cfg.length);
-  const sequence:number[]=[];
-  const parameters:number[]=[];
-  let next:(terms:number[])=>number;
-  if(rule==='adding'){
-   const step=pick(8)+1;parameters.push(step);
-   sequence.push(pick(12));
-   next=t=>t[t.length-1]+step;
-  }else if(rule==='subtracting'){
-   const step=pick(5)+2;parameters.push(step);
-   sequence.push(45+pick(20)+step*(length+1));
-   next=t=>t[t.length-1]-step;
-  }else if(rule==='doubling'){
-   const factor=2;parameters.push(factor);
-   sequence.push(pick(5));
-   next=t=>t[t.length-1]*factor;
-  }else if(rule==='alternating'){
-   const first=pick(8)+1,second=pick(8)+1;
-   parameters.push(first,second);
-   sequence.push(8+pick(12));
-   next=t=>t[t.length-1]+(t.length%2===1?first:second);
-  }else if(rule==='growing-gaps'){
-   const start=pick(3)+1,growth=pick(2);
-   parameters.push(start,growth);
-   sequence.push(pick(10));
-   next=t=>t[t.length-1]+start+growth*(t.length-1);
-  }else{
-   const multiplier=pick(4)+1,offset=pick(2);
-   parameters.push(multiplier,offset);
-   sequence.push(pick(5));
-   next=t=>multiplier*t[t.length-1]+offset;
+  const growingCandidates:{start:number;growth:number;first:number;terms:number[];answer:number}[]=[];
+  for(let first=1;first<=8;first++)for(let gap=1;gap<=3;gap++)for(let growth=1;growth<=2;growth++){
+   const terms=[first];
+   while(terms.length<length)terms.push(terms[terms.length-1]+gap+growth*(terms.length-1));
+   const answer=terms[terms.length-1]+gap+growth*(terms.length-1);
+   if(answer<=100)growingCandidates.push({start:gap,growth,first,terms,answer});
   }
-  while(sequence.length<length)sequence.push(next(sequence));
-  const answer=next(sequence);
+  const multiplyCandidates:{multiplier:number;offset:number;first:number;terms:number[];answer:number}[]=[];
+  for(let multiplier=2;multiplier<=5;multiplier++)for(let offset=1;offset<=2;offset++)for(let first=1;first<=5;first++){
+   const termCount=Math.min(length,5);
+   const terms=[first];
+   while(terms.length<termCount)terms.push(multiplier*terms[terms.length-1]+offset);
+   const answer=multiplier*terms[terms.length-1]+offset;
+   if(answer<=100)multiplyCandidates.push({multiplier,offset,first,terms,answer});
+  }
+  const useMultiply=multiplyCandidates.length>0&&rng()<0.5;
+  const chosen=useMultiply
+   ?multiplyCandidates[Math.floor(rng()*multiplyCandidates.length)]
+   :growingCandidates[Math.floor(rng()*growingCandidates.length)];
+  const rule:RulesKind=useMultiply?'multiply-add':'growing-gaps';
+  const sequence=chosen.terms;
+  const answer=chosen.answer;
+  const parameters=useMultiply
+   ?[(chosen as typeof multiplyCandidates[number]).multiplier,(chosen as typeof multiplyCandidates[number]).offset]
+   :[(chosen as typeof growingCandidates[number]).start,(chosen as typeof growingCandidates[number]).growth];
   return{sequence,answer,rule,guess:null,attempts:0,phase:'play',parameters};
  },
  reduce(s,a){if(s.phase!=='play'||!Number.isInteger(a.value))return s;const attempts=a.value===s.answer?s.attempts:s.attempts+1;return{...s,guess:a.value,attempts,phase:a.value===s.answer?'won':attempts>=MAX_ATTEMPTS?'lost':'play'};},
