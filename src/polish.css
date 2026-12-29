@@ -185,3 +185,26 @@ body,input,button{font-variant-numeric:slashed-zero}
   50%{box-shadow:0 0 0 1px #e5bd5530,0 0 5px #e5bd5538,inset 0 0 3px #e5bd5510}
 }
 @media(prefers-reduced-motion:reduce){.game-actions>.subtle-button:nth-child(1),.game-actions>.subtle-button:nth-child(2){animation:none}}
+
+
+/* Keep Hint and Auto-Clear in one horizontal row, including on phones. */
+.game-actions{
+  display:flex!important;
+  flex-direction:row!important;
+  flex-wrap:nowrap!important;
+  align-items:stretch;
+  gap:10px;
+}
+.game-actions>.subtle-button{
+  flex:1 1 0!important;
+  min-width:0!important;
+  width:50%!important;
+  max-width:none!important;
+  white-space:nowrap;
+}
+.game-actions>.subtle-button span{white-space:nowrap}
+@media(max-width:380px){
+  .game-actions{gap:7px}
+  .game-actions>.subtle-button{padding-inline:8px!important;font-size:11px}
+  .game-actions>.subtle-button span{font-size:9px}
+}
