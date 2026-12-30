@@ -592,7 +592,7 @@ function GameView({player,level,seedOffset,failures,lives,onSpendLives,onHintUse
     const tierLead=tier===3?'FINAL CLUE':tier===2?'STRONG HINT':'HINT';
     setNotice(`HINT · ${tierLead}: ${hint.text||(hint.cell?`Focus on row ${hint.cell[0]+1}, column ${hint.cell[1]+1}.`:'Use this clue to narrow the next move.')}`);
   }
-  function saveTrialResult(){if(completed||completionRecorded.current)return;completionRecorded.current=true;const stars=scoreRun({completed:true,elapsedMs:elapsed*1000,timeLimitMs:limit*1000,hintsUsed:hints,failures:runFailures,autoCompleted:bypassed}).stars;if(isFinale&&finaleWasSkipped()){setFinaleActive(false);setCompleted(true);setNotice('TEST RUN: questions were skipped, so this clear was not saved.');return;}onComplete(stars,elapsed);setCompleted(true);setNotice(`Trial cleared — ${stars} star${stars===1?'':'s'} earned.`);}
+  function saveTrialResult(){if(completed||completionRecorded.current)return;completionRecorded.current=true;const stars=scoreRun({completed:true,elapsedMs:elapsed*1000,timeLimitMs:limit*1000,hintsUsed:hints,failures:runFailures,autoCompleted:bypassed}).stars;const skippedFinale=isFinale&&finaleWasSkipped();onComplete(stars,elapsed);setCompleted(true);setNotice(skippedFinale?'TEST RUN: final questions skipped — Level 50 completion and ending sequence triggered.':`Trial cleared — ${stars} star${stars===1?'':'s'} earned.`);}
   function finish(){if(won&&!completed&&!completionRecorded.current){playSound('win');saveTrialResult();}}
   useEffect(()=>{if(won&&!completed&&!completionRecorded.current)finish();},[won,completed]);
   useEffect(()=>{if(!lifeLossAnimation)return;const timer=window.setTimeout(()=>setLifeLossAnimation(null),2400);return()=>window.clearTimeout(timer);},[lifeLossAnimation]);
