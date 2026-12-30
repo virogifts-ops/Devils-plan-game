@@ -16,13 +16,27 @@ function load(): Angel {
       ...empty, ...saved,
       // Saves from when the Choir was the only trial kept its stars on their own.
       stars: { ...(choirStars ? { choir: choirStars } : {}), ...saved.stars },
-      choirLives: Number.isFinite(saved.choirLives) ? Math.max(0, Math.min(99, Math.trunc(saved.choirLives))) : ANGEL_LIVES,
+      choirLives: Number.isFinite(saved.choirLives)
+        ? Math.min(99, Math.max(0, Math.trunc(saved.choirLives)) + (
+            saved.campaignDeadline !== null && typeof saved.campaignDeadline === 'number' &&
+            saved.campaignDeadline <= Date.parse('2026-12-30T12:08:00Z') &&
+            localStorage.getItem('devils-plan-angel-20-life-compensation-v1') !== 'done' ? 7 : 0
+          ))
+        : ANGEL_LIVES,
+      // One-time +7 compensation for Angel campaigns already underway before the 20-life change.
+      ...(typeof saved.campaignDeadline === 'number' && saved.campaignDeadline <= Date.parse('2026-12-30T12:08:00Z') && localStorage.getItem('devils-plan-angel-20-life-compensation-v1') !== 'done'
+        ? { _compensated: true } : {}),
       // Campaigns not yet begun move up to the new starting lives.
       ...(saved.choirLives === 5 && !saved.campaignDeadline && !choirStars && !Object.keys(saved.stars || {}).length ? { choirLives: ANGEL_LIVES } : {}),
     };
   } catch { return { ...empty }; }
 }
 let state = load();
+// A one-time +7 life credit for Angel campaigns that were already underway before the 20-life change.
+if (state.campaignDeadline !== null && state.campaignDeadline <= Date.parse('2026-12-30T12:08:00Z') && localStorage.getItem('devils-plan-angel-20-life-compensation-v1') !== 'done') {
+  localStorage.setItem('devils-plan-angel-20-life-compensation-v1', 'done');
+  localStorage.setItem(KEY, JSON.stringify(state));
+}
 // A campaign that ended in prison has no prison left to sit in.
 if (!state.choirLives) state.prison = null;
 const applyCampaignTheme = (mode: Angel['mode']) => {
