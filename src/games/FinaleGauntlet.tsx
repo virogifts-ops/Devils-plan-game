@@ -16,8 +16,8 @@ function MemoryRound({ seed, active, onWin, onLose }: { seed:number; active:bool
   const [visible,setVisible] = useState(true);
   const [placed,setPlaced] = useState<(number|null)[]>(Array(size*size).fill(null));
   const [selected,setSelected] = useState(0);
-  const [seconds,setSeconds] = useState(8);
-  useEffect(()=>{if(!visible||!active)return;const start=Date.now();const timer=window.setInterval(()=>{const left=Math.max(0,8-Math.floor((Date.now()-start)/1000));setSeconds(left);if(left===0){setVisible(false);window.clearInterval(timer);}},200);return()=>window.clearInterval(timer);},[visible,active]);
+  const [seconds,setSeconds] = useState(23);
+  useEffect(()=>{if(!visible||!active)return;const start=Date.now();const timer=window.setInterval(()=>{const left=Math.max(0,23-Math.floor((Date.now()-start)/1000));setSeconds(left);if(left===0){setVisible(false);window.clearInterval(timer);}},200);return()=>window.clearInterval(timer);},[visible,active]);
   const complete=placed.every(v=>v!==null);
   return <div className="finale-memory">
     <p className="instruction">{visible?'Memorise all 16 positions. The pattern hides in '+seconds+' seconds.':'Rebuild the 4 × 4 pattern. Select a colour, then fill each square.'}</p>
