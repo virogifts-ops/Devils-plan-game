@@ -9,7 +9,7 @@ export type TrialInfo = { id: TrialId; name: string; skill: string; difficulty: 
 const LOWER_TRIALS: TrialInfo[] = [
   { id: 'chalices', name: 'Chalices of Light', skill: 'Measuring', difficulty: 2,
     banner: 'POUR THE LIGHT. MEASURE IT EXACTLY.', tip: 'Tap one chalice, then another, to pour between them.',
-    objective: 'Leave exactly the target amount in any one chalice.',
+    objective: 'Leave exactly the target amount in ANY of the three chalices. It does not have to be in a particular chalice.',
     controls: 'Tap the chalice to pour from, then the chalice to pour into.',
     steps: ['Only the largest chalice starts full.', 'A pour stops when the first chalice is empty or the second is full.', 'The chalices have no markings, so only full pours can measure.'],
     win: 'Any chalice holds exactly the target before your pours run out.', mistakes: 'Running out of pours, or starting again, costs a life.' },
