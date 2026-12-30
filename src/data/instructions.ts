@@ -496,13 +496,13 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     win: 'Answer all three stages correctly before the attempt limit or timer expires.'
   },
   'devils-plan-finale': {
-    objective: 'Pass five final trials: code deduction, rates, geometry, counting and divisibility.',
-    controls: 'Enter the answer and press SUBMIT. Each correct answer unlocks the next trial.',
+    objective: 'Clear five playable trials testing visual memory, spatial counting, dice navigation, sequence recall and mirror-path deduction.',
+    controls: 'Play each board using its on-screen controls. Complete the current trial to unlock the next. The attempt allowance is shown above each game.',
     sections: [
-      { heading: 'NO WAY BACK', steps: ['Once you start, you cannot return to the campaign until you win or lose all your lives.', 'If you have fewer than 5 lives when you start, you are topped up to 5.'] },
-      { heading: 'ATTEMPTS', steps: ['Trial 1 allows 5 attempts, trial 2 allows 4, trial 3 allows 3, trial 4 allows 2 and trial 5 allows only 1.', 'Running out of attempts, or time, costs one life and restarts from trial 1.'] }
+      { heading: 'THE FIVE TRIALS', steps: ['Shattered Memories: memorise a 4 × 4 pattern, then rebuild every colour in the correct position.', 'The Devil’s Grid: count every distinct contiguous rectangle whose values add to the target. Single cells and overlapping rectangles count.', 'The Hellbound Die: roll the die to the fiery gate with the skull face uppermost. Avoid blocked squares and plan each roll.', 'Infernal Sigils: memorise the sigil sequence, then enter it in the reverse order shown by the trial.', 'Mirrors of Damnation: turn the mirrors to guide the beam through all three gems and out of the board.'] },
+      { heading: 'ATTEMPTS AND LIVES', steps: ['The five trials allow 5, 4, 3, 2 and 1 attempts respectively.', 'A failed attempt uses one attempt from the current trial. When that trial’s attempts run out, you lose one campaign life and the finale restarts from trial 1.', 'The final trial has only one attempt. There are no hints or auto-clear in Level 50.', 'Once you start, you cannot return to the campaign until you clear the finale or the campaign ends. If you have fewer than 5 lives when you start, you are topped up to 5.'] }
     ],
-    win: 'Clear all five trials to complete The Devil’s Plan.'
+    win: 'Clear all five playable trials to complete The Devil’s Plan — Solo.'
   },
   'the-heist': {
     objective: 'Steal both keycards, disable the security system and escape without being caught three times or running out of moves.',
