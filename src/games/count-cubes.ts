@@ -1,7 +1,7 @@
 import { mulberry32 } from '../engine/rng';
 
 export const COUNT_CUBES_RULES = {
-  normal: { timeLimitSec: 90, maxAttempts: 3, cubeSize: 30 }
+  normal: { timeLimitSec: 180, maxAttempts: 3, cubeSize: 30 }
 } as const;
 
 /** Generate the physical stack heights shown by Count the Cubes. */
