@@ -93,7 +93,7 @@ const Mirrors: Game = play => {
   </>;
 };
 
-export function MirrorsTrial({ play }: { play: Play }) { return <Mirrors play={play} />; }
+export function MirrorsTrial({ play }: { play: Play }) { return <>{Mirrors(play)}</>; }
 
 const SPINS = ['Row 1 right', 'Row 2 right', 'Row 3 right', 'Column 1 down', 'Column 2 down', 'Column 3 down', 'Row 1 left', 'Row 2 left', 'Row 3 left', 'Column 1 up', 'Column 2 up', 'Column 3 up'];
 const Wheels: Game = play => {
