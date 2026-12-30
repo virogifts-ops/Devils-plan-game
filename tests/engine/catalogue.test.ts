@@ -63,10 +63,11 @@ describe('full campaign catalogue', () => {
   });
 
   it('swaps The Impostor and The Turning Rings campaign positions', () => {
-    expect(levels[23]?.gameId).toBe('impostor');
-    expect(levels[39]?.gameId).toBe('turning-rings');
-    expect(levels.find(level => level.gameId === 'impostor')?.chapter).toBe(3);
-    expect(levels.find(level => level.gameId === 'turning-rings')?.chapter).toBe(4);
+    expect(levels[23]?.gameId).toBe('colour-block-jam');
+    expect(levels[24]?.gameId).toBe('turning-rings');
+    expect(levels[39]?.gameId).toBe('impostor');
+    expect(levels.find(level => level.gameId === 'impostor')?.chapter).toBe(4);
+    expect(levels.find(level => level.gameId === 'turning-rings')?.chapter).toBe(3);
     expect(levels.filter(level => level.chapter === 3)).toHaveLength(10);
     expect(levels.filter(level => level.chapter === 4)).toHaveLength(10);
   });
