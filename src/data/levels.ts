@@ -63,7 +63,7 @@ export const levels: LevelDef[] = ([
   { id: 47, gameId: 'dealers-grid', name: 'Dealer’s Grid', chapter: 5, difficulty: 10, skill: 'Card Logic', origin: 'New', timeLimitSec: 480, seed: 4247, isBoss: false, status: 'playable' },
   { id: 49, gameId: 'nine-mens-morris', name: 'Nine Men’s Morris', chapter: 5, difficulty: 10, skill: 'Strategy', origin: 'New', timeLimitSec: 600, seed: 4249, isBoss: true, status: 'playable' },
   { id: 48, gameId: 'entanglement', name: 'Entanglement', chapter: 5, difficulty: 10, skill: 'Spatial Logic', origin: 'New', timeLimitSec: 420, seed: 4248, isBoss: false, status: 'playable' },
-  { id: 50, gameId: 'devils-plan-finale', name: "The Devil's Plan", chapter: 5, difficulty: 10, skill: 'All', origin: 'Meta', timeLimitSec: 1200, seed: 4250, isBoss: true, status: 'playable' }
+  { id: 50, gameId: 'devils-plan-finale', name: "The Devil's Final Gauntlet", chapter: 5, difficulty: 10, skill: 'All', origin: 'Meta', timeLimitSec: 1200, seed: 4250, isBoss: true, status: 'playable' }
 ] as LevelDef[]).sort((a, b) => a.id - b.id);
 
 export const chapters = [
