@@ -34,7 +34,7 @@ describe('shared timer and scoring',()=>{
 });
 
 describe('campaign catalogue',()=>{
- it('contains 50 sequentially numbered levels and the current playable slice',()=>{expect(levels).toHaveLength(50);expect(levels.map(level=>level.id).sort((a,b)=>a-b)).toEqual(Array.from({length:50},(_,i)=>i+1));expect(levels.slice(5,9).map(level=>level.gameId)).toEqual(['divine-test','word-tower','scale-game','mini-sudoku']);expect(levels.filter(level=>level.status==='playable')).toHaveLength(50);expect(levels.find(level=>level.id===16)).toMatchObject({gameId:'knights-tour',status:'playable'});expect(levels.find(level=>level.id===19)).toMatchObject({gameId:'zoo',status:'playable'});expect(levels.find(level=>level.id===20)).toMatchObject({gameId:'count-the-cubes',status:'playable'});expect(levels.find(level=>level.id===18)).toMatchObject({gameId:'the-heist',status:'playable'});expect(levels.find(level=>level.id===26)).toMatchObject({gameId:'knights-route',name:"Knight's Route",status:'playable'});expect(levels.find(level=>level.id===25)).toMatchObject({gameId:'colour-block-jam',name:'Colour Block Jam',status:'playable'});expect(levels.find(level=>level.id===33)).toMatchObject({gameId:'equation-pyramid',status:'playable'});expect(levels.find(level=>level.id===39)).toMatchObject({gameId:'cooperative-puzzle',status:'playable'});expect(levels.find(level=>level.id===35)).toMatchObject({gameId:'magic-square-49',status:'playable'});const newIds=['knights-tour','count-the-cubes','equation-pyramid','cooperative-puzzle','magic-square-49'];expect(new Set(newIds).size).toBe(5);});
+ it('contains 50 sequentially numbered levels and the current playable slice',()=>{expect(levels).toHaveLength(50);expect(levels.map(level=>level.id).sort((a,b)=>a-b)).toEqual(Array.from({length:50},(_,i)=>i+1));expect(levels.slice(5,9).map(level=>level.gameId)).toEqual(['divine-test','word-tower','scale-game','mini-sudoku']);expect(levels.filter(level=>level.status==='playable')).toHaveLength(50);expect(levels.find(level=>level.id===16)).toMatchObject({gameId:'knights-tour',status:'playable'});expect(levels.find(level=>level.id===19)).toMatchObject({gameId:'zoo',status:'playable'});expect(levels.find(level=>level.id===20)).toMatchObject({gameId:'count-the-cubes',status:'playable'});expect(levels.find(level=>level.id===18)).toMatchObject({gameId:'the-heist',status:'playable'});expect(levels.find(level=>level.id===26)).toMatchObject({gameId:'knights-route',name:"Knight's Route",status:'playable'});expect(levels.find(level=>level.id===24)).toMatchObject({gameId:'colour-block-jam',name:'Colour Block Jam',status:'playable'});expect(levels.find(level=>level.id===25)).toMatchObject({gameId:'turning-rings',name:'The Turning Rings',status:'playable'});expect(levels.find(level=>level.id===12)).toMatchObject({gameId:'equation-pyramid',status:'playable'});expect(levels.find(level=>level.id===33)).toMatchObject({gameId:'star-trail',status:'playable'});expect(levels.find(level=>level.id===39)).toMatchObject({gameId:'cooperative-puzzle',status:'playable'});expect(levels.find(level=>level.id===35)).toMatchObject({gameId:'magic-square-49',status:'playable'});const newIds=['knights-tour','count-the-cubes','equation-pyramid','cooperative-puzzle','magic-square-49'];expect(new Set(newIds).size).toBe(5);});
 });
 
 describe('final-table game variants',()=>{
@@ -43,7 +43,7 @@ describe('final-table game variants',()=>{
   const scale=scaleGame.generate(4245,{coinCount:27,maxWeighings:3});expect(scale.coinCount).toBe(27);expect(scale.maxWeighings).toBe(3);
   const secret=secretNumber.generate(4243,{min:1,max:100,maxGuesses:10});expect(secret.max).toBe(100);expect(secret.maxGuesses).toBe(10);
   const wall=numberWall.generate(4246,{width:5});expect(wall.rows[0]).toHaveLength(5);
-  const mancala=balanceMancala.generate(4248,{stonesPerPit:5,aiDepth:2});expect(mancala.pits.slice(0,6)).toEqual([5,5,5,5,5,5]);expect(mancala.pits.slice(7,13)).toEqual([5,5,5,5,5,5]);
+  const mancala=balanceMancala.generate(4248,{stonesPerPit:5,aiDepth:2});expect(mancala.pits.slice(0,6)).toEqual([5,5,5,5,5,5]);expect(mancala.pits.slice(7,13)).toEqual([5,5,5,5,5,5]);expect(levels.find(level=>level.gameId==='balance-mancala')?.difficulty).toBe(8);expect(levels.find(level=>level.gameId==='domino-code')?.difficulty).toBe(5);
  });
 });
 
@@ -187,7 +187,7 @@ describe('regression: gameplay bugs found in play-testing',()=>{
   expect(distinct(seed=>secretNumber.generate(seed,{min:1,max:100,maxGuesses:10}))).toBeGreaterThan(20);
  });
  it('keeps Count the Cubes attempts, clocks and generated stack heights aligned',()=>{
-  expect(COUNT_CUBES_RULES.normal).toMatchObject({timeLimitSec:90,maxAttempts:3,cubeSize:30});
+  expect(COUNT_CUBES_RULES.normal).toMatchObject({timeLimitSec:180,maxAttempts:3,cubeSize:30};
   for(let seed=0;seed<200;seed++){
    const normal=generateCountCubeHeights(seed,5);
    expect(normal).toHaveLength(25);
