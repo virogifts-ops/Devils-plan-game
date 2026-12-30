@@ -66,7 +66,7 @@ export function ReaperTrial({ lives, onVerdict }: { lives: number; onVerdict: (w
     {stage === 'path' && <div className="gr-card">
       <small>PART ONE OF TWO · THE SOUL’S PATH</small>
       <h2>Guide your soul to the door</h2>
-      {!deadline ? <><p>Tap a stone to turn it. Join an unbroken path of light from your soul, at the top left, to the door, at the bottom right. Not every stone is needed.</p><p>You have {clock(PATH_SECONDS)}. If time runs out, the Reaper wins.</p><button className="primary-button" onClick={() => setStage('path', PATH_SECONDS)}>BEGIN</button></> : <>
+      {!deadline ? <><p>Tap a stone to turn it. The light starts directly beneath the ghost above the top-left stone. Turn the stones to carry it to the door at the bottom-right. Not every stone is needed.</p><p>You have {clock(PATH_SECONDS)}. If time runs out, the Reaper wins.</p><button className="primary-button" onClick={() => setStage('path', PATH_SECONDS)}>BEGIN</button></> : <>
         {timer}
         <div className="gr-board"><span className="gr-soul">👻</span>
           <div className="gr-stones">{tiles.map((t, i) => <button key={i} className={light.lit.includes(i) ? 'lit' : ''} onClick={() => rotate(i)} aria-label={`Stone, row ${Math.floor(i / SIDE) + 1}, column ${i % SIDE + 1}`}>
