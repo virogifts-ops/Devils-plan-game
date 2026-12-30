@@ -24,7 +24,7 @@ const LOWER_TRIALS: TrialInfo[] = [
     objective: 'Light every square of the hidden pattern and no others.',
     controls: 'Choose LIGHT or MARK DARK, then tap squares.',
     steps: ['Each row and column has numbers: the lengths of its runs of lit squares, in order.', 'Runs are separated by at least one dark square. “2 1” means two lit, a gap, then one.', 'Start with the largest numbers, where the squares that must be lit are easiest to see.'],
-    win: 'Every square in the pattern is lit.', mistakes: 'Lighting a wrong square costs a life. Dark marks are free.' },
+    win: 'Every square in the pattern is lit.', mistakes: 'Three wrong light placements cost a life. You get two chances to correct a mistake; dark marks are free.' },
   { id: 'choir', name: 'Choir of Seven', skill: 'Logic', difficulty: 4,
     banner: 'ONE ANGEL PER ROW, COLUMN AND CLOUD.', tip: 'MARK EMPTY is a pencil mark. A marked square cannot take an angel until you clear it.',
     objective: 'Place seven angels so that no two share a row, column or coloured cloud.',
