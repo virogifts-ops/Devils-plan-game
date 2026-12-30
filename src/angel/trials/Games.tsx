@@ -64,20 +64,30 @@ const Lanterns: Game = play => {
   const [lit, setLit] = useState<number[]>([]);
   const [dark, setDark] = useState<number[]>([]);
   const [lighting, setLighting] = useState(true);
+  const [wrong, setWrong] = useState(0);
+  const [note, setNote] = useState('');
   function tap(i: number) {
     if (play.over || lit.includes(i)) return;
     if (!lighting) { setDark(d => d.includes(i) ? d.filter(x => x !== i) : [...d, i]); return; }
-    if (!puzzle.solution[i]) { play.lose(); setDark(d => d.includes(i) ? d : [...d, i]); return; }
+    if (!puzzle.solution[i]) {
+      playSound('wrong');
+      setDark(d => d.includes(i) ? d : [...d, i]);
+      if (wrong + 1 >= 3) { setWrong(0); setNote(''); play.lose(); }
+      else { setWrong(wrong + 1); setNote(`That square is dark. ${2 - wrong} wrong ${wrong === 1 ? 'try' : 'tries'} left before you lose a life.`); }
+      return;
+    }
     const next = [...lit, i];
-    setLit(next); playSound('correct');
+    setLit(next); setNote(''); playSound('correct');
     if (next.length === puzzle.solution.filter(Boolean).length) play.win();
   }
   const line = Array.from({ length: P.LANTERNS }, (_, i) => i);
   return <>
+    <p className="symmetry-progress">WRONG TRIES {wrong} / 3 · {lit.length} / {puzzle.solution.filter(Boolean).length} LANTERNS LIT</p>
     <div className="at-nono"><div />{puzzle.cols.map((c, x) => <div key={x} className="at-clue at-clue-col">{c.map((n, i) => <span key={i}>{n}</span>)}</div>)}
       {line.map(y => [<div key={`c${y}`} className="at-clue at-clue-row">{puzzle.rows[y].join(' ')}</div>,
         ...line.map(x => { const i = y * P.LANTERNS + x; return <button key={i} className={`at-cell ${lit.includes(i) ? 'at-on' : ''}`} onClick={() => tap(i)} aria-label={`Row ${y + 1} column ${x + 1}`}>{lit.includes(i) ? '✦' : dark.includes(i) ? '×' : ''}</button>; })])}</div>
     <div className="ag-row"><button className={lighting ? 'ag-button' : 'ag-ghost'} onClick={() => setLighting(true)}>LIGHT</button><button className={lighting ? 'ag-ghost' : 'ag-button'} onClick={() => setLighting(false)}>MARK DARK</button></div>
+    <p className="at-note" aria-live="polite">{note}</p>
     <Solve play={play} onSolve={() => setLit(puzzle.solution.map((v, i) => v ? i : -1).filter(i => i >= 0))} hint={() => `The square in ${place(puzzle.solution.findIndex((v, i) => v && !lit.includes(i)), P.LANTERNS)} is a lantern.`} />
   </>;
 };
