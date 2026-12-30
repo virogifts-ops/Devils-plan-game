@@ -149,8 +149,14 @@ export type Mirrors = { mirrors: number[]; lean: boolean[]; crystals: number[]; 
 /** Light enters the left edge of row `entry`. true is "/", false is "\". */
 export function beamPath(mirrors: number[], lean: boolean[], entry: number): number[] {
   const path: number[] = [];
+  const visited = new Set<string>();
   let at = entry * HALL, d = 1;
-  for (let k = 0; k < 80 && at >= 0; k++) {
+  // A beam can loop. Stop when it reaches the same cell travelling in the
+  // same direction again; a fixed iteration cap can truncate valid routes.
+  while (at >= 0) {
+    const state = `${at}:${d}`;
+    if (visited.has(state)) break;
+    visited.add(state);
     path.push(at);
     const m = mirrors.indexOf(at);
     if (m >= 0) d = lean[m] ? [1, 0, 3, 2][d] : [3, 2, 1, 0][d];
