@@ -71,7 +71,8 @@ const Lanterns: Game = play => {
   const [note, setNote] = useState('');
   function tap(i: number) {
     if (play.over || lit.includes(i)) return;
-    if (!lighting) { setDark(d => d.includes(i) ? d.filter(x => x !== i) : [...d, i]); return; }
+    if (!lighting) { if (i === starterDark) return; setDark(d => d.includes(i) ? d.filter(x => x !== i) : [...d, i]); return; }
+    if (dark.includes(i)) return;
     if (!puzzle.solution[i]) {
       playSound('wrong');
       setDark(d => d.includes(i) ? d : [...d, i]);
