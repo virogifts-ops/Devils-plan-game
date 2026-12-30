@@ -193,7 +193,7 @@ function EquationPyramid({seed,active=true,onWin,onLose,hintRef}:{seed:number;ac
   return [{r:0,c:1},{r:0,c:4},{r:1,c:1},{r:2,c:1},{r:3,c:0},{r:3,c:2},{r:4,c:0}];
  },[vals,seed]);
  const [answers,setAnswers]=useState<string[]>(()=>blanks.map(()=>''));const [tries,setTries]=useState(0);const [message,setMessage]=useState('Every brick is the sum of the two bricks directly beneath it. Work both upwards and backwards.');
- const [secondsLeft,setSecondsLeft]=useState(45);const expiredRef=useRef(false);const onLoseRef=useRef(onLose);onLoseRef.current=onLose;
+ const [secondsLeft,setSecondsLeft]=useState(60);const expiredRef=useRef(false);const onLoseRef=useRef(onLose);onLoseRef.current=onLose;
  // Keep the interval mounted for the whole puzzle. Parent callbacks can change identity on render;
  // putting onLose in the interval effect dependencies would restart the countdown.
  useEffect(()=>{if(!active)return;const timer=window.setInterval(()=>{if(document.visibilityState==='hidden')return;setSecondsLeft(current=>{if(current<=1){window.clearInterval(timer);if(!expiredRef.current){expiredRef.current=true;setMessage('Time is up. The pyramid challenge has ended.');onLoseRef.current?.();}return 0;}return current-1;});},1000);return()=>window.clearInterval(timer);},[active]);
@@ -543,7 +543,7 @@ function ColourBlockJamGame({seed,active=true,onWin,onLose,hintRef}:{seed:number
  const pointerDown=(e:React.PointerEvent<HTMLButtonElement>,p:ColourBlockPiece)=>{
   if(finished)return;
   e.preventDefault();e.currentTarget.focus();
-  try{e.currentTarget.setPointerCapture(e.pointerId);}catch{}
+  try{boardRef.current?.setPointerCapture(e.pointerId);}catch{}
   setSelected(p.id);
   drag.current={id:p.id,pointer:e.pointerId,lastX:e.clientX,lastY:e.clientY,row:p.row,col:p.col,lastRow:p.row,lastCol:p.col,pendingX:0,pendingY:0,moved:0};
  };
@@ -594,12 +594,12 @@ function ColourBlockJamGame({seed,active=true,onWin,onLose,hintRef}:{seed:number
  return <>
   <p className="instruction"><strong>MISSION:</strong> Clear all 23 pieces through the matching colour exit. Red exits left, blue exits right, yellow exits at the top and green exits at the bottom. Red, blue and yellow exits are two squares wide; green is three squares wide. Pieces slide horizontally or vertically, cannot rotate, jump or overlap, and only clear when they enter their own exit from the correct direction.</p>
   <div className="cbj-status"><span><b>{pieces.length}</b> PIECES LEFT</span><span><b>{moves}</b> MOVES</span><span>{selectedPiece?<><i style={{backgroundColor:selectedPiece.colour}}/>{selectedPiece.name} SELECTED</>:'SELECT A PIECE'}</span></div>
-  <div className="cbj-board-wrap"><div ref={boardRef} className="cbj-board" role="group" aria-label="Eight by eight Colour Block Jam sliding puzzle">
+  <div className="cbj-board-wrap"><div ref={boardRef} className="cbj-board" role="group" aria-label="Eight by eight Colour Block Jam sliding puzzle" onPointerMove={pointerMove} onPointerUp={e=>finishDrag(e.pointerId)} onPointerCancel={e=>finishDrag(e.pointerId)}>
    {Array.from({length:64},(_,i)=><div key={i} className="cbj-cell" aria-hidden="true"/>)}
    {exits.map(exit=><div key={exit.id} className="cbj-exit" style={{...exit.style,backgroundColor:exit.colour,color:exit.colour}} aria-label={exit.side+' exit'}/>)}
    {pieces.map(p=>{
     const rows=p.shape.length,cols=Math.max(...p.shape.map(row=>row.length));
-    return <button key={p.id} type="button" className={'cbj-piece '+(selected===p.id?'is-selected':'')} style={{left:(p.col/8*100)+'%',top:(p.row/8*100)+'%',width:(cols/8*100)+'%',height:(rows/8*100)+'%',touchAction:'none'}} onPointerDown={e=>pointerDown(e,p)} onPointerMove={pointerMove} onPointerUp={e=>finishDrag(e.pointerId)} onPointerCancel={e=>finishDrag(e.pointerId)} onKeyDown={e=>keyboardMove(e,p)} aria-label={p.name+' piece, '+p.shape.join('/')+' shape, row '+(p.row+1)+', column '+(p.col+1)+'. Use arrow keys to slide.'} aria-pressed={selected===p.id}>
+    return <button key={p.id} type="button" className={'cbj-piece '+(selected===p.id?'is-selected':'')} style={{left:(p.col/8*100)+'%',top:(p.row/8*100)+'%',width:(cols/8*100)+'%',height:(rows/8*100)+'%',touchAction:'none'}} onPointerDown={e=>pointerDown(e,p)} onKeyDown={e=>keyboardMove(e,p)} aria-label={p.name+' piece, '+p.shape.join('/')+' shape, row '+(p.row+1)+', column '+(p.col+1)+'. Use arrow keys to slide.'} aria-pressed={selected===p.id}>
      <svg className="cbj-piece-art" viewBox={'0 0 '+cols+' '+rows} preserveAspectRatio="none" aria-hidden="true">
       {p.shape.flatMap((line,y)=>Array.from(line).flatMap((cell,x)=>cell==='#'?[<rect key={y+'-'+x} x={x} y={y} width="1" height="1" fill={p.colour}/>]:[]))}<path d={colourBlockOuterEdges(p.shape)} fill="none" stroke="#070c0a" strokeWidth=".12" strokeLinejoin="round" strokeLinecap="round"/>
      </svg>
