@@ -81,8 +81,8 @@ function Ascent({ onOpen, hint }: SealProps) {
     <HintBar hint={hint} text={tip} ask={ask} /></>;
 }
 
-export function HeavensGate({ angel, qualified }: { angel: Angel; qualified: boolean }) {
-  const open = () => { playSound('win'); if (angel.seal < 2) nextSeal(); else if (angel.backdoor) winBackDoor(); else passGate(qualified && !getAngel().skipped); };
+export function HeavensGate({ angel, qualified, hasKey }: { angel: Angel; qualified: boolean; hasKey: boolean }) {
+  const open = () => { playSound('win'); if (angel.seal < 2) nextSeal(); else if (angel.backdoor) winBackDoor(hasKey); else passGate(qualified && !getAngel().skipped); };
   const Seal = [Constellation, Rings, Ascent][Math.min(angel.seal, 2)];
   return <div className="ag-screen" role="dialog" aria-modal="true" aria-label="Heaven's Gate">
     <div className="ag-inner"><button className="ag-ghost ag-leave" onClick={closeGate}>← LEAVE FOR NOW</button>
