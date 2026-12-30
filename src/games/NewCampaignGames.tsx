@@ -1049,7 +1049,7 @@ export function NewCampaignGame({gameId,seed,difficulty=7,active=true,onWin,onLo
  if(gameId==='gyul-hap')return <DeductionGridGame seed={seed} onWin={onWin} hintRef={hintRef}/>;
  if(gameId==='treasure-island'||gameId==='the-heist')return <TheHeist seed={seed} difficulty={difficulty} cinematic={gameId==='the-heist'} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
  if(gameId==='count-the-cubes')return <CountCubes seed={seed} difficulty={difficulty} active={active} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
- if(gameId==='devils-die')return <DevilsDie seed={seed} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
+ if(gameId==='devils-die')return <DevilsDie seed={seed} onWin={onWin} onLose={onLose} hintRef={hintRef} difficulty={difficulty}/>;
  if(gameId==='cooperative-puzzle')return <PentominoGame seed={seed} difficulty={difficulty} onWin={onWin} hintRef={hintRef}/>;
  if(gameId==='equation-pyramid')return <EquationPyramid seed={seed} active={active} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
  if(gameId==='magic-square-49')return <MagicSquare seed={seed} onWin={onWin} onLose={onLose} hintRef={hintRef}/>;
