@@ -23,3 +23,12 @@
 @keyframes ascHalo{from{opacity:0;transform:translateY(-100px) scale(1.8)}to{opacity:1;transform:none}}
 @keyframes ascFall{0%{opacity:0;transform:translate(0,0) rotate(0)}12%{opacity:1}100%{opacity:0;transform:translate(40px,100vh) rotate(320deg)}}
 @media(prefers-reduced-motion:reduce){.asc *{animation:none!important}.asc-feathers{display:none}}
+
+/* A distinct, brighter arrival for players who unlocked Heaven through the back door. */
+.asc-backdoor-unlocked{background:radial-gradient(ellipse at 50% 30%,#fff,#fff1bd 48%,#e5c66e)!important}
+.asc-backdoor-unlocked .champ-beam{animation:backdoorGateGlow 2.2s ease-out both}
+.asc-backdoor-unlocked .asc-wing{animation:ascUnfurl 1.3s .25s cubic-bezier(.3,1.35,.5,1) both,ascBeat 3.2s 1.7s ease-in-out infinite}
+.asc-backdoor-unlocked .asc-halo{animation:ascHalo .9s .8s ease-out both}
+.asc-backdoor-unlocked h1{animation:backdoorTitleGlow 2.4s ease-out both}
+@keyframes backdoorGateGlow{0%{opacity:0;transform:scale(.25)}45%{opacity:1;transform:scale(1.18)}100%{opacity:1;transform:scale(1)}}
+@keyframes backdoorTitleGlow{0%{opacity:0;filter:blur(12px);letter-spacing:.35em}100%{opacity:1;filter:blur(0);letter-spacing:normal}}
