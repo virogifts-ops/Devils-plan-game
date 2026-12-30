@@ -17,7 +17,7 @@
 .gr-clock{font:700 24px 'DM Mono',monospace!important;color:#f3e8d2}
 .gr-clock.low{color:#ff5347;animation:grEyes .5s ease-in-out infinite alternate}
 .gr-board{display:flex;flex-direction:column;max-width:330px;margin:0 auto 10px}
-.gr-soul{align-self:flex-start;font-size:24px}.gr-door{align-self:flex-end;font-size:24px}
+.gr-soul{align-self:flex-start;width:calc((100% - 12px)/5);text-align:center;font-size:24px}.gr-door{align-self:flex-end;width:calc((100% - 12px)/5);text-align:center;font-size:24px}
 .gr-stones{display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
 .gr-stones button{aspect-ratio:1;padding:0;border:1px solid #3d3138;border-radius:5px;background:#17110f;touch-action:manipulation;cursor:pointer}
 .gr-stones svg{display:block;width:100%;height:100%}
