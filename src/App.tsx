@@ -79,7 +79,11 @@ const loadProgress = (): SavedProgress => {
     const saved = JSON.parse(safeGet('devils-plan-progress') || '{"completed":[],"stars":{},"bestTimes":{}}');
     const pausedAt = typeof saved.campaignPausedAt === 'number' ? saved.campaignPausedAt : null;
     const deadline = normaliseCampaignClock(saved.campaignDeadline ?? null);
-    return { ...saved, failedAttempts: saved.failedAttempts || {}, hintsUsed: saved.hintsUsed || {}, campaignDeadline: deadline, campaignPausedAt: pausedAt, campaignWarnings: Array.isArray(saved.campaignWarnings) ? saved.campaignWarnings : [], lives: typeof saved.lives === 'number' ? saved.lives : 20, chaptersRewarded: saved.chaptersRewarded || [], inPrison: !!saved.inPrison, prisonAttempted: !!saved.prisonAttempted };
+    const boostKey = 'devils-plan-20-life-compensation-v1';
+    const needsCompensation = deadline !== null && deadline <= Date.parse('2026-12-30T12:08:00Z') && safeGet(boostKey) !== 'done';
+    const lives = (typeof saved.lives === 'number' ? saved.lives : 20) + (needsCompensation ? 7 : 0);
+    if (needsCompensation) safeSet(boostKey, 'done');
+    return { ...saved, failedAttempts: saved.failedAttempts || {}, hintsUsed: saved.hintsUsed || {}, campaignDeadline: deadline, campaignPausedAt: pausedAt, campaignWarnings: Array.isArray(saved.campaignWarnings) ? saved.campaignWarnings : [], lives, chaptersRewarded: saved.chaptersRewarded || [], inPrison: !!saved.inPrison, prisonAttempted: !!saved.prisonAttempted };
   } catch { return { completed: [], stars: {}, bestTimes: {}, failedAttempts: {}, campaignDeadline: null, campaignPausedAt: null, campaignWarnings: [], lives: 20, chaptersRewarded: [], inPrison: false, prisonAttempted: false }; }
 };
 
