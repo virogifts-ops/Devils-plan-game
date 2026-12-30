@@ -100,10 +100,10 @@ function TheHeist({difficulty=6,onWin,onLose,cinematic=false,hintRef}:{seed:numb
 }
 function CountCubes({seed,difficulty=7,active=true,onWin,onLose,hintRef}:{seed:number;difficulty?:number;advanced?:boolean;active?:boolean;onWin:()=>void;onLose?:()=>void;hintRef?:HintRef}) {
  // The full volume exists, but perspective hides many cubes; rotation helps inspection.
- const side=difficulty>=7?5:4;
+ const side=difficulty>=9?5:4;
  const heights=useMemo(()=>generateCountCubeHeights(seed,side),[seed,side]);
  const total=heights.reduce((sum,h)=>sum+h,0);
- if(hintRef)hintRef.current=tier=>{const rows=Array.from({length:side},(_,y)=>heights.slice(y*side,y*side+side).reduce((a,b)=>a+b,0));const count=tier===1?1:tier===2?Math.ceil(side/2):side-1;return `Row totals for the first ${count} rows: ${rows.slice(0,count).join(', ')}. Use the remaining rows to complete the total.`;};
+ if(hintRef)hintRef.current=tier=>{const count=tier===1?1:tier===2?2:3;const rows=Array.from({length:count},(_,y)=>{const values=heights.slice(y*side,y*side+side);const total=values.reduce((a,b)=>a+b,0);const label=y===0?'back row':y===side-1?'front row':`row ${y+1}`;return `${label} (left to right): stack heights ${values.join(', ')}; row total ${total}`;});return `${rows.join('. ')}. Each stack height is the number of cubes in that stack, including cubes hidden behind other stacks. Add each stack once; do not count visible faces separately.`;};
  const [answer,setAnswer]=useState('');
  const [tries,setTries]=useState(0);
  const rules=COUNT_CUBES_RULES.normal;const timeLimit=rules.timeLimitSec;const maxAttempts=rules.maxAttempts;const [secondsLeft,setSecondsLeft]=useState<number>(timeLimit);
@@ -126,7 +126,7 @@ function CountCubes({seed,difficulty=7,active=true,onWin,onLose,hintRef}:{seed:n
  const face=(name:string,transform:string)=> <span className={`cube-face ${name}`} style={{transform}}/>;
  return <>
   <div className="panel-intro"><strong>COUNT THE CUBES</strong></div>
-  <p className="instruction">A solid sculpture made from unit cubes is rotating slowly. Count every cube, including those hidden behind the visible faces. You have 90 seconds and three attempts.</p>
+  <p className="instruction">A solid sculpture made from unit cubes is rotating slowly. Count the height of every stack, including cubes hidden behind other stacks. You have 3 minutes and three attempts.</p>
   <style>{`
    .cube-scene{height:410px;max-width:100%;width:100%;display:grid;place-items:center;perspective:850px;overflow:hidden;background:radial-gradient(ellipse at center,#493e3e 0%,#251f1f 72%);border:1px solid #756363;border-radius:14px;margin:14px auto}
    .cube-rotator{position:relative;top:42px;width:1px;height:1px;transform-style:preserve-3d;animation:cube-slow-turn 26s linear infinite}
