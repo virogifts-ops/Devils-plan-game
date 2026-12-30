@@ -538,7 +538,7 @@ function GameView({player,level,seedOffset,failures,lives,onSpendLives,onHintUse
   function confirmHint(){
     if(!spendLivesWithSound(1)){setHintConfirmOpen(false);setNotice('You need at least 1 life to purchase a hint.');return;}
     setHintConfirmOpen(false);onHintUsed();setHints(v=>v+1);playSound('hint');
-    const tier:1|2|3=level.difficulty>=9?3:level.difficulty>=7?2:hintTier;
+    const tier:1|2|3=id==='count-the-cubes'?hintTier:level.difficulty>=9?3:level.difficulty>=7?2:hintTier;
     setHintTier(v=>v===3?3:(v+1) as 1|2|3);if(id==='count-the-rectangles'){const all=countAllRectangles(rectangles.grid,rectangles.target);setRectangleHintRects(all.slice(0,Math.min(tier,Math.max(0,all.length-1))));}
     const liveHint=((NEW_CAMPAIGN_GAME_IDS as readonly string[]).includes(id)||id==='memory-poker')?gameHintRef.current?.(tier):undefined;
     const hint: {text?:string;cell?:[number,number]}=
