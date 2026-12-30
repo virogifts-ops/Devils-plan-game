@@ -379,9 +379,15 @@ function LayingGrassGame({seed,onWin,hintRef}:{seed:number;onWin:()=>void;hintRe
   const rect=boardRef.current?.getBoundingClientRect();
   if(!rect||clientX<rect.left||clientY<rect.top||clientX>rect.right||clientY>rect.bottom)return null;
   const pitchX=rect.width/size,pitchY=rect.height/size;
+  // Snap the centre of the dragged shape to the cell under the pointer,
+  // instead of placing its top-left corner under the finger.
   const col=Math.min(size-1,Math.floor((clientX-rect.left)/pitchX));
   const row=Math.min(size-1,Math.floor((clientY-rect.top)/pitchY));
-  return row*size+col;
+  const shapeRows=Math.max(...orientation.map(([r])=>r))+1;
+  const shapeCols=Math.max(...orientation.map(([,c])=>c))+1;
+  const anchorRow=row-Math.floor((shapeRows-1)/2);
+  const anchorCol=col-Math.floor((shapeCols-1)/2);
+  return anchorRow*size+anchorCol;
  }
  function previewCells(anchor:number|null) {
   if(anchor===null||selected===null)return [];
