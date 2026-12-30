@@ -50,7 +50,7 @@ function Rings({ onOpen, hint }: SealProps) {
     <p>These are linked wheels: every control turns <strong>all three rings</strong>. Work out the combined movement each time, then line up the Sun, Moon and Earth with the marker at the top.</p>
     <svg className="ag-rings" viewBox="0 0 200 200" role="img" aria-label="Three centred orbital rings with the Sun, Moon and Earth shown as emojis">
       <path className="ag-eclipse-pointer" d="M100 3 92 15h16Z" />
-      {[88, 66, 44].map((radius, i) => <g key={i} className={`ag-orbit ag-orbit-${i}`} style={{ transform: `rotate(${rings[i] * 45}deg)` }}>
+      {[88, 66, 44].map((radius, i) => <g key={i} className={`ag-orbit ag-orbit-${i}`} style={{ transform: `rotate(${rotationSteps[i] * 45}deg)` }}>
         <circle className="ag-orbit-track" cx="100" cy="100" r={radius} />
         <text x="100" y={100 - radius} textAnchor="middle" dominantBaseline="central" fontSize="20">{['🟠', '🌑', '🌍'][i]}</text>
       </g>)}
