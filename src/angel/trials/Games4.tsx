@@ -86,7 +86,7 @@ const Mirrors: Game = play => {
   return <>
     <p className="at-target">LIGHT <b>{puzzle.crystals.filter(c => path.includes(c)).length} / {puzzle.crystals.length}</b> CRYSTALS</p>
     <div className="at-hall"><span className="at-sunray" style={{ top: `${(puzzle.entry + .5) / n * 100}%` }}>☀▶</span>
-      <div className="at-grid" style={columns(n)}>{range(n * n).map(i => { const k = puzzle.mirrors.indexOf(i);
+      <div className="at-grid at-mirror-board" style={columns(n)}>{range(n * n).map(i => { const k = puzzle.mirrors.indexOf(i);
         return <button key={i} className={`at-cell ${path.includes(i) ? 'at-beam' : ''}`} onClick={() => { if (k >= 0) m.move(m.state.map((v, x) => x === k ? !v : v)); }} aria-label={cellName(i, n)}>{k >= 0 ? <b className="at-mirror">{m.state[k] ? '╱' : '╲'}</b> : puzzle.crystals.includes(i) ? (path.includes(i) ? '💎' : '◇') : ''}</button>; })}</div></div>
     {m.counter}
     <Solve play={play} onSolve={() => m.setState(puzzle.solution)} hint={() => { const k = m.state.findIndex((v, x) => v !== puzzle.solution[x]); return k < 0 ? STUCK : `Turn the mirror in ${place(puzzle.mirrors[k], n)}.`; }} />
