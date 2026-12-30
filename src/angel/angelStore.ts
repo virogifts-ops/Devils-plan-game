@@ -7,7 +7,7 @@ export type Angel = { devilBeaten: boolean; gatePassed: boolean; earned: boolean
 export type AngelPrison = { reason: 'failures' | 'restarts'; stage: 'slam' | 'intro' | 'game' };
 const KEY = 'devils-plan-angel-v1';
 /** Lives at the start of an Angel campaign. Losing the last one ends the campaign. */
-export const ANGEL_LIVES = 12;
+export const ANGEL_LIVES = 20;
 const empty: Angel = { fails: {}, restarts: {}, prison: null, backdoor: false, backdoorWon: false, devilBeaten: false, gatePassed: false, earned: false, mode: 'devil', gateOpen: false, seal: 0, hintUsed: false, stars: {}, choirLives: ANGEL_LIVES, skipped: false, campaignDeadline: null, campaignPausedAt: null, campaignExpired: false };
 function load(): Angel {
   try {
