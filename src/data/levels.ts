@@ -37,7 +37,7 @@ export const levels: LevelDef[] = [
   { id: 21, gameId: 'black-box', name: 'The Black Box', chapter: 3, difficulty: 4, skill: 'Deduction', origin: 'New', timeLimitSec: 300, seed: 4221, isBoss: false, status: 'playable' },
   { id: 23, gameId: 'laying-grass', name: 'Laying Grass', chapter: 3, difficulty: 6, skill: 'Spatial Planning', origin: 'S1', timeLimitSec: 360, seed: 4223, isBoss: false, status: 'playable' },
   // Teaches the rings that return in Heaven's Gate.
-  { id: 40, gameId: 'impostor', name: 'The Impostor', chapter: 3, difficulty: 10, skill: 'Visual Deduction', origin: 'New', timeLimitSec: 240, seed: 4240, isBoss: true, status: 'playable' },
+  { id: 40, gameId: 'impostor', name: 'The Impostor', chapter: 4, difficulty: 10, skill: 'Visual Deduction', origin: 'New', timeLimitSec: 240, seed: 4240, isBoss: true, status: 'playable' },
   { id: 25, gameId: 'turning-rings', name: 'The Turning Rings', chapter: 3, difficulty: 6, skill: 'Logic', origin: 'New', timeLimitSec: 360, seed: 4225, isBoss: false, status: 'playable' },
   { id: 26, gameId: 'knights-route', name: "Knight's Route", chapter: 3, difficulty: 7, skill: 'Strategy', origin: 'S3', timeLimitSec: 480, seed: 4226, isBoss: false, status: 'playable' },
   { id: 27, gameId: 'balance-mancala', name: 'Balance Mancala', chapter: 3, difficulty: 6, skill: 'Strategy', origin: 'S2', timeLimitSec: 420, seed: 4222, isBoss: false, status: 'playable' },
