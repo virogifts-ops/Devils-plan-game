@@ -27,7 +27,7 @@ const Chalices: Game = play => {
     if (next.includes(puzzle.target)) play.win(); else if (used + 1 >= limit) restart();
   }
   return <>
-    <p className="at-target">LEAVE EXACTLY <b>{puzzle.target}</b></p>
+    <p className="at-target">LEAVE EXACTLY <b>{puzzle.target}</b> IN ANY CHALICE</p>
     <div className="at-row">{puzzle.caps.map((cap, i) => <button key={i} className={`at-chalice ${from === i ? 'picked' : ''}`} onClick={() => tap(i)} aria-label={`Chalice holding ${levels[i]} of ${cap}`}>
       <span className="at-cup" style={{ height: `${60 + cap * 10}px` }}><span className="at-fill" style={{ height: `${levels[i] / cap * 100}%` }} /></span>
       <strong>{levels[i]}</strong><small>holds {cap}</small></button>)}</div>
