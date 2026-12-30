@@ -23,7 +23,7 @@ const step = (cell: number, d: number) => {
 /** The light enters the first stone from the left and must leave the last stone to the right. */
 export function trace(tiles: number[]): { lit: number[]; done: boolean } {
   const lit: number[] = [];
-  let cell = 0, from = W;
+  let cell = 0, from = N;
   while (cell >= 0 && !lit.includes(cell) && tiles[cell] & from) {
     lit.push(cell);
     const out = tiles[cell] & ~from;
@@ -46,7 +46,7 @@ export function generatePath(seed: number): { tiles: number[]; solution: number[
   const solution = Array.from({ length: SIDE * SIDE }, (_, cell) => {
     const i = route.indexOf(cell);
     if (i < 0) return r() < .5 ? N | S : N | E;
-    return (i ? towards(cell, route[i - 1]) : W) | (i < route.length - 1 ? towards(cell, route[i + 1]) : E);
+    return (i ? towards(cell, route[i - 1]) : N) | (i < route.length - 1 ? towards(cell, route[i + 1]) : E);
   });
   const tiles = solution.map(t => { let v = t; for (let k = Math.floor(r() * 4); k > 0; k--) v = turn(v); return v; });
   if (trace(tiles).done) tiles[0] = turn(tiles[0]);
