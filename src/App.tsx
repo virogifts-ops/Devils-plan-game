@@ -360,11 +360,11 @@ export default function App() {
     const chapterLevels = levels.filter(level => level.chapter === chapter && level.status === 'playable');
     const chapterCleared = !!chapter && chapterLevels.length > 0 && chapterLevels.every(level => completed.includes(level.id));
     const rewardChapter = chapterCleared && !previous.chaptersRewarded.includes(chapter);
-    // A first-time clear from Chapter 2 onwards earns ten extra campaign minutes.
+    // A first-time clear from Chapter 2 onwards earns two extra campaign minutes.
     // Replaying an already-cleared trial cannot be used to farm clock time.
-    const firstClearTimeReward = !!chapter && chapter >= 2 && !previous.completed.includes(id) ? 10 * 60 : 0;
+    const firstClearTimeReward = !!chapter && chapter >= 2 && !previous.completed.includes(id) ? 2 * 60 : 0;
     // Completing a chapter for the first time also grants its chapter-clear bonus.
-    const chapterClearTimeReward = rewardChapter ? 15 * 60 : 0;
+    const chapterClearTimeReward = rewardChapter ? 10 * 60 : 0;
     const totalTimeReward = firstClearTimeReward + chapterClearTimeReward;
     const rewardedDeadline = previous.campaignDeadline === null ? null : previous.campaignDeadline + totalTimeReward * 1000;
     const next: SavedProgress = { completed, stars: { ...previous.stars, [id]: Math.max(previous.stars[id] || 0, stars) }, bestTimes: stars===0 ? { ...previous.bestTimes } : previous.stars[id]===0 ? { ...previous.bestTimes, [id]: elapsed } : { ...previous.bestTimes, [id]: Math.min(previous.bestTimes[id] || Number.MAX_SAFE_INTEGER, elapsed) }, failedAttempts: { ...previous.failedAttempts }, hintsUsed: { ...(previous.hintsUsed || {}) }, campaignDeadline: rewardedDeadline, campaignPausedAt: null, campaignWarnings: previous.campaignWarnings || [], lives: previous.lives + (rewardChapter ? 5 : 0), chaptersRewarded: rewardChapter ? [...previous.chaptersRewarded, chapter!] : [...previous.chaptersRewarded], inPrison: previous.inPrison, prisonAttempted: previous.prisonAttempted };
