@@ -54,7 +54,7 @@ export const levels: LevelDef[] = ([
   { id: 37, gameId: 'halloween-monster', name: 'Halloween Monster', chapter: 4, difficulty: 7, skill: 'Resource Mgmt', origin: 'S2', timeLimitSec: 480, seed: 4237, isBoss: false, status: 'playable' },
   { id: 38, gameId: 'seven-sentinels', name: 'Six Sentinels', chapter: 4, difficulty: 7, skill: 'Spatial Logic', origin: 'New', timeLimitSec: 420, seed: 4238, isBoss: false, status: 'playable' },
   { id: 39, gameId: 'cooperative-puzzle', name: 'Puzzle Board', chapter: 4, difficulty: 9, skill: 'Spatial Reasoning', origin: 'S1', timeLimitSec: 600, seed: 4239, isBoss: false, status: 'playable' },
-  { id: 24, gameId: 'colour-block-jam', name: 'Colour Block Jam', chapter: 4, difficulty: 7, skill: 'Spatial Planning', origin: 'New', timeLimitSec: 45, seed: 4224, isBoss: false, status: 'playable' },
+  { id: 24, gameId: 'colour-block-jam', name: 'Colour Block Jam', chapter: 3, difficulty: 7, skill: 'Spatial Planning', origin: 'New', timeLimitSec: 45, seed: 4224, isBoss: false, status: 'playable' },
   { id: 41, gameId: 'montage', name: 'Montage', chapter: 5, difficulty: 10, skill: 'Visual Memory', origin: 'S1', timeLimitSec: 240, seed: 4241, isBoss: false, status: 'playable' },
   { id: 42, gameId: 'blind-gomoku', name: 'Blind Gomoku', chapter: 5, difficulty: 10, skill: 'Memory & Strategy', origin: 'S1', timeLimitSec: 720, seed: 4242, isBoss: false, status: 'playable' },
   { id: 43, gameId: 'cryptogram', name: 'Cipher Break', chapter: 5, difficulty: 9, skill: 'Language', origin: 'New', timeLimitSec: 480, seed: 4232, isBoss: false, status: 'playable' },
