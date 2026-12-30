@@ -88,7 +88,16 @@ const Lanterns: Game = play => {
         ...line.map(x => { const i = y * P.LANTERNS + x; return <button key={i} className={`at-cell ${lit.includes(i) ? 'at-on' : ''}`} onClick={() => tap(i)} aria-label={`Row ${y + 1} column ${x + 1}`}>{lit.includes(i) ? '✦' : dark.includes(i) ? '×' : ''}</button>; })])}</div>
     <div className="ag-row"><button className={lighting ? 'ag-button' : 'ag-ghost'} onClick={() => setLighting(true)}>LIGHT</button><button className={lighting ? 'ag-ghost' : 'ag-button'} onClick={() => setLighting(false)}>MARK DARK</button></div>
     <p className="at-note" aria-live="polite">{note}</p>
-    <Solve play={play} onSolve={() => setLit(puzzle.solution.map((v, i) => v ? i : -1).filter(i => i >= 0))} hint={() => `The square in ${place(puzzle.solution.findIndex((v, i) => v && !lit.includes(i)), P.LANTERNS)} is a lantern.`} />
+    <Solve play={play} onSolve={() => setLit(puzzle.solution.map((v, i) => v ? i : -1).filter(i => i >= 0))} hint={() => {
+      const confirmed = puzzle.solution.map((v, i) => v && !lit.includes(i) ? i : -1).filter(i => i >= 0).slice(0, 3);
+      if (!confirmed.length) return 'All lantern squares are already lit.';
+      const next = [...lit, ...confirmed];
+      setLit(next);
+      setDark(current => current.filter(i => !confirmed.includes(i)));
+      setNote(`Hint confirmed ${confirmed.length} lantern squares.`);
+      if (next.length === puzzle.solution.filter(Boolean).length) play.win();
+      return `These squares are definitely lanterns: ${confirmed.map(i => place(i, P.LANTERNS)).join('; ')}.`;
+    }} />
   </>;
 };
 
