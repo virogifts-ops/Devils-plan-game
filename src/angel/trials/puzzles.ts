@@ -173,7 +173,7 @@ export const SIGHTS: number[][] = (() => {
 export function towerSolutions(clues: number[]): number[][] {
   return latinSolutions(TOWERS, [], grid => SIGHTS.every((cells, i) => !clues[i] || cells.some(c => !grid[c]) || visible(cells.map(c => grid[c])) === clues[i]));
 }
-export function generateTowers(seed: number): { solution: number[]; clues: number[] } {
+export function generateTowers(seed: number): { solution: number[]; clues: number[]; givens: number[] } {
   const r = mulberry32(seed);
   const solution = latinSquare(r, TOWERS);
   const clues = SIGHTS.map(cells => visible(cells.map(c => solution[c])));
@@ -184,7 +184,12 @@ export function generateTowers(seed: number): { solution: number[]; clues: numbe
     clues[i] = 0;
     if (towerSolutions(clues).length !== 1) clues[i] = kept;
   }
-  return { solution, clues };
+  // Reveal two fixed spires to give players a foothold without giving away
+  // enough of the Latin square to trivialise the visibility deduction.
+  const givens = Array<number>(TOWERS * TOWERS).fill(0);
+  const reveal = shuffle(r, solution.map((_, i) => i)).slice(0, 2);
+  for (const i of reveal) givens[i] = solution[i];
+  return { solution, clues, givens };
 }
 
 // ── Jacob's Ladder: a number square bound by greater-than signs ─────────
