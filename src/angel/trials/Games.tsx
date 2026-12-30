@@ -132,29 +132,40 @@ const Vials: Game = play => {
 };
 
 /** Shared by the two number squares: pick a square, then a number. */
-function useNumberSquare(play: Play, solution: number[], givens: number[]) {
+function useNumberSquare(play: Play, solution: number[], givens: number[], mistakesAllowed = false) {
   const [grid, setGrid] = useState(givens);
   const [pick, setPick] = useState<number | null>(null);
+  const [wrong, setWrong] = useState(0);
   function enter(v: number) {
     if (play.over || pick === null || grid[pick]) return;
-    if (solution[pick] !== v) { play.lose(); return; }
+    if (solution[pick] !== v) {
+      playSound('wrong');
+      if (mistakesAllowed) {
+        if (wrong + 1 >= 3) { setWrong(0); play.lose(); }
+        else setWrong(wrong + 1);
+      } else play.lose();
+      return;
+    }
     const next = grid.map((old, i) => i === pick ? v : old);
     setGrid(next); playSound('correct'); setPick(null);
     if (next.every(Boolean)) play.win();
   }
   const cell = (i: number) => <button key={i} className={`at-cell ${givens[i] ? 'at-given' : ''} ${pick === i ? 'picked' : ''}`} onClick={() => { if (!grid[i]) setPick(i); }} aria-label={`Square ${i + 1}`}>{grid[i] || ''}</button>;
   const keys = (n: number) => <div className="at-keys">{Array.from({ length: n }, (_, i) => <button key={i} className="ag-ghost" onClick={() => enter(i + 1)}>{i + 1}</button>)}</div>;
-  const hint = () => { const i = grid.findIndex(v => !v); return `The square in ${place(i, Math.sqrt(grid.length))} holds ${solution[i]}.`; };
-  return { cell, keys, hint, solve: () => setGrid(solution) };
+  const hint = () => { const i = grid.findIndex(v => !v); return i < 0 ? 'The spires are complete.' : `The square in ${place(i, Math.sqrt(grid.length))} holds ${solution[i]}.`; };
+  return { cell, keys, hint, solve: () => setGrid(solution), wrong };
 }
 
 const Towers: Game = play => {
   const puzzle = useMemo(() => P.generateTowers(play.seed), [play.seed]);
-  const square = useNumberSquare(play, puzzle.solution, useMemo(() => Array<number>(P.TOWERS * P.TOWERS).fill(0), []));
+  const square = useNumberSquare(play, puzzle.solution, puzzle.givens, true);
   const n = P.TOWERS;
   const clue = (i: number, key: string) => <div key={key} className="at-clue">{puzzle.clues[i] || ''}</div>;
   const line = Array.from({ length: n }, (_, i) => i);
   return <>
+    <p className="at-target">FILL EACH ROW AND COLUMN WITH 1–4. EDGE CLUES COUNT VISIBLE SPIRES.</p>
+    <p className="at-note">A taller spire hides every shorter spire behind it. The two filled squares are free clues. You get 3 incorrect heights before losing a life.</p>
+    <p className="at-target">WRONG TRIES <b>{square.wrong}/3</b></p>
     <div className="at-towers">
       <div />{line.map(x => clue(x, `t${x}`))}<div />
       {line.map(y => [clue(2 * n + y, `l${y}`), ...line.map(x => square.cell(y * n + x)), clue(3 * n + y, `r${y}`)])}
