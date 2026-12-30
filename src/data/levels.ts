@@ -65,7 +65,7 @@ export const levels: LevelDef[] = [
   { id: 49, gameId: 'nine-mens-morris', name: 'Nine Men’s Morris', chapter: 5, difficulty: 10, skill: 'Strategy', origin: 'New', timeLimitSec: 600, seed: 4249, isBoss: true, status: 'playable' },
   { id: 48, gameId: 'entanglement', name: 'Entanglement', chapter: 5, difficulty: 10, skill: 'Spatial Logic', origin: 'New', timeLimitSec: 420, seed: 4248, isBoss: false, status: 'playable' },
   { id: 50, gameId: 'devils-plan-finale', name: "The Devil's Plan", chapter: 5, difficulty: 10, skill: 'All', origin: 'Meta', timeLimitSec: 1200, seed: 4250, isBoss: true, status: 'playable' }
-];
+].sort((a, b) => a.id - b.id);
 
 export const chapters = [
   { id: 1, name: 'The Anteroom', subtitle: 'Learn the rules. Trust nothing.' },
