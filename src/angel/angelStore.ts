@@ -3,12 +3,12 @@ import { CAMPAIGN_TIME_SEC } from '../engine/campaign-clock';
 import { barFromHeaven, curseDeath } from '../curse/curseStore';
 import { GOLD_TESTERS } from '../gold/goldStore';
 
-export type Angel = { devilBeaten: boolean; gatePassed: boolean; earned: boolean; mode: 'devil' | 'angel'; gateOpen: boolean; seal: number; hintUsed: boolean; stars: Record<string, number>; choirLives: number; skipped: boolean; campaignDeadline: number | null; campaignPausedAt: number | null; campaignExpired: boolean; backdoor: boolean; backdoorWon: boolean; freeHints: string[]; fails: Record<string, number>; restarts: Record<string, number>; prison: AngelPrison | null };
+export type Angel = { devilBeaten: boolean; gatePassed: boolean; earned: boolean; mode: 'devil' | 'angel'; gateOpen: boolean; seal: number; hintUsed: boolean; stars: Record<string, number>; choirLives: number; skipped: boolean; campaignDeadline: number | null; campaignPausedAt: number | null; campaignExpired: boolean; backdoor: boolean; backdoorWon: boolean; backdoorKeyQualified: boolean; freeHints: string[]; fails: Record<string, number>; restarts: Record<string, number>; prison: AngelPrison | null };
 export type AngelPrison = { reason: 'failures' | 'restarts'; stage: 'slam' | 'intro' | 'game' };
 const KEY = 'devils-plan-angel-v1';
 /** Lives at the start of an Angel campaign. Losing the last one ends the campaign. */
 export const ANGEL_LIVES = 20;
-const empty: Angel = { freeHints: [], fails: {}, restarts: {}, prison: null, backdoor: false, backdoorWon: false, devilBeaten: false, gatePassed: false, earned: false, mode: 'devil', gateOpen: false, seal: 0, hintUsed: false, stars: {}, choirLives: ANGEL_LIVES, skipped: false, campaignDeadline: null, campaignPausedAt: null, campaignExpired: false };
+const empty: Angel = { freeHints: [], fails: {}, restarts: {}, prison: null, backdoor: false, backdoorWon: false, backdoorKeyQualified: false, devilBeaten: false, gatePassed: false, earned: false, mode: 'devil', gateOpen: false, seal: 0, hintUsed: false, stars: {}, choirLives: ANGEL_LIVES, skipped: false, campaignDeadline: null, campaignPausedAt: null, campaignExpired: false };
 function load(): Angel {
   try {
     const { choirStars, ...saved } = JSON.parse(localStorage.getItem(KEY) || '{}');
@@ -64,7 +64,7 @@ export const openGate = () => barFromHeaven() || save({ backdoor: false, gateOpe
 export const closeGate = () => save({ gateOpen: false });
 /** The back door shows the same three seals, but finishing them never passes the gate. */
 export const openBackDoor = () => barFromHeaven() || save({ backdoor: true, backdoorWon: false, gateOpen: true, seal: 0, hintUsed: false, skipped: false });
-export const winBackDoor = () => save({ gateOpen: false, backdoorWon: true });
+export const winBackDoor = (hasKey = false) => save({ gateOpen: false, backdoorWon: true, backdoorKeyQualified: hasKey });
 export const closeBackDoor = () => save({ backdoor: false, backdoorWon: false });
 export const markSkipped = () => save({ skipped: true });
 export const nextSeal = () => save({ seal: state.seal + 1 });
