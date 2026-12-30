@@ -21,12 +21,12 @@ const NAMES = ['Up', 'Right', 'Down', 'Left'];
 const FACE_NAMES = ['on top', 'underneath', 'on the far side', 'on the near side', 'on the right', 'on the left'];
 const face = (v: number) => v === 1 ? '☠' : v;
 
-export function DevilsDie({ seed, onWin, onLose, hintRef }: { seed: number; onWin: () => void; onLose?: () => void; hintRef?: HintRef }) {
+export function DevilsDie({ seed, onWin, onLose, hintRef, difficulty = 7 }: { seed: number; onWin: () => void; onLose?: () => void; hintRef?: HintRef; difficulty?: number }) {
   const puzzle = useMemo(() => generateReliquary(seed), [seed]);
   const [die, setDie] = useState(puzzle.die);
   const [used, setUsed] = useState(0);
   const [rolling, setRolling] = useState<number | null>(null);
-  const limit = Math.max(ROLL_LIMIT, puzzle.par);
+  const limit = Math.max(difficulty >= 10 ? 42 : ROLL_LIMIT, puzzle.par);
   const home = die.at === puzzle.gate && die.faces[0] === 1;
   const spent = used >= limit;
   const [top, , , near, right] = die.faces;
