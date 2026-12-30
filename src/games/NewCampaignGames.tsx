@@ -547,7 +547,7 @@ function ColourBlockJamGame({seed,active=true,onWin,onLose,hintRef}:{seed:number
   setSelected(p.id);
   drag.current={id:p.id,pointer:e.pointerId,lastX:e.clientX,lastY:e.clientY,row:p.row,col:p.col,lastRow:p.row,lastCol:p.col,pendingX:0,pendingY:0,moved:0};
  };
- const pointerMove=(e:React.PointerEvent<HTMLButtonElement>)=>{
+ const pointerMove=(e:React.PointerEvent<HTMLDivElement>)=>{
   const d=drag.current;
   if(!d||d.pointer!==e.pointerId||finished)return;
   const rect=boardRef.current?.getBoundingClientRect();if(!rect)return;
