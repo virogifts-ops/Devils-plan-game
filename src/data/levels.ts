@@ -40,7 +40,7 @@ export const levels: LevelDef[] = [
   { id: 40, gameId: 'impostor', name: 'The Impostor', chapter: 3, difficulty: 10, skill: 'Visual Deduction', origin: 'New', timeLimitSec: 240, seed: 4240, isBoss: true, status: 'playable' },
   { id: 25, gameId: 'turning-rings', name: 'The Turning Rings', chapter: 3, difficulty: 6, skill: 'Logic', origin: 'New', timeLimitSec: 360, seed: 4225, isBoss: false, status: 'playable' },
   { id: 26, gameId: 'knights-route', name: "Knight's Route", chapter: 3, difficulty: 7, skill: 'Strategy', origin: 'S3', timeLimitSec: 480, seed: 4226, isBoss: false, status: 'playable' },
-  { id: 27, gameId: 'balance-mancala', name: 'Balance Mancala', chapter: 3, difficulty: 8, skill: 'Strategy', origin: 'S2', timeLimitSec: 420, seed: 4222, isBoss: false, status: 'playable' },
+  { id: 27, gameId: 'balance-mancala', name: 'Balance Mancala', chapter: 3, difficulty: 6, skill: 'Strategy', origin: 'S2', timeLimitSec: 420, seed: 4222, isBoss: false, status: 'playable' },
   { id: 28, gameId: 'prison-break', name: 'Prison Break', chapter: 3, difficulty: 8, skill: 'Planning', origin: 'New', timeLimitSec: 480, seed: 4228, isBoss: false, status: 'playable' },
   // Trades places with the Angel's Plan: its rolling die for the advanced cube count.
   { id: 29, gameId: 'devils-die', name: 'The Devil’s Die', chapter: 3, difficulty: 8, skill: 'Spatial Perception', origin: 'New', timeLimitSec: 300, seed: 4229, isBoss: false, status: 'playable' },
