@@ -20,7 +20,7 @@ export const clearRestarts = () => {
     const keys: string[] = [];
     for (let i = 0; i < localStorage.length; i += 1) {
       const key = localStorage.key(i);
-      if (key?.startsWith('devils-plan-restarts-')) keys.push(key);
+      if (key?.startsWith('devils-plan-restarts-') || key?.startsWith('devils-plan-free-hint-')) keys.push(key);
     }
     keys.forEach(key => localStorage.removeItem(key));
   } catch { /* storage unavailable */ }

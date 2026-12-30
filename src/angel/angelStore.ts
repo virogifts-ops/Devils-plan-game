@@ -3,12 +3,12 @@ import { CAMPAIGN_TIME_SEC } from '../engine/campaign-clock';
 import { barFromHeaven, curseDeath } from '../curse/curseStore';
 import { GOLD_TESTERS } from '../gold/goldStore';
 
-export type Angel = { devilBeaten: boolean; gatePassed: boolean; earned: boolean; mode: 'devil' | 'angel'; gateOpen: boolean; seal: number; hintUsed: boolean; stars: Record<string, number>; choirLives: number; skipped: boolean; campaignDeadline: number | null; campaignPausedAt: number | null; campaignExpired: boolean; backdoor: boolean; backdoorWon: boolean; fails: Record<string, number>; restarts: Record<string, number>; prison: AngelPrison | null };
+export type Angel = { devilBeaten: boolean; gatePassed: boolean; earned: boolean; mode: 'devil' | 'angel'; gateOpen: boolean; seal: number; hintUsed: boolean; stars: Record<string, number>; choirLives: number; skipped: boolean; campaignDeadline: number | null; campaignPausedAt: number | null; campaignExpired: boolean; backdoor: boolean; backdoorWon: boolean; freeHints: string[]; fails: Record<string, number>; restarts: Record<string, number>; prison: AngelPrison | null };
 export type AngelPrison = { reason: 'failures' | 'restarts'; stage: 'slam' | 'intro' | 'game' };
 const KEY = 'devils-plan-angel-v1';
 /** Lives at the start of an Angel campaign. Losing the last one ends the campaign. */
 export const ANGEL_LIVES = 20;
-const empty: Angel = { fails: {}, restarts: {}, prison: null, backdoor: false, backdoorWon: false, devilBeaten: false, gatePassed: false, earned: false, mode: 'devil', gateOpen: false, seal: 0, hintUsed: false, stars: {}, choirLives: ANGEL_LIVES, skipped: false, campaignDeadline: null, campaignPausedAt: null, campaignExpired: false };
+const empty: Angel = { freeHints: [], fails: {}, restarts: {}, prison: null, backdoor: false, backdoorWon: false, devilBeaten: false, gatePassed: false, earned: false, mode: 'devil', gateOpen: false, seal: 0, hintUsed: false, stars: {}, choirLives: ANGEL_LIVES, skipped: false, campaignDeadline: null, campaignPausedAt: null, campaignExpired: false };
 function load(): Angel {
   try {
     const { choirStars, ...saved } = JSON.parse(localStorage.getItem(KEY) || '{}');
@@ -90,7 +90,7 @@ export const expireAngelClock = () => {
   if (!state.campaignExpired) save({ campaignExpired: true, campaignPausedAt: null });
 };
 /** Restart only Angel's campaign; Devil's campaign save and clock are untouched. */
-export const restartAngelCampaign = () => save({ stars: {}, choirLives: ANGEL_LIVES, campaignDeadline: null, campaignPausedAt: null, campaignExpired: false, fails: {}, restarts: {}, prison: null });
+export const restartAngelCampaign = () => save({ stars: {}, choirLives: ANGEL_LIVES, campaignDeadline: null, campaignPausedAt: null, campaignExpired: false, fails: {}, restarts: {}, prison: null, freeHints: [] });
 export const recordTrial = (id: string, stars: number) => save({ stars: { ...state.stars, [id]: Math.max(state.stars[id] || 0, Math.min(5, Math.trunc(stars))) } });
 /** One pool of lives for every Angel trial (the name is from when the Choir was the only one). */
 export const setChoirLives = (choirLives: number) => save({ choirLives: Math.max(0, Math.min(99, Math.trunc(choirLives))) });
@@ -103,6 +103,7 @@ function strike(tally: 'fails' | 'restarts', id: string) {
 }
 export const angelFail = (id: string) => strike('fails', id);
 export const angelRestart = (id: string) => strike('restarts', id);
+export const spendAngelFreeHint = (id: string) => save({ freeHints: [...(state.freeHints || []), id] });
 export const angelRestarts = (id: string) => state.restarts[id] || 0;
 export const setPrisonStage = (stage: AngelPrison['stage']) => { if (state.prison) save({ prison: { ...state.prison, stage } }); };
 /** A wrong answer in prison costs five lives. */
