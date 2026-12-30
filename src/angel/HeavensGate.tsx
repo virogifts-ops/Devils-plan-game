@@ -38,7 +38,7 @@ function Rings({ onOpen, hint }: SealProps) {
   const [tip, setTip] = useState('');
   function turn(m: number) { const next = turnRings(rings, m); setRings(next); setTip(''); playSound('clink'); if (next.every(v => v === 0)) window.setTimeout(onOpen, 700); }
   return <><p className="ag-eclipse-instruction">LINE UP THE ECLIPSE</p>
-    <p>Each button turns just its own ring one step. Line up the Sun, Moon and Earth with the marker at the top.</p>
+    <p>These are linked wheels: every control turns <strong>all three rings</strong>. Work out the combined movement each time, then line up the Sun, Moon and Earth with the marker at the top.</p>
     <svg className="ag-rings" viewBox="0 0 200 200" role="img" aria-label="Three centred orbital rings with the Sun, Moon and Earth shown as emojis">
       <path className="ag-eclipse-pointer" d="M100 3 92 15h16Z" />
       {[88, 66, 44].map((radius, i) => <g key={i} className={`ag-orbit ag-orbit-${i}`} style={{ transform: `rotate(${rings[i] * 45}deg)` }}>
@@ -46,9 +46,9 @@ function Rings({ onOpen, hint }: SealProps) {
         <text x="100" y={100 - radius} textAnchor="middle" dominantBaseline="central" fontSize="20">{['🟠', '🌑', '🌍'][i]}</text>
       </g>)}
     </svg>
-    <div className="ag-row">{['SUN', 'MOON', 'EARTH'].map((n, i) => <button key={n} className="ag-button" onClick={() => turn(i)}>{n}</button>)}</div>
+    <div className="ag-row">{['SUN', 'MOON', 'EARTH'].map((n, i) => <button key={n} className="ag-button" onClick={() => turn(i)}>{n}<small style={{ display: 'block', fontSize: '0.72em', opacity: 0.85 }}>SUN {['+45°', '+0°', '+90°'][i]} · MOON {['+90°', '+45°', '+0°'][i]} · EARTH {['+0°', '+90°', '+45°'][i]}</small></button>)}</div>
     <button className="ag-ghost" onClick={() => setRings(RING_START)}>RESET RINGS</button>
-    <HintBar hint={hint} text={tip} ask={() => setTip(rings.filter(v=>v!==0).length===1&&rings[nextRingMove(rings)]===1?'Only one ring is one step from home. Check the wheel movement table before making the final turn.':`Turn the ${['SUN', 'MOON', 'EARTH'][nextRingMove(rings)]} wheel next.`)} /></>;
+    <HintBar hint={hint} text={tip} ask={() => { const move = nextRingMove(rings); setTip(move < 0 ? 'Reset the rings and try again.' : `Press ${['SUN', 'MOON', 'EARTH'][move]}. That control turns all three rings by the amounts shown on its button.`); }} /></>;
 }
 
 function Ascent({ onOpen, hint }: SealProps) {
