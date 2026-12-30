@@ -34,9 +34,18 @@ function Constellation({ onOpen, hint }: SealProps) {
 }
 
 function Rings({ onOpen, hint }: SealProps) {
-  const [rings, setRings] = useState(RING_START);
+  // Keep cumulative steps for smooth clockwise animation across 360°.
+  // Puzzle state is still reduced modulo eight for solving.
+  const [rotationSteps, setRotationSteps] = useState(RING_START);
+  const rings = rotationSteps.map(v => ((v % 8) + 8) % 8);
   const [tip, setTip] = useState('');
-  function turn(m: number) { const next = turnRings(rings, m); setRings(next); setTip(''); playSound('clink'); if (next.every(v => v === 0)) window.setTimeout(onOpen, 700); }
+  function turn(m: number) {
+    const next = turnRings(rings, m);
+    setRotationSteps(current => current.map((v, i) => v + [ [1, 2, 0], [0, 1, 2], [2, 0, 1] ][m][i]));
+    setTip('');
+    playSound('clink');
+    if (next.every(v => v === 0)) window.setTimeout(onOpen, 700);
+  }
   return <><p className="ag-eclipse-instruction">LINE UP THE ECLIPSE</p>
     <p>These are linked wheels: every control turns <strong>all three rings</strong>. Work out the combined movement each time, then line up the Sun, Moon and Earth with the marker at the top.</p>
     <svg className="ag-rings" viewBox="0 0 200 200" role="img" aria-label="Three centred orbital rings with the Sun, Moon and Earth shown as emojis">
@@ -47,7 +56,7 @@ function Rings({ onOpen, hint }: SealProps) {
       </g>)}
     </svg>
     <div className="ag-row">{['SUN', 'MOON', 'EARTH'].map((n, i) => <button key={n} className="ag-button" onClick={() => turn(i)}>{n}<small style={{ display: 'block', fontSize: '0.72em', opacity: 0.85 }}>SUN {['+45°', '+0°', '+90°'][i]} · MOON {['+90°', '+45°', '+0°'][i]} · EARTH {['+0°', '+90°', '+45°'][i]}</small></button>)}</div>
-    <button className="ag-ghost" onClick={() => setRings(RING_START)}>RESET RINGS</button>
+    <button className="ag-ghost" onClick={() => { setRotationSteps(RING_START); setTip(''); }}>RESET RINGS</button>
     <HintBar hint={hint} text={tip} ask={() => { const move = nextRingMove(rings); setTip(move < 0 ? 'Reset the rings and try again.' : `Press ${['SUN', 'MOON', 'EARTH'][move]}. That control turns all three rings by the amounts shown on its button.`); }} /></>;
 }
 
