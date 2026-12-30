@@ -1,3 +1,4 @@
+import { isFinaleTester } from '../finale';
 import { useState, useSyncExternalStore } from 'react';
 import { PieceIcon } from './GoldLayer';
 import { PIECES_NEEDED, getGold, goldEnabled, isGoldTester, goldOnBonusWin, goldOnLevelClear, goldOnPrisonEscape, exchangePiecesForLives, startTrial, subscribeGold, testClue, testGive, testKey, testReset } from './goldStore';
@@ -10,7 +11,7 @@ export function GoldPanel({ onExchangePieces, onOpenFinale, onPreviewVictory }: 
   const [confirm, setConfirm] = useState(false);
   if (!goldEnabled()) return null;
   return <div className="gold-panel">
-    {gold.key && <div className="gold-held">🗝 HEAVEN’S KEY HELD · ALL TRIALS OPEN</div>}
+    {gold.key && <div className="gold-held">🗝 HEAVEN’S KEY HELD{isFinaleTester() ? ' · ALL TRIALS OPEN' : ''}</div>}
     {gold.pieces > 0 && <div className="gold-count"><PieceIcon className="gold-mini" /> {gold.pieces}</div>}
     {gold.pieces >= PIECES_NEEDED && !gold.trial && <div className="gold-message"><p>{gold.key ? 'You already hold the Heaven’s Key. You can still exchange pieces for lives or replay the secret levels.' : 'You have ten gold pieces. Choose a guaranteed life reward or risk them in the secret levels for a chance to win the Heaven’s Key and unlock the campaign.'}</p>
       {!confirm ? <div className="gold-choice-buttons"><button className="primary-button full" onClick={() => { if (exchangePiecesForLives()) onExchangePieces(); }}>EXCHANGE 10 PIECES FOR 5 LIVES</button><button className="primary-button full" onClick={() => setConfirm(true)}>PLAY SECRET LEVELS · BIG PRIZE</button></div>
