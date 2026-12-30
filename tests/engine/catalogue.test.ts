@@ -77,6 +77,18 @@ describe('full campaign catalogue', () => {
     expect(new Set(levels.map(level => level.gameId)).size).toBe(50);
   });
 
+  it('swaps Halloween Monster and Sigil Sequence level slots without changing their game implementations', () => {
+    expect(levels.find(level => level.id === 32)?.gameId).toBe('halloween-monster');
+    expect(levels.find(level => level.id === 32)?.name).toBe('Halloween Monster');
+    expect(levels.find(level => level.id === 37)?.gameId).toBe('colour-conspiracy');
+    expect(levels.find(level => level.id === 37)?.name).toBe('Sigil Sequence');
+    expect(levels.find(level => level.gameId === 'halloween-monster')?.chapter).toBe(4);
+    expect(levels.find(level => level.gameId === 'colour-conspiracy')?.chapter).toBe(4);
+    expect(levels.filter(level => level.chapter === 4)).toHaveLength(10);
+    expect(new Set(levels.map(level => level.id)).size).toBe(50);
+    expect(new Set(levels.map(level => level.gameId)).size).toBe(50);
+  });
+
   it('keeps the requested Chapter 3 ordering for Black Box and Domino Code', () => {
     expect(levels[20]?.gameId).toBe('domino-code');
     expect(levels[21]?.gameId).toBe('black-box');
