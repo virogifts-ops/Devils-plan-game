@@ -61,7 +61,7 @@ export function AngelLayer() {
   useEffect(() => { window.dispatchEvent(new CustomEvent('gold-trial')); }, []);
   useHeavenSky(angel.gateOpen);
   useSwitchScroll();
-  if (angel.backdoorWon) return <BackDoorDone />;
+  if (angel.backdoorWon) return <BackDoorDone keyQualified={angel.backdoorKeyQualified} />;
   if (!angel.gateOpen) return null;
-  return createPortal(<HeavensGate angel={angel} qualified={qualifies(angel.devilBeaten)} />, document.body);
+  return createPortal(<HeavensGate angel={angel} qualified={qualifies(angel.devilBeaten)} hasKey={getGold().key} />, document.body);
 }
