@@ -8,7 +8,7 @@ import { FINALE_ATTEMPTS, loadFinaleStage, saveFinaleStage } from '../finale';
 const TITLES = ['SHATTERED MEMORIES', 'THE DEVIL’S GRID', 'THE HELLBOUND DIE', 'INFERNAL SIGILS', 'MIRRORS OF DAMNATION'];
 const SUBTITLES = ['REBUILD THE PATTERN', 'COUNT THE HIDDEN RECTANGLES', 'ROLL THE SKULL HOME', 'REVERSE THE SIGIL SEQUENCE', 'GUIDE ALL THREE GEMS TO THE EXIT'];
 
-function MemoryRound({ seed, onWin, onLose }: { seed:number; onWin:()=>void; onLose:()=>void }) {
+function MemoryRound({ seed, active, onWin, onLose }: { seed:number; active:boolean; onWin:()=>void; onLose:()=>void }) {
   const size = 4;
   const colours = ['#b64e4e','#d29a37','#57936b','#4d80b6','#8a66a8','#ded5bd'];
   const symbols = ['◆','●','✦','▲','⬟','✚'];
@@ -17,7 +17,7 @@ function MemoryRound({ seed, onWin, onLose }: { seed:number; onWin:()=>void; onL
   const [placed,setPlaced] = useState<(number|null)[]>(Array(size*size).fill(null));
   const [selected,setSelected] = useState(0);
   const [seconds,setSeconds] = useState(8);
-  useEffect(()=>{if(!visible)return;const start=Date.now();const timer=window.setInterval(()=>{const left=Math.max(0,8-Math.floor((Date.now()-start)/1000));setSeconds(left);if(left===0){setVisible(false);window.clearInterval(timer);}},200);return()=>window.clearInterval(timer);},[visible]);
+  useEffect(()=>{if(!visible||!active)return;const start=Date.now();const timer=window.setInterval(()=>{const left=Math.max(0,8-Math.floor((Date.now()-start)/1000));setSeconds(left);if(left===0){setVisible(false);window.clearInterval(timer);}},200);return()=>window.clearInterval(timer);},[visible,active]);
   const complete=placed.every(v=>v!==null);
   return <div className="finale-memory">
     <p className="instruction">{visible?'Memorise all 16 positions. The pattern hides in '+seconds+' seconds.':'Rebuild the 4 × 4 pattern. Select a colour, then fill each square.'}</p>
@@ -49,7 +49,7 @@ export function FinaleGauntlet({seed,active,onWin,onLose,tester=false,onSkip}:{s
   const resolved=useRef(false);
   const handleLose=useCallback(()=>{if(resolved.current)return;resolved.current=true;const used=attemptsUsed[stage]+1;setAttemptsUsed(prev=>prev.map((v,i)=>i===stage?used:v));if(used>=FINALE_ATTEMPTS[stage]){onLose();return;}saveFinaleStage(stage,used);setRoundKey(v=>v+1);},[attemptsUsed,stage,onLose]);
   const handleWin=useCallback(()=>{if(resolved.current)return;resolved.current=true;if(stage===4){saveFinaleStage(0,0);onWin();return;}const next=stage+1;setStage(next);saveFinaleStage(next,0);setRoundKey(v=>v+1);},[stage,onWin]);
-  const play=useMemo<Play>(()=>({seed:seed+stage*104729+roundKey*7919,over:false,paused:!active,tester:false,lose:handleLose,again:()=>setRoundKey(v=>v+1),win:handleWin,moves:{current:null}}),[seed,stage,roundKey,active,handleLose,handleWin]);
+  const play=useMemo<Play>(()=>({seed:seed+stage*104729+roundKey*7919,over:false,paused:!active,tester:false,lose:handleLose,again:handleLose,win:handleWin,moves:{current:null}}),[seed,stage,roundKey,active,handleLose,handleWin]);
   useEffect(()=>{resolved.current=false;},[stage,roundKey]);
   const attemptsLeft=Math.max(0,FINALE_ATTEMPTS[stage]-attemptsUsed[stage]);
   const skip=()=>{if(!tester)return;resolved.current=true;onSkip();if(stage===4){saveFinaleStage(0,0);onWin();return;}const next=stage+1;setStage(next);setAttemptsUsed(prev=>prev.map((v,i)=>i===next?0:v));saveFinaleStage(next,0);setRoundKey(v=>v+1);};
@@ -59,7 +59,7 @@ export function FinaleGauntlet({seed,active,onWin,onLose,tester=false,onSkip}:{s
     <p className="instruction" style={{textAlign:'center'}}>{SUBTITLES[stage]}</p>
     <div style={{display:'grid',gridTemplateColumns:'repeat(5,1fr)',gap:5,margin:'12px 0'}}>{TITLES.map((title,i)=><div key={title} aria-label={title} style={{height:5,borderRadius:8,background:i<stage?'#c7a45d':i===stage?'#f1dfaa':'#4a4141'}}/>)}</div>
     <p className="instruction" style={{textAlign:'center'}}>ATTEMPTS REMAINING: {attemptsLeft} · THIS TRIAL HAS ITS OWN ATTEMPT LIMIT.</p>
-    {stage===0?<MemoryRound key={'memory-'+roundKey} seed={seed+roundKey*7919} onWin={handleWin} onLose={handleLose}/>:null}
+    {stage===0?<MemoryRound key={'memory-'+roundKey} seed={seed+roundKey*7919} active={active} onWin={handleWin} onLose={handleLose}/>:null}
     {stage===1?<RectangleRound key={'rect-'+roundKey} seed={seed+roundKey*7919+31} onWin={handleWin} onLose={handleLose}/>:null}
     {stage===2?<NewCampaignGame key={'die-'+roundKey} gameId="devils-die" seed={seed+roundKey*7919+53} difficulty={10} active={active} onWin={handleWin} onLose={handleLose}/>:null}
     {stage===3?<NewCampaignGame key={'sigil-'+roundKey} gameId="colour-conspiracy" seed={seed+roundKey*7919+79} difficulty={7} active={active} onWin={handleWin} onLose={handleLose}/>:null}
