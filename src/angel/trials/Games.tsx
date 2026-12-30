@@ -61,8 +61,11 @@ const Halo: Game = play => {
 
 const Lanterns: Game = play => {
   const puzzle = useMemo(() => P.generateLanterns(play.seed), [play.seed]);
-  const [lit, setLit] = useState<number[]>([]);
-  const [dark, setDark] = useState<number[]>([]);
+  // Give players one confirmed lantern and one confirmed dark square to start their deductions.
+  const starterLit = puzzle.solution.findIndex(Boolean);
+  const starterDark = puzzle.solution.findIndex(v => !v);
+  const [lit, setLit] = useState<number[]>(() => starterLit >= 0 ? [starterLit] : []);
+  const [dark, setDark] = useState<number[]>(() => starterDark >= 0 ? [starterDark] : []);
   const [lighting, setLighting] = useState(true);
   const [wrong, setWrong] = useState(0);
   const [note, setNote] = useState('');
