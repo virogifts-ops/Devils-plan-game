@@ -102,7 +102,7 @@ export function generateLanterns(seed: number): { solution: boolean[]; rows: num
   const r = mulberry32(seed);
   const line = Array.from({ length: LANTERNS }, (_, i) => i);
   for (;;) {
-    const solution = Array.from({ length: LANTERNS * LANTERNS }, () => r() < 0.55);
+    const solution = Array.from({ length: LANTERNS * LANTERNS }, () => r() < 0.42);
     const rows = line.map(y => runs(line.map(x => solution[y * LANTERNS + x])));
     const cols = line.map(x => runs(line.map(y => solution[y * LANTERNS + x])));
     if (rows.every(c => c.length) && cols.every(c => c.length) && lineSolvable(rows, cols)) return { solution, rows, cols };
