@@ -410,7 +410,7 @@ export default function App() {
   const ascend=(real:boolean)=>{if(real)markDevilBeaten();const state=getAngel();if(state.gatePassed)setMode('angel');else if(state.backdoorKeyQualified)passGate(true);else openGate();};
   if(victoryPreview==='crown') return <CampaignVictory {...victoryStats()} onNewCampaign={()=>setVictoryPreview(null)} onReturnToCampaign={()=>setVictoryPreview(null)}/>;
   if(victoryPreview==='wings') return <AscensionVictory {...victoryStats()} gatePassed={hasHalo} onAscend={()=>{setVictoryPreview(null);ascend(false);}} onNewCampaign={()=>setVictoryPreview(null)} onReturnToCampaign={()=>setVictoryPreview(null)}/>;
-  if((goldKey||angel.backdoorKeyQualified)&&progress.completed.includes(FINALE_ID)&&!hasHalo&&!showCampaignBoard) return <AscensionVictory {...victoryStats()} gatePassed={false} backdoorUnlocked={angel.backdoorKeyQualified} onAscend={()=>{setShowCampaignBoard(true);ascend(true);}} onNewCampaign={startNewCampaign} onReturnToCampaign={()=>setShowCampaignBoard(true)}/>;
+  if((goldKey||angel.backdoorKeyQualified)&&progress.completed.includes(FINALE_ID)&&!showCampaignBoard) return <AscensionVictory {...victoryStats()} gatePassed={false} backdoorUnlocked={angel.backdoorKeyQualified} onAscend={()=>{setShowCampaignBoard(true);ascend(true);}} onNewCampaign={startNewCampaign} onReturnToCampaign={()=>setShowCampaignBoard(true)}/>;
   if(campaignComplete&&!goldKey&&!showCampaignBoard) return <CampaignVictory {...victoryStats()} onNewCampaign={startNewCampaign} onReturnToCampaign={()=>setShowCampaignBoard(true)}/>;
   if (angelView&&angel.choirLives===0&&!angel.prison&&!angelPlaying) return <AngelGameOver />;
   if (angelView&&angel.prison&&!angel.campaignExpired) {
