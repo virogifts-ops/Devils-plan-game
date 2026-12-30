@@ -26,15 +26,15 @@ export function BackDoorFound({ onClose }: { onClose: () => void }) {
   </div></div>, document.body);
 }
 
-export function BackDoorDone() {
+export function BackDoorDone({ keyQualified = false }: { keyQualified?: boolean }) {
   useEffect(() => { playSound('win'); }, []);
   // The pieces are handed over on the way out, so their discovery animation plays on the Devil's board.
   return createPortal(<div className="bd-overlay" role="dialog" aria-modal="true" aria-labelledby="bd-done-title"><div className="bd-card">
     <Doors closing />
     <small>THE BACK DOOR SWINGS SHUT</small>
     <h2 id="bd-done-title">Well done</h2>
-    <p>Come back with the true key and you’ll get into heaven.</p>
+    {keyQualified ? <><p>You hold the Key to Heaven, and by completing these trials you have unlocked Heaven’s Gate.</p><p>Complete the rest of the Devil’s Plan and you will be able to proceed straight into Heaven. You will not need to complete the Gate trials again.</p></> : <p>Come back with the true key and you’ll get into heaven.</p>}
     <div className="bd-pieces" aria-label="2 puzzle pieces"><PieceIcon /><PieceIcon /></div>
-    <button className="primary-button" onClick={() => { closeBackDoor(); claimBackDoor(); }}>TAKE 2 PIECES AND RETURN</button>
+    <button className="primary-button" onClick={() => { closeBackDoor(); claimBackDoor(); }}>{keyQualified ? 'RETURN TO THE DEVIL’S PLAN' : 'TAKE 2 PIECES AND RETURN'}</button>
   </div></div>, document.body);
 }
