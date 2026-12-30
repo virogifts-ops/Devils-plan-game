@@ -187,7 +187,7 @@ describe('regression: gameplay bugs found in play-testing',()=>{
   expect(distinct(seed=>secretNumber.generate(seed,{min:1,max:100,maxGuesses:10}))).toBeGreaterThan(20);
  });
  it('keeps Count the Cubes attempts, clocks and generated stack heights aligned',()=>{
-  expect(COUNT_CUBES_RULES.normal).toMatchObject({timeLimitSec:180,maxAttempts:3,cubeSize:30};
+  expect(COUNT_CUBES_RULES.normal).toMatchObject({timeLimitSec:180,maxAttempts:3,cubeSize:30});
   for(let seed=0;seed<200;seed++){
    const normal=generateCountCubeHeights(seed,5);
    expect(normal).toHaveLength(25);
