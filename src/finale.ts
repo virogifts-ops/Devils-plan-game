@@ -5,7 +5,7 @@ export const FINALE_ID = 50;
 export const FINALE_ATTEMPTS = [5, 4, 3, 2, 1];
 export const FINALE_MIN_LIVES = 5;
 const LOCK = 'devils-plan-finale-active';
-const STAGE = 'devils-plan-finale-stage';
+const STAGE = 'devils-plan-finale-stage-v2';
 const read = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 const write = (k: string, v: string | null) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch { /* storage unavailable */ } };
 
