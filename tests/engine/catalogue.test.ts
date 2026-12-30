@@ -62,14 +62,19 @@ describe('full campaign catalogue', () => {
     expect(levels.find(level => level.gameId === 'star-trail')?.chapter).toBe(4);
   });
 
-  it('swaps The Impostor and The Turning Rings campaign positions', () => {
+  it('swaps The Impostor and The Death Room — Gauntlet without changing level slots', () => {
     expect(levels[23]?.gameId).toBe('colour-block-jam');
     expect(levels[24]?.gameId).toBe('turning-rings');
-    expect(levels[39]?.gameId).toBe('impostor');
-    expect(levels.find(level => level.gameId === 'impostor')?.chapter).toBe(4);
-    expect(levels.find(level => level.gameId === 'turning-rings')?.chapter).toBe(3);
+    expect(levels[29]?.id).toBe(30);
+    expect(levels[29]?.gameId).toBe('impostor');
+    expect(levels[39]?.id).toBe(40);
+    expect(levels[39]?.gameId).toBe('death-room-gauntlet');
+    expect(levels.find(level => level.gameId === 'impostor')?.chapter).toBe(3);
+    expect(levels.find(level => level.gameId === 'death-room-gauntlet')?.chapter).toBe(4);
     expect(levels.filter(level => level.chapter === 3)).toHaveLength(10);
     expect(levels.filter(level => level.chapter === 4)).toHaveLength(10);
+    expect(new Set(levels.map(level => level.id)).size).toBe(50);
+    expect(new Set(levels.map(level => level.gameId)).size).toBe(50);
   });
 
   it('keeps the requested Chapter 3 ordering for Black Box and Domino Code', () => {
