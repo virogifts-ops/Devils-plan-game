@@ -219,3 +219,15 @@
 
 /* Level 50 reuses the Angel mirrors outside the Angel theme: square cells on the same dark board. */
 .finale-gauntlet .at-mirror-board .at-cell{aspect-ratio:1;min-width:0;display:grid;place-items:center;padding:0;border-radius:6px;font:700 19px 'DM Sans',sans-serif;touch-action:manipulation}
+
+/* The winning beam of the mirror hall: drawn from the sun, then kept moving until the trial clears. */
+.at-beam-wrap{position:relative}
+.at-beam-line{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:2}
+.at-beam-line polyline{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.at-beam-glow{stroke:#f3b52b;stroke-width:11;opacity:.45;stroke-dasharray:1;stroke-dashoffset:1;animation:at-beam-draw 1.9s ease-in-out forwards}
+.at-beam-core{stroke:#fff3c4;stroke-width:4;stroke-dasharray:1;stroke-dashoffset:1;animation:at-beam-draw 1.9s ease-in-out forwards}
+.at-beam-pulse{stroke:#fff;stroke-width:7;stroke-dasharray:.06 .94;stroke-dashoffset:1;opacity:0;animation:at-beam-run .9s linear 1.9s infinite}
+.at-beam-shield{position:fixed;inset:0;z-index:60}
+@keyframes at-beam-draw{to{stroke-dashoffset:0}}
+@keyframes at-beam-run{from{stroke-dashoffset:1;opacity:1}to{stroke-dashoffset:0;opacity:1}}
+@media (prefers-reduced-motion:reduce){.at-beam-glow,.at-beam-core{animation:none;stroke-dashoffset:0}.at-beam-pulse{display:none}}

@@ -1,5 +1,5 @@
 // Moving, strategy, word and memory boards for the Third, Fourth and Fifth Heavens.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { playSound } from '../../audio';
 import { Arrows, ARROW_NAMES, Counter, Solve, STUCK, cellName, place, type Game, type Play } from './shared';
 import * as P from './puzzles4';
@@ -78,16 +78,49 @@ const Flock: Game = play => {
   </>;
 };
 
+/** How long the winning beam is shown before the trial is cleared. */
+const BEAM_SHOW_MS = 2800;
+
+/** The route from the sun, through the middle of every lit cell, and off the edge of the hall. */
+function beamLine(grid: HTMLElement, mirrors: number[], lean: boolean[], path: number[]) {
+  const n = P.HALL, cells = grid.children as HTMLCollectionOf<HTMLElement>;
+  const mid = (i: number) => [cells[i].offsetLeft + cells[i].offsetWidth / 2, cells[i].offsetTop + cells[i].offsetHeight / 2];
+  let d = 1;
+  for (const cell of path) { const k = mirrors.indexOf(cell); if (k >= 0) d = lean[k] ? [1, 0, 3, 2][d] : [3, 2, 1, 0][d]; }
+  const last = path[path.length - 1], points = [[0, mid(path[0])[1]], ...path.map(mid)];
+  const leaves = [last < n, last % n === n - 1, last >= n * (n - 1), last % n === 0][d];
+  if (leaves) { const [x, y] = mid(last); points.push([[x, 0], [grid.offsetWidth, y], [x, grid.offsetHeight], [0, y]][d]); }
+  return points.map(point => point.join(',')).join(' ');
+}
+
 const Mirrors: Game = play => {
   const puzzle = useMemo(() => P.generateMirrors(play.seed), [play.seed]);
-  const m = useMoves(play, puzzle.lean, puzzle.par + 5, lean => P.allLit(puzzle, lean));
+  const [solved, setSolved] = useState(false);
+  const [line, setLine] = useState('');
+  const [shown, setShown] = useState(false);
+  const grid = useRef<HTMLDivElement>(null);
+  const win = useRef(play.win);
+  win.current = play.win;
+  // Finding the route does not clear the trial at once: the beam is drawn along it first.
+  const m = useMoves({ ...play, win: () => setSolved(true) }, puzzle.lean, puzzle.par + 5, lean => P.allLit(puzzle, lean));
   const path = P.beamPath(puzzle.mirrors, m.state, puzzle.entry);
   const n = P.HALL;
+  useLayoutEffect(() => { if (solved && grid.current) setLine(beamLine(grid.current, puzzle.mirrors, m.state, path)); }, [solved]);
+  useEffect(() => {
+    if (!solved) return;
+    playSound('hint');
+    const timer = window.setTimeout(() => { setShown(true); win.current(); }, BEAM_SHOW_MS);
+    return () => window.clearTimeout(timer);
+  }, [solved]);
   return <>
     <p className="at-target">LIGHT <b>{puzzle.crystals.filter(c => path.includes(c)).length} / {puzzle.crystals.length}</b> CRYSTALS</p>
     <div className="at-hall"><span className="at-sunray" style={{ top: `${(puzzle.entry + .5) / n * 100}%` }}>☀▶</span>
-      <div className="at-grid at-mirror-board" style={columns(n)}>{range(n * n).map(i => { const k = puzzle.mirrors.indexOf(i);
-        return <button key={i} className={`at-cell ${path.includes(i) ? 'at-beam' : ''} ${k >= 0 ? 'at-mirror-tile' : ''} ${puzzle.crystals.includes(i) ? 'at-crystal-tile' : ''}`} onClick={() => { if (k >= 0) m.move(m.state.map((v, x) => x === k ? !v : v)); }} aria-label={cellName(i, n)}>{k >= 0 ? <b className="at-mirror">{m.state[k] ? '╱' : '╲'}</b> : puzzle.crystals.includes(i) ? (path.includes(i) ? '💎' : '◇') : ''}</button>; })}</div></div>
+      <div className="at-beam-wrap"><div ref={grid} className="at-grid at-mirror-board" style={columns(n)}>{range(n * n).map(i => { const k = puzzle.mirrors.indexOf(i);
+        return <button key={i} className={`at-cell ${path.includes(i) ? 'at-beam' : ''} ${k >= 0 ? 'at-mirror-tile' : ''} ${puzzle.crystals.includes(i) ? 'at-crystal-tile' : ''}`} onClick={() => { if (k >= 0) m.move(m.state.map((v, x) => x === k ? !v : v)); }} aria-label={cellName(i, n)}>{k >= 0 ? <b className="at-mirror">{m.state[k] ? '╱' : '╲'}</b> : puzzle.crystals.includes(i) ? (path.includes(i) ? '💎' : '◇') : ''}</button>; })}</div>
+        {line && <svg className="at-beam-line" aria-hidden="true"><polyline className="at-beam-glow" points={line} pathLength={1} /><polyline className="at-beam-core" points={line} pathLength={1} /><polyline className="at-beam-pulse" points={line} pathLength={1} /></svg>}
+      </div></div>
+    {/* Nothing can be tapped while the winning beam is being drawn. */}
+    {solved && !shown && <div className="at-beam-shield" role="status" aria-label="Correct path found" />}
     {m.counter}
     <Solve play={play} onSolve={() => m.setState(puzzle.solution)} hint={() => { const k = m.state.findIndex((v, x) => v !== puzzle.solution[x]); return k < 0 ? STUCK : `Turn the mirror in ${place(puzzle.mirrors[k], n)}.`; }} />
   </>;
