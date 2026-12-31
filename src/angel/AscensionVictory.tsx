@@ -45,7 +45,7 @@ export function AscensionVictory({ variant, skin, name, number, trials, stars, m
           <Avatar own variant={variant} skin={skin} className="champ-avatar" />
         </div>
       </div>
-      <h1 id="asc-title" aria-label={backdoorUnlocked ? 'Heaven awaits' : 'Ascended'}>{(backdoorUnlocked ? 'HEAVEN' : 'ASCENDED').split('').map((c, i) => <span key={i} aria-hidden="true" style={{ animationDelay: `${backdoorUnlocked ? 1.2 : 2.4 + i * .09}s` }}>{c}</span>)}</h1>
+      <h1 id="asc-title" aria-label={backdoorUnlocked ? 'Heaven awaits' : 'Ascended'}>{(backdoorUnlocked ? 'HEAVEN' : 'ASCENDED').split('').map((c, i) => <span key={i} aria-hidden="true" style={{ animationDelay: `${(backdoorUnlocked ? 1.2 : 2.4) + i * .09}s` }}>{c}</span>)}</h1>
       <div className="champ-rest">
         <p className="champ-name">{name || 'CONTESTANT'} <small>No. {number} · {trials} TRIALS · {stars}/{maxStars} STARS</small></p>
         {backdoorUnlocked ? <><p className="asc-message">You already unlocked Heaven’s Gate through the secret entrance. Now that you have completed the Devil’s Plan, the way to Heaven is open.</p><p className="asc-message"><strong>Your earlier trials count. There is no need to complete Heaven’s Gate again.</strong></p></> : <><p className="asc-message">You beat the Devil, and you carry Heaven’s Key. No crown of his will fit you now. Wings will.</p><p className="asc-message"><strong>The gate above has been waiting for you.</strong></p></>}

@@ -47,7 +47,7 @@ export function FinaleGauntlet({seed,active,onWin,onLose,tester=false,onSkip}:{s
   const [attemptsUsed,setAttemptsUsed]=useState(()=>Array.from({length:5},(_,i)=>i===saved.stage?saved.tries:0));
   const [roundKey,setRoundKey]=useState(0);
   const resolved=useRef(false);
-  const handleLose=useCallback(()=>{if(resolved.current)return;resolved.current=true;const used=attemptsUsed[stage]+1;setAttemptsUsed(prev=>prev.map((v,i)=>i===stage?used:v));if(used>=FINALE_ATTEMPTS[stage]){onLose();return;}saveFinaleStage(stage,used);setRoundKey(v=>v+1);},[attemptsUsed,stage,onLose]);
+  const handleLose=useCallback(()=>{if(resolved.current)return;resolved.current=true;const used=attemptsUsed[stage]+1;setAttemptsUsed(prev=>prev.map((v,i)=>i===stage?used:v));if(used>=FINALE_ATTEMPTS[stage]){saveFinaleStage(0,0);onLose();return;}saveFinaleStage(stage,used);setRoundKey(v=>v+1);},[attemptsUsed,stage,onLose]);
   const handleWin=useCallback(()=>{if(resolved.current)return;resolved.current=true;if(stage===4){saveFinaleStage(0,0);onWin();return;}const next=stage+1;setStage(next);saveFinaleStage(next,0);setRoundKey(v=>v+1);},[stage,onWin]);
   const play=useMemo<Play>(()=>({seed:seed+stage*104729+roundKey*7919,over:false,paused:!active,tester:false,lose:handleLose,again:handleLose,win:handleWin,moves:{current:null}}),[seed,stage,roundKey,active,handleLose,handleWin]);
   useEffect(()=>{resolved.current=false;},[stage,roundKey]);

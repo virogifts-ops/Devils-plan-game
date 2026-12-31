@@ -29,7 +29,7 @@ export const gameInstructions: Record<string, { objective: string; controls: str
     objective: 'Turn three linked rings until all three red marks sit at the top, under the pointer.',
     controls: 'Tap SKULL, EYE or FLAME. Each wheel turns two rings clockwise at once. The numbers on each button show which rings move and how far.',
     sections: [
-      { heading: '1 · HOW THE WHEELS MOVE', steps: ['SKULL: outer ring 1 step, middle ring 1 step.', 'EYE: middle ring 1 step, inner ring 3 steps.', 'FLAME: outer ring 2 steps, inner ring 1 step.'] },
+      { heading: '1 · HOW THE WHEELS MOVE', steps: ['SKULL: outer ring 1 step, middle ring 2 steps.', 'EYE: middle ring 1 step, inner ring 2 steps.', 'FLAME: outer ring 2 steps, inner ring 1 step.'] },
       { heading: '2 · WHAT TO REMEMBER', steps: ['There are 8 steps in a full circle. A ring 6 steps past the top needs 2 more to get home.', 'You cannot turn backwards, and turns are limited, so think before you tap.', 'The order of your turns never matters, only how many times you press each wheel.'] },
       { heading: '3 · A WAY IN', steps: ['Press one wheel and watch which two marks move before you plan further.', 'Fixing one ring often disturbs another, so think about all three together.', 'Remember these rings. You may meet them again somewhere higher.'] }
     ],
@@ -223,21 +223,21 @@ export const gameInstructions: Record<string, { objective: string; controls: str
   },
   'count-the-cubes': {
     objective: 'Count every individual cube across a dense field of vertical stacks.',
-    controls: 'Inspect all 25 stacks as the sculpture rotates, add their heights and enter the grand total within 90 seconds. You have three attempts; the timer continues between attempts.',
+    controls: 'Inspect all 16 stacks as the sculpture rotates, add their heights and enter the grand total within 3 minutes. You have three attempts; the timer continues between attempts.',
     sections: [
-      { heading: '1 · COUNT THE FIELD', steps: ['The board contains a 5 × 5 field of separate stacks.', 'Each stack contains between three and seven cubes. The stacks are deliberately varied.', 'Count each stack from bottom to top, keep a running subtotal and make sure you have included all 25 stacks.'] },
-      { heading: '2 · SUBMIT THE TOTAL', steps: ['Enter one whole-number total.', 'You have 90 seconds and three attempts. The first two incorrect totals allow a retry; the third incorrect total ends the trial.'] }
+      { heading: '1 · COUNT THE FIELD', steps: ['The board contains a 4 × 4 field of separate stacks.', 'Each stack contains between three and seven cubes. The stacks are deliberately varied.', 'Count each stack from bottom to top, keep a running subtotal and make sure you have included all 16 stacks.'] },
+      { heading: '2 · SUBMIT THE TOTAL', steps: ['Enter one whole-number total.', 'You have 3 minutes and three attempts. The first two incorrect totals allow a retry; the third incorrect total ends the trial.'] }
     ],
     win: 'Submit the exact total number of cubes.'
   },
   'equation-pyramid': {
     objective: 'Find seven missing bricks in a six-level equation pyramid.',
-    controls: 'Type the seven missing values directly into their positions in the pyramid, then press CHECK PYRAMID. You have 45 seconds and three checks.',
+    controls: 'Type the seven missing values directly into their positions in the pyramid, then press CHECK PYRAMID. You have 60 seconds and three checks.',
     sections: [
       { heading: '1 · UNDERSTAND THE RULE', steps: ['Every brick is the sum of the two bricks directly beneath it.', 'Work upwards from the bottom row: add neighbouring values to calculate the brick above them.'] },
       { heading: '2 · COMPLETE THE PYRAMID', steps: ['Seven bricks are hidden across the six levels.', 'Use addition and subtraction across the pyramid. Missing bricks depend on one another across different levels, so work both upwards and backwards.', 'Enter all seven values and check them together. Three incorrect checks end the trial. Hints are disabled for this challenge.'] }
     ],
-    win: 'Enter all seven missing numbers correctly within 45 seconds.'
+    win: 'Enter all seven missing numbers correctly within 60 seconds.'
   },
   'cooperative-puzzle': {
     objective: 'Fill the whole silhouette with all of the pentomino pieces, with no gaps and no overlaps.',

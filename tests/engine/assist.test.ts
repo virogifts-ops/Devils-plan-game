@@ -10,5 +10,6 @@ describe('adaptive help', () => {
   it('adds half as much time again from the third failure', () => {
     expect(assistedTimeLimit(240, 2)).toBe(240);
     expect(assistedTimeLimit(240, 3)).toBe(360);
+    expect(assistedTimeLimit(180, 3, 'count-the-cubes')).toBe(180);
   });
 });

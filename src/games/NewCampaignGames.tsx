@@ -506,17 +506,12 @@ function colourBlockOuterEdges(shape:string[]):string {
  }
  return edges.join(' ');
 }
-function ColourBlockJamGame({seed,active=true,onWin,onLose,hintRef}:{seed:number;active?:boolean;onWin:()=>void;onLose?:()=>void;hintRef?:HintRef}) {
+function ColourBlockJamGame({seed,onWin,hintRef}:{seed:number;active?:boolean;onWin:()=>void;onLose?:()=>void;hintRef?:HintRef}) {
  const [pieces,setPieces]=useState<ColourBlockPiece[]>(()=>makeColourBlockLayout(seed));
  const [selected,setSelected]=useState('yellow-a');
  const [moves,setMoves]=useState(0);
  const [message,setMessage]=useState('Clear all 23 shapes through the matching glowing exits. Green has a wider three-square exit; the other colours have two-square exits.');
  const [finished,setFinished]=useState(false);
- const [secondsLeft,setSecondsLeft]=useState(45);
- const onLoseRef=useRef(onLose);onLoseRef.current=onLose;
- const timeoutReported=useRef(false);
- useEffect(()=>{if(!active||finished)return;const timer=window.setInterval(()=>{if(document.visibilityState==='hidden')return;setSecondsLeft(current=>{if(current<=1){window.clearInterval(timer);return 0;}return current-1;});},1000);return()=>window.clearInterval(timer);},[active,finished]);
- useEffect(()=>{if(secondsLeft===0&&!finished&&!timeoutReported.current){timeoutReported.current=true;setFinished(true);setMessage('Time is up. The Colour Block Jam trial has ended.');onLoseRef.current?.();}},[secondsLeft,finished]);
  const boardRef=useRef<HTMLDivElement|null>(null);
  const drag=useRef<{id:string;pointer:number;lastX:number;lastY:number;row:number;col:number;lastRow:number;lastCol:number;pendingX:number;pendingY:number;moved:number}|null>(null);
  const selectedPiece=pieces.find(p=>p.id===selected);

@@ -23,9 +23,6 @@ function load(): Angel {
             localStorage.getItem('devils-plan-angel-20-life-compensation-v1') !== 'done' ? 7 : 0
           ))
         : ANGEL_LIVES,
-      // One-time +7 compensation for Angel campaigns already underway before the 20-life change.
-      ...(typeof saved.campaignDeadline === 'number' && saved.campaignDeadline <= Date.parse('2026-12-30T12:08:00Z') && localStorage.getItem('devils-plan-angel-20-life-compensation-v1') !== 'done'
-        ? { _compensated: true } : {}),
       // Campaigns not yet begun move up to the new starting lives.
       ...(saved.choirLives === 5 && !saved.campaignDeadline && !choirStars && !Object.keys(saved.stars || {}).length ? { choirLives: ANGEL_LIVES } : {}),
     };

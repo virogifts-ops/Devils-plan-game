@@ -209,10 +209,13 @@
 }
 
 /* Mirrors of Damnation: dark obsidian board so the mirror layout is visible. */
-.angel-theme .at-mirror-board .at-cell{background:#211b27!important;border:1px solid #8e7651!important;color:#f4d58a!important;box-shadow:inset 0 0 0 1px #0006}
-.angel-theme .at-mirror-board .at-cell.at-beam{background:#6b4c20!important;border-color:#f0c45c!important;box-shadow:inset 0 0 12px #f3b52b88}
-.angel-theme .at-mirror-board .at-cell.at-mirror-tile{background:#39303c!important;color:#ffe2a0!important}
-.angel-theme .at-mirror-board .at-cell.at-mirror-tile.at-beam{background:#806022!important}
-.angel-theme .at-mirror-board .at-cell.at-mirror-tile .at-mirror{color:#ffe2a0!important;text-shadow:0 0 7px #f5c45b}
-.angel-theme .at-mirror-board .at-cell.at-crystal-tile{color:#c9b9a0!important}
-.angel-theme .at-mirror-board .at-cell.at-crystal-tile.at-beam{color:#7df0e5!important;text-shadow:0 0 8px #5ce8d6}
+:is(.angel-theme,.finale-gauntlet) .at-mirror-board .at-cell{background:#211b27!important;border:1px solid #8e7651!important;color:#f4d58a!important;box-shadow:inset 0 0 0 1px #0006}
+:is(.angel-theme,.finale-gauntlet) .at-mirror-board .at-cell.at-beam{background:#6b4c20!important;border-color:#f0c45c!important;box-shadow:inset 0 0 12px #f3b52b88}
+:is(.angel-theme,.finale-gauntlet) .at-mirror-board .at-cell.at-mirror-tile{background:#39303c!important;color:#ffe2a0!important}
+:is(.angel-theme,.finale-gauntlet) .at-mirror-board .at-cell.at-mirror-tile.at-beam{background:#806022!important}
+:is(.angel-theme,.finale-gauntlet) .at-mirror-board .at-cell.at-mirror-tile .at-mirror{color:#ffe2a0!important;text-shadow:0 0 7px #f5c45b}
+:is(.angel-theme,.finale-gauntlet) .at-mirror-board .at-cell.at-crystal-tile{color:#c9b9a0!important}
+:is(.angel-theme,.finale-gauntlet) .at-mirror-board .at-cell.at-crystal-tile.at-beam{color:#7df0e5!important;text-shadow:0 0 8px #5ce8d6}
+
+/* Level 50 reuses the Angel mirrors outside the Angel theme: square cells on the same dark board. */
+.finale-gauntlet .at-mirror-board .at-cell{aspect-ratio:1;min-width:0;display:grid;place-items:center;padding:0;border-radius:6px;font:700 19px 'DM Sans',sans-serif;touch-action:manipulation}

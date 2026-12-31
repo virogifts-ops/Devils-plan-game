@@ -218,3 +218,6 @@ body,input,button{font-variant-numeric:slashed-zero}
   #root .game-topbar .reset-game-button{padding:0 6px;letter-spacing:0}
   .game-actions>.subtle-button{flex-direction:column!important;align-items:center;justify-content:center;gap:3px}
 }
+
+/* Keep the smallest trial labels readable. */
+#root .game-topbar .instruction-open-button,#root .game-actions>.subtle-button span{font-size:10px}
