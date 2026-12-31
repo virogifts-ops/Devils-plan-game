@@ -185,7 +185,13 @@ export default function App() {
   const [showIntro, setShowIntro] = useState(() => !safeGet('devils-plan-intro-seen'));
   const [showOpening, setShowOpening] = useState(() => !safeGet('devils-plan-intro-seen') || new URLSearchParams(window.location.search).has('opening'));
   const [showGameOver, setShowGameOver] = useState(false);
-   const [showCampaignBoard,setShowCampaignBoard] = useState(false);
+   // The winning screen is shown once. Switching campaigns reloads the app on iPhone, so leaving it is remembered.
+   const [showCampaignBoard,setShowCampaignBoard] = useState(() => {
+     if (safeGet('devils-plan-victory-seen') === '1') return true;
+     // Anyone already through Heaven's Gate with the final trial saved has been past that screen before.
+     try { return getAngel().gatePassed && !!JSON.parse(safeGet('devils-plan-progress') || '{}').completed?.includes(FINALE_ID); } catch { return false; }
+   });
+   const leaveVictory = () => { safeSet('devils-plan-victory-seen', '1'); setShowCampaignBoard(true); };
   const [showPrisonIntro, setShowPrisonIntro] = useState(false);
   const [prisonReason, setPrisonReason] = useState<'failures'|'restarts'>('failures');
   const [showJailSlam, setShowJailSlam] = useState(false);
@@ -327,6 +333,7 @@ export default function App() {
     setFinaleActive(false);
     beginGoldCampaign(crypto.randomUUID());
      setShowCampaignBoard(false);
+    safeSet('devils-plan-victory-seen', '0');
     rotatePrisonPuzzleHistory();
     setCampaignWarning(null);
     setBonusGame(null);setBonusNextLevel(null);setBonusChaptersShown([]);safeSet('devils-plan-bonus-chapters-shown','[]');safeSet('devils-plan-bonus-games-shown','0');
@@ -411,8 +418,8 @@ export default function App() {
   const ascend=(real:boolean)=>{if(real)markDevilBeaten();const state=getAngel();if(state.gatePassed)setMode('angel');else if(state.backdoorKeyQualified)passGate(true);else openGate();};
   if(victoryPreview==='crown') return <CampaignVictory {...victoryStats()} onNewCampaign={()=>setVictoryPreview(null)} onReturnToCampaign={()=>setVictoryPreview(null)}/>;
   if(victoryPreview==='wings') return <AscensionVictory {...victoryStats()} gatePassed={hasHalo} onAscend={()=>{setVictoryPreview(null);ascend(false);}} onNewCampaign={()=>setVictoryPreview(null)} onReturnToCampaign={()=>setVictoryPreview(null)}/>;
-  if((goldKey||angel.backdoorKeyQualified)&&progress.completed.includes(FINALE_ID)&&!showCampaignBoard) return <AscensionVictory {...victoryStats()} gatePassed={false} backdoorUnlocked={angel.backdoorKeyQualified} onAscend={()=>{setShowCampaignBoard(true);ascend(true);}} onNewCampaign={startNewCampaign} onReturnToCampaign={()=>setShowCampaignBoard(true)}/>;
-  if(campaignComplete&&!goldKey&&!showCampaignBoard) return <CampaignVictory {...victoryStats()} onNewCampaign={startNewCampaign} onReturnToCampaign={()=>setShowCampaignBoard(true)}/>;
+  if((goldKey||angel.backdoorKeyQualified)&&progress.completed.includes(FINALE_ID)&&!showCampaignBoard) return <AscensionVictory {...victoryStats()} gatePassed={false} backdoorUnlocked={angel.backdoorKeyQualified} onAscend={()=>{leaveVictory();ascend(true);}} onNewCampaign={startNewCampaign} onReturnToCampaign={leaveVictory}/>;
+  if(campaignComplete&&!goldKey&&!showCampaignBoard) return <CampaignVictory {...victoryStats()} onNewCampaign={startNewCampaign} onReturnToCampaign={leaveVictory}/>;
   if (angelView&&angel.choirLives===0&&!angel.prison&&!angelPlaying) return <AngelGameOver />;
   if (angelView&&angel.prison&&!angel.campaignExpired) {
     const prison=angel.prison;
