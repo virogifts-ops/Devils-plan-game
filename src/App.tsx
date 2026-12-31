@@ -187,7 +187,8 @@ export default function App() {
   const [showGameOver, setShowGameOver] = useState(false);
    // The winning screen is shown once. Switching campaigns reloads the app on iPhone, so leaving it is remembered.
    const [showCampaignBoard,setShowCampaignBoard] = useState(() => {
-     if (safeGet('devils-plan-victory-seen') === '1') return true;
+     const seen = safeGet('devils-plan-victory-seen');
+     if (seen !== null) return seen === '1';
      // Anyone already through Heaven's Gate with the final trial saved has been past that screen before.
      try { return getAngel().gatePassed && !!JSON.parse(safeGet('devils-plan-progress') || '{}').completed?.includes(FINALE_ID); } catch { return false; }
    });
@@ -362,7 +363,8 @@ export default function App() {
   function finishLevel(id: number, stars: number, elapsed: number) {
     // Persist the completed trial immediately, before React schedules a render.
     // This prevents a pagehide event from seeing the pre-completion progress.
-    if (id === FINALE_ID) { setFinaleActive(false); markDevilBeaten(); }
+    // Every win of the final trial earns the winning screen, replays included.
+    if (id === FINALE_ID) { setFinaleActive(false); markDevilBeaten(); safeSet('devils-plan-victory-seen', '0'); setShowCampaignBoard(false); }
     const previous = progressRef.current;
     const completed = [...new Set([...previous.completed, id])];
     const chapter = levels.find(level => level.id === id)?.chapter;
